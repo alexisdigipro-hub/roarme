@@ -10,6 +10,7 @@ import { ContactEdit } from './contactCard.jsx'
 import { useNameMarks } from './fancy.jsx'
 import { startGroupCall } from './groupcall.jsx'
 import { HubMemberBox } from './hub.jsx'
+import { GroupEndBox } from './groupEnd.jsx'
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/gi
 const monthOf = (iso) => new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }).toUpperCase()
@@ -457,6 +458,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
         )}
         {/* Hub Member and its category on the person's own page too (Alex, 22 Nov), for whoever linked a Production Hub */}
         {!group && other && <HubMemberBox me={me} personId={other.id} toast={toast} />}
+        {group && <GroupEndBox roomId={room.room_id} admin={admin} />}
         {err && <p className="auth-err">{err}</p>}
 
         <nav className="pf-tabs" ref={tabsRef}>

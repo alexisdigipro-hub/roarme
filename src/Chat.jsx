@@ -71,6 +71,7 @@ import { RolesWindow, mentionsMe } from './roles.jsx'
 import { BundleCard, CopyLink, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { hubLink, hubStart, proSwitchLoad, proSwitchNow } from './hub.jsx'
+import { EndRow, endsText, setGroupEnd, useGroupEnd } from './groupEnd.jsx'
 import { MAIL_I, MailView, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mail.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
 import { AttachSheet, AudioNote, Cinema, LinkVideo, MusicTile, isAudioFile, MediaViewer, SharedMedia, VideoTile, NoteTile, WallTiles, videoLinkOf, peaksOf } from './extras.jsx'
@@ -3679,7 +3680,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }
 
   // a chat with one person shows only the name; @username and last seen are in the profile (Alex, 14 Nov). Groups keep their count
-  const sub = room.kind === 'group' && !room.project ? `${(room.members || []).length} ${(room.members || []).length === 1 ? 'member' : 'members'}` : ''
+  const endsAt = useGroupEnd(room.room_id, room.kind === 'group')
+  const sub = endsAt ? endsText(endsAt) : room.kind === 'group' && !room.project ? `${(room.members || []).length} ${(room.members || []).length === 1 ? 'member' : 'members'}` : ''
   // "typing…" under the name in the head too, small (Alex, 21 Nov: "everywhere, but discreetly")
   const [typer, setTyper] = useState('')
   useEffect(() => onTyping((m) => setTyper((t) => (m[room.room_id] || '') === t ? t : (m[room.room_id] || ''))), [room.room_id])
@@ -5323,6 +5325,7 @@ function NewGroup({ me, start, onClose, onOpen }) {
   const [q, setQ, hits] = usePeopleSearch(me.id)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [ends, setEnds] = useState('') // Alex, 28 Nov: a group that is deleted at a set date and time
   // the group's picture, chosen before the group exists (Alex, 18 Nov): adjusted as any picture, put on once it is made
   const [pic, setPic] = useState(null)
   const [cropFile, setCropFile] = useState(null)
@@ -5332,9 +5335,11 @@ function NewGroup({ me, start, onClose, onOpen }) {
   const toggle = (p) => setPicked((list) => (list.some((x) => x.id === p.id) ? list.filter((x) => x.id !== p.id) : [...list, p]))
   const create = async () => {
     if (!title.trim()) { setErr('Give the group a name.'); return }
+    if (ends && new Date(ends).getTime() < Date.now() + 5 * 6e4) { setErr('Pick an end at least 5 minutes from now.'); return }
     setBusy(true)
     const { data, error } = await supabase.rpc('roar_create_group', { group_title: title.trim(), people: picked.map((p) => p.id) })
     if (error) { setBusy(false); setErr(errText(error)); return }
+    if (ends) await setGroupEnd(data, ends)
     if (pic) {
       // a picture that fails to go up does not hold the group back
       try {
@@ -5357,6 +5362,7 @@ function NewGroup({ me, start, onClose, onOpen }) {
           <label className="as-card ng-name name-row"><input {...marks.inputProps} className="pl-in" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Group Name" maxLength={80} aria-label="Group name" /></label>
         </div>
         {marks.bar}
+        <EndRow value={ends} onChange={setEnds} />
         <small className="as-label">{picked.length ? `Members · ${picked.length}` : 'Members'}</small>
         {picked.length > 0 && <div className="chips ng-chips">{picked.map((p) => <button key={p.id} type="button" className="chip" onClick={() => toggle(p)}>{nameOf(p)} {I.x}</button>)}</div>}
         <label className="search">{I.search}<input type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add people by name" /></label>

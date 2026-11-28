@@ -8682,3 +8682,15 @@ html:root:root[data-glass] .adm-sv-row > span { flex: 1; min-width: 0; display: 
 html:root:root[data-glass] .adm-sv-row > span b { font-size: 14px; font-weight: 600; }
 html:root:root[data-glass] .adm-sv-row > span small { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 html:root:root[data-glass] .adm-sv-row .pill-btn { flex: none; }
+
+/* A group with an end (Alex, 28 Nov; src/groupEnd.jsx): the Ends row in New group and in the group's profile */
+.gend { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.gend-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.gend-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gend-t b { font-size: 15px; font-weight: 600; }
+.gend-t small { font-size: 12px; opacity: .62; }
+.gend.on .gend-t small { color: #e5483f; opacity: 1; }
+.gend-when { font: inherit; font-size: 15px; width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; -webkit-appearance: none; appearance: none; }
+.ng .gend { margin: 2px 0 6px; }
+.gend-box { margin: 10px 0 4px; }
+.gend-note { margin: 10px 0 4px; text-align: center; font-size: 13px; color: #e5483f; }

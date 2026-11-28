@@ -187,15 +187,19 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
 
   useEffect(() => {
     let alive = true
-    Promise.all([
+    const tries = { n: 0 }
+    const run = () => Promise.all([
       supabase.from('roar_messages').select('id, user_id, kind, file, created_at').eq('room_id', room.room_id).in('kind', ['image', 'file', 'voice']).is('deleted_at', null).order('created_at', { ascending: false }).limit(600),
       supabase.from('roar_messages').select('id, user_id, body, created_at').eq('room_id', room.room_id).ilike('body', '%http%').is('deleted_at', null).order('created_at', { ascending: false }).limit(300),
     ]).then(([a, b]) => {
       if (!alive) return
+      // a load cut by the network (the phone locked meanwhile) is tried again quietly, never shown as an error
+      if (a.error && /Load failed|Failed to fetch|NetworkError/i.test(a.error.message || '') && tries.n++ < 3) { setTimeout(() => { if (alive) run() }, 1500); return }
       if (a.error) setErr(errText(a.error))
       setItems(a.data || [])
       setLinks((b.data || []).flatMap((m) => (m.body.match(URL_RE) || []).map((url, i) => ({ id: `${m.id}-${i}`, url, at: m.created_at, by: m.user_id }))))
     })
+    run()
     return () => { alive = false }
   }, [room.room_id])
 

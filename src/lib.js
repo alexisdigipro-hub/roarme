@@ -288,6 +288,8 @@ export const errText = (e) => {
   if (/duplicate key|roar_profiles_username/i.test(m)) return 'That username is taken.'
   if (/Invalid login credentials/i.test(m)) return 'Wrong email or password.'
   if (/Email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent you.'
+  // a connection cut half way (the phone locked, the app went to the back, a weak signal): plain words, never "TypeError"
+  if (/Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(m)) return 'No connection. Try again.'
   return m
 }
 

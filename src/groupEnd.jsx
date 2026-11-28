@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase, errText } from './lib.js'
 
 /* Groups with an end (Alex, 28 Nov: "groups that last a set time / day"): an exact date and time, set in New group or by
@@ -43,9 +43,16 @@ export function useGroupEnd(roomId, isGroup) {
 }
 
 export async function setGroupEnd(roomId, at) {
-  const { error } = await supabase.rpc('roar_set_group_end', { r: roomId, at: at ? new Date(at).toISOString() : null })
+  const iso = at ? new Date(at).toISOString() : null
+  let error
+  // a call cut by the network (the phone locked, a weak signal) is tried again before anything is said
+  for (let i = 0; i < 3; i++) {
+    ({ error } = await supabase.rpc('roar_set_group_end', { r: roomId, at: iso }))
+    if (!error || !/Load failed|Failed to fetch|NetworkError/i.test(error.message || '')) break
+    await new Promise((ok) => setTimeout(ok, 1200))
+  }
   if (error) return errText(error)
-  window.dispatchEvent(new CustomEvent('roarme-group-end', { detail: { room: roomId, at: at ? new Date(at).toISOString() : null } }))
+  window.dispatchEvent(new CustomEvent('roarme-group-end', { detail: { room: roomId, at: iso } }))
   return ''
 }
 
@@ -71,13 +78,16 @@ export function GroupEndBox({ roomId, admin }) {
   const [val, setVal] = useState('')
   const [err, setErr] = useState('')
   useEffect(() => { setVal(at ? localValue(new Date(at)) : '') }, [at])
+  // the phone's date wheel sends a change for every turn: only the last one, a moment after the wheel stops, is saved
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
   if (!admin) return at ? <p className="gend-note">{endsText(at)} · then the group is deleted for everyone</p> : null
-  const change = async (v) => {
+  const change = (v) => {
     setVal(v); setErr('')
+    clearTimeout(timer.current)
     if (v && new Date(v).getTime() < Date.now() + 5 * 6e4) { setErr('Pick a time at least 5 minutes from now.'); return }
     if (!v && at && !window.confirm('Keep this group for ever?')) { setVal(localValue(new Date(at))); return }
-    const e = await setGroupEnd(roomId, v || null)
-    if (e) setErr(e)
+    timer.current = setTimeout(async () => { const e = await setGroupEnd(roomId, v || null); if (e) setErr(e) }, v ? 800 : 0)
   }
   return <div className="gend-box"><EndRow value={val} onChange={change} />{err && <p className="auth-err">{err}</p>}</div>
 }

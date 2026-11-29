@@ -3617,6 +3617,69 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setText(r.t)
     requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = r.caret; setCaret(r.caret) })
   }
+  /* the Formatting Bar (Alex, 29 Nov, A of https://claude.ai/artifact/3xQPQeGekhXWzsYXnNYkBh): with Settings > Chats > Typing >
+     Formatting Bar on, it rises by itself over the box with the first letter, exactly as wide as the box: Undo, Redo · B, I,
+     U, S · Bullets, Numbers. Off, the Aa and the bar over selected words stay as they were. */
+  const barOn = !!prefs.fmtBar
+  const [boxIn, setBoxIn] = useState(false)
+  const barHold = useRef(0)
+  const hist = useRef({ past: [text], at: 0, t: 0, skip: false })
+  useEffect(() => {
+    const h = hist.current
+    if (h.skip) { h.skip = false; return }
+    if (!text) { hist.current = { past: [''], at: 0, t: 0, skip: false }; return }
+    if (h.past[h.at] === text) return
+    const now = Date.now()
+    // letters typed close together are one step; a pause or a mark starts the next
+    if (now - h.t < 700 && h.at > 0 && h.at === h.past.length - 1) h.past[h.at] = text
+    else { h.past = h.past.slice(0, h.at + 1); h.past.push(text); if (h.past.length > 100) h.past.shift(); h.at = h.past.length - 1 }
+    h.t = now
+  }, [text])
+  const histGo = (d) => {
+    const h = hist.current, i = h.at + d
+    if (i < 0 || i >= h.past.length) return
+    h.at = i; h.skip = true; h.t = 0
+    const v = h.past[i]
+    setText(v)
+    const el = inputRef.current
+    if (el) requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = v.length })
+  }
+  const NUM_RX = /^\d+\. /
+  const listBox = (kind) => {
+    const el = inputRef.current
+    if (!el) return
+    const a = text.lastIndexOf('\n', el.selectionStart - 1) + 1
+    let b = text.indexOf('\n', el.selectionEnd)
+    if (b < 0) b = text.length
+    const lines = text.slice(a, b).split('\n')
+    const has = (l) => (kind === 'ul' ? l.startsWith('• ') : NUM_RX.test(l))
+    const on = lines.every(has)
+    const bare = (l) => l.replace(/^• /, '').replace(NUM_RX, '')
+    const block = lines.map((l, i) => (on ? bare(l) : (kind === 'ul' ? `• ${bare(l)}` : `${i + 1}. ${bare(l)}`))).join('\n')
+    hist.current.t = 0
+    const next = text.slice(0, a) + block + text.slice(b)
+    setText(next)
+    requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = a + block.length; setCaret(a + block.length) })
+  }
+  // Enter on a "• " or "3. " line goes on with the next one; an empty one ends the list
+  const listEnter = (e) => {
+    const el = e.currentTarget
+    const p = el.selectionStart
+    const a = text.lastIndexOf('\n', p - 1) + 1
+    const line = text.slice(a, p)
+    const num = line.match(/^(\d+)\. /)
+    if (!line.startsWith('• ') && !num) return false
+    e.preventDefault()
+    if (line === '• ' || (num && line === num[0])) {
+      const v = text.slice(0, a) + text.slice(p)
+      setText(v); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = a })
+      return true
+    }
+    const lead = num ? `${+num[1] + 1}. ` : '• '
+    const v = `${text.slice(0, p)}\n${lead}${text.slice(el.selectionEnd)}`
+    setText(v); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = p + 1 + lead.length; setCaret(p + 1 + lead.length) })
+    return true
+  }
   const applyMark = (mark) => {
     const el = inputRef.current
     if (!el) return
@@ -3645,6 +3708,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const enterSends = onPhone() ? !!prefs.enterSendsPhone : prefs.enterSends
     const sendKey = enterSends ? e.key === 'Enter' && !e.shiftKey : e.key === 'Enter' && (e.metaKey || e.ctrlKey)
     if (sendKey) { e.preventDefault(); send(); return }
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && listEnter(e)) return
     // with nothing to cancel, Esc lets the writing box go, so the keyboard's arrows move about the chats (26 Nov)
     if (e.key === 'Escape') { if (!replyTo && !editing) e.currentTarget.blur(); setReplyTo(null); if (editing) { setEditing(null); setText('') } }
     if (e.key === 'ArrowUp' && !text && !e.altKey) {
@@ -4376,7 +4440,23 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
-              {(sel || fmtOpen) && (
+              {barOn && boxIn && text && !sealOn ? (
+                <span className="fmt-bar fmt-full" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now() }}>
+                  <span className="fmt-g">
+                    <button type="button" onClick={() => histGo(-1)} disabled={hist.current.at === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
+                    <button type="button" onClick={() => histGo(1)} disabled={hist.current.at >= hist.current.past.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
+                  </span>
+                  <span className="fmt-g">
+                    {FMT_MARKS.slice(0, 4).map(([mark, label, face, keys]) => (
+                      <button key={mark} type="button" className={(sel ? selHas(text, sel.a, sel.b, mark) : typeMarks.includes(UNI_MARK[mark])) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
+                    ))}
+                  </span>
+                  <span className="fmt-g">
+                    <button type="button" onClick={() => listBox('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
+                    <button type="button" onClick={() => listBox('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
+                  </span>
+                </span>
+              ) : (sel || fmtOpen) && (
                 <span className="fmt-bar" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
                   {FMT_MARKS.map(([mark, label, face, keys]) => (
                     <button key={mark} type="button" className={(sel ? selHas(text, sel.a, sel.b, mark) : typeMarks.includes(UNI_MARK[mark])) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
@@ -4395,7 +4475,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <textarea ref={inputRef} rows={1} value={text} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
-                onSelect={(e) => readSel(e.currentTarget)} onBlur={() => { setSel(null); setFmtOpen(false) }}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => setBoxIn(true)}
+                onBlur={() => { setSel(null); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}
@@ -4404,7 +4485,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               {sched.list.length > 0 && <button type="button" className="sched-btn" onClick={() => setSchedList(true)} aria-label="Scheduled Messages" title="Scheduled Messages">{I.timer}<i>{sched.list.length}</i></button>}
               {/* a small lock in place of the emoji button turns Encrypted Chat on and off (Alex, 14 Nov: "a small discreet lock in
                   the writing box, and take the emoji out"); on asks first, as from the profile's More, off at once */}
-              {(text || fmtOpen) && !sealOn && <button type="button" className={`emoji-btn fmt-toggle${fmtOpen || typeMarks.length ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setFmtOpen((v) => !v); inputRef.current?.focus() }} aria-label="Formatting" title="Bold, italic, underline…">Aa</button>}
+              {(text || fmtOpen) && !sealOn && !barOn && <button type="button" className={`emoji-btn fmt-toggle${fmtOpen || typeMarks.length ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setFmtOpen((v) => !v); inputRef.current?.focus() }} aria-label="Formatting" title="Bold, italic, underline…">Aa</button>}
               <button type="button" className={`emoji-btn seal-btn${sealOn ? ' on' : ''}`} onClick={() => (sealOn ? turnOff() : askSeal())} aria-label={sealOn ? 'Turn off Encrypted Chat' : 'Turn on Encrypted Chat'} title={sealOn ? 'Encrypted Chat is on' : 'Encrypted Chat'}>{sealOn ? I.lock : LOCK_OPEN}</button>
             </span>
             {text.trim() || editing || sealOn
@@ -5126,6 +5207,7 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
   )
 }
 const BW_UNDO = svg(<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />, 22)
+const BW_NUM = svg(<><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 5h1.5v4M4 9h3" strokeWidth="1.4" /><path d="M4 14.5c.4-.6 2.6-.7 2.6.6 0 1-2.6 1.7-2.6 3h2.8" strokeWidth="1.4" /></>, 22)
 const BW_REDO = svg(<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />, 22)
 const BW_LIST = svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, 22)
 

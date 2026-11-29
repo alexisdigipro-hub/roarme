@@ -8742,3 +8742,16 @@ html[data-mode='dark'] .ng2-card, html.dark .ng2-card { background: rgba(255,255
 html:root:root:root .fmt-bar { left: 8px; background: #fff; border-color: rgba(0, 0, 0, .06); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 26px rgba(0, 0, 0, .16); }
 html:root:root:root[data-mode='dark'] .fmt-bar { background: #2c2c31; border-color: rgba(255, 255, 255, .08); }
 html:root:root:root .fmt-bar button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
+
+/* the Formatting Bar (Alex, 29 Nov, A of the sample): as wide as the writing box, three groups in one frame */
+html:root:root:root .fmt-bar.fmt-full { left: -1px; right: -1px; justify-content: space-between; gap: 3px; padding: 3px; border-radius: 22px; }
+.fmt-bar.fmt-full .fmt-g { display: flex; flex: 1 1 auto; justify-content: space-around; padding: 2px; border-radius: 18px; background: rgba(20, 30, 50, .05); }
+.fmt-bar.fmt-full .fmt-g { flex: 2 1 0; }
+.fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 4 1 0; }
+.fmt-bar.fmt-full .fmt-g { min-width: 0; }
+.fmt-bar.fmt-full button { flex: 1 1 0; min-width: 0; max-width: 34px; width: auto; height: 32px; border-radius: 14px; }
+.fmt-bar.fmt-full button svg { width: 17px; height: 17px; }
+.fmt-bar.fmt-full button:disabled { opacity: .3; }
+html:root:root:root .fmt-bar.fmt-full button.on { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(20, 30, 50, .14); }
+html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full .fmt-g { background: rgba(255, 255, 255, .06); }
+html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full button.on { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: none; }

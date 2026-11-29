@@ -2903,7 +2903,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setText(next)
     requestAnimationFrame(() => { const el = inputRef.current; if (el) { el.focus(); el.selectionStart = el.selectionEnd = before.length; setCaret(before.length) } })
   }
-  const send = async ({ quiet = false, level = 0 } = {}) => {
+  const send = async ({ quiet = false, level = 0, align = '' } = {}) => {
     const body = prefs.autoEmoji ? swapEmoji(text.trim()) : text.trim()
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
@@ -2951,7 +2951,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setText('')
     stick.current = true
     // Without Sound (file.quiet) and Important / Urgent (file.level 1 / 2) ride on the message; roar-push reads them
-    const extra = quiet || level ? { ...(quiet ? { quiet: true } : {}), ...(level ? { level } : {}) } : null
+    // a message laid out from full-screen writing keeps its alignment (file.align, Alex, 29 Nov)
+    const al = align === 'center' || align === 'right' ? align : ''
+    const extra = quiet || level || al ? { ...(quiet ? { quiet: true } : {}), ...(level ? { level } : {}), ...(al ? { align: al } : {}) } : null
     const { data, error } = await supabase.from('roar_messages').insert({ room_id: room.room_id, user_id: me.id, body: out, reply_to: replyTo?.id || null, ...(extra ? { file: extra } : {}) }).select().single()
     setReplyTo(null)
     if (error) { setErr(errText(error)); setText(body); return }
@@ -4136,7 +4138,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text">{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.body && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {vlink && <LinkVideo link={vlink} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
@@ -4458,7 +4460,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <button type="button" onClick={() => histGo(1)} disabled={hist.current.at >= hist.current.past.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
                   </span>
                   <span className="fmt-g">
-                    {FMT_MARKS.slice(0, 4).map(([mark, label, face, keys]) => (
+                    {[...FMT_MARKS.slice(0, 4), FMT_MARKS[5]].map(([mark, label, face, keys]) => (
                       <button key={mark} type="button" className={(sel ? selHas(text, sel.a, sel.b, mark) : typeMarks.includes(UNI_MARK[mark])) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
                     ))}
                   </span>
@@ -4673,7 +4675,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           <WallTiles value={wall} toast={toast} onPick={(k) => setWalls((w) => ({ ...w, [room.room_id]: k }))} />
         </Modal>
       )}
-      {writer && <BigWriter text={text} setText={setText} onClose={() => { setWriter(false); requestAnimationFrame(() => inputRef.current?.focus()) }} onSend={() => { setWriter(false); send() }} onAttach={() => { setWriter(false); setAttach([]) }} />}
+      {writer && <BigWriter text={text} setText={setText} onClose={() => { setWriter(false); requestAnimationFrame(() => inputRef.current?.focus()) }} onSend={(o) => { setWriter(false); send(o) }} onAttach={() => { setWriter(false); setAttach([]) }} />}
       {schedOpen && <ScheduleCall who={title} onClose={() => setSchedOpen(false)} onSend={(event) => sendCard(event.title, { event }, 'Call scheduled', () => setSchedOpen(false))} />}
       {locOpen && <Suspense fallback={null}><LocationPicker onClose={() => setLocOpen(false)} onSend={(location) => sendCard(location.name, { location }, '', () => setLocOpen(false))} /></Suspense>}
       {locView && <Suspense fallback={null}><LocationView loc={locView} onClose={() => setLocView(null)} /></Suspense>}
@@ -5207,7 +5209,7 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
     const el = ref.current
     if (!el) return
     const k = UNI_MARK[m]
-    if (el.selectionStart === el.selectionEnd) {
+    if (k && el.selectionStart === el.selectionEnd) {
       setMarks((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l.filter((x) => !(k === 'b' && x === 'i') && !(k === 'i' && x === 'b')), k]))
       return
     }
@@ -5217,6 +5219,20 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
     put(r.next, r.caretA, r.caretB)
   }
   const list = (kind) => { const el = ref.current; if (!el) return; const r = listLines(text, el.selectionStart, el.selectionEnd, kind); lastPush.current = 0; put(r.next, r.caret) }
+  // a quote: "▎ " at the start of the chosen lines, plain letters that read as a quote everywhere (again takes it off)
+  const quoteIt = () => {
+    const el = ref.current
+    if (!el) return
+    const a = text.lastIndexOf('\n', el.selectionStart - 1) + 1
+    let b = text.indexOf('\n', el.selectionEnd)
+    if (b < 0) b = text.length
+    const lines = text.slice(a, b).split('\n')
+    const on = lines.every((l) => l.startsWith('▎ '))
+    const block = lines.map((l) => (on ? l.replace(/^▎ /, '') : l.startsWith('▎ ') ? l : `▎ ${l}`)).join('\n')
+    lastPush.current = 0
+    put(text.slice(0, a) + block + text.slice(b), a + block.length)
+  }
+  const [align, setAlign] = useState('left')
   const onKey = (e) => {
     if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
     const el = e.currentTarget
@@ -5237,26 +5253,38 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
       <div className="bw-top">
         <button type="button" className="round" onClick={onClose} aria-label="Close" title="Back to the chat">{I.x}</button>
       </div>
-      <textarea ref={ref} className="bw-text" value={text} onChange={(e) => typed(e.target, e.target.value)} onKeyDown={onKey} onSelect={(e) => readSel(e.currentTarget)}
+      <textarea ref={ref} className="bw-text" style={{ textAlign: align }} value={text} onChange={(e) => typed(e.target, e.target.value)} onKeyDown={onKey} onSelect={(e) => readSel(e.currentTarget)}
         onCompositionStart={() => { composing.current = text }}
         onCompositionEnd={(e) => { const was = composing.current ?? ''; composing.current = null; const r = markTypedText(was, e.currentTarget.value, marks); if (r) put(r.t, r.caret) }}
         placeholder="Write a message…" />
       <div className="bw-foot">
         <button type="button" className="round" onClick={onAttach} aria-label="Photo, video or file" title="Photo, video or file">{I.plus}</button>
-        <span className="fmt-bar fmt-full bw-fmt" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
-          <span className="fmt-g">
-            <button type="button" onClick={undo} disabled={at.current === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
-            <button type="button" onClick={redo} disabled={at.current >= past.current.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
+        <span className="fmt-bar fmt-full bw-fmt two" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
+          <span className="fmt-line">
+            <span className="fmt-g" style={{ flex: '2 1 0' }}>
+              <button type="button" onClick={undo} disabled={at.current === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
+              <button type="button" onClick={redo} disabled={at.current >= past.current.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
+            </span>
+            <span className="fmt-g" style={{ flex: '4 1 0' }}>
+              {FMT_MARKS.slice(0, 4).map(([m, label, face]) => <button key={m} type="button" className={on(m) ? 'on' : ''} onClick={() => mark(m)} aria-label={label} title={label}>{face}</button>)}
+            </span>
           </span>
-          <span className="fmt-g">
-            {FMT_MARKS.slice(0, 4).map(([m, label, face]) => <button key={m} type="button" className={on(m) ? 'on' : ''} onClick={() => mark(m)} aria-label={label} title={label}>{face}</button>)}
-          </span>
-          <span className="fmt-g">
-            <button type="button" onClick={() => list('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
-            <button type="button" onClick={() => list('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
+          <span className="fmt-line">
+            <span className="fmt-g" style={{ flex: '3 1 0' }}>
+              <button type="button" onClick={() => mark('||')} aria-label="Spoiler" title="Spoiler">{FMT_MARKS[5][2]}</button>
+              <button type="button" onClick={() => mark('`')} aria-label="Code" title="Code">{FMT_MARKS[4][2]}</button>
+              <button type="button" onClick={quoteIt} aria-label="Quote" title="Quote"><span className="fmt-q">“</span></button>
+            </span>
+            <span className="fmt-g" style={{ flex: '3 1 0' }}>
+              {[['left', 'Align Left', BW_AL], ['center', 'Centre', BW_AC], ['right', 'Align Right', BW_AR]].map(([k, label, ic]) => <button key={k} type="button" className={align === k ? 'on' : ''} onClick={() => setAlign(k)} aria-label={label} title={label}>{ic}</button>)}
+            </span>
+            <span className="fmt-g" style={{ flex: '2 1 0' }}>
+              <button type="button" onClick={() => list('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
+              <button type="button" onClick={() => list('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
+            </span>
           </span>
         </span>
-        <button type="button" className="round send ready" onClick={onSend} disabled={!text.trim()} aria-label="Send">{I.send}</button>
+        <button type="button" className="round send ready" onClick={() => onSend({ align })} disabled={!text.trim()} aria-label="Send">{I.send}</button>
       </div>
     </div>,
     document.body,
@@ -5264,6 +5292,9 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
 }
 const BW_UNDO = svg(<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />, 22)
 const BW_NUM = svg(<><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 5h1.5v4M4 9h3" strokeWidth="1.4" /><path d="M4 14.5c.4-.6 2.6-.7 2.6.6 0 1-2.6 1.7-2.6 3h2.8" strokeWidth="1.4" /></>, 22)
+const BW_AL = svg(<path d="M4 6h16M4 12h10M4 18h14" />, 22)
+const BW_AC = svg(<path d="M4 6h16M7 12h10M5 18h14" />, 22)
+const BW_AR = svg(<path d="M4 6h16M10 12h10M6 18h14" />, 22)
 const BW_REDO = svg(<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />, 22)
 const BW_LIST = svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, 22)
 

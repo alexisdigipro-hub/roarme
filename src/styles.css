@@ -8694,3 +8694,43 @@ html:root:root[data-glass] .adm-sv-row .pill-btn { flex: none; }
 .ng .gend { margin: 2px 0 6px; }
 .gend-box { margin: 10px 0 4px; }
 .gend-note { margin: 10px 0 4px; text-align: center; font-size: 13px; color: #e5483f; }
+
+/* New Group on one page (Alex, 29 Nov; Chat.jsx NewGroup .ng2, sample https://claude.ai/artifact/1yvgE7ngf2xUbhNmjToZJM):
+   its own head over the window's, the name card, the settings card, the search with chips, the people in letters */
+html:root:root:root:root:root .modal:has(> .modal-body > .ng2) > .modal-head { display: none; }
+html:root:root:root:root:root .modal:has(> .modal-body > .ng2) > .modal-body { padding: 12px 16px 18px; }
+.ng2 { display: flex; flex-direction: column; gap: 12px; }
+.ng2 > * { flex-shrink: 0; }
+.ng2-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; position: sticky; top: -12px; z-index: 3; padding: 4px 0 6px; background: inherit; }
+html:root:root:root:root:root .ng2-head .round { width: 44px; height: 44px; min-width: 44px; }
+.ng2-ttl { text-align: center; min-width: 0; }
+.ng2-ttl b { display: block; font-size: 17px; font-weight: 600; }
+.ng2-ttl small { color: var(--muted); font-size: 12.5px; }
+html:root:root:root:root:root .ng2-go { height: 44px; padding: 0 18px; border-radius: 22px; font: inherit; font-size: 16px; font-weight: 600; border: 1px solid var(--lg-rim, rgba(255,255,255,.6)); background: var(--lg, rgba(255,255,255,.6)); color: var(--muted); cursor: pointer; }
+html:root:root:root:root:root .ng2-go.ready { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; border-color: transparent; }
+.ng2-card { background: color-mix(in srgb, var(--panel, #fff) 92%, transparent); border-radius: 24px; }
+html[data-mode='dark'] .ng2-card, html.dark .ng2-card { background: rgba(255,255,255,.06); }
+.ng2-card.ng-top { display: flex; align-items: center; gap: 14px; padding: 14px; margin: 0; }
+.ng2-name { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 17px; color: inherit; outline: none; }
+.ng2-set { padding: 0; overflow: hidden; }
+.ng2-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 15.5px; }
+.ng2-row select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ng2-val { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 15px; }
+.ng2-val svg { width: 14px; height: 14px; }
+.ng2-set .gend { border-radius: 0; background: transparent; border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent); padding: 12px 16px; }
+.ng2-hint { margin: -6px 16px 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ng2-hint.warn { color: #e5483f; }
+.ng2-search { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 46px; padding: 6px 14px; border-radius: 23px; border: 1px solid var(--lg-rim, rgba(255,255,255,.6)); background: var(--lg, rgba(255,255,255,.6)); cursor: text; }
+.ng2-search input { flex: 1; min-width: 140px; height: 32px; border: 0; background: transparent; font: inherit; font-size: 15.5px; color: inherit; outline: none; }
+.ng2-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 4px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--halo, #3aa7e8) 15%, transparent); color: var(--halo, #3aa7e8); font: inherit; font-size: 13.5px; cursor: pointer; }
+.ng2-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.ng2-list { min-width: 0; }
+.ng2-letter { padding: 10px 4px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ng2-group:first-child .ng2-letter { padding-top: 0; }
+.ng2-p { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 4px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ng2-p .tick { flex-shrink: 0; }
+.ng2-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ng2-pt b { font-weight: 500; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng2-pt small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng2-none { text-align: center; padding: 18px 0; }
+.ng2-index { top: 64px; }

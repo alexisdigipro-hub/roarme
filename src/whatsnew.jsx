@@ -17,6 +17,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         'Groups with an end: in New group, or in a group\'s profile, set a date and time and the whole group is deleted for everyone then. Everyone is told an hour before.',
+        'New Group, tidier: the name and picture, Auto-Delete Messages and Temporary Group on top, then the people of your chats in letter order.',
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Every mail comes in: deleted mail an account keeps hidden no longer pushes real mail out of the list, and an account that is slow to answer keeps its mail on screen.',

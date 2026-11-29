@@ -2150,7 +2150,7 @@ export default function Chat({ me, setMe }) {
       {modal === 'newchat' && <NewChat me={me} onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'phonefriends' && <PhoneFriends onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'newcall' && <NewCall me={me} people={calls} phoneBook={book} toast={toast} onClose={() => setModal('')} onCall={(p, v) => { setModal(''); startCall(p, directWith(p), v) }} />}
-      {modal === 'newgroup' && <NewGroup me={me} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else openRoom(id) }} />}
+      {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else openRoom(id) }} />}
       {modal === 'info' && active && <Suspense fallback={null}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}
@@ -5318,21 +5318,38 @@ function NewCall({ me, people, toast, onClose, onCall, phoneBook = [] }) {
   )
 }
 
-function NewGroup({ me, start, onClose, onOpen }) {
+// New Group on one page (Alex, 29 Nov, from Telegram's two steps: "keep it all one page"; sample
+// https://claude.ai/artifact/1yvgE7ngf2xUbhNmjToZJM): the head (back, New Group with how many are picked, Create), the
+// picture and the name, Auto-Delete Messages and Temporary Group, the search with the picked as chips, and the people
+// of my chats in letter order with a circle each and the letters down the right side
+const NG_AUTO = [[null, 'Off'], [24, '1 day'], [168, '1 week'], [720, '1 month']]
+function NewGroup({ me, start, people = [], onClose, onOpen }) {
   const [title, setTitle] = useState('')
   const marks = useNameMarks(title, setTitle)
   const [picked, setPicked] = useState(start ? [start] : [])
   const [q, setQ, hits] = usePeopleSearch(me.id)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [ends, setEnds] = useState('') // Alex, 28 Nov: a group that is deleted at a set date and time
+  const [ends, setEnds] = useState('') // a group deleted at a set date and time (Alex, 28 Nov)
+  const [auto, setAuto] = useState(null) // Auto-Delete Messages, in hours
   // the group's picture, chosen before the group exists (Alex, 18 Nov): adjusted as any picture, put on once it is made
   const [pic, setPic] = useState(null)
   const [cropFile, setCropFile] = useState(null)
   const picRef = useRef(null)
+  const box = useRef(null)
   const picUrl = useMemo(() => (pic ? URL.createObjectURL(pic) : ''), [pic])
   useEffect(() => () => { if (picUrl) URL.revokeObjectURL(picUrl) }, [picUrl])
+  const isOn = (p) => picked.some((x) => x.id === p.id)
   const toggle = (p) => setPicked((list) => (list.some((x) => x.id === p.id) ? list.filter((x) => x.id !== p.id) : [...list, p]))
+  // the people of my chats, filtered by the search; from two letters the server's answers join them
+  const t = q.trim()
+  const mine = t ? people.filter((p) => foldHas(`${nameOf(p)} ${p.username || ''}`, t)) : people
+  const more = t ? hits.filter((h) => !mine.some((p) => p.id === h.id)) : []
+  const letterOf = (p) => { const c = fold(nameOf(p)).trim().charAt(0).toUpperCase(); return /\p{L}/u.test(c) ? c : '#' }
+  const groups = []
+  for (const p of mine) { const l = letterOf(p); const g = groups[groups.length - 1]; if (g && g.l === l) g.list.push(p); else groups.push({ l, list: [p] }) }
+  if (more.length) groups.push({ l: 'On RoarMe', list: more, far: true })
+  const jump = (l) => box.current?.querySelector(`[data-letter="${CSS.escape(l)}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   const create = async () => {
     if (!title.trim()) { setErr('Give the group a name.'); return }
     if (ends && new Date(ends).getTime() < Date.now() + 5 * 6e4) { setErr('Pick an end at least 5 minutes from now.'); return }
@@ -5340,6 +5357,7 @@ function NewGroup({ me, start, onClose, onOpen }) {
     const { data, error } = await supabase.rpc('roar_create_group', { group_title: title.trim(), people: picked.map((p) => p.id) })
     if (error) { setBusy(false); setErr(errText(error)); return }
     if (ends) await setGroupEnd(data, ends)
+    if (auto) await supabase.rpc('roar_set_auto_delete', { r: data, hours: auto })
     if (pic) {
       // a picture that fails to go up does not hold the group back
       try {
@@ -5351,24 +5369,56 @@ function NewGroup({ me, start, onClose, onOpen }) {
     setBusy(false)
     onOpen(data)
   }
+  const row = (p) => (
+    <button key={p.id} type="button" className={`ng2-p${isOn(p) ? ' on' : ''}`} onClick={() => toggle(p)}>
+      <span className={`tick${isOn(p) ? ' on' : ''}`} />
+      <Avatar src={p.avatar_url} name={nameOf(p)} size={40} online={dotOf(p)} />
+      <span className="ng2-pt"><b>{nameOf(p)}</b><small>{statusOf(p) || lastSeenText(p) || (p.username ? `@${p.username}` : '')}</small></span>
+    </button>
+  )
   return (
-    <Modal title="New group" onClose={onClose} foot={<><button type="button" className="btn" onClick={onClose}>Cancel</button><button type="button" className="btn btn-main" onClick={create} disabled={busy}>{busy ? '…' : 'Create group'}</button></>}>
-      <div className="ng">
-        <div className="ng-top">
+    <Modal title="New Group" onClose={onClose}>
+      <div className="ng ng2">
+        <div className="ng2-head">
+          <button type="button" className="round" onClick={onClose} aria-label="Back">{I.left}</button>
+          <div className="ng2-ttl"><b>New Group</b><small>{picked.length} selected</small></div>
+          <button type="button" className={`ng2-go${title.trim() ? ' ready' : ''}`} onClick={create} disabled={busy}>{busy ? '…' : 'Create'}</button>
+        </div>
+        <div className="ng2-card ng-top">
           <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={() => picRef.current?.click()} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
             {pic ? <img src={picUrl} alt="" /> : I.camera}
           </button>
           <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f) }} />
-          <label className="as-card ng-name name-row"><input {...marks.inputProps} className="pl-in" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Group Name" maxLength={80} aria-label="Group name" /></label>
+          <input {...marks.inputProps} className="ng2-name" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Group Name" maxLength={80} aria-label="Group name" />
         </div>
         {marks.bar}
-        <EndRow value={ends} onChange={setEnds} />
-        <small className="as-label">{picked.length ? `Members · ${picked.length}` : 'Members'}</small>
-        {picked.length > 0 && <div className="chips ng-chips">{picked.map((p) => <button key={p.id} type="button" className="chip" onClick={() => toggle(p)}>{nameOf(p)} {I.x}</button>)}</div>}
-        <label className="search">{I.search}<input type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add people by name" /></label>
+        <div className="ng2-card ng2-set">
+          <div className="ng2-row">
+            <span>Auto-Delete Messages</span>
+            <span className="ng2-val">{NG_AUTO.find(([h]) => h === auto)?.[1] || 'Off'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4" /></svg></span>
+            <select value={auto ?? ''} onChange={(e) => setAuto(e.target.value ? Number(e.target.value) : null)} aria-label="Auto-Delete Messages">
+              {NG_AUTO.map(([h, l]) => <option key={l} value={h ?? ''}>{l}</option>)}
+            </select>
+          </div>
+          <EndRow value={ends} onChange={setEnds} />
+        </div>
+        <p className="ng2-hint">Auto-Delete removes messages for everyone after the time you pick.</p>
+        <label className="ng2-search">
+          {picked.map((p) => <button key={p.id} type="button" className="ng2-chip" onClick={(e) => { e.preventDefault(); toggle(p) }}><Avatar src={p.avatar_url} name={nameOf(p)} size={20} /><span>{nameOf(p).split(' ')[0]}</span></button>)}
+          <input type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Who would you like to add?" />
+        </label>
         {err && <p className="auth-err">{err}</p>}
-        <div className="people">
-          {hits.map((p) => <PersonRow key={p.id} p={p} onClick={() => toggle(p)} right={<span className={`tick${picked.some((x) => x.id === p.id) ? ' on' : ''}`} />} />)}
+        <div className="ng2-wrap">
+          <div className="ng2-list" ref={box}>
+            {!groups.length && <p className="muted ng2-none">{t ? 'No one by that name.' : 'Search for people by name or @username.'}</p>}
+            {groups.map((g) => (
+              <div key={g.l} className="ng2-group">
+                <div className="ng2-letter" data-letter={g.l}>{g.l}</div>
+                {g.list.map(row)}
+              </div>
+            ))}
+          </div>
+          {!t && groups.length > 1 && <div className="nc-index ng2-index">{groups.map((g) => <button key={g.l} type="button" onClick={() => jump(g.l)}>{g.l}</button>)}</div>}
         </div>
       </div>
       {cropFile && <CropModal file={cropFile} title="Group photo" onDone={(f) => { setCropFile(null); if (f) setPic(f) }} onClose={() => setCropFile(null)} />}

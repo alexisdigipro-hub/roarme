@@ -63,11 +63,11 @@ export function EndRow({ value, onChange, disabled }) {
   return (
     <div className={`gend${on ? ' on' : ''}`}>
       <label className="gend-top">
-        <span className="gend-t"><b>Ends</b><small>{on ? 'The group and everything in it is deleted for everyone' : 'Never'}</small></span>
+        <span className="gend-t"><b>Temporary Group</b><small>{on ? 'Deleted for everyone at this date and time' : 'Off'}</small></span>
         <span className="switch"><input type="checkbox" checked={on} disabled={disabled}
           onChange={(e) => onChange(e.target.checked ? localValue(new Date(Date.now() + 24 * 3600e3)) : '')} /><span /></span>
       </label>
-      {on && <input className="gend-when" type="datetime-local" value={value} min={min} disabled={disabled} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="When the group ends" />}
+      {on && <input className="gend-when" type="datetime-local" value={value} min={min} disabled={disabled} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="When the group is deleted" />}
     </div>
   )
 }

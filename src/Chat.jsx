@@ -3593,9 +3593,38 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // the small format bar: it shows over the box while some text is selected (Alex, 16 Oct)
   const [sel, setSel] = useState(null)
   const readSel = (el) => setSel(el && el.selectionEnd > el.selectionStart ? { a: el.selectionStart, b: el.selectionEnd } : null)
+  /* the "Aa" button in the box (Alex, 29 Nov: "an easier way for the bar to come out"): it opens the bar with nothing
+     selected; B, I, U or S then mark what is typed from there on until pressed again (typeMarks), selected words as before */
+  const [fmtOpen, setFmtOpen] = useState(false)
+  const [typeMarks, setTypeMarks] = useState([])
+  const composing = useRef(null) // where the keyboard's composition started (Greek accents), marked once it ends
+  useEffect(() => { if (!text) { setFmtOpen(false); setTypeMarks([]) } }, [text])
+  const markTyped = (prev, next) => {
+    if (!typeMarks.length || next.length <= prev.length) return null
+    let a = 0
+    while (a < prev.length && prev[a] === next[a]) a++
+    let e = 0
+    while (e < prev.length - a && prev[prev.length - 1 - e] === next[next.length - 1 - e]) e++
+    const b = next.length - e
+    if (b <= a) return null
+    let t = next, ra = a, rb = b
+    for (const k of typeMarks) { const r = markName(t, ra, rb, k); t = r.text; ra = r.a; rb = r.b }
+    return { t, caret: rb }
+  }
+  const typeIn = (el, v) => {
+    const r = composing.current == null ? markTyped(text, v) : null
+    if (!r) { setText(v); return }
+    setText(r.t)
+    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = r.caret; setCaret(r.caret) })
+  }
   const applyMark = (mark) => {
     const el = inputRef.current
     if (!el) return
+    const k = UNI_MARK[mark]
+    if (k && el.selectionStart === el.selectionEnd) {
+      setTypeMarks((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l.filter((x) => !(k === 'b' && x === 'i') && !(k === 'i' && x === 'b')), k]))
+      return
+    }
     const r = markSel(el, text, mark)
     if (!r) return
     const { next, caretA, caretB } = r
@@ -4347,10 +4376,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
-              {sel && (
+              {(sel || fmtOpen) && (
                 <span className="fmt-bar" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
                   {FMT_MARKS.map(([mark, label, face, keys]) => (
-                    <button key={mark} type="button" className={selHas(text, sel.a, sel.b, mark) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
+                    <button key={mark} type="button" className={(sel ? selHas(text, sel.a, sel.b, mark) : typeMarks.includes(UNI_MARK[mark])) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
                   ))}
                 </span>
               )}
@@ -4365,14 +4394,17 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 </span>
               )}
               <textarea ref={inputRef} rows={1} value={text} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
-                onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
-                onSelect={(e) => readSel(e.currentTarget)} onBlur={() => setSel(null)}
+                onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
+                onSelect={(e) => readSel(e.currentTarget)} onBlur={() => { setSel(null); setFmtOpen(false) }}
+                onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
+                onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}
                 disabled={!!sealOn && !keyOk} placeholder={sealOn ? 'Encrypted message…' : 'Write a message…'} />
               {tall && !sealOn && <button type="button" className="compose-grow" onMouseDown={(e) => e.preventDefault()} onClick={() => setWriter(true)} aria-label="Write in full screen" title="Write in full screen">{GROW_ON}</button>}
               {sched.list.length > 0 && <button type="button" className="sched-btn" onClick={() => setSchedList(true)} aria-label="Scheduled Messages" title="Scheduled Messages">{I.timer}<i>{sched.list.length}</i></button>}
               {/* a small lock in place of the emoji button turns Encrypted Chat on and off (Alex, 14 Nov: "a small discreet lock in
                   the writing box, and take the emoji out"); on asks first, as from the profile's More, off at once */}
+              {(text || fmtOpen) && !sealOn && <button type="button" className={`emoji-btn fmt-toggle${fmtOpen || typeMarks.length ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setFmtOpen((v) => !v); inputRef.current?.focus() }} aria-label="Formatting" title="Bold, italic, underline…">Aa</button>}
               <button type="button" className={`emoji-btn seal-btn${sealOn ? ' on' : ''}`} onClick={() => (sealOn ? turnOff() : askSeal())} aria-label={sealOn ? 'Turn off Encrypted Chat' : 'Turn on Encrypted Chat'} title={sealOn ? 'Encrypted Chat is on' : 'Encrypted Chat'}>{sealOn ? I.lock : LOCK_OPEN}</button>
             </span>
             {text.trim() || editing || sealOn

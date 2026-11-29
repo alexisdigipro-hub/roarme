@@ -8734,3 +8734,11 @@ html[data-mode='dark'] .ng2-card, html.dark .ng2-card { background: rgba(255,255
 .ng2-pt small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ng2-none { text-align: center; padding: 18px 0; }
 .ng2-index { top: 64px; }
+
+/* the "Aa" in the writing box opens the format bar (Alex, 29 Nov); it stands left of the lock, the bar is solid like the menus */
+.compose-box .emoji-btn.fmt-toggle { right: 40px; font-size: 14px; font-weight: 600; letter-spacing: -.02em; color: var(--muted); }
+.compose-box .emoji-btn.fmt-toggle.on { color: var(--halo, var(--accent)); }
+.compose-box:has(.fmt-toggle) textarea { padding-right: 78px !important; }
+html:root:root:root .fmt-bar { left: 8px; background: #fff; border-color: rgba(0, 0, 0, .06); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 26px rgba(0, 0, 0, .16); }
+html:root:root:root[data-mode='dark'] .fmt-bar { background: #2c2c31; border-color: rgba(255, 255, 255, .08); }
+html:root:root:root .fmt-bar button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }

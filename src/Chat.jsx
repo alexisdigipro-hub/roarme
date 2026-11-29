@@ -4440,7 +4440,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
-              {barOn && boxIn && text && !sealOn ? (
+              {text && !sealOn && ((barOn && boxIn) || fmtOpen || sel) && (
                 <span className="fmt-bar fmt-full" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now() }}>
                   <span className="fmt-g">
                     <button type="button" onClick={() => histGo(-1)} disabled={hist.current.at === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
@@ -4455,12 +4455,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <button type="button" onClick={() => listBox('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
                     <button type="button" onClick={() => listBox('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
                   </span>
-                </span>
-              ) : (sel || fmtOpen) && (
-                <span className="fmt-bar" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
-                  {FMT_MARKS.map(([mark, label, face, keys]) => (
-                    <button key={mark} type="button" className={(sel ? selHas(text, sel.a, sel.b, mark) : typeMarks.includes(UNI_MARK[mark])) ? 'on' : ''} onClick={() => applyMark(mark)} aria-label={label} title={`${label} (${keys})`}>{face}</button>
-                  ))}
                 </span>
               )}
               {(replyTo || editing) && (

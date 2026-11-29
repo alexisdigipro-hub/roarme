@@ -5131,12 +5131,51 @@ function SharedContact({ c, person }) {
 /* Writing in full screen (Alex, 15 Nov, from Telegram's): the same words as the writing box, the whole screen to write
    them, X (back to the chat, the words kept), Undo and Redo on top; at the foot a glass bar: B, I, U, S around what is
    chosen, a list (each chosen line starts with "• "), the clip and Send. Enter is a new line here. */
+// the box's helpers shared by full-screen writing: marks what was just typed, lists on chosen lines, Enter in a list
+function markTypedText(prev, next, marks) {
+  if (!marks.length || next.length <= prev.length) return null
+  let a = 0
+  while (a < prev.length && prev[a] === next[a]) a++
+  let e = 0
+  while (e < prev.length - a && prev[prev.length - 1 - e] === next[next.length - 1 - e]) e++
+  const b = next.length - e
+  if (b <= a) return null
+  let t = next, ra = a, rb = b
+  for (const k of marks) { const r = markName(t, ra, rb, k); t = r.text; ra = r.a; rb = r.b }
+  return { t, caret: rb }
+}
+const NUM_LINE = /^\d+\. /
+function listLines(text, s0, s1, kind) {
+  const a = text.lastIndexOf('\n', s0 - 1) + 1
+  let b = text.indexOf('\n', s1)
+  if (b < 0) b = text.length
+  const lines = text.slice(a, b).split('\n')
+  const has = (l) => (kind === 'ul' ? l.startsWith('• ') : NUM_LINE.test(l))
+  const on = lines.every(has)
+  const bare = (l) => l.replace(/^• /, '').replace(NUM_LINE, '')
+  const block = lines.map((l, i) => (on ? bare(l) : (kind === 'ul' ? `• ${bare(l)}` : `${i + 1}. ${bare(l)}`))).join('\n')
+  return { next: text.slice(0, a) + block + text.slice(b), caret: a + block.length }
+}
+function listNewLine(text, p, end) {
+  const a = text.lastIndexOf('\n', p - 1) + 1
+  const line = text.slice(a, p)
+  const num = line.match(/^(\d+)\. /)
+  if (!line.startsWith('• ') && !num) return null
+  if (line === '• ' || (num && line === num[0])) return { next: text.slice(0, a) + text.slice(p), caret: a }
+  const lead = num ? `${+num[1] + 1}. ` : '• '
+  return { next: `${text.slice(0, p)}\n${lead}${text.slice(end)}`, caret: p + 1 + lead.length }
+}
+
+/* Writing in full screen (Alex, 15 Nov) wears the same Formatting Bar as the writing box (Alex, 29 Nov: "the same bar on
+   this page too"): Undo · Redo | B · I · U · S | Bullets · Numbers, with + at its left and Send at its right. */
 function BigWriter({ text, setText, onClose, onSend, onAttach }) {
   const ref = useRef(null)
   const past = useRef([text])
   const at = useRef(0)
   const lastPush = useRef(0)
   const [, tick] = useState(0)
+  const [marks, setMarks] = useState([])
+  const [sel, setSel] = useState(null)
   useEffect(() => { const el = ref.current; if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length } }, [])
   const put = (next, a, b, push = true) => {
     setText(next)
@@ -5146,53 +5185,65 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
       lastPush.current = now
       tick((n) => n + 1)
     }
-    if (a != null) requestAnimationFrame(() => { const el = ref.current; if (el) { el.focus(); el.selectionStart = a; el.selectionEnd = b ?? a } })
+    if (a != null) wantSel.current = [a, b ?? a]
   }
+  // the cursor goes where it should in the same paint as the new words, so a letter typed at once lands after it
+  const wantSel = useRef(null)
+  useLayoutEffect(() => { const w = wantSel.current, el = ref.current; if (!w || !el) return; wantSel.current = null; el.focus(); el.selectionStart = w[0]; el.selectionEnd = w[1] }, [text])
   const undo = () => { if (at.current > 0) { at.current--; lastPush.current = 0; setText(past.current[at.current]); tick((n) => n + 1) } }
   const redo = () => { if (at.current < past.current.length - 1) { at.current++; lastPush.current = 0; setText(past.current[at.current]); tick((n) => n + 1) } }
-  const mark = (m) => { const el = ref.current; if (!el) return; const r = markSel(el, text, m); if (!r) return; lastPush.current = 0; put(r.next, r.caretA, r.caretB) }
-  const list = () => {
+  const mark = (m) => {
     const el = ref.current
     if (!el) return
-    const a = text.lastIndexOf('\n', el.selectionStart - 1) + 1
-    let b = text.indexOf('\n', el.selectionEnd)
-    if (b < 0) b = text.length
-    const lines = text.slice(a, b).split('\n')
-    const on = lines.every((l) => l.startsWith('• '))
-    const block = lines.map((l) => (on ? l.replace(/^• /, '') : l.startsWith('• ') ? l : `• ${l}`)).join('\n')
+    const k = UNI_MARK[m]
+    if (el.selectionStart === el.selectionEnd) {
+      setMarks((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l.filter((x) => !(k === 'b' && x === 'i') && !(k === 'i' && x === 'b')), k]))
+      return
+    }
+    const r = markSel(el, text, m)
+    if (!r) return
     lastPush.current = 0
-    put(text.slice(0, a) + block + text.slice(b), a, a + block.length)
+    put(r.next, r.caretA, r.caretB)
   }
-  // a new line after a "• " line goes on with "• " (an empty one ends the list)
+  const list = (kind) => { const el = ref.current; if (!el) return; const r = listLines(text, el.selectionStart, el.selectionEnd, kind); lastPush.current = 0; put(r.next, r.caret) }
   const onKey = (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || e.metaKey || e.ctrlKey) return
+    if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
     const el = e.currentTarget
-    const p = el.selectionStart
-    const a = text.lastIndexOf('\n', p - 1) + 1
-    const line = text.slice(a, p)
-    if (!line.startsWith('• ')) return
+    const r = listNewLine(text, el.selectionStart, el.selectionEnd)
+    if (!r) return
     e.preventDefault()
-    if (line === '• ') { put(text.slice(0, a) + text.slice(p), a); return }
-    put(`${text.slice(0, p)}\n• ${text.slice(el.selectionEnd)}`, p + 3)
+    put(r.next, r.caret)
   }
+  const composing = useRef(null) // the text as it was when a keyboard composition (Greek accents) began
+  const typed = (el, v) => {
+    const r = composing.current != null ? null : markTypedText(text, v, marks)
+    if (r) put(r.t, r.caret); else put(v)
+  }
+  const readSel = (el) => setSel(el.selectionEnd > el.selectionStart ? { a: el.selectionStart, b: el.selectionEnd } : null)
+  const on = (m) => (sel ? selHas(text, sel.a, sel.b, m) : marks.includes(UNI_MARK[m]))
   return createPortal(
     <div className="bw" role="dialog" aria-label="Write">
       <div className="bw-top">
         <button type="button" className="round" onClick={onClose} aria-label="Close" title="Back to the chat">{I.x}</button>
-        <span className="bw-undo">
-          <button type="button" onClick={undo} disabled={at.current === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
-          <button type="button" onClick={redo} disabled={at.current >= past.current.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
-        </span>
       </div>
-      <textarea ref={ref} className="bw-text" value={text} onChange={(e) => put(e.target.value)} onKeyDown={onKey} placeholder="Write a message…" />
+      <textarea ref={ref} className="bw-text" value={text} onChange={(e) => typed(e.target, e.target.value)} onKeyDown={onKey} onSelect={(e) => readSel(e.currentTarget)}
+        onCompositionStart={() => { composing.current = text }}
+        onCompositionEnd={(e) => { const was = composing.current ?? ''; composing.current = null; const r = markTypedText(was, e.currentTarget.value, marks); if (r) put(r.t, r.caret) }}
+        placeholder="Write a message…" />
       <div className="bw-foot">
-        <span className="bw-bar" onMouseDown={(e) => e.preventDefault()}>
-          <button type="button" onClick={() => mark('**')} aria-label="Bold"><b>B</b></button>
-          <button type="button" onClick={() => mark('_')} aria-label="Italic"><i>I</i></button>
-          <button type="button" onClick={() => mark('__')} aria-label="Underline"><u>U</u></button>
-          <button type="button" onClick={() => mark('~~')} aria-label="Strikethrough"><s>S</s></button>
-          <button type="button" onClick={list} aria-label="List">{BW_LIST}</button>
-          <button type="button" onClick={onAttach} aria-label="Photo, video or file">{I.plus}</button>
+        <button type="button" className="round" onClick={onAttach} aria-label="Photo, video or file" title="Photo, video or file">{I.plus}</button>
+        <span className="fmt-bar fmt-full bw-fmt" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
+          <span className="fmt-g">
+            <button type="button" onClick={undo} disabled={at.current === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
+            <button type="button" onClick={redo} disabled={at.current >= past.current.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
+          </span>
+          <span className="fmt-g">
+            {FMT_MARKS.slice(0, 4).map(([m, label, face]) => <button key={m} type="button" className={on(m) ? 'on' : ''} onClick={() => mark(m)} aria-label={label} title={label}>{face}</button>)}
+          </span>
+          <span className="fmt-g">
+            <button type="button" onClick={() => list('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
+            <button type="button" onClick={() => list('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
+          </span>
         </span>
         <button type="button" className="round send ready" onClick={onSend} disabled={!text.trim()} aria-label="Send">{I.send}</button>
       </div>

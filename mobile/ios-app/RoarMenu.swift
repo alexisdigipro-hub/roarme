@@ -9,10 +9,13 @@ import ObjectiveC
 
 enum RoarMenu {
     static var off = false
-    static var done = false
-    static func install() {
-        guard !done, let cls = NSClassFromString("WKContentView") else { return }
-        done = true
+    static var done = Set<String>()
+    // canPerformAction answers no while off, on the class itself only (never UIResponder's, shared by every view);
+    // WKContentView asks its WKWebView, so both are covered (build 291 showed the menu with WKContentView alone)
+    static func patch(_ cls: AnyClass) {
+        let name = NSStringFromClass(cls)
+        guard !done.contains(name) else { return }
+        done.insert(name)
         let sel = #selector(UIResponder.canPerformAction(_:withSender:))
         guard let m = class_getInstanceMethod(cls, sel) else { return }
         typealias Orig = @convention(c) (AnyObject, Selector, Selector, Any?) -> Bool
@@ -22,8 +25,24 @@ enum RoarMenu {
             return orig(obj, sel, action, sender)
         }
         let imp = imp_implementationWithBlock(block)
-        // WKContentView's own method only: UIResponder's, shared by every view, is never touched
         if !class_addMethod(cls, sel, imp, method_getTypeEncoding(m)) { method_setImplementation(m, imp) }
+    }
+    static func install(_ web: WKWebView?) {
+        if let c = NSClassFromString("WKContentView") { patch(c) }
+        if let w = web { patch(object_getClass(w)!) }
+    }
+    // whatever edit menu is up goes at once (iOS 16 and later: the content view's UIEditMenuInteraction)
+    static func dismiss(_ web: WKWebView?) {
+        if #available(iOS 16.0, *) {
+            guard let web = web else { return }
+            var stack: [UIView] = [web]
+            while let v = stack.popLast() {
+                for i in v.interactions { if let e = i as? UIEditMenuInteraction { e.dismissMenu() } }
+                stack.append(contentsOf: v.subviews)
+            }
+        } else {
+            UIMenuController.shared.hideMenu()
+        }
     }
 }
 
@@ -33,6 +52,7 @@ public class RoarMenuPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "RoarMenu"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "copy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "paste", returnType: CAPPluginReturnPromise),
     ]
@@ -40,11 +60,17 @@ public class RoarMenuPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func set(_ call: CAPPluginCall) {
         let off = call.getBool("off") ?? false
         DispatchQueue.main.async {
-            RoarMenu.install()
+            RoarMenu.install(self.bridge?.webView)
             RoarMenu.off = off
-            if off {
-                if #available(iOS 16.0, *) {} else { UIMenuController.shared.hideMenu() }
-            }
+            if off { RoarMenu.dismiss(self.bridge?.webView) }
+            call.resolve()
+        }
+    }
+
+    @objc func hide(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            RoarMenu.install(self.bridge?.webView)
+            if RoarMenu.off { RoarMenu.dismiss(self.bridge?.webView) }
             call.resolve()
         }
     }

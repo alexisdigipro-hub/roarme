@@ -3602,14 +3602,20 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     if (!n) setMenuUp(false); else if (!o || o.a !== n.a || o.b !== n.b) setMenuUp(!barTap.current && !inApp())
     selNow.current = n
     setSel(n)
+    // the phone's own menu may still come up with a choice of words: our own stands, the phone's is told to go
+    if (n && ownMenuRef.current) { clipNativeRef.current?.('hide').catch(() => {}); setTimeout(() => clipNativeRef.current?.('hide').catch(() => {}), 250) }
   }
   const selNow = useRef(null)
+  const ownMenuRef = useRef(false)
+  const clipNativeRef = useRef(null)
   const [menuUp, setMenuUp] = useState(false)
   const barTap = useRef(false)
   // inside the iPhone app the phone's own Cut / Copy / Paste menu is off while the box has the cursor
   // (mobile/ios-app/RoarMenu.swift), and ours stands over the Formatting Bar (Alex, 29 Nov)
   const clipNative = (m, args = {}) => { const C = window.Capacitor; try { return (C?.Plugins?.RoarMenu?.[m]?.(args) || C?.nativePromise?.('RoarMenu', m, args) || Promise.reject(new Error('no'))) } catch (e) { return Promise.reject(e) } }
   const ownMenu = inApp()
+  ownMenuRef.current = ownMenu
+  clipNativeRef.current = clipNative
   const clip = async (what) => {
     const el = inputRef.current
     if (!el) return

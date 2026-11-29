@@ -3592,7 +3592,18 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
 
   // the small format bar: it shows over the box while some text is selected (Alex, 16 Oct)
   const [sel, setSel] = useState(null)
-  const readSel = (el) => setSel(el && el.selectionEnd > el.selectionStart ? { a: el.selectionStart, b: el.selectionEnd } : null)
+  const readSel = (el) => {
+    const n = el && el.selectionEnd > el.selectionStart ? { a: el.selectionStart, b: el.selectionEnd } : null
+    // the phone's Cut / Copy menu comes with a new choice of words and goes once a button of ours is pressed, so the bar
+    // steps up only for a choice the finger has just made (Alex, 29 Nov: "it moved for no reason")
+    const o = selNow.current
+    if (!n) setMenuUp(false); else if (!o || o.a !== n.a || o.b !== n.b) setMenuUp(!barTap.current)
+    selNow.current = n
+    setSel(n)
+  }
+  const selNow = useRef(null)
+  const [menuUp, setMenuUp] = useState(false)
+  const barTap = useRef(false)
   /* the "Aa" button in the box (Alex, 29 Nov: "an easier way for the bar to come out"): it opens the bar with nothing
      selected; B, I, U or S then mark what is typed from there on until pressed again (typeMarks), selected words as before */
   const [fmtOpen, setFmtOpen] = useState(false)
@@ -4441,7 +4452,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
               {text && !sealOn && ((barOn && boxIn) || fmtOpen || sel) && (
-                <span className={`fmt-bar fmt-full${sel ? " sel-up" : ""}`} role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now() }}>
+                <span className={`fmt-bar fmt-full${sel && menuUp ? " sel-up" : ""}`} role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now(); barTap.current = true; setMenuUp(false); setTimeout(() => { barTap.current = false }, 400) }}>
                   <span className="fmt-g">
                     <button type="button" onClick={() => histGo(-1)} disabled={hist.current.at === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
                     <button type="button" onClick={() => histGo(1)} disabled={hist.current.at >= hist.current.past.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>
@@ -4469,8 +4480,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <textarea ref={inputRef} rows={1} value={text} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
-                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => setBoxIn(true)}
-                onBlur={() => { setSel(null); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => setBoxIn(true)} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
+                onBlur={() => { setSel(null); selNow.current = null; setMenuUp(false); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}

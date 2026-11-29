@@ -3606,6 +3606,15 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const selNow = useRef(null)
   const [menuUp, setMenuUp] = useState(false)
   const barTap = useRef(false)
+  // inside the iPhone app a long press that picks words may not reach React's onSelect, so the page's own selectionchange
+  // and the finger's release read the choice too (Alex, 29 Nov: the bar stayed under the phone's Cut / Copy menu)
+  useEffect(() => {
+    const look = () => { const el = inputRef.current; if (el && document.activeElement === el) readSel(el) }
+    const later = () => setTimeout(look, 350)
+    document.addEventListener('selectionchange', look)
+    document.addEventListener('touchend', later, true)
+    return () => { document.removeEventListener('selectionchange', look); document.removeEventListener('touchend', later, true) }
+  })
   /* the "Aa" button in the box (Alex, 29 Nov: "an easier way for the bar to come out"): it opens the bar with nothing
      selected; B, I, U or S then mark what is typed from there on until pressed again (typeMarks), selected words as before */
   const [fmtOpen, setFmtOpen] = useState(false)

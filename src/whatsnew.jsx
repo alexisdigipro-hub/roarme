@@ -12,6 +12,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-11-29',
+    date: '29 November 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        'Bold and more, easier: tap Aa in the box where you write. Press B, I, U or S and what you type next comes out that way; press it again to stop. Selected words still change at once.',
+      ] },
+    ],
+  },
+  {
     id: '2026-11-28',
     date: '28 November 2026',
     sections: [

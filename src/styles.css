@@ -8755,3 +8755,7 @@ html:root:root:root .fmt-bar.fmt-full { left: -1px; right: -1px; justify-content
 html:root:root:root .fmt-bar.fmt-full button.on { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(20, 30, 50, .14); }
 html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full .fmt-g { background: rgba(255, 255, 255, .06); }
 html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full button.on { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: none; }
+
+/* full-screen writing wears the Formatting Bar (Alex, 29 Nov): in the foot's flow between + and Send, not over a box */
+html:root:root:root .bw-foot .fmt-bar.bw-fmt { position: static; flex: 1 1 auto; min-width: 0; height: 46px; translate: none; animation: none; align-items: center; }
+.bw-foot > .round { flex: none; }

@@ -8792,3 +8792,7 @@ html:root:root:root .fmt-bar.fmt-full .clip-row button + button::before { conten
 @keyframes clip-in { from { opacity: 0; transform: translateY(6px) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .fmt-bar.fmt-full .clip-row { animation: none; } }
 html[data-lite] .fmt-bar.fmt-full .clip-row { animation: none; }
+
+/* a message sent centred or to the right takes the row's width, so its alignment shows even on one line (Alex, 29 Nov) */
+.msg .bubble:has(> .text[style*='text-align']) { width: 100%; }
+.msg .bubble-col:has(> .bubble > .text[style*='text-align']) { width: 100%; }

@@ -2903,7 +2903,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setText(next)
     requestAnimationFrame(() => { const el = inputRef.current; if (el) { el.focus(); el.selectionStart = el.selectionEnd = before.length; setCaret(before.length) } })
   }
-  const send = async ({ quiet = false, level = 0, align = '' } = {}) => {
+  const send = async ({ quiet = false, level = 0, align = boxAlign } = {}) => {
     const body = prefs.autoEmoji ? swapEmoji(text.trim()) : text.trim()
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
@@ -2953,6 +2953,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     // Without Sound (file.quiet) and Important / Urgent (file.level 1 / 2) ride on the message; roar-push reads them
     // a message laid out from full-screen writing keeps its alignment (file.align, Alex, 29 Nov)
     const al = align === 'center' || align === 'right' ? align : ''
+    setBoxAlign('left')
     const extra = quiet || level || al ? { ...(quiet ? { quiet: true } : {}), ...(level ? { level } : {}), ...(al ? { align: al } : {}) } : null
     const { data, error } = await supabase.from('roar_messages').insert({ room_id: room.room_id, user_id: me.id, body: out, reply_to: replyTo?.id || null, ...(extra ? { file: extra } : {}) }).select().single()
     setReplyTo(null)
@@ -3673,13 +3674,15 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
      Formatting Bar on, it rises by itself over the box with the first letter, exactly as wide as the box: Undo, Redo · B, I,
      U, S · Bullets, Numbers. Off, the Aa and the bar over selected words stay as they were. */
   const barOn = !!prefs.fmtBar
+  // the message's alignment, set in full-screen writing and kept when it closes, so the writing box shows it and sends it too
+  const [boxAlign, setBoxAlign] = useState('left')
   const [boxIn, setBoxIn] = useState(false)
   const barHold = useRef(0)
   const hist = useRef({ past: [text], at: 0, t: 0, skip: false })
   useEffect(() => {
     const h = hist.current
     if (h.skip) { h.skip = false; return }
-    if (!text) { hist.current = { past: [''], at: 0, t: 0, skip: false }; return }
+    if (!text) { hist.current = { past: [''], at: 0, t: 0, skip: false }; setBoxAlign('left'); return }
     if (h.past[h.at] === text) return
     const now = Date.now()
     // letters typed close together are one step; a pause or a mark starts the next
@@ -4526,7 +4529,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                   <button type="button" className="compose-ref-x" onClick={() => { setReplyTo(null); if (editing) { setEditing(null); setText('') } }} aria-label="Cancel">{I.x}</button>
                 </span>
               )}
-              <textarea ref={inputRef} rows={1} value={text} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
+              <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
                 onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
                 onBlur={() => { setSel(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
@@ -4721,7 +4724,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           <WallTiles value={wall} toast={toast} onPick={(k) => setWalls((w) => ({ ...w, [room.room_id]: k }))} />
         </Modal>
       )}
-      {writer && <BigWriter text={text} setText={setText} onClose={() => { setWriter(false); requestAnimationFrame(() => inputRef.current?.focus()) }} onSend={(o) => { setWriter(false); send(o) }} onAttach={() => { setWriter(false); setAttach([]) }} />}
+      {writer && <BigWriter text={text} setText={setText} align={boxAlign} setAlign={setBoxAlign} onClose={() => { setWriter(false); requestAnimationFrame(() => inputRef.current?.focus()) }} onSend={(o) => { setWriter(false); send(o) }} onAttach={() => { setWriter(false); setAttach([]) }} />}
       {schedOpen && <ScheduleCall who={title} onClose={() => setSchedOpen(false)} onSend={(event) => sendCard(event.title, { event }, 'Call scheduled', () => setSchedOpen(false))} />}
       {locOpen && <Suspense fallback={null}><LocationPicker onClose={() => setLocOpen(false)} onSend={(location) => sendCard(location.name, { location }, '', () => setLocOpen(false))} /></Suspense>}
       {locView && <Suspense fallback={null}><LocationView loc={locView} onClose={() => setLocView(null)} /></Suspense>}
@@ -5227,7 +5230,7 @@ function listNewLine(text, p, end) {
 
 /* Writing in full screen (Alex, 15 Nov) wears the same Formatting Bar as the writing box (Alex, 29 Nov: "the same bar on
    this page too"): Undo · Redo | B · I · U · S | Bullets · Numbers, with + at its left and Send at its right. */
-function BigWriter({ text, setText, onClose, onSend, onAttach }) {
+function BigWriter({ text, setText, onClose, onSend, onAttach, align = 'left', setAlign = () => {} }) {
   const ref = useRef(null)
   const past = useRef([text])
   const at = useRef(0)
@@ -5278,7 +5281,6 @@ function BigWriter({ text, setText, onClose, onSend, onAttach }) {
     lastPush.current = 0
     put(text.slice(0, a) + block + text.slice(b), a + block.length)
   }
-  const [align, setAlign] = useState('left')
   const onKey = (e) => {
     if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return
     const el = e.currentTarget

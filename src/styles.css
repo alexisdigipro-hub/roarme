@@ -8759,3 +8759,7 @@ html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full button.on { background: 
 /* full-screen writing wears the Formatting Bar (Alex, 29 Nov): in the foot's flow between + and Send, not over a box */
 html:root:root:root .bw-foot .fmt-bar.bw-fmt { position: static; flex: 1 1 auto; min-width: 0; height: 46px; translate: none; animation: none; align-items: center; }
 .bw-foot > .round { flex: none; }
+
+/* while words are chosen in the writing box on a phone, the Formatting Bar steps up so the phone's own Cut / Copy / Paste
+   menu, which stands just over the chosen words, sits under it instead of over it (Alex, 29 Nov) */
+@media (pointer: coarse) { html:root:root:root .fmt-bar.fmt-full.sel-up { bottom: calc(100% + 64px); transition: bottom .18s ease; } }

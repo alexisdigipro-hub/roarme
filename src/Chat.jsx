@@ -4441,7 +4441,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
               {text && !sealOn && ((barOn && boxIn) || fmtOpen || sel) && (
-                <span className="fmt-bar fmt-full" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now() }}>
+                <span className={`fmt-bar fmt-full${sel ? " sel-up" : ""}`} role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now() }}>
                   <span className="fmt-g">
                     <button type="button" onClick={() => histGo(-1)} disabled={hist.current.at === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
                     <button type="button" onClick={() => histGo(1)} disabled={hist.current.at >= hist.current.past.length - 1} aria-label="Redo" title="Redo">{BW_REDO}</button>

@@ -8762,4 +8762,12 @@ html:root:root:root .bw-foot .fmt-bar.bw-fmt { position: static; flex: 1 1 auto;
 
 /* while words are chosen in the writing box on a phone, the Formatting Bar steps up so the phone's own Cut / Copy / Paste
    menu, which stands just over the chosen words, sits under it instead of over it (Alex, 29 Nov) */
-@media (pointer: coarse) { html:root:root:root .fmt-bar.fmt-full.sel-up { bottom: calc(100% + 64px); transition: bottom .18s ease; } }
+/* its motion (Alex, 29 Nov: "it should come out and move with a nice animation"): it rises out of the box on the spring with a
+   small overshoot, and steps up and back down on the same spring; translate only, so the bar's own place stays */
+html:root:root:root .fmt-bar.fmt-full { animation: fmt-full-in .42s cubic-bezier(.25, 1.35, .45, 1) both; transform-origin: 50% 100%;
+  transition: translate .42s cubic-bezier(.25, 1.35, .45, 1); }
+@keyframes fmt-full-in { 0% { opacity: 0; transform: translateY(14px) scale(.92, .86); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@media (pointer: coarse) { html:root:root:root .fmt-bar.fmt-full.sel-up { translate: 0 -56px; } }
+html:root:root:root .bw-foot .fmt-bar.bw-fmt { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:root:root:root .fmt-bar.fmt-full { animation: none; transition: none; } }
+html[data-lite] .fmt-bar.fmt-full { animation: none !important; transition: none !important; }

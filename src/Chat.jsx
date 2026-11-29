@@ -3599,13 +3599,37 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     // the phone's Cut / Copy menu comes with a new choice of words and goes once a button of ours is pressed, so the bar
     // steps up only for a choice the finger has just made (Alex, 29 Nov: "it moved for no reason")
     const o = selNow.current
-    if (!n) setMenuUp(false); else if (!o || o.a !== n.a || o.b !== n.b) setMenuUp(!barTap.current)
+    if (!n) setMenuUp(false); else if (!o || o.a !== n.a || o.b !== n.b) setMenuUp(!barTap.current && !inApp())
     selNow.current = n
     setSel(n)
   }
   const selNow = useRef(null)
   const [menuUp, setMenuUp] = useState(false)
   const barTap = useRef(false)
+  // inside the iPhone app the phone's own Cut / Copy / Paste menu is off while the box has the cursor
+  // (mobile/ios-app/RoarMenu.swift), and ours stands over the Formatting Bar (Alex, 29 Nov)
+  const clipNative = (m, args = {}) => { const C = window.Capacitor; try { return (C?.Plugins?.RoarMenu?.[m]?.(args) || C?.nativePromise?.('RoarMenu', m, args) || Promise.reject(new Error('no'))) } catch (e) { return Promise.reject(e) } }
+  const ownMenu = inApp()
+  const clip = async (what) => {
+    const el = inputRef.current
+    if (!el) return
+    const a = el.selectionStart, b = el.selectionEnd
+    const picked = text.slice(a, b)
+    if (what !== 'paste') {
+      if (!picked) return
+      await clipNative('copy', { text: picked }).catch(() => navigator.clipboard?.writeText?.(picked))
+      haptic(6)
+      if (what === 'cut') { const v = text.slice(0, a) + text.slice(b); setText(v); requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = a; readSel(el) }) }
+      else requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = b; readSel(el) })
+      return
+    }
+    let got = ''
+    try { got = (await clipNative('paste'))?.text || '' } catch { try { got = await navigator.clipboard.readText() } catch { /* nothing to paste */ } }
+    if (!got) return
+    const v = text.slice(0, a) + got + text.slice(b)
+    setText(v)
+    requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = a + got.length; readSel(el) })
+  }
   // inside the iPhone app a long press that picks words may not reach React's onSelect, so the page's own selectionchange
   // and the finger's release read the choice too (Alex, 29 Nov: the bar stayed under the phone's Cut / Copy menu)
   useEffect(() => {
@@ -4477,6 +4501,13 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <button type="button" onClick={() => listBox('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
                     <button type="button" onClick={() => listBox('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
                   </span>
+                  {ownMenu && sel && (
+                    <span className="clip-row" role="menu" aria-label="Edit">
+                      <button type="button" onClick={() => clip('cut')}>Cut</button>
+                      <button type="button" onClick={() => clip('copy')}>Copy</button>
+                      <button type="button" onClick={() => clip('paste')}>Paste</button>
+                    </span>
+                  )}
                 </span>
               )}
               {(replyTo || editing) && (
@@ -4491,8 +4522,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <textarea ref={inputRef} rows={1} value={text} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
-                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => setBoxIn(true)} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
-                onBlur={() => { setSel(null); selNow.current = null; setMenuUp(false); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
+                onBlur={() => { setSel(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}

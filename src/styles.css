@@ -8777,3 +8777,18 @@ html[data-lite] .fmt-bar.fmt-full { animation: none !important; transition: none
 html:root:root:root .bw-foot .fmt-bar.bw-fmt.two { flex-direction: column; height: auto; gap: 3px; align-items: stretch; }
 .bw-fmt.two .fmt-line { display: flex; gap: 3px; min-width: 0; }
 .fmt-q { font: 700 20px Georgia, 'Times New Roman', serif; line-height: 1; margin-top: 7px; }
+
+/* our own Cut · Copy · Paste over the Formatting Bar inside the iPhone app (Alex, 29 Nov: "beautiful and minimal"):
+   one small capsule in the bar's own white / dark, centred over it, words only, hairlines between, a soft pop in */
+.fmt-bar.fmt-full .clip-row { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; display: flex; align-items: center;
+  padding: 3px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 24px rgba(20, 30, 50, .16);
+  animation: clip-in .3s cubic-bezier(.25, 1.35, .45, 1) both; transform-origin: 50% 100%; }
+html[data-mode='dark'] .fmt-bar.fmt-full .clip-row { background: #2c2c31; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgba(0, 0, 0, .5); }
+html:root:root:root .fmt-bar.fmt-full .clip-row button { width: auto; max-width: none; height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: none;
+  color: var(--text); font: 500 14px/1 inherit; flex: none; letter-spacing: .01em; }
+html:root:root:root .fmt-bar.fmt-full .clip-row button + button { position: relative; }
+html:root:root:root .fmt-bar.fmt-full .clip-row button + button::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 1px; background: rgba(127, 127, 140, .28); }
+.fmt-bar.fmt-full .clip-row button:active { background: rgba(127, 127, 140, .14); }
+@keyframes clip-in { from { opacity: 0; transform: translateY(6px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .fmt-bar.fmt-full .clip-row { animation: none; } }
+html[data-lite] .fmt-bar.fmt-full .clip-row { animation: none; }

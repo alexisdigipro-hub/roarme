@@ -18,7 +18,8 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         'Bold and more, easier: tap Aa in the box where you write. Press B, I, U or S and what you type next comes out that way; press it again to stop. Selected words still change at once.',
         'Formatting Bar: turn it on in Settings > Chats > Typing and it comes up by itself over the box as you start writing, with Undo, Redo, B, I, U, S, bullets and numbers.',
-        'Writing in full screen has the same bar, with numbers too.',
+        'Writing in full screen has more tools: spoiler, code, quote, and the message centred or to the right.',
+        'Spoiler is back in the small bar over the box.',
       ] },
     ],
   },

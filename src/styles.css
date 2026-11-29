@@ -8747,7 +8747,8 @@ html:root:root:root .fmt-bar button.on { background: linear-gradient(170deg, var
 html:root:root:root .fmt-bar.fmt-full { left: -1px; right: -1px; justify-content: space-between; gap: 3px; padding: 3px; border-radius: 22px; }
 .fmt-bar.fmt-full .fmt-g { display: flex; flex: 1 1 auto; justify-content: space-around; padding: 2px; border-radius: 18px; background: rgba(20, 30, 50, .05); }
 .fmt-bar.fmt-full .fmt-g { flex: 2 1 0; }
-.fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 4 1 0; }
+.fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 5 1 0; }
+.bw-foot .fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 4 1 0; }
 .fmt-bar.fmt-full .fmt-g { min-width: 0; }
 .fmt-bar.fmt-full button { flex: 1 1 0; min-width: 0; max-width: 34px; width: auto; height: 32px; border-radius: 14px; }
 .fmt-bar.fmt-full button svg { width: 17px; height: 17px; }
@@ -8771,3 +8772,8 @@ html:root:root:root .fmt-bar.fmt-full { animation: fmt-full-in .42s cubic-bezier
 html:root:root:root .bw-foot .fmt-bar.bw-fmt { animation: none; }
 @media (prefers-reduced-motion: reduce) { html:root:root:root .fmt-bar.fmt-full { animation: none; transition: none; } }
 html[data-lite] .fmt-bar.fmt-full { animation: none !important; transition: none !important; }
+
+/* full-screen writing's bar in two rows (Alex, 29 Nov, A of https://claude.ai/artifact/H3zhoqYntKDJPEfhuLMowY) */
+html:root:root:root .bw-foot .fmt-bar.bw-fmt.two { flex-direction: column; height: auto; gap: 3px; align-items: stretch; }
+.bw-fmt.two .fmt-line { display: flex; gap: 3px; min-width: 0; }
+.fmt-q { font: 700 20px Georgia, 'Times New Roman', serif; line-height: 1; margin-top: 7px; }

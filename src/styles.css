@@ -8891,3 +8891,7 @@ html:root:root:root:root .cc .bk-tone { position: relative; display: flex !impor
 .bk-tone-c { color: var(--muted); font-size: 20px; }
 .bk-tone select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
 html:root:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .modal-body > .bk-form) > .modal-body { padding-left: 16px; padding-right: 16px; }
+
+/* The contact page's back arrow stands level with Edit / Cancel / Done under the clock (Alex, 30 Nov): the head lies
+   over the page from its very top, so on the full-screen page it steps down by the safe area as the card's row does */
+html:root:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal > .modal-head.pg-head { top: env(safe-area-inset-top, 0px) !important; }

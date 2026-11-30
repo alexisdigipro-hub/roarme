@@ -8796,6 +8796,3 @@ html[data-lite] .fmt-bar.fmt-full .clip-row { animation: none; }
 /* a message sent centred or to the right takes the row's width, so its alignment shows even on one line (Alex, 29 Nov) */
 .msg .bubble:has(> .text[style*='text-align']) { width: 100%; }
 .msg .bubble-col:has(> .bubble > .text[style*='text-align']) { width: 100%; }
-
-/* The writing box's letters a little larger (Alex, 29 Nov): 15.5px in place of the page's 15px; they still follow App Text Size */
-html:root:root:root .compose-box textarea { font-size: 15.5px; }

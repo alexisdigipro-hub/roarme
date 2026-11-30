@@ -4,7 +4,7 @@
 import { Fragment } from 'react'
 
 const KEYS = new Set(['lion', 'fire', 'heart', 'joy', 'rofl', 'hearteyes', 'love', 'kiss', 'smile', 'cool', 'thinking', 'mindblown', 'scream', 'sob', 'pleading', 'angry', 'sleepy', 'party', 'starstruck', 'wink', 'thumbsup', 'clap', 'pray', 'strong', 'eyes', 'hundred', 'sparkles', 'tada', 'rocket', 'clapper', 'popcorn', 'camera', 'trophy', 'cam-cinema', 'cam-cage', 'cam-gimbal', 'cam-drone', 'cam-shoulder', 'cam-tripod', 'cam-crane', 'cam-anamorphic', 'cam-dolly', 'cam-steadicam', 'roary-hello', 'roary-haha', 'roary-love', 'roary-action', 'roary-sad', 'roary-roar', 'roary-night', 'roary-gotit', 'roary-thinking', 'roary-angry', 'roary-shocked', 'roary-party', 'roary-coffee', 'roary-thanks', 'roary-facepalm', 'roary-shy', 'roary-dance', 'roary-popcorn', 'roary-camera', 'roary-cool'])
-const src = (k) => (KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null)
+export const mojiImg = (k) => (KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null)
 
 // key, the emoji it stands for (several where they look alike), its motion, a name
 export const MOJI = [
@@ -44,7 +44,7 @@ export const MOJI = [
   ['roary-popcorn', '', 'boing', 'Popcorn'],
   ['roary-camera', '', 'jelly', 'On Camera'],
   ['roary-cool', '', 'boing', 'Cool'],
-].map(([k, e, a, name]) => ({ k, e: e ? e.split(' ') : [], a, name })).filter((m) => src(m.k))
+].map(([k, e, a, name]) => ({ k, e: e ? e.split(' ') : [], a, name })).filter((m) => mojiImg(m.k))
 
 const BY_KEY = Object.fromEntries(MOJI.map((m) => [m.k, m]))
 const plain = (e) => String(e || '').replace(/️/g, '')
@@ -71,7 +71,7 @@ export function Moji({ k, e, still }) {
   const d = ((m.k.length * 7 + (n++ % 9) * 3) % 24) / 10 // not all in step
   return (
     <span className={`moji m-${m.a}${LINES.has(m.a) ? ' ln' : ''}${still ? ' still' : ''}`} style={{ '--md': `-${d}s` }} role="img" aria-label={m.name}>
-      <img src={src(m.k)} alt="" draggable="false" />
+      <img src={mojiImg(m.k)} alt="" draggable="false" />
     </span>
   )
 }

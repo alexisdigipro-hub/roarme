@@ -224,7 +224,7 @@ export function useTabSwipe(ref, keys, current, setCurrent, dep = 0) {
   }, [ref, dep])
 }
 
-export function Modal({ title, onClose, children, foot, wide = false, page = false, inline = false, back = false }) {
+export function Modal({ title, onClose, children, foot, wide = false, page = false, inline = false, back = false, tone = null }) {
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', k)
@@ -249,7 +249,7 @@ export function Modal({ title, onClose, children, foot, wide = false, page = fal
     )
   }
   return createPortal(
-    <div className={`modal-back${pane ? ' as-page' : full ? ' as-page as-full' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={`modal-back${pane ? ' as-page' : full ? ' as-page as-full' : ''}${tone ? ` has-look${tone.img ? ' has-look-img' : ''}` : ''}`} style={tone ? { '--pg-bg': tone.bg, '--pg-img': tone.img ? `url("${tone.img}")` : 'none' } : undefined} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={box} className={`modal${wide ? ' modal-wide' : ''}`} role="dialog" aria-label={title}>
         <div className={`modal-head${back && (pane || full) ? ' pg-head' : ''}`}><h2>{title}</h2>{back && (pane || full)
           ? <button type="button" className="round pg-back" onClick={onClose} aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>

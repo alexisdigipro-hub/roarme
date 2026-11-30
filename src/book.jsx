@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { errText, fold, lastSeenText, nameOf, statusOf, supabase } from './lib.js'
+import { errText, fold, initialsOf, lastSeenText, nameOf, shrinkImage, statusOf, supabase } from './lib.js'
 import { batteryText } from './battery.js'
 import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
+import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, toneOf, useTint } from './look.jsx'
+import { MOJI, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { SOUNDS, chime } from './prefs.js'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
@@ -25,14 +27,14 @@ export const LABELS = {
 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-export const emptyEntry = () => ({ first_name: '', last_name: '', nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, person: null })
+export const emptyEntry = () => ({ first_name: '', last_name: '', nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, person: null, look: {} })
 export const entryName = (e) => [e.first_name, e.last_name].filter(Boolean).join(' ').trim() || e.nickname || e.company || e.emails?.[0]?.value || e.phones?.[0]?.value || 'No name'
 export const sortKey = (e) => (e.first_name || e.last_name || e.nickname || e.company || '').trim()
 export const entryText = (e) => [entryName(e), e.nickname, e.company, e.job_title, e.notes, ...(e.groups || []), ...['phones', 'emails', 'websites', 'socials'].flatMap((k) => (e[k] || []).map((x) => x.value)), ...(e.addresses || []).map((a) => [a.street, a.city, a.country].join(' '))].join(' ')
 export const phoneDigits = (s) => String(s || '').replace(/[^\d]/g, '').replace(/^00/, '').slice(-10)
 
 // what is kept: only the columns of roar_book
-const COLS = ['first_name', 'last_name', 'nickname', 'company', 'job_title', 'photo_url', 'phones', 'emails', 'addresses', 'websites', 'socials', 'birth_day', 'birth_month', 'birth_year', 'notes', 'groups', 'favourite', 'person']
+const COLS = ['first_name', 'last_name', 'nickname', 'company', 'job_title', 'photo_url', 'phones', 'emails', 'addresses', 'websites', 'socials', 'birth_day', 'birth_month', 'birth_year', 'notes', 'groups', 'favourite', 'person', 'look']
 const clean = (e) => {
   const o = {}
   for (const k of COLS) o[k] = e[k] ?? emptyEntry()[k]
@@ -41,6 +43,7 @@ const clean = (e) => {
   o.groups = [...new Set((o.groups || []).map((g) => g.trim()).filter(Boolean))]
   for (const k of ['first_name', 'last_name', 'nickname', 'company', 'job_title', 'notes']) o[k] = String(o[k] || '').trim()
   for (const k of ['birth_day', 'birth_month', 'birth_year']) o[k] = o[k] ? Number(o[k]) || null : null
+  o.look = o.look && typeof o.look === 'object' && !Array.isArray(o.look) ? o.look : {}
   return o
 }
 
@@ -256,6 +259,12 @@ export async function shareVcf(list, name = 'RoarMe contacts.vcf') {
 }
 
 /* small line signs of our own, in the hand of ui.jsx I */
+const LK = {
+  brush: svg(<><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12.5 6.5l5 5" /></>),
+  photo: svg(<><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="m4 17 5-4 4 3 3-2 4 3" /></>),
+  auto: svg(<><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /><circle cx="12" cy="12" r="3.2" /></>),
+  none: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M6 18 18 6" /></>),
+}
 const B = {
   mail: svg(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>),
   pin: svg(<><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></>),
@@ -311,11 +320,14 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
     try { const t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast?.(ok ? done : v) } catch { toast?.(v) }
   }
   const seen = person ? [statusOf(person), lastSeenText(person), batteryText(person)].filter(Boolean).join(' · ') : ''
+  const photo = e.photo_url || person?.avatar_url || ''
+  const tint = useTint(photo)
+  const tone = toneOf(backdropOf(e.look, tint))
   return (
-    <Modal title="" onClose={onClose} page back>
+    <Modal title="" onClose={onClose} page back tone={tone}>
       <div className="cc bk">
         <div className="cc-top"><button type="button" className="pill-btn" onClick={onEdit}>Edit</button></div>
-        <Avatar src={e.photo_url || person?.avatar_url} name={name} size={96} />
+        <LookAvatar look={e.look} photo={photo} name={name} size={96} />
         <h2 className="cc-name">{name}</h2>
         {(sub || e.nickname) && <p className="cc-sub">{sub || e.nickname}</p>}
         {person ? (seen ? <p className="cc-sub">{seen}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}
@@ -433,7 +445,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       const path = `${me.id}/book-${Date.now()}.jpg`
       const up = await supabase.storage.from('roar-avatars').upload(path, file, { contentType: 'image/jpeg' })
       if (up.error) throw up.error
-      set({ photo_url: supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl })
+      setE((o) => ({ ...o, photo_url: supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl, look: { ...(o.look || {}), pic: { ...(o.look?.pic || {}), kind: 'photo' } } }))
     } catch (x) { setErr(errText(x)) }
   }
   const addGroup = (g) => { const v = (g ?? groupIn).trim(); if (v && !e.groups.includes(v)) set({ groups: [...e.groups, v] }); setGroupIn('') }
@@ -465,18 +477,24 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       .map((c) => [score(c), c]).sort((a, b) => b[0] - a[0] || entryName(a[1]).localeCompare(entryName(b[1]))).map(([, c]) => c).slice(0, 200)
   }, [mp, e])
   const shown = entryName(e) === 'No name' ? '' : entryName(e)
+  const photo = e.photo_url || linked?.avatar_url || ''
+  const tint = useTint(photo)
+  const pageTone = toneOf(backdropOf(e.look, tint))
+  const [lookOpen, setLookOpen] = useState(false)
   return (
-    <Modal title="" onClose={onClose} page>
+    <Modal title="" onClose={onClose} page tone={pageTone}>
       <div className="cc bk bk-form">
         <div className="bk-ftop">
           <button type="button" className="round" onClick={onClose} aria-label="Cancel">{I.x}</button>
           <b>{entry?.id || entry?.person ? 'Edit Contact' : 'New Contact'}</b>
           <button type="button" className="round bk-save" disabled={busy} onClick={save} aria-label="Save">{I.check}</button>
         </div>
-        <button type="button" className="bk-pic" onClick={() => picRef.current?.click()}>
-          {e.photo_url || shown ? <Avatar src={e.photo_url} name={shown || '?'} size={88} /> : <span className="bk-pic-empty">{I.camera}</span>}
-          <span>{e.photo_url ? 'Change Photo' : 'Add Photo'}</span>
-        </button>
+        <div className="bk-pic">
+          <button type="button" className="bk-pic-face" onClick={() => setLookOpen(true)} aria-label="Style">
+            {photo || shown || e.look?.pic?.kind ? <LookAvatar look={e.look} photo={photo} name={shown || '?'} size={88} /> : <span className="bk-pic-empty">{I.camera}</span>}
+          </button>
+          <button type="button" className="pill-btn bk-style" onClick={() => setLookOpen(true)}>{LK.brush}<span>Style</span></button>
+        </div>
         <div className="bk-box bk-fields">
           <input value={e.first_name} onChange={(ev) => set({ first_name: ev.target.value })} placeholder="First name" autoComplete="off" />
           <input value={e.last_name} onChange={(ev) => set({ last_name: ev.target.value })} placeholder="Last name" autoComplete="off" />
@@ -548,6 +566,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       </div>
       <input ref={picRef} type="file" accept="image/*" hidden onChange={(ev) => { setCrop(ev.target.files?.[0] || null); ev.target.value = '' }} />
       {crop && <CropModal file={crop} title="Contact photo" onDone={pickPic} onClose={() => setCrop(null)} />}
+      {lookOpen && <LookSheet me={me} look={e.look} photo={photo} name={shown || '?'} tint={tint} onPhoto={() => picRef.current?.click()} onDone={(look) => { set({ look }); setLookOpen(false) }} onClose={() => setLookOpen(false)} />}
       {mp?.match && (
         <Modal title="Merge with iPhone Contact" onClose={() => setMp(null)}>
           <div className="bk bk-mfound">
@@ -577,6 +596,97 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
           </div>
         </Modal>
       )}
+    </Modal>
+  )
+}
+
+/* Style: the contact's picture and the page behind it (Alex, 30 Nov, after the iPhone's poster: "something like it, but
+   not named the same and not made the same"). Two tabs: Picture (their photo, a pair of colours with the initials, or a
+   RoarMoji or Roary on a pair) and Backdrop (Auto from the picture, the theme's own, a colour, or a photo laid soft and
+   dark). A tall card on top shows the contact's page as it will be. Kept in the entry's look, seen only by its owner. */
+function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
+  const [tab, setTab] = useState('pic')
+  const [l, setL] = useState(() => ({ pic: { kind: photo ? 'photo' : 'initials', pair: 0, ...(look?.pic || {}) }, bg: { kind: 'auto', ...(look?.bg || {}) } }))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const bgRef = useRef(null)
+  const firstPhoto = useRef(photo)
+  // a photo just chosen through Choose a Photo becomes the picture
+  useEffect(() => { if (photo && photo !== firstPhoto.current) { firstPhoto.current = photo; setL((o) => ({ ...o, pic: { ...o.pic, kind: 'photo' } })) } }, [photo])
+  const pic = (patch) => setL((o) => ({ ...o, pic: { ...o.pic, ...patch } }))
+  const bg = (patch) => setL((o) => ({ ...o, bg: { ...o.bg, ...patch } }))
+  const bd = backdropOf(l, tint)
+  const upBg = async (f) => {
+    if (!f) return
+    setBusy(true); setErr('')
+    try {
+      const img = await shrinkImage(f, 1600, 0.82)
+      const path = `${me.id}/backdrop-${Date.now()}.jpg`
+      const up = await supabase.storage.from('roar-avatars').upload(path, img, { contentType: img.type || 'image/jpeg' })
+      if (up.error) throw up.error
+      bg({ kind: 'photo', img: supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl })
+    } catch (x) { setErr(errText(x)) }
+    setBusy(false)
+  }
+  const autoBd = backdropOf({ pic: l.pic, bg: { kind: 'auto' } }, tint)
+  const mojis = MOJI.filter((m) => mojiImg(m.k) && !m.k.startsWith('cam-'))
+  return (
+    <Modal title="Style" onClose={onClose} foot={<button type="button" className="btn-main pill-btn lk-done" onClick={() => onDone(l)}>Done</button>}>
+      <div className="lk">
+        <div className="lk-tabs" role="tablist">
+          <button type="button" className={tab === 'pic' ? 'on' : ''} onClick={() => setTab('pic')}>Picture</button>
+          <button type="button" className={tab === 'bg' ? 'on' : ''} onClick={() => setTab('bg')}>Backdrop</button>
+        </div>
+        <div className={`lk-card${bd ? ' tinted' : ''}`} style={bd ? { '--pg-bg': bd.bg, '--pg-img': bd.img ? `url("${bd.img}")` : 'none' } : undefined}>
+          {bd?.img && <i className="lk-card-img" />}
+          <LookAvatar look={l} photo={photo} name={name} size={tab === 'pic' ? 112 : 84} />
+          <b>{name}</b>
+          <span className="lk-card-acts"><i /><i /><i /></span>
+        </div>
+        {tab === 'pic' ? (
+          <>
+            <p className="lk-cap">Photo</p>
+            <div className="lk-row">
+              {photo && <button type="button" className={`lk-opt${l.pic.kind === 'photo' ? ' on' : ''}`} onClick={() => pic({ kind: 'photo' })} aria-label="Their photo"><Avatar src={photo} name={name} size={52} /></button>}
+              <button type="button" className="lk-opt lk-plain" onClick={onPhoto} aria-label="Choose a photo">{LK.photo}</button>
+            </div>
+            <p className="lk-cap">{l.pic.kind === 'moji' ? 'Colours' : 'Initials'}</p>
+            <div className="lk-row lk-wrap">
+              {PAIRS.map(([a, b], i) => (
+                <button key={i} type="button" className={`lk-opt${(l.pic.kind === 'initials' || l.pic.kind === 'moji') && (l.pic.pair || 0) === i ? ' on' : ''}`} onClick={() => pic(l.pic.kind === 'moji' ? { pair: i } : { kind: 'initials', pair: i })} aria-label={`Colours ${i + 1}`}>
+                  {l.pic.kind === 'moji'
+                    ? <span className="av lk-av lk-moji" style={{ width: 52, height: 52, '--ia': a, '--ib': b }}><img src={mojiImg(l.pic.moji)} alt="" draggable="false" /></span>
+                    : <span className="av av-init lk-av" style={{ width: 52, height: 52, fontSize: 19, '--ia': a, '--ib': b }}>{initialsOf(name)}</span>}
+                </button>
+              ))}
+            </div>
+            {l.pic.kind === 'moji' && <button type="button" className="pill-btn lk-change" onClick={() => pic({ kind: 'initials' })}>Use Initials</button>}
+            <p className="lk-cap">RoarMoji</p>
+            <div className="lk-grid">
+              {mojis.map((m) => (
+                <button key={m.k} type="button" className={`lk-opt${l.pic.kind === 'moji' && l.pic.moji === m.k ? ' on' : ''}`} onClick={() => pic({ kind: 'moji', moji: m.k })} aria-label={m.name}>
+                  <img src={mojiImg(m.k)} alt="" loading="lazy" draggable="false" />
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="lk-row lk-wrap">
+              <button type="button" className={`lk-sw${l.bg.kind === 'auto' ? ' on' : ''}`} onClick={() => bg({ kind: 'auto' })} style={autoBd ? { background: autoBd.bg } : undefined}><span>{LK.auto}</span><small>Auto</small></button>
+              <button type="button" className={`lk-sw lk-sw-none${l.bg.kind === 'none' ? ' on' : ''}`} onClick={() => bg({ kind: 'none' })}><span>{LK.none}</span><small>Theme</small></button>
+              <button type="button" className={`lk-sw lk-sw-photo${l.bg.kind === 'photo' ? ' on' : ''}`} disabled={busy} onClick={() => (l.bg.img && l.bg.kind !== 'photo' ? bg({ kind: 'photo' }) : bgRef.current?.click())} style={l.bg.img ? { backgroundImage: `url("${l.bg.img}")` } : undefined}><span>{LK.photo}</span><small>{busy ? 'Adding…' : 'Photo'}</small></button>
+            </div>
+            {l.bg.img && l.bg.kind === 'photo' && <button type="button" className="pill-btn lk-change" onClick={() => bgRef.current?.click()}>Change Photo</button>}
+            <p className="lk-cap">Colour</p>
+            <div className="lk-row lk-wrap">
+              {BG_COLOURS.map((c) => <button key={c} type="button" className={`lk-dot${l.bg.kind === 'color' && l.bg.color === c ? ' on' : ''}`} style={{ background: c }} onClick={() => bg({ kind: 'color', color: c })} aria-label={c} />)}
+            </div>
+          </>
+        )}
+        {err && <p className="auth-err">{err}</p>}
+      </div>
+      <input ref={bgRef} type="file" accept="image/*" hidden onChange={(ev) => { upBg(ev.target.files?.[0]); ev.target.value = '' }} />
     </Modal>
   )
 }

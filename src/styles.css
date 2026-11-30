@@ -8909,3 +8909,71 @@ html:root:root:root:root:root:root:root:root .modal-back.as-page.as-full > .moda
 .bk-macts .pill-btn { min-width: 120px; }
 html:root:root:root:root .bk .bk-mrow { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; }
 html:root:root:root:root .bk .bk-mrow > span:not(.av) { align-items: flex-start; }
+
+/* A contact's Look (Alex, 30 Nov): the page behind a contact wears a colour from their picture, or the colour / photo
+   chosen in Edit > Style (book.jsx LookSheet, look.jsx). White words, see-through boxes and buttons on it. */
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look { background: var(--pg-bg) !important; color: #fff; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::before { content: ''; position: absolute; inset: -40px; background: var(--pg-img) center / cover no-repeat; filter: blur(28px) saturate(1.1); transform: scale(1.08); z-index: 0; pointer-events: none; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::after { content: ''; position: absolute; inset: 0; background: var(--pg-bg); z-index: 0; pointer-events: none; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look-img { overflow: hidden; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look > .modal { position: relative; z-index: 1; background: transparent !important; color: #fff; }
+.modal-back.as-page.has-look .modal :is(.cc-name, .cc-sub, .bk-on, .bk-ftop b, .bk-pic, h2) { color: #fff !important; }
+.modal-back.as-page.has-look .modal .cc-sub { opacity: .82; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal :is(.bk-box, .bk-invite) { background: rgba(255, 255, 255, .16) !important; border-color: rgba(255, 255, 255, .14) !important; box-shadow: none !important; color: #fff; }
+.modal-back.as-page.has-look .modal :is(.bk-row, .bk-row *, .bk-links button, .bk-links a, .bk-add, .bk-txt small, .bk-lab, .bk-tone, .bk-linked span) { color: #fff !important; }
+.modal-back.as-page.has-look .modal .bk-txt small { opacity: .7; }
+.modal-back.as-page.has-look .modal .bk-links .danger, .modal-back.as-page.has-look .modal .bk-links .danger * { color: #ffd2cc !important; }
+.modal-back.as-page.has-look .modal :is(.bk-row, .bk-line-in, .bk-links button, .bk-fields input) { border-color: rgba(255, 255, 255, .16) !important; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal :is(.cc-acts > button, .cc-acts > a, .cc-acts .bk-callwrap > button, .round, .pill-btn:not(.btn-main), .pg-back) { background: rgba(0, 0, 0, .18) !important; border-color: rgba(255, 255, 255, .2) !important; color: #fff !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal :is(input, textarea, select) { color: #fff !important; background: transparent !important; }
+.modal-back.as-page.has-look .modal :is(input, textarea)::placeholder { color: rgba(255, 255, 255, .62) !important; }
+.modal-back.as-page.has-look .modal .bk-chip { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+.modal-back.as-page.has-look .modal .bk-chip.on { background: rgba(255, 255, 255, .9) !important; color: #1c1c1e !important; }
+
+/* Edit's picture: a tap on it or on Style opens the Look */
+.bk .bk-pic { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 4px auto 6px; }
+.bk .bk-pic-face { border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; }
+.bk .bk-pic .bk-style { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; font-size: 14px; }
+.bk .bk-pic .bk-style svg { width: 16px; height: 16px; }
+.lk-av { display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none; color: #fff; font-weight: 600; background: linear-gradient(160deg, var(--ia), var(--ib)); }
+.lk-moji img { width: 74%; height: 74%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .25)); }
+
+/* The Style window */
+.lk { display: flex; flex-direction: column; gap: 12px; }
+.lk-tabs { display: flex; align-self: center; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.lk-tabs button { height: 32px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--text); font: 600 14px var(--font, inherit); cursor: pointer; transition: background .2s, box-shadow .2s; }
+.lk-tabs button.on { background: var(--bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+html[data-mode='dark'] .lk-tabs button.on { background: rgba(255, 255, 255, .16); }
+.lk-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: min(220px, 64%); aspect-ratio: 9 / 13; margin: 0 auto; border-radius: 30px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); box-shadow: 0 16px 34px -18px rgba(0, 0, 0, .45); transition: background .3s; }
+.lk-card.tinted { background: var(--pg-bg); color: #fff; }
+.lk-card .lk-card-img { position: absolute; inset: -20px; background: var(--pg-img) center / cover; filter: blur(16px); transform: scale(1.06); }
+.lk-card.tinted:has(.lk-card-img)::after { content: ''; position: absolute; inset: 0; background: var(--pg-bg); }
+.lk-card > :not(.lk-card-img) { position: relative; z-index: 1; }
+.lk-card b { font-size: 16px; font-weight: 600; max-width: 90%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-card-acts { display: flex; gap: 8px; }
+.lk-card-acts i { width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); }
+.lk-cap { margin: 4px 0 -4px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.lk-row { display: flex; justify-content: center; gap: 10px; }
+.lk-row.lk-wrap { flex-wrap: wrap; }
+.lk-opt { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s, transform .12s; }
+.lk-opt:active { transform: scale(.94); }
+.lk-opt.on { box-shadow: 0 0 0 2.5px var(--halo, #3aa7e8); }
+.lk-opt.lk-plain { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.lk-opt.lk-plain svg { width: 24px; height: 24px; }
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; justify-items: center; max-height: 260px; overflow-y: auto; padding: 4px; }
+.lk-grid .lk-opt { border-radius: 18px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.lk-grid .lk-opt img { width: 44px; height: 44px; object-fit: contain; }
+.lk-sw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 86px; height: 86px; padding: 0; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--text) 7%, transparent) center / cover; color: #fff; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s; }
+.lk-sw.lk-sw-none { color: var(--text); }
+.lk-sw.lk-sw-photo:not([style]) { color: var(--text); }
+.lk-sw span svg { width: 22px; height: 22px; }
+.lk-sw small { font-size: 12px; font-weight: 600; }
+.lk-sw.on { box-shadow: 0 0 0 2.5px var(--halo, #3aa7e8); }
+.lk-dot { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s; }
+.lk-dot.on { box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 4.5px var(--halo, #3aa7e8); }
+.lk-change { align-self: center; height: 32px; padding: 0 14px; font-size: 13.5px; }
+.lk-done { min-width: 140px; margin: 0 auto; }
+html:root:root:root:root .av.lk-av.lk-moji { background: var(--grain, none), linear-gradient(160deg, var(--ia), var(--ib)) !important; }
+html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal .hbm { background: rgba(255, 255, 255, .16) !important; border-color: rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
+.modal-back.as-page.has-look .modal :is(.hbm, .hbm *, .bk-tone-v, .bk-tone-c) { color: #fff !important; }
+.modal-back.as-page.has-look .modal .bk-tone-v { opacity: .75; }

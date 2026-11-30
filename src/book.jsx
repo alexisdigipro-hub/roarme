@@ -3,6 +3,7 @@ import { errText, fold, nameOf, supabase } from './lib.js'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { SOUNDS, chime } from './prefs.js'
+import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
    with another app whenever they want; a full contacts suite", from the sample https://claude.ai/artifact/DFB7sDjj3c7TyQhTTWmHnv,
@@ -195,6 +196,24 @@ export async function readPhoneContacts() {
     notes: c.note || '',
   })).filter((e) => entryName(e) !== 'No name' || e.phones.length || e.emails.length)
 }
+/* Merge with iPhone Contact (Alex, 30 Nov): the iPhone contact that is this same person. A RoarMe person is found the way
+   Find Friends finds them (only hashes of the iPhone contact's numbers and emails are compared with what the server
+   said, kept on the phone by friendsFromContacts); anyone else by the same number or email. null when nothing matches:
+   then the person picks the contact from the list by hand. */
+export async function phoneMatch(me, e, list) {
+  if (e.person) {
+    let hits = keptPhoneHits(me.id)
+    if (!Object.keys(hits).length) { try { await friendsFromContacts() } catch { /* no answer: by hand */ } hits = keptPhoneHits(me.id) }
+    const { data: { user } } = await supabase.auth.getUser()
+    const cc = user?.phone ? countryOf(user.phone) : '30'
+    for (const c of list) {
+      const keys = [...c.phones.map((p) => contactDigits(p.value, cc)).filter((d) => d.length >= 8), ...c.emails.map((m) => m.value.trim().toLowerCase())]
+      for (const k of keys) if (hits[await sha256hex(k)]?.id === e.person) return c
+    }
+  }
+  return findSame(list.filter((c) => c.phones.length || c.emails.length), e) || null
+}
+
 // one contact into the phone's own Contacts; elsewhere (or if the plugin cannot) its .vcf goes to the share sheet / a download
 export async function toPhone(e) {
   const P = phonePlugin()
@@ -400,6 +419,25 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
     set({ person: p.id, photo_url: e.photo_url || '' }); setLinkIn(''); setErr('')
   }
   const linked = e.person ? findPerson.byId?.(e.person) : null
+  // Merge with iPhone Contact: the match found, or the iPhone's list to pick from by hand
+  const [mp, setMp] = useState(null) // null | { busy } | { match } | { list, q }
+  const mergeIn = (c) => { setE((o) => mergeEntry(o, { ...c, first_name: '', last_name: '', nickname: '', photo_url: '' })); setMp(null) }
+  const startMerge = async () => {
+    setErr(''); setMp({ busy: true })
+    try {
+      const list = await readPhoneContacts()
+      const match = await phoneMatch(me, e, list)
+      setMp(match ? { match, list } : { list, q: '' })
+    } catch (x) { setMp(null); setErr(errText(x)) }
+  }
+  const pickList = useMemo(() => {
+    if (!mp?.list || mp.match) return []
+    const nm = fold(entryName(e)), words = nm.split(/\s+/).filter((w) => w.length > 1)
+    const q = fold(mp.q || '')
+    const score = (c) => { const n = fold(entryName(c)); return n === nm ? 3 : words.filter((w) => n.includes(w)).length ? 2 : 0 }
+    return mp.list.filter((c) => !q || fold(`${entryName(c)} ${c.company} ${c.phones.map((p) => p.value).join(' ')} ${c.emails.map((m) => m.value).join(' ')}`).includes(q))
+      .map((c) => [score(c), c]).sort((a, b) => b[0] - a[0] || entryName(a[1]).localeCompare(entryName(b[1]))).map(([, c]) => c).slice(0, 200)
+  }, [mp, e])
   const shown = entryName(e) === 'No name' ? '' : entryName(e)
   return (
     <Modal title="" onClose={onClose} page>
@@ -478,11 +516,41 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
             <div className="bk-linked"><input value={linkIn} onChange={(ev) => setLinkIn(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); link() } }} placeholder="Their RoarMe @username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />{linkIn.trim() && <button type="button" className="pill-btn" onClick={link}>Link</button>}</div>
           )}
         </div>
+        {phoneBookOn() && <div className="bk-box bk-links"><button type="button" disabled={!!mp?.busy} onClick={startMerge}>{I.phone}<span>{mp?.busy ? 'Looking in your iPhone…' : 'Merge with iPhone Contact'}</span></button></div>}
         {entry?.id && onDelete && <div className="bk-box bk-links"><button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button></div>}
         {err && <p className="auth-err">{err}</p>}
       </div>
       <input ref={picRef} type="file" accept="image/*" hidden onChange={(ev) => { setCrop(ev.target.files?.[0] || null); ev.target.value = '' }} />
       {crop && <CropModal file={crop} title="Contact photo" onDone={pickPic} onClose={() => setCrop(null)} />}
+      {mp?.match && (
+        <Modal title="Merge with iPhone Contact" onClose={() => setMp(null)}>
+          <div className="bk bk-mfound">
+            <p className="bk-mnote">Found in your iPhone Contacts</p>
+            <div className="bk-box bk-mrow"><Avatar name={entryName(mp.match)} size={40} /><span><b>{entryName(mp.match)}</b><small>{[mp.match.phones[0]?.value, mp.match.emails[0]?.value].filter(Boolean).join(' · ')}</small></span></div>
+            <p className="bk-mnote">Their numbers, emails, company, address, birthday and notes join this contact. The name and photo you gave them stay. Nothing changes on your iPhone.</p>
+            <div className="bk-macts">
+              <button type="button" className="pill-btn" onClick={() => setMp({ list: mp.list, q: '' })}>Not Them</button>
+              <button type="button" className="pill-btn btn-main" onClick={() => mergeIn(mp.match)}>Merge</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {mp?.list && !mp.match && (
+        <Modal title="Pick from iPhone Contacts" onClose={() => setMp(null)}>
+          <div className="bk bk-mpick">
+            <label className="search"><input value={mp.q} onChange={(ev) => setMp({ ...mp, q: ev.target.value })} placeholder="Search" autoComplete="off" autoCorrect="off" spellCheck={false} /></label>
+            {!pickList.length && <p className="bk-mnote">No contact found.</p>}
+            <div className="bk-box bk-mlist">
+              {pickList.map((c, i) => (
+                <button key={i} type="button" className="bk-mrow" onClick={() => mergeIn(c)}>
+                  <Avatar name={entryName(c)} size={34} />
+                  <span><b>{entryName(c)}</b><small>{[c.phones[0]?.value, c.emails[0]?.value].filter(Boolean).join(' · ')}</small></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </Modal>
+      )}
     </Modal>
   )
 }

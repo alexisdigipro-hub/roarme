@@ -112,6 +112,9 @@ function keepFound(uid, v) {
   try { localStorage.setItem(FOUND_KEY, JSON.stringify({ uid, ...v })) } catch { /* full or private: asked again next time */ }
 }
 
+// the RoarMe people the phone's contacts were found to be, by hash (kept by friendsFromContacts); {} when never asked
+export function keptPhoneHits(uid) { return readFound(uid)?.hits || {} }
+
 // reads the address book, asks which emails and numbers are on RoarMe; returns who is and who could be invited
 export async function friendsFromContacts() {
   const P = contactsPlugin()

@@ -8864,3 +8864,9 @@ html:root:root:root:root:root:root:root:root:root:root .call-cap.info .cs-ico { 
    14px to the left, past the list's left edge, which clips sideways; now they rise 8px and fade in, nothing moves
    sideways */
 @keyframes roar-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Contacts and Recent calls, lighter letters (Alex, 30 Nov: "thinner and smaller letters on both pages"): the name 15px
+   in plain weight, the line under it 12px */
+html:root:root:root:root:root:root:root:root:root:root .contacts-list .contact .room-top strong,
+html:root:root:root:root:root:root:root:root:root:root .calls-list .call-log .call-name strong { font-size: 15px !important; line-height: 19px !important; font-weight: 400 !important; }
+html:root:root:root:root:root:root:root:root:root:root .contacts-list .contact .room-prev { font-size: 12px !important; line-height: 15px !important; font-weight: 400 !important; }

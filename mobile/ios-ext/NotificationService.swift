@@ -38,7 +38,14 @@ final class NotificationService: UNNotificationServiceExtension {
             interaction.direction = .incoming
             interaction.donate(completion: nil)
             // the sender's picture needs iOS 15; older phones keep the notification as it came
-            if #available(iOS 15.0, *), let updated = try? content.updating(from: intent) { self.finish(updated) } else { self.finish(content) }
+            // the sound the server chose (the iPhone's own, ours, a call's ring) is put back on, since the content made
+            // from the intent can come without it (Alex, 30 Nov: "the messages did not take the iPhone's sound")
+            if #available(iOS 15.0, *), let updated = try? content.updating(from: intent) {
+                let out = (updated.mutableCopy() as? UNMutableNotificationContent) ?? content
+                if out.sound == nil { out.sound = content.sound }
+                if content.interruptionLevel != .active { out.interruptionLevel = content.interruptionLevel }
+                self.finish(out)
+            } else { self.finish(content) }
         }
         guard let url = avatar else { build(nil); return }
         let task = URLSession.shared.dataTask(with: url) { data, response, _ in

@@ -46,3 +46,31 @@ for (const [kind, , type, notes, mallet] of SOUNDS) {
   writeFileSync(new URL(`../mobile/sounds/${kind}.wav`, import.meta.url), buf)
   console.log(kind, (end).toFixed(2) + ' s')
 }
+
+// A call's ring (Alex, 30 Nov: "the call does not ring"): calls.jsx ringer('in')'s four notes (784, 988, 784, 988 Hz,
+// .18 s apart) struck as the mallet sounds are, again every 2 s for 28 s (Apple plays a notification sound for at most
+// 30 s), written to mobile/sounds/ring.wav and sent by roar-push for a call.
+{
+  const len = 28, n = Math.ceil(len * RATE), pcm = new Float32Array(n)
+  for (let k = 0; k * 2 < len - 1; k++) {
+    for (const [f, d0] of [[784, 0], [988, 0.18], [784, 0.36], [988, 0.54]]) {
+      const d = k * 2 + d0
+      for (const [hz, peak, l] of [[f, 0.16, 0.5], [f * 4, 0.035, 0.1]]) {
+        for (let i = Math.floor(d * RATE); i < n; i++) {
+          const t = i / RATE - d
+          if (t > l) break
+          pcm[i] += Math.sin(2 * Math.PI * hz * t) * env(t, peak, 0.003, l)
+        }
+      }
+    }
+  }
+  const top = pcm.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1
+  const buf = Buffer.alloc(44 + n * 2)
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8)
+  buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22)
+  buf.writeUInt32LE(RATE, 24); buf.writeUInt32LE(RATE * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34)
+  buf.write('data', 36); buf.writeUInt32LE(n * 2, 40)
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, (pcm[i] / top) * 0.9)) * 32767), 44 + i * 2)
+  writeFileSync(new URL('../mobile/sounds/ring.wav', import.meta.url), buf)
+  console.log('ring', len + ' s')
+}

@@ -173,10 +173,29 @@ export const SOUNDS = [
   // the iPhone's own notification sound (Alex, 20 Nov): Apple plays it for 'default'; inside RoarMe a short stand-in
   ['iphone', 'iPhone', 'sine', [[1319, 0], [1760, 0.08], [1319, 0.16]], true],
 ]
+/* One sound engine for the chime and the call's ring (Alex, 30 Nov: "the call does not ring"). On an iPhone a WebAudio
+   engine stays silent ("suspended") until it is woken inside a touch, and it falls asleep again when RoarMe goes to the
+   back, so a ring that came by itself played nothing. It is made and woken on every touch, key or click (capture, no
+   cost when already running), and asked to wake again before every sound. */
 let ctx = null
-export function chime(kind) {
+export function audioCtx() {
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
+    if (ctx.state !== 'running') ctx.resume?.().catch(() => {})
+  } catch { /* no sound here */ }
+  return ctx
+}
+if (typeof window !== 'undefined') {
+  const wake = () => {
+    const c = audioCtx()
+    if (!c || c.state === 'running') return
+    try { const b = c.createBuffer(1, 1, 22050); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0) } catch { /* fine */ }
+  }
+  for (const e of ['touchend', 'pointerdown', 'keydown', 'click']) window.addEventListener(e, wake, { capture: true, passive: true })
+}
+export function chime(kind) {
+  try {
+    audioCtx()
     const t = ctx.currentTime
     const [, , wave, notes, mallet] = SOUNDS.find(([k]) => k === (kind || getPrefs().soundKind)) || SOUNDS[0]
     if (mallet) {

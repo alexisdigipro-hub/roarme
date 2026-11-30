@@ -7,6 +7,8 @@
 //   POST {reminder} + x-roar-hook   a reminder that is due (supabase/reminders.sql): tell the one who set it
 //   POST {capsule[, by]} + x-roar-hook   a Locked Message opened (supabase/capsule-notify.sql): at its time, tell the chat's
 //                                        other members; reached at its place by someone (by), tell the sender who
+//   POST {call} + x-roar-hook   a call to someone (supabase/call-push.sql, Alex, 30 Nov: "the call does not ring"):
+//                               tell the callee's devices at once, with the ring sound and Apple's time-sensitive level
 //   POST {mail} + x-live-key   a new mail seen by RoarMail Live's Inbox watch: tell its owner's devices
 //   POST {test: true} + the user's sign-in   Settings > Send Test: after 5 seconds (time to close RoarMe) a test
 //                                            notification to each of that person's devices, and what each push service said
@@ -115,7 +117,8 @@ async function apnsToken() {
 // (roar_push_subs.sound, supabase/push-sound.sql), none while its sound is off, Glass when nothing is known yet
 const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar']
 // 'iphone': the iPhone's own sound, which Apple plays for 'default' (Alex, 20 Nov)
-const soundFile = (k?: string | null) => (k === 'off' ? undefined : k === 'iphone' ? 'default' : `${SOUNDS.includes(k || '') ? k : 'glass'}.wav`)
+// 'ring': a call's ring (mobile/sounds/ring.wav, 30 Nov); a phone whose build lacks it plays Apple's own sound
+const soundFile = (k?: string | null) => (k === 'off' ? undefined : k === 'iphone' ? 'default' : k === 'ring' ? 'ring.wav' : `${SOUNDS.includes(k || '') ? k : 'glass'}.wav`)
 async function apns(endpoint: string, note: { to?: string; title: string; body: string; room?: string; tag?: string; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }, sound?: string | null) {
   const jwt = await apnsToken()
   if (!jwt) return new Response('APNs key not set in Supabase (APNS_KEY_ID, APNS_TEAM_ID, APNS_KEY_P8)', { status: 503 })
@@ -378,6 +381,39 @@ async function mail(m: any) {
   return { sent }
 }
 
+// a call (Alex, 30 Nov: "it does not ring; locked, only a notification with no sound"): the ring goes through Realtime only
+// while RoarMe is open, so a phone that is locked or has RoarMe in the back heard nothing. Every device of the callee is
+// told at once: the caller's name (as saved in their contacts), "Incoming call", Apple's time-sensitive level so it comes
+// through a Focus, and the ring (ring.wav in the iPhone app; until a build carries it, Apple's own sound). Quiet only on
+// Do Not Disturb. A tap opens the chat with the caller.
+async function call(id: string) {
+  const { data: c } = await sb.from('roar_calls').select('id, caller, callee, room_id, video, status').eq('id', id).maybeSingle()
+  if (!c || !c.callee) return { sent: 0 }
+  const [{ data: subs }, { data: me }, { data: who }, { data: mine }] = await Promise.all([
+    sb.from('roar_push_subs').select('*').eq('user_id', c.callee),
+    sb.from('roar_profiles').select('presence').eq('id', c.callee).maybeSingle(),
+    sb.from('roar_profiles').select('display_name, username, avatar_url, privacy').eq('id', c.caller).maybeSingle(),
+    sb.from('roar_contacts').select('nickname, photo_url').eq('owner', c.callee).eq('person', c.caller).maybeSingle(),
+  ])
+  if (!subs?.length) return { sent: 0 }
+  const name = mine?.nickname?.trim() || who?.display_name || (who?.username ? `@${who.username}` : 'Someone')
+  const pic = mine?.photo_url || (who?.privacy?.photo && who.privacy.photo !== 'everybody' ? '' : who?.avatar_url || '')
+  const quiet = me?.presence === 'dnd'
+  const note = { title: name, body: c.video ? '📹 Incoming video call' : '📞 Incoming call', room: c.room_id || '', tag: `call-${c.id}`, silent: quiet, passive: quiet, urgent: !quiet, sender: { id: c.caller, name, avatar: pic } }
+  let sent = 0
+  const gone: string[] = []
+  await Promise.all(subs.map(async (t) => {
+    try {
+      const x = await push({ ...t, sound: quiet ? 'off' : 'ring' }, note)
+      if (x.ok) sent++
+      else if (x.status === 404 || x.status === 410) gone.push(t.endpoint)
+      else console.log('call push', x.status, (await x.text()).slice(0, 200))
+    } catch (e) { console.log('push failed', String(e)) }
+  }))
+  if (gone.length) await sb.from('roar_push_subs').delete().in('endpoint', gone)
+  return { sent }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method === 'GET') return json({ key: (await getConf()).public_key })
@@ -392,6 +428,7 @@ Deno.serve(async (req) => {
   }
   const c = await getConf()
   if (req.headers.get('x-roar-hook') !== String(c.hook_token)) return json({ error: 'not allowed' }, 403)
+  if (typeof body?.call === 'string') return /^[0-9a-f-]{36}$/i.test(body.call) ? json(await call(body.call)) : json({ error: 'no call' }, 400)
   if (typeof body?.reminder === 'string') return /^[0-9a-f-]{36}$/i.test(body.reminder) ? json(await remind(body.reminder)) : json({ error: 'no reminder' }, 400)
   if (typeof body?.capsule === 'string') {
     const ok = (v: unknown) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)

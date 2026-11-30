@@ -2018,7 +2018,7 @@ export default function Chat({ me, setMe }) {
                 onTouchStart={() => { clearTimeout(cHoldT.current); if (x.p || x.e?.phones?.[0]?.value) cHoldT.current = setTimeout(() => cHoldOpen(x.key), 480) }} onTouchMove={() => clearTimeout(cHoldT.current)} onTouchEnd={() => clearTimeout(cHoldT.current)} onTouchCancel={() => clearTimeout(cHoldT.current)}
                 onContextMenu={(e) => { e.preventDefault(); if (x.p || x.e?.phones?.[0]?.value) cHoldOpen(x.key) }}
                 onClick={() => { if (Date.now() - cHoldAt.current < 700 || Date.now() - cHoldShut.current < 500) return; if (x.e) setBookOpen(x.e.id); else setCard(x.p.id) }} onKeyDown={(ev) => { if (ev.key === 'Enter') { if (x.e) setBookOpen(x.e.id); else setCard(x.p.id) } }}>
-                <Avatar src={x.e?.photo_url || x.p?.avatar_url} name={x.name} online={x.p ? dotOf(x.p) : undefined} size={prefs.listPreview ? 54 : 48} />
+                <Avatar src={x.e?.photo_url || x.p?.avatar_url} name={x.name} online={x.p ? dotOf(x.p) : undefined} size={34} />
                 <span className="room-main">
                   <span className="room-top"><strong>{x.name}</strong></span>
                   <span className="room-bottom"><span className={`room-prev${x.p && onlineNow(x.p) ? ' is-online' : ''}`} data-raw="">{x.p

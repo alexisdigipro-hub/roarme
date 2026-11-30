@@ -569,7 +569,7 @@ export function RecentCalls({ me, people, loadPeople, onCall, onInfo, empty = nu
             onContextMenu={(e) => { if (editing) return; e.preventDefault(); holdAt.current = Date.now(); setHold({ id: r.id, other, room: r.room_id, at: Date.now() }) }}>
           {editing && <button type="button" className="call-minus" onClick={() => setArmed((a) => (a === r.id ? null : r.id))} aria-label="Delete this call" title="Delete this call"><i /></button>}
           <button type="button" className="room call-log" onClick={() => { if (Date.now() - holdAt.current < 700 || Date.now() - infoShut.current < 500) return; if (editing || armed) setArmed(null); else onCall(other, r.room_id, r.video) }} title={r.video ? 'Video call back' : 'Call back'}>
-            <Avatar src={other.avatar_url} name={nameOf(other)} size={48} />
+            <Avatar src={other.avatar_url} name={nameOf(other)} size={34} />
             {/* the name alone, in the middle of the row's height; what happened at the right, also in the middle (Alex, 27 Nov) */}
             <span className="room-main call-name"><strong className={missed ? 'missed' : ''}>{nameOf(other)}</strong></span>
             <span className={`call-st${missed ? ' missed' : ''}`} title={label}><i className={`call-dir${out ? ' out' : ''}`}>{r.video ? I.video : I.phone}</i></span>

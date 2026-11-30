@@ -8859,3 +8859,8 @@ html:root:root:root:root:root:root:root:root:root .calls-list .call-log .call-na
 html:root:root:root:root:root:root:root:root:root:root .call-cap { left: 50px; height: 42px; margin-top: -21px; border-radius: 21px; }
 html:root:root:root:root:root:root:root:root:root:root .call-cap.hold .round { width: 34px; height: 34px; }
 html:root:root:root:root:root:root:root:root:root:root .call-cap.info .cs-ico { width: 30px; height: 30px; border-radius: 15px; }
+
+/* The chats come in without being cut (Alex, 30 Nov: the pictures were clipped as the list opened): they slid in from
+   14px to the left, past the list's left edge, which clips sideways; now they rise 8px and fade in, nothing moves
+   sideways */
+@keyframes roar-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

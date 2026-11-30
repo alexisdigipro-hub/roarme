@@ -185,7 +185,12 @@ export async function readPhoneContacts() {
   if (!P) throw new Error('The phone\'s contacts can be read only in the RoarMe app for iPhone.')
   const perm = await P.requestPermissions()
   if (perm?.contacts !== 'granted' && perm?.contacts !== 'limited') throw new Error('RoarMe may not read your contacts. Allow it in the iPhone\'s Settings > RoarMe > Contacts.')
-  const { contacts = [] } = await P.getContacts({ projection: { name: true, organization: true, birthday: true, note: true, phones: true, emails: true, urls: true, postalAddresses: true } })
+  // no note: an iPhone hands the notes only to apps with Apple's special Contacts Notes entitlement, and asking for them
+  // without it brought back nothing at all (Alex, 30 Nov: "it does not show the phone's contacts"); if the fuller ask
+  // still comes back empty, ask again for what Find Friends asks, which is known to work
+  let contacts = []
+  try { ({ contacts = [] } = await P.getContacts({ projection: { name: true, organization: true, birthday: true, phones: true, emails: true, urls: true, postalAddresses: true } })) } catch { contacts = [] }
+  if (!contacts.length) ({ contacts = [] } = await P.getContacts({ projection: { name: true, phones: true, emails: true } }))
   const lab = (t, kind) => labelOf(String(t || ''), kind)
   return contacts.map((c) => ({
     ...emptyEntry(),
@@ -561,14 +566,14 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
           <div className="bk bk-mpick">
             <label className="search"><input value={mp.q} onChange={(ev) => setMp({ ...mp, q: ev.target.value })} placeholder="Search" autoComplete="off" autoCorrect="off" spellCheck={false} /></label>
             {!pickList.length && <p className="bk-mnote">No contact found.</p>}
-            <div className="bk-box bk-mlist">
+            {pickList.length > 0 && <div className="bk-box bk-mlist">
               {pickList.map((c, i) => (
                 <button key={i} type="button" className="bk-mrow" onClick={() => mergeIn(c)}>
                   <Avatar name={entryName(c)} size={34} />
                   <span><b>{entryName(c)}</b><small>{[c.phones[0]?.value, c.emails[0]?.value].filter(Boolean).join(' · ')}</small></span>
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
         </Modal>
       )}

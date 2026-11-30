@@ -2159,7 +2159,7 @@ export default function Chat({ me, setMe }) {
           fav={favs.includes(cardPerson.id)} onFav={() => { const on = favs.includes(cardPerson.id); setFavs(on ? favs.filter((x) => x !== cardPerson.id) : [...favs, cardPerson.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
           blocked={blocks.has(cardPerson.id)} onBlocks={loadBlocks}
           onMessage={() => { setCard(''); chatWith(cardPerson) }} onCall={(v) => { setCard(''); startCall(cardPerson, directWith(cardPerson), v) }}
-          onAddBook={() => { const p = cardPerson; setCard(''); const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id }) }
+          onAddBook={() => { const p = cardPerson; setCard(''); const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id }) }}
           onEdit={() => { const p = cardPerson; setCard(''); const had = book.find((x) => x.person === p.id); if (had) { setBookEdit(had); return } const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '' }) }} />
       )}
       {bookOpen && book.find((e) => e.id === bookOpen) && (() => {

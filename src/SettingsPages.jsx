@@ -4,6 +4,7 @@ import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordma
 import { PRESENCE, PresenceDot, StatusSheet } from './status.jsx'
 import { MAX_ACCOUNTS, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
 import { RINGS, SENT, URGENT } from './sounds.js'
+import { QrScan } from './qrLogin.jsx'
 import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
@@ -40,14 +41,17 @@ export const PAGES = [
   ['autoreply', 'Auto-Reply', '#64d2ff', svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /><path d="M8.5 12.5h7M8.5 9.5h4" /></>, 16), 'An answer that goes out by itself while you are busy.', 2],
   ['data', 'Data and Storage', '#30d158', svg(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>, 16), 'How photos are sent and what loads by itself.', 2],
   ['privacy', 'Privacy and Security', '#0a84ff', svg(<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
-  ['sessions', 'Active Sessions', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
+  ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
 ]
 // the page a page is reached from, for Back and for the way it slides
-const PARENT = { features: 'general', language: 'general', keys: 'general', folders: 'chats', autoreply: 'chats', data: 'chats', sessions: 'privacy' }
+const PARENT = { keys: 'general' } // every other page is a door of its own in the menu (Alex, 30 Nov: "easy Settings, nothing hidden")
 const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : PARENT[id] || '')
 // pages that are no longer doors of their own in the menu: they open from inside General, Chats or Privacy and Security
-const SUBS = { general: 'App, Features, Language', chats: 'Folders, Auto-Reply, Data and Storage', privacy: 'Privacy, Active Sessions' }
-const TUCKED = ['features', 'language', 'transfer', 'folders', 'autoreply', 'data', 'sessions']
+const SUBS = {}
+const TUCKED = ['transfer']
+// the menu in three boxes (Alex, 30 Nov, from the sample https://claude.ai/artifact/BLmyPid9g1iVDpZJfme1ct): what reaches
+// you and who sees you; how chats look and work; the rest
+const MENU = [['notify', 'privacy', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 // the top of a page: its icon in its colour and what it holds
@@ -136,6 +140,11 @@ function useDesktop() {
 export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
   const p = usePrefs()
   const [statusOpen, setStatusOpen] = useState(false)
+  // the numbers beside a door: how many devices, how many folders of one's own (Alex, 30 Nov, the sample)
+  const [devN, setDevN] = useState(null)
+  useEffect(() => { supabase.rpc('roar_my_sessions').then(({ data }) => setDevN(data?.length || null)).catch(() => {}) }, [])
+  const foldN = (() => { try { return (JSON.parse(localStorage.getItem('roarme-folders') || '[]') || []).length || null } catch { return null } })()
+  const VAL = { sessions: devN, folders: foldN }
   const pres = PRESENCE.find(([k]) => k === (me.presence || 'online')) || PRESENCE[0]
   return (
     <div className="side-scroll set-menu stagger">
@@ -159,18 +168,17 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
           <button type="button" className="set-row set-pick set-nav" onClick={onInbox}><span className="nav-ico" style={{ '--c': '#d40000' }}>{I.chats}</span><span className="set-text">Customer Service<small>Messages and feedback to RoarMe · you answer as RoarMe</small></span>{inboxCount > 0 && <i className="set-count">{inboxCount}</i>}<i className="set-chev">{I.right}</i></button>
         </div>
       )}
-      {/* the menu, tidied (Alex, 12 Nov: "not so many menus"): six doors. General holds Features and Language, Chats holds
-          Chat Folders, Auto-Reply and Data and Storage, Privacy and Security holds Active Sessions; those pages are still
-          there and are reached from inside. RoarTransfer's list is in AllMedia > Transfers. */}
-      {[1, 2, 4].map((g) => (
+      {/* the menu (Alex, 30 Nov: "easy Settings, the folders not hidden"): every page a door of its own, in three boxes
+          (MENU); AllMedia opens the third. RoarTransfer's list is in AllMedia > Transfers. */}
+      {MENU.map((ids, g) => (
         <div key={g} className="set-box">
-          {PAGES.filter((x) => x[5] === g && !TUCKED.includes(x[0])).map(([id, label, c, ico]) => (
+          {g === 2 && onMedia && <button type="button" className="set-row set-pick set-nav" onClick={onMedia}><span className="nav-ico" style={{ '--c': '#ff9f0a' }}>{I.media}</span><span className="set-text">AllMedia</span><i className="set-chev">{I.right}</i></button>}
+          {ids.map((k) => PAGES.find((x) => x[0] === k)).filter(Boolean).map(([id, label, c, ico]) => (
             <button key={id} type="button" className={`set-row set-pick set-nav${page === id ? ' on' : ''}`} onClick={() => onPage(id)}>
-              <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{id === 'language' && <small className="set-val" data-raw="">{lang() === 'el' ? 'Ελληνικά' : 'English'}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
+              <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>}{id === 'language' && <small className="set-val" data-raw="">{lang() === 'el' ? 'Ελληνικά' : 'English'}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
             </button>
           ))}
           {/* everything shared in all chats, out of the bar at the foot and in here (Alex, 19 Oct) */}
-          {g === 2 && onMedia && <button type="button" className="set-row set-pick set-nav" onClick={onMedia}><span className="nav-ico" style={{ '--c': '#ff9f0a' }}>{I.media}</span><span className="set-text">AllMedia<small>Photos, videos, files and links from all chats</small></span><i className="set-chev">{I.right}</i></button>}
         </div>
       ))}
       {/* the RoarMe team's own chat: feedback, ideas, questions (Alex, 19 Oct) */}
@@ -221,21 +229,9 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
       <div className={`set-body stagger${goingBack ? ' back' : ''}`} key={page}>
         <Hero id={page} />
         {page === 'profile' && profile}
-        {page === 'general' && <><General p={p} onKeys={() => onPage('keys')} toast={toast} /><Features p={p} me={me} /><Language p={p} /><ResetAll toast={toast} /></>}
+        {page === 'general' && <><General p={p} onKeys={() => onPage('keys')} toast={toast} /><ResetAll toast={toast} /></>}
         {page === 'features' && <Features p={p} me={me} />}
-        {page === 'chats' && (
-          <>
-            <div className="set-box">
-              {['folders', 'autoreply'].map((id) => { const pg = PAGES.find(([k]) => k === id); return (
-                <button key={id} type="button" className="set-row set-pick set-nav" onClick={() => onPage(id)}>
-                  <span className="nav-ico" style={{ '--c': pg[2] }}>{pg[3]}</span><span className="set-text">{pg[1]}</span><i className="set-chev">{I.right}</i>
-                </button>
-              ) })}
-            </div>
-            <Chats p={p} />
-            <Data p={p} toast={toast} />
-          </>
-        )}
+        {page === 'chats' && <Chats p={p} />}
         {page === 'keys' && <Keys p={p} />}
         {page === 'news' && <WhatsNewPage />}
         {(page === 'hub' || page === 'projects') && <ProjectsPage toast={toast} me={me} />}
@@ -247,7 +243,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         {page === 'mail' && inThemeLab(me) && (mailHere() ? <MailPage /> : <MailPromo />)}
         {page === 'notify' && <Notify p={p} toast={toast} />}
         {page === 'autoreply' && <AutoReply toast={toast} />}
-        {page === 'privacy' && <><Privacy me={me} setMe={setMe} toast={toast} /><Sessions me={me} setMe={setMe} toast={toast} /></>}
+        {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
         {page === 'appearance' && <Appearance p={p} toast={toast} me={me} setMe={setMe} />}
@@ -906,6 +902,22 @@ function Data({ p, toast }) {
   )
 }
 
+const DEV_PHONE = svg(<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>, 18)
+const DEV_MAC = svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 18)
+const DEV_WEB = svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>, 18)
+const DEV_QR = svg(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3M21 14v7h-4" /></>, 22)
+// a computer with RoarMe open on it, drawn in the app's own colours
+const DEV_LAPTOP = (
+  <svg className="dev-laptop" viewBox="0 0 170 110" aria-hidden="true">
+    <rect x="25" y="6" width="120" height="78" rx="7" fill="#2b2b30" />
+    <rect x="31" y="12" width="108" height="66" rx="3" fill="#dff1fd" />
+    <rect x="31" y="12" width="32" height="66" fill="#fff" />
+    <circle cx="38" cy="22" r="3" fill="#3aa7e8" /><circle cx="38" cy="32" r="3" fill="#f0a35c" /><circle cx="38" cy="42" r="3" fill="#7b4dff" /><circle cx="38" cy="52" r="3" fill="#30d158" />
+    <rect x="44" y="20" width="14" height="3" rx="1.5" fill="#c9c9cf" /><rect x="44" y="30" width="12" height="3" rx="1.5" fill="#c9c9cf" /><rect x="44" y="40" width="14" height="3" rx="1.5" fill="#c9c9cf" /><rect x="44" y="50" width="10" height="3" rx="1.5" fill="#c9c9cf" />
+    <rect x="70" y="22" width="40" height="9" rx="4.5" fill="#fff" /><rect x="90" y="36" width="42" height="9" rx="4.5" fill="#3aa7e8" /><rect x="70" y="50" width="34" height="9" rx="4.5" fill="#fff" /><rect x="96" y="64" width="36" height="9" rx="4.5" fill="#3aa7e8" />
+    <path d="M10 88h150l-8 14H18z" fill="#c7c7cc" /><rect x="70" y="90" width="30" height="4" rx="2" fill="#a8a8ad" />
+  </svg>
+)
 const deviceOf = (u = navigator.userAgent) => {
   u = u || ''
   const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac OS X|Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'Device'
@@ -941,21 +953,31 @@ function Sessions({ me, setMe, toast }) {
   const setDays = async (v) => { const e = await saveMe(me, setMe, { privacy: { ...(me.privacy || {}), session_days: v } }); toast(e || 'Saved') }
   const row = (x, mine) => {
     const d = deviceOf(x?.user_agent)
+    const phone = /iPhone|Android/.test(d.os)
     return (
       <div key={x?.id || 'here'} className="set-row set-dev">
-        <span className="nav-ico" style={{ '--c': mine ? '#0a84ff' : '#636366' }}>{svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16)}</span>
+        <span className="nav-ico dev-ico" style={{ '--c': phone ? '#0a84ff' : d.br === 'RoarMe app' ? '#30d158' : '#5e5ce6' }}>{phone ? DEV_PHONE : d.br === 'RoarMe app' ? DEV_MAC : DEV_WEB}</span>
         <span className="set-text"><b>{d.os} · {d.br}</b><small>{[x?.ip, x && !mine ? `active ${ago(x.last_active)}` : ''].filter(Boolean).join(' · ') || ' '}</small></span>
         {mine ? <small className="set-online">online</small> : <button type="button" className="btn btn-sm btn-danger" onClick={() => endOne(x)}>Sign out</button>}
       </div>
     )
   }
+  const [scan, setScan] = useState(false)
   return (
     <>
+      {/* as Telegram's Devices (Alex, 30 Nov): a computer, a line, and Link a Device that reads the computer's QR */}
+      <div className="dev-top">
+        {DEV_LAPTOP}
+        <p>Sign in to RoarMe on your computer or on roarme.app by scanning a QR code.</p>
+        {onPhone() && <button type="button" className="btn btn-main dev-link" onClick={() => setScan(true)}>{DEV_QR}<span>Link a Device</span></button>}
+        {!onPhone() && <small>On the computer choose Sign in with QR Code, then use Link a Device here on your phone.</small>}
+      </div>
+      {scan && <QrScan onClose={() => { setScan(false); load() }} toast={toast} />}
       <Box title="This device">
         {row(here || null, true)}
-        {others.length > 0 && <button type="button" className="set-row set-pick danger" onClick={endOthers}><span className="set-text">Terminate All Other Sessions<small>Signs you out everywhere except here</small></span></button>}
+        {others.length > 0 && <button type="button" className="set-row set-pick danger" onClick={endOthers}><span className="set-text">Sign Out All Other Devices<small>Signs you out everywhere except here</small></span></button>}
       </Box>
-      <Box title="Active sessions">
+      <Box title="Active devices">
         {list === null && <div className="set-row"><span className="set-text muted">Loading…</span></div>}
         {list && !others.length && <div className="set-row"><span className="set-text muted">No other devices</span></div>}
         {others.map((x) => row(x, false))}

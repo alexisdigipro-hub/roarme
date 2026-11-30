@@ -18,6 +18,9 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         'Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.',
         'The ring inside RoarMe is heard again, with a buzz on the phone.',
+        'Settings, easier: every page has its own row in the menu (Chat Folders, Devices, Data and Storage, Auto-Reply, Language, Features), with its number beside it.',
+        'Devices: every place you are signed in, and on a computer Sign in with QR Code: scan it from your phone (Settings > Devices > Link a Device) and you are in, no password.',
+        'Someone writing shows in the chat itself too, as three dots at the foot.',
         'New sounds: ten more for messages, a sound for mentions and Urgent messages, a sound as your message goes, and six ringtones. Settings > Notifications and Sounds, one row for each.',
       ] },
       { title: 'On a phone', items: [

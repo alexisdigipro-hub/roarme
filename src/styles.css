@@ -8878,3 +8878,7 @@ html:root:root:root:root:root:root:root .modal-back.as-page.as-full { position: 
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal { padding-top: env(safe-area-inset-top, 0px) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; overflow: hidden !important; }
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 html.kb-native .modal-back.as-page.as-full > .modal .modal-body { padding-bottom: var(--kbh, 0px); }
+
+/* A contact's page has a back arrow at the left and Edit at the right (Alex, 30 Nov: "yes, an arrow") */
+html:root:root:root:root:root:root:root .modal:has(.cc) > .modal-head.pg-head { right: auto !important; left: 0 !important; }
+html:root:root:root:root:root:root:root .modal:has(.cc > .cc-top) > .modal-head.pg-head ~ .modal-body .cc-top { justify-content: flex-end; padding-right: 0; padding-left: 60px; margin-top: 0; padding-top: 4px; }

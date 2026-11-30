@@ -1186,3 +1186,11 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
     background-image: linear-gradient(160deg, rgba(255, 255, 255, .07), transparent 35%) !important;
   }
 }
+
+/* The contact's card rises from the foot (Alex, 30 Nov, A of https://claude.ai/artifact/LQ9sgoLH1BnH1umZbLrGto, in
+   place of LIQUID POP's wobble): it comes up from under the screen and stops, calm, no bounce. Transform only; off with
+   Power Saving and reduced motion. */
+@keyframes cc-rise { from { transform: translateY(70vh); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal:has(> .modal-body > .cc) { animation: cc-rise .38s cubic-bezier(.2, .9, .25, 1) backwards !important; }
+}

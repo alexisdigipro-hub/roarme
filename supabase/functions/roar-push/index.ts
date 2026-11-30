@@ -9,6 +9,7 @@
 //                                        other members; reached at its place by someone (by), tell the sender who
 //   POST {call} + x-roar-hook   a call to someone (supabase/call-push.sql, Alex, 30 Nov: "the call does not ring"):
 //                               tell the callee's devices at once, with the ring sound and Apple's time-sensitive level
+//   POST {callEnd} + x-roar-hook   the caller gave up (supabase/callkit.sql): the call on the callee's lock screen goes
 //   POST {mail} + x-live-key   a new mail seen by RoarMail Live's Inbox watch: tell its owner's devices
 //   POST {test: true} + the user's sign-in   Settings > Send Test: after 5 seconds (time to close RoarMe) a test
 //                                            notification to each of that person's devices, and what each push service said
@@ -136,6 +137,36 @@ async function apns(endpoint: string, note: { to?: string; title: string; body: 
   // a token for an app that is gone: treated as gone, like Web Push's 410
   if (r.status === 400) { const t = await r.text(); return new Response(t, { status: /BadDeviceToken|DeviceTokenNotForTopic/.test(t) ? 410 : 400 }) }
   return r
+}
+
+// a VoIP push (Alex, 30 Nov; mobile/ios-app/RoarCall.swift): wakes the iPhone app even when closed, and it shows the
+// call as the Phone app does (CallKit). Topic <bundle>.voip; it must not arrive late, so it expires in 40 s.
+async function voip(token: string, data: Record<string, unknown>) {
+  const jwt = await apnsToken()
+  if (!jwt) return new Response('APNs key not set', { status: 503 })
+  const r = await fetch(APNS + token, {
+    method: 'POST',
+    headers: { authorization: `bearer ${jwt}`, 'apns-topic': `${TOPIC}.voip`, 'apns-push-type': 'voip', 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 40) },
+    body: JSON.stringify({ aps: {}, ...data }),
+  })
+  if (r.status === 403) apnsJwt = null
+  if (r.status === 400) { const t = await r.text(); return new Response(t, { status: /BadDeviceToken|DeviceTokenNotForTopic/.test(t) ? 410 : 400 }) }
+  return r
+}
+async function voipAll(user: string, data: Record<string, unknown>) {
+  const { data: rows } = await sb.from('roar_voip_tokens').select('token').eq('user_id', user)
+  let ok = 0
+  const gone: string[] = []
+  await Promise.all((rows || []).map(async (x) => {
+    try {
+      const r = await voip(x.token, data)
+      if (r.ok) ok++
+      else if (r.status === 410) gone.push(x.token)
+      else console.log('voip', r.status, (await r.text()).slice(0, 200))
+    } catch (e) { console.log('voip failed', String(e)) }
+  }))
+  if (gone.length) await sb.from('roar_voip_tokens').delete().eq('user_id', user).in('token', gone)
+  return ok
 }
 
 async function push(t: { endpoint: string; p256dh: string; auth: string; sound?: string | null; user_id?: string }, note0: { title: string; body: string; room?: string; tag?: string; silent?: boolean; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }) {
@@ -395,14 +426,15 @@ async function call(id: string) {
     sb.from('roar_profiles').select('display_name, username, avatar_url, privacy').eq('id', c.caller).maybeSingle(),
     sb.from('roar_contacts').select('nickname, photo_url').eq('owner', c.callee).eq('person', c.caller).maybeSingle(),
   ])
-  if (!subs?.length) return { sent: 0 }
   const name = mine?.nickname?.trim() || who?.display_name || (who?.username ? `@${who.username}` : 'Someone')
   const pic = mine?.photo_url || (who?.privacy?.photo && who.privacy.photo !== 'everybody' ? '' : who?.avatar_url || '')
   const quiet = me?.presence === 'dnd'
   const note = { title: name, body: c.video ? '📹 Incoming video call' : '📞 Incoming call', room: c.room_id || '', tag: `call-${c.id}`, silent: quiet, passive: quiet, urgent: !quiet, sender: { id: c.caller, name, avatar: pic } }
-  let sent = 0
+  // the iPhone app rings as the Phone app does (CallKit) through a VoIP push; that phone then needs no plain notification
+  const rang = quiet ? 0 : await voipAll(c.callee, { callId: c.id, name, video: !!c.video, room: c.room_id || '', to: c.callee })
+  let sent = rang
   const gone: string[] = []
-  await Promise.all(subs.map(async (t) => {
+  await Promise.all((subs || []).filter((t) => !(rang && t.endpoint.startsWith(APNS))).map(async (t) => {
     try {
       const x = await push({ ...t, sound: quiet ? 'off' : 'ring' }, note)
       if (x.ok) sent++
@@ -412,6 +444,13 @@ async function call(id: string) {
   }))
   if (gone.length) await sb.from('roar_push_subs').delete().in('endpoint', gone)
   return { sent }
+}
+
+// the caller gave up (cancelled, or nobody answered): the call shown on the callee's iPhone goes
+async function callEnd(id: string) {
+  const { data: c } = await sb.from('roar_calls').select('id, callee, status').eq('id', id).maybeSingle()
+  if (!c?.callee || !['cancelled', 'missed'].includes(c.status)) return { sent: 0 }
+  return { sent: await voipAll(c.callee, { callId: c.id, cancel: true }) }
 }
 
 Deno.serve(async (req) => {
@@ -428,6 +467,7 @@ Deno.serve(async (req) => {
   }
   const c = await getConf()
   if (req.headers.get('x-roar-hook') !== String(c.hook_token)) return json({ error: 'not allowed' }, 403)
+  if (typeof body?.callEnd === 'string') return /^[0-9a-f-]{36}$/i.test(body.callEnd) ? json(await callEnd(body.callEnd)) : json({ error: 'no call' }, 400)
   if (typeof body?.call === 'string') return /^[0-9a-f-]{36}$/i.test(body.call) ? json(await call(body.call)) : json({ error: 'no call' }, 400)
   if (typeof body?.reminder === 'string') return /^[0-9a-f-]{36}$/i.test(body.reminder) ? json(await remind(body.reminder)) : json({ error: 'no reminder' }, 400)
   if (typeof body?.capsule === 'string') {

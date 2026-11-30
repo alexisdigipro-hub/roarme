@@ -7,6 +7,7 @@
 import { supabase } from './lib.js'
 import { staySet } from './stay.js'
 import { pushForget } from './push.js'
+import { callKitForget } from './callkit.js'
 
 const KEY = 'roarme-accounts'
 const AUTH = 'roarme-auth-2'
@@ -86,6 +87,7 @@ export async function signOutHere() {
   const rest = accounts().filter((a) => a.id !== me)
   save(rest)
   if (rest.length) await pushForget()
+  await callKitForget(me) // its calls stop ringing on this phone (callkit.js)
   await supabase.auth.signOut()
   const next = [...rest].sort((a, b) => b.at - a.at)[0]
   if (!next) return

@@ -8977,3 +8977,32 @@ html:root:root:root:root .av.lk-av.lk-moji { background: var(--grain, none), lin
 html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal .hbm { background: rgba(255, 255, 255, .16) !important; border-color: rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
 .modal-back.as-page.has-look .modal :is(.hbm, .hbm *, .bk-tone-v, .bk-tone-c) { color: #fff !important; }
 .modal-back.as-page.has-look .modal .bk-tone-v { opacity: .75; }
+
+/* The backdrop as a poster (Alex, 30 Nov, a contact on the iPhone: "when you make it a backdrop it comes like this"):
+   the photo whole and sharp over the top of the page, the name standing on it, fading into the page's own dark colour
+   (from the photo) where the boxes begin. The contact's round picture steps aside on the card. */
+html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::before { inset: 0 0 auto 0; height: min(78%, 720px); background: var(--pg-img) center 22% / cover no-repeat; filter: none; transform: none; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
+html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::after { inset: 0 0 auto 0; height: 160px; background: linear-gradient(180deg, rgba(0, 0, 0, .32), transparent); }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) > .av { display: none; }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) { padding-top: min(46vh, 430px); }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) :is(.cc-name, .cc-sub, .bk-on) { text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) .cc-name { font-size: 30px; }
+html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img .modal :is(.bk-box, .bk-invite, .hbm) { background: rgba(255, 255, 255, .13) !important; }
+html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img .modal :is(.cc-acts > button, .cc-acts > a, .cc-acts .bk-callwrap > button, .round, .pill-btn:not(.btn-main), .pg-back) { background: rgba(30, 30, 34, .38) !important; }
+/* Edit keeps the photo soft behind it, so the fields read */
+html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img:has(.bk-form)::before { height: 100%; filter: blur(26px) brightness(.7); transform: scale(1.08); -webkit-mask-image: none; mask-image: none; }
+/* the preview card shows the same poster */
+.lk-card.poster { justify-content: flex-end; padding-bottom: 22px; }
+.lk-card.poster .lk-card-img { inset: 0 0 26% 0; filter: none; transform: none; background-position: center 22%; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.lk-card.tinted.poster::after { display: none; }
+.lk-card.poster > .av { display: none; }
+.lk-card.poster b { font-size: 18px; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+.lk-sw.lk-sw-poster { justify-content: flex-end; padding-bottom: 8px; background-size: cover; background-position: center 25%; }
+.lk-sw.lk-sw-poster small { text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+
+/* the card's round actions in one line weight, as the handset and the camera beside them (Alex, 30 Nov) */
+html:root:root:root .cc-acts svg { stroke-width: 1.3; }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) { padding-top: 0; }
+.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) > .cc-name { margin-top: min(40vh, 380px); }
+.lk-sw { width: 74px; height: 80px; border-radius: 20px; }
+.lk .lk-row.lk-wrap:has(> .lk-sw) { gap: 8px; flex-wrap: nowrap; }

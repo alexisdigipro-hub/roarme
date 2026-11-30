@@ -4,7 +4,7 @@ import { batteryText } from './battery.js'
 import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
-import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, toneOf, useTint } from './look.jsx'
+import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, posterOf, toneOf, useTint } from './look.jsx'
 import { MOJI, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { SOUNDS, chime } from './prefs.js'
@@ -322,7 +322,8 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
   const seen = person ? [statusOf(person), lastSeenText(person), batteryText(person)].filter(Boolean).join(' · ') : ''
   const photo = e.photo_url || person?.avatar_url || ''
   const tint = useTint(photo)
-  const tone = toneOf(backdropOf(e.look, tint))
+  const imgTint = useTint(posterOf(e.look, photo))
+  const tone = toneOf(backdropOf(e.look, tint, photo, imgTint))
   return (
     <Modal title="" onClose={onClose} page back tone={tone}>
       <div className="cc bk">
@@ -479,7 +480,8 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
   const shown = entryName(e) === 'No name' ? '' : entryName(e)
   const photo = e.photo_url || linked?.avatar_url || ''
   const tint = useTint(photo)
-  const pageTone = toneOf(backdropOf(e.look, tint))
+  const imgTint = useTint(posterOf(e.look, photo))
+  const pageTone = toneOf(backdropOf(e.look, tint, photo, imgTint))
   const [lookOpen, setLookOpen] = useState(false)
   return (
     <Modal title="" onClose={onClose} page tone={pageTone}>
@@ -615,7 +617,8 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
   useEffect(() => { if (photo && photo !== firstPhoto.current) { firstPhoto.current = photo; setL((o) => ({ ...o, pic: { ...o.pic, kind: 'photo' } })) } }, [photo])
   const pic = (patch) => setL((o) => ({ ...o, pic: { ...o.pic, ...patch } }))
   const bg = (patch) => setL((o) => ({ ...o, bg: { ...o.bg, ...patch } }))
-  const bd = backdropOf(l, tint)
+  const imgTint = useTint(posterOf(l, photo))
+  const bd = backdropOf(l, tint, photo, imgTint)
   const upBg = async (f) => {
     if (!f) return
     setBusy(true); setErr('')
@@ -628,7 +631,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
     } catch (x) { setErr(errText(x)) }
     setBusy(false)
   }
-  const autoBd = backdropOf({ pic: l.pic, bg: { kind: 'auto' } }, tint)
+  const autoBd = backdropOf({ pic: l.pic, bg: { kind: 'auto' } }, tint, photo)
   const mojis = MOJI.filter((m) => mojiImg(m.k) && !m.k.startsWith('cam-'))
   return (
     <Modal title="Style" onClose={onClose} foot={<button type="button" className="btn-main pill-btn lk-done" onClick={() => onDone(l)}>Done</button>}>
@@ -637,7 +640,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
           <button type="button" className={tab === 'pic' ? 'on' : ''} onClick={() => setTab('pic')}>Picture</button>
           <button type="button" className={tab === 'bg' ? 'on' : ''} onClick={() => setTab('bg')}>Backdrop</button>
         </div>
-        <div className={`lk-card${bd ? ' tinted' : ''}`} style={bd ? { '--pg-bg': bd.bg, '--pg-img': bd.img ? `url("${bd.img}")` : 'none' } : undefined}>
+        <div className={`lk-card${bd ? ' tinted' : ''}${bd?.img && tab === 'bg' ? ' poster' : ''}`} style={bd ? { '--pg-bg': bd.bg, '--pg-img': bd.img ? `url("${bd.img}")` : 'none' } : undefined}>
           {bd?.img && <i className="lk-card-img" />}
           <LookAvatar look={l} photo={photo} name={name} size={tab === 'pic' ? 112 : 84} />
           <b>{name}</b>
@@ -675,6 +678,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
             <div className="lk-row lk-wrap">
               <button type="button" className={`lk-sw${l.bg.kind === 'auto' ? ' on' : ''}`} onClick={() => bg({ kind: 'auto' })} style={autoBd ? { background: autoBd.bg } : undefined}><span>{LK.auto}</span><small>Auto</small></button>
               <button type="button" className={`lk-sw lk-sw-none${l.bg.kind === 'none' ? ' on' : ''}`} onClick={() => bg({ kind: 'none' })}><span>{LK.none}</span><small>Theme</small></button>
+              {photo && <button type="button" className={`lk-sw lk-sw-poster${l.bg.kind === 'poster' ? ' on' : ''}`} onClick={() => bg({ kind: 'poster' })} style={{ backgroundImage: `url("${photo}")` }}><small>Poster</small></button>}
               <button type="button" className={`lk-sw lk-sw-photo${l.bg.kind === 'photo' ? ' on' : ''}`} disabled={busy} onClick={() => (l.bg.img && l.bg.kind !== 'photo' ? bg({ kind: 'photo' }) : bgRef.current?.click())} style={l.bg.img ? { backgroundImage: `url("${l.bg.img}")` } : undefined}><span>{LK.photo}</span><small>{busy ? 'Adding…' : 'Photo'}</small></button>
             </div>
             {l.bg.img && l.bg.kind === 'photo' && <button type="button" className="pill-btn lk-change" onClick={() => bgRef.current?.click()}>Change Photo</button>}

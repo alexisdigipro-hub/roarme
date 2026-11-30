@@ -89,7 +89,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
   }
 
   return (
-    <Modal title="" onClose={onClose} page>
+    <Modal title="" onClose={onClose} page back>
       <div className="cc">
         {/* a row of its own at the top, level with the close button, so nothing sits over the picture */}
         <div className="cc-top">

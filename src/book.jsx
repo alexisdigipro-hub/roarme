@@ -275,7 +275,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
   // on RoarMe and with a number: Call asks which (Alex, 22 Nov: "the choice to call through the carrier")
   const [callMenu, setCallMenu] = useState(false)
   return (
-    <Modal title="" onClose={onClose} page>
+    <Modal title="" onClose={onClose} page back>
       <div className="cc bk">
         <div className="cc-top"><button type="button" className="pill-btn" onClick={onEdit}>Edit</button></div>
         <Avatar src={e.photo_url || person?.avatar_url} name={name} size={96} />

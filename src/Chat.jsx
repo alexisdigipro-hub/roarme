@@ -41,7 +41,6 @@ import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge } f
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
-import { ContactCard } from './contactCard.jsx'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
 import { PhoneContactsTail, PhoneFriends, contactsAvailable } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
@@ -2154,19 +2153,44 @@ export default function Chat({ me, setMe }) {
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}
         blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={active.kind === 'direct' ? (v) => { setModal(''); callRoom(active, v) } : null} /></Suspense>}
-      {cardPerson && (
-        <ContactCard me={me} person={cardPerson} toast={toast} loadPeople={loadPeople} onClose={() => setCard('')}
-          fav={favs.includes(cardPerson.id)} onFav={() => { const on = favs.includes(cardPerson.id); setFavs(on ? favs.filter((x) => x !== cardPerson.id) : [...favs, cardPerson.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
-          blocked={blocks.has(cardPerson.id)} onBlocks={loadBlocks}
-          onMessage={() => { setCard(''); chatWith(cardPerson) }} onCall={(v) => { setCard(''); startCall(cardPerson, directWith(cardPerson), v) }}
-          onAddBook={() => { const p = cardPerson; setCard(''); const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id }) }}
-          onEdit={() => { const p = cardPerson; setCard(''); const had = book.find((x) => x.person === p.id); if (had) { setBookEdit(had); return } const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '' }) }} />
-      )}
+      {cardPerson && (() => {
+        // one card for everyone (Alex, 30 Nov): a RoarMe person in my contacts shows their entry, anyone else an entry made
+        // from them, with Add to Contacts
+        const p = cardPerson
+        const had = book.find((x) => x.person === p.id)
+        const parts = nameOf(p).split(' ')
+        const e = had || { first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '', phones: [], emails: [], websites: [], socials: [], addresses: [], groups: [], favourite: favs.includes(p.id) }
+        const isBlocked = blocks.has(p.id)
+        return (
+          <BookCard me={me} entry={e} person={p} toast={toast} inBook={!!had} onClose={() => setCard('')}
+            blocked={isBlocked}
+            onBlock={async () => {
+              if (isBlocked) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
+              if (!window.confirm(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`)) return
+              const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
+              if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} blocked`) }
+            }}
+            onMessage={() => { setCard(''); chatWith(p) }} onCall={(v) => { setCard(''); startCall(p, directWith(p), v) }}
+            onAddBook={() => { setCard(''); setBookEdit({ first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
+            onEdit={() => { setCard(''); setBookEdit(had || { first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
+            onFav={had
+              ? async () => { try { putBook(await saveEntry(me.id, { ...had, favourite: !had.favourite })); toast(had.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }
+              : () => { const on = favs.includes(p.id); setFavs(on ? favs.filter((x) => x !== p.id) : [...favs, p.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
+            onDelete={had ? async () => { if (!window.confirm(`Delete ${entryName(had)} from your contacts?`)) return; try { await deleteEntry(me.id, had.id); setBook((l) => l.filter((x) => x.id !== had.id)); setCard(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null} />
+        )
+      })()}
       {bookOpen && book.find((e) => e.id === bookOpen) && (() => {
         const e = book.find((x) => x.id === bookOpen)
         const p = e.person ? people[e.person] || null : null
         return (
           <BookCard me={me} entry={e} person={p} toast={toast} onClose={() => setBookOpen('')}
+            blocked={p ? blocks.has(p.id) : false}
+            onBlock={p ? async () => {
+              if (blocks.has(p.id)) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
+              if (!window.confirm(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`)) return
+              const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
+              if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} blocked`) }
+            } : null}
             onEdit={() => { setBookOpen(''); setBookEdit(e) }}
             onMessage={() => { setBookOpen(''); if (p) chatWith(p) }} onCall={(v) => { setBookOpen(''); if (p) startCall(p, directWith(p), v) }}
             onInvite={() => { setBookOpen(''); setModal('invite') }}

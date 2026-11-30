@@ -12,6 +12,16 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-11-30',
+    date: '30 November 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        'Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.',
+        'The ring inside RoarMe is heard again, with a buzz on the phone.',
+      ] },
+    ],
+  },
+  {
     id: '2026-11-29',
     date: '29 November 2026',
     sections: [

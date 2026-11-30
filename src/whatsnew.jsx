@@ -18,9 +18,10 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         'Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.',
         'The ring inside RoarMe is heard again, with a buzz on the phone.',
+        'New sounds: ten more for messages, a sound for mentions and Urgent messages, a sound as your message goes, and six ringtones. Settings > Notifications and Sounds, one row for each.',
       ] },
       { title: 'On a phone', items: [
-        'In the iPhone app a call now rings like a phone call: the whole screen, over the lock screen too, with Answer and Decline.',
+        'In the iPhone app a call now rings like a phone call: the whole screen, over the lock screen too, with Answer and Decline, and your iPhone\'s own ringtone.',
       ] },
     ],
   },

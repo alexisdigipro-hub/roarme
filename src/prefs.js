@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MSG_NEW, RINGS, SPEC, synth } from './sounds.js'
 
 /* Chat settings, kept on this device (as in the THEMADLIONS chat): how the chat looks and behaves.
    A change is announced with the 'roarme-prefs' event so every open part of the app follows it. */
@@ -49,6 +50,9 @@ export const DEFAULTS = {
   folderExtra: {}, // chats added by hand to a ready-made folder: { groups: [room ids], unread: [room ids] }
   sound: true,
   soundKind: 'glass', // one of SOUNDS
+  sentSound: '', // a sound as a message goes ('' none; sounds.js SENT, Alex, 30 Nov)
+  urgentSound: 'roar', // mentions and Urgent messages (SOUNDS' roar, or sounds.js URGENT)
+  ringSound: 'classic', // the ring while RoarMe is open (sounds.js RINGS)
   badge: true, // the unread count on the Mac/Windows app's icon
   micId: '', // the microphone, camera and speakers for calls ('' = the computer's own choice)
   camId: '',
@@ -172,7 +176,10 @@ export const SOUNDS = [
   ['roar', 'Roar', 'sawtooth', [[110, 0], [165, 0.06], [220, 0.12]]],
   // the iPhone's own notification sound (Alex, 20 Nov): Apple plays it for 'default'; inside RoarMe a short stand-in
   ['iphone', 'iPhone', 'sine', [[1319, 0], [1760, 0.08], [1319, 0.16]], true],
+  // ten more (Alex, 30 Nov, M1 to M10 of the sample): drawn by sounds.js
+  ...MSG_NEW.map(([k, l]) => [k, l, 'synth']),
 ]
+export { RINGS }
 /* One sound engine for the chime and the call's ring (Alex, 30 Nov: "the call does not ring"). On an iPhone a WebAudio
    engine stays silent ("suspended") until it is woken inside a touch, and it falls asleep again when RoarMe goes to the
    back, so a ring that came by itself played nothing. It is made and woken on every touch, key or click (capture, no
@@ -196,6 +203,9 @@ if (typeof window !== 'undefined') {
 export function chime(kind) {
   try {
     audioCtx()
+    const want = kind || getPrefs().soundKind
+    // the sounds of sounds.js (new message, sent, mentions and Urgent): one synth for all
+    if (SPEC[want]) { synth(ctx, ctx.destination, SPEC[want]); return }
     const t = ctx.currentTime
     const [, , wave, notes, mallet] = SOUNDS.find(([k]) => k === (kind || getPrefs().soundKind)) || SOUNDS[0]
     if (mallet) {

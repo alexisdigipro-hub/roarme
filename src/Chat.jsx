@@ -749,7 +749,7 @@ export default function Chat({ me, setMe }) {
     if (me.presence === 'dnd') return
     if (!document.hidden && activeRef.current === m.room_id) return
     const own = chatPrefs.current[m.room_id]
-    if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) chime(own?.sound || undefined)
+    if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) chime(atMe || Number(m.file?.level) > 0 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Important / Urgent message takes its own sound (30 Nov)
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     const who = peopleRef.current[m.user_id]
     const title = room?.kind === 'group' ? `${room.title}` : nameOf(who)
@@ -2907,6 +2907,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const body = prefs.autoEmoji ? swapEmoji(text.trim()) : text.trim()
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
+    if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Notifications and Sounds > Sound When Sending (30 Nov)
     setErr('')
     // while Encrypted Chat is on the text is locked here, before it leaves the device
     const kept = editing?.reply_to ? splitQuote(editing.body).quote : ''

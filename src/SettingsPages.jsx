@@ -3,6 +3,7 @@ import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
 import { PRESENCE, PresenceDot, StatusSheet } from './status.jsx'
 import { MAX_ACCOUNTS, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
+import { RINGS, SENT, URGENT } from './sounds.js'
 import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
@@ -444,7 +445,37 @@ function PushSwitch({ p, toast }) {
   )
 }
 
+const URGENT_ALL = [['roar', 'Classic Roar'], ...URGENT]
+const SENT_ALL = [['', 'Off'], ...SENT]
+const labelOf = (list, k) => (list.find(([x]) => x === k) || [])[1] || ''
+// a kind of sound as a list, as the iPhone's Sounds: a tap plays it and picks it, the tick on the chosen one
+const SOUND_KINDS = {
+  msg: { title: 'Message Sound', key: 'soundKind', start: 'glass', list: () => SOUNDS, note: 'For new messages, here and in notifications. "iPhone" is the iPhone\'s own notification sound.' },
+  urgent: { title: 'Mentions and Urgent', key: 'urgentSound', start: 'roar', list: () => URGENT_ALL, note: 'When someone mentions you, or sends an Urgent message.' },
+  sent: { title: 'Sound When Sending', key: 'sentSound', start: '', list: () => SENT_ALL, note: 'As your message goes.' },
+  ring: { title: 'Ringtone', key: 'ringSound', start: 'classic', list: () => RINGS, note: 'When someone calls you while RoarMe is open. In the iPhone app, with the phone locked, your iPhone\'s own ringtone plays.' },
+}
+function SoundPick({ kind, p, onClose }) {
+  const k = SOUND_KINDS[kind]
+  const now = p[k.key] ?? k.start
+  return (
+    <Modal title={k.title} onClose={onClose}>
+      <div className="ns">
+        <div className="ns-box">
+          {k.list().map(([v, l]) => (
+            <button key={v || 'off'} type="button" className="ns-row" onClick={() => { setPrefs({ [k.key]: v }); if (kind !== 'sent' && kind !== 'ring') syncPushSound(); if (v) chime(v) }}>
+              <span>{l}</span>{now === v && <i>{I.check}</i>}
+            </button>
+          ))}
+        </div>
+        <p className="ns-note">{k.note}</p>
+      </div>
+    </Modal>
+  )
+}
+
 function Notify({ p, toast }) {
+  const [soundPick, setSoundPick] = useState('') // msg | urgent | sent | ring: the list of that kind open
   const desk = useDesktop()
   const [perm, setPerm] = useState(typeof Notification === 'undefined' ? 'none' : Notification.permission)
   const ask = async () => { try { setPerm(await Notification.requestPermission()) } catch { /* not here */ } }
@@ -463,13 +494,13 @@ function Notify({ p, toast }) {
       </Box>
       <Box title="Sounds">
         <Switch on={p.sound} set={(v) => { setPrefs({ sound: v }); syncPushSound(); if (v) chime() }} hint="While RoarMe is open">Sound When a Message Arrives</Switch>
-        {p.sound && (
-          <div className="set-row set-col">
-            <span className="set-text">Sound<small>Tap one to hear it</small></span>
-            <Lens className="seg seg-wrap" dep={p.soundKind}>{SOUNDS.map(([k, l]) => <button key={k} type="button" className={p.soundKind === k ? 'on' : ''} onClick={() => { setPrefs({ soundKind: k }); syncPushSound(); chime(k) }}>{l}</button>)}</Lens>
-          </div>
-        )}
+        {/* one row a kind of sound, its choice beside it; a tap opens the list (Alex, 30 Nov: "fix the menu in Settings") */}
+        {p.sound && <Nav value={labelOf(SOUNDS, p.soundKind || 'glass')} onClick={() => setSoundPick('msg')}>Message Sound</Nav>}
+        {p.sound && <Nav value={labelOf(URGENT_ALL, p.urgentSound || 'roar')} onClick={() => setSoundPick('urgent')}>Mentions and Urgent</Nav>}
+        <Nav value={labelOf(SENT_ALL, p.sentSound || '')} onClick={() => setSoundPick('sent')}>Sound When Sending</Nav>
+        <Nav value={labelOf(RINGS, p.ringSound || 'classic')} onClick={() => setSoundPick('ring')}>Ringtone</Nav>
       </Box>
+      {soundPick && <SoundPick kind={soundPick} p={p} onClose={() => setSoundPick('')} />}
       <Box title="Email">
         <EmailReminders />
       </Box>

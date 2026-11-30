@@ -116,7 +116,8 @@ async function apnsToken() {
 }
 // RoarMe's own message sounds, as files inside the iPhone app (mobile/sounds, Alex, 14 Nov): the one each device picked
 // (roar_push_subs.sound, supabase/push-sound.sql), none while its sound is off, Glass when nothing is known yet
-const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar']
+// and since 30 Nov the new ones of src/sounds.js (scripts/push-sounds-synth.mjs): ten for messages, four for mentions and Urgent
+const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar', 'pebble', 'bubble', 'dew', 'velvet', 'spark', 'wood', 'breeze', 'bell', 'nudge', 'purr', 'alertbell', 'triple', 'lionroar', 'siren']
 // 'iphone': the iPhone's own sound, which Apple plays for 'default' (Alex, 20 Nov)
 // 'ring': a call's ring (mobile/sounds/ring.wav, 30 Nov); a phone whose build lacks it plays Apple's own sound
 const soundFile = (k?: string | null) => (k === 'off' ? undefined : k === 'iphone' ? 'default' : k === 'ring' ? 'ring.wav' : `${SOUNDS.includes(k || '') ? k : 'glass'}.wav`)
@@ -214,9 +215,10 @@ async function notify(id: string) {
   const phones = (targets as { endpoint: string }[]).filter((t) => t.endpoint.startsWith(APNS)).map((t) => t.endpoint)
   const sounds = new Map<string, string | null>()
   const noBadge = new Set<string>() // iPhones with Unread Count on the App Icon off (supabase/badge.sql)
+  const urgents = new Map<string, string>() // each iPhone's sound for mentions and Urgent messages (supabase/sounds-more.sql)
   if (phones.length) {
     const { data: rows } = await sb.from('roar_push_subs').select('*').in('endpoint', phones)
-    for (const x of rows || []) { sounds.set(x.endpoint, x.sound ?? null); if (x.badge === false) noBadge.add(x.endpoint) }
+    for (const x of rows || []) { sounds.set(x.endpoint, x.sound ?? null); if (x.badge === false) noBadge.add(x.endpoint); if (x.urgent) urgents.set(x.endpoint, x.urgent) }
   }
   // each person's own settings for this chat (supabase/mute-more.sql; select * keeps working before it is run):
   // Disable Sound -> no sound, Customize -> this chat's sound over the device's
@@ -281,7 +283,7 @@ async function notify(id: string) {
     }
     try {
       const dev = sounds.get(t.endpoint)
-      const r = await push({ ...t, sound: own?.silent || dnd.has(t.user_id) || quiet || dev === 'off' ? 'off' : level === 2 ? 'roar' : own?.sound || dev }, note)
+      const r = await push({ ...t, sound: own?.silent || dnd.has(t.user_id) || quiet || dev === 'off' ? 'off' : level === 2 || t.mention ? urgents.get(t.endpoint) || 'roar' : own?.sound || dev }, note)
       if (r.ok) sent++
       else if (r.status === 404 || r.status === 410) gone.push(t.endpoint)
       else console.log('push', r.status, (await r.text()).slice(0, 200))

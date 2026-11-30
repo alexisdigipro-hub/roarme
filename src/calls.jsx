@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from './lib.js'
 import { Avatar, I, OnTop, svg } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
+import { SPEC, synth } from './sounds.js'
 import { callKitEnd, callKitOn, startCallKit } from './callkit.js'
 import { locale, tr } from './i18n.js'
 
@@ -39,11 +40,14 @@ async function signal(to, event, payload) {
 // a ring made with WebAudio: two notes for an incoming call, one long note while calling out
 function ringer(kind) {
   let stop = false
+  // the ring picked in Settings > Notifications and Sounds > Ringtone (sounds.js RINGS, Alex, 30 Nov)
+  const ring = kind === 'in' ? SPEC[getPrefs().ringSound] || SPEC.classic : null
   const play = () => {
     if (stop) return
     try {
       const actx = audioCtx()
       if (!actx) return
+      if (ring) { synth(actx, actx.destination, ring); return }
       const t = actx.currentTime
       const notes = kind === 'in' ? [[784, 0], [988, 0.18], [784, 0.36], [988, 0.54]] : [[440, 0]]
       notes.forEach(([f, d]) => {
@@ -62,7 +66,7 @@ function ringer(kind) {
   // an incoming call also buzzes (the iPhone app's Taptic Engine, a phone's vibration), which needs no touch first
   const buzz = () => { if (!stop && kind === 'in') { haptic(14); setTimeout(() => !stop && haptic(14), 360) } }
   play(); buzz()
-  const id = setInterval(() => { play(); buzz() }, kind === 'in' ? 2000 : 3000)
+  const id = setInterval(() => { play(); buzz() }, ring ? (ring.every || 2) * 1000 : 3000)
   return () => { stop = true; clearInterval(id) }
 }
 

@@ -84,6 +84,8 @@ export async function syncPushSound() {
   const t = native() && savedToken()
   if (!t) return
   try { await supabase.from('roar_push_subs').update({ sound: pushSound() }).eq('endpoint', APNS + t) } catch { /* next time */ }
+  // the sound for mentions and Urgent messages (supabase/sounds-more.sql, 30 Nov)
+  try { await supabase.from('roar_push_subs').update({ urgent: getPrefs().urgentSound || 'roar' }).eq('endpoint', APNS + t) } catch { /* next time */ }
   try { await supabase.from('roar_push_subs').update({ badge: getPrefs().badge !== false }).eq('endpoint', APNS + t) } catch { /* next time */ }
 }
 // a tapped notification opens its chat: inside the iPhone app the plugin says so (the service worker does it on the web)

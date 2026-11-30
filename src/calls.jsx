@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from './lib.js'
 import { Avatar, I, OnTop, svg } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
+import { callKitEnd, callKitOn, startCallKit } from './callkit.js'
 import { locale, tr } from './i18n.js'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
@@ -79,6 +80,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
   const pending = useRef([])
   const stopRing = useRef(() => {})
   const ringTimer = useRef(0)
+  const kitCall = useRef('') // the call answered on the iPhone's own call screen (CallKit), which then stays up
+  const kitWant = useRef(null) // { id, at }: answered there before RoarMe had the call
   const [, tick] = useState(0)
 
   const cleanup = useCallback(() => {
@@ -100,6 +103,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
 
   const finish = useCallback((note) => {
     const c = callRef.current
+    if (c) callKitEnd(c.id) // the iPhone's own call screen goes with it (callkit.js)
+    kitCall.current = ''
     cleanup()
     setCall(null)
     if (note) toast(note)
@@ -214,6 +219,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
     const c = callRef.current
     if (!c || c.dir !== 'in') return
     stopRing.current(); stopRing.current = () => {}
+    if (kitCall.current !== c.id) callKitEnd(c.id)
     setCall({ ...c, stage: 'connecting', video: withVideo })
     try {
       const s = await getMedia(withVideo)
@@ -286,7 +292,9 @@ export function useCalls({ me, people, loadPeople, toast }) {
           offer.current = payload.sdp
           pending.current = []
           setCall({ id: payload.callId, peer, roomId: payload.roomId, video: !!payload.video, lk: !!payload.lk, dir: 'in', stage: 'ringing', muted: false, camOff: false })
-          stopRing.current = ringer('in')
+          // the iPhone's own call screen (CallKit) already rings for it: RoarMe's ring would only double it
+          if (!callKitOn()) stopRing.current = ringer('in')
+          if (kitWant.current?.id === payload.callId && Date.now() - kitWant.current.at < 60000) { kitWant.current = null; kitCall.current = payload.callId; setTimeout(() => acceptRef.current?.(!!payload.video), 0) }
           if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             try { new Notification(nameOf(peer), { body: tr(payload.video ? 'Incoming video call' : 'Incoming call'), icon: peer.avatar_url || './icon.svg', tag: `call-${payload.callId}` }) } catch { /* not here */ }
           }
@@ -324,6 +332,52 @@ export function useCalls({ me, people, loadPeople, toast }) {
   }, [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => cleanup(), [cleanup])
+
+  // the iPhone's own call screen (CallKit, callkit.js): Answer, Decline, hang up and mute there act on the call here
+  const acceptRef = useRef(null)
+  acceptRef.current = accept
+  const declineRef = useRef(null)
+  declineRef.current = decline
+  const hangupRef = useRef(null)
+  hangupRef.current = hangup
+  useEffect(() => startCallKit(me.id, {
+    answer: (id) => {
+      const c = callRef.current
+      kitCall.current = id
+      if (c?.id === id && c.dir === 'in') { if (c.stage === 'ringing') acceptRef.current?.(!!c.video); return }
+      kitWant.current = { id, at: Date.now() }
+      // a RoarMe that was closed never heard the ring itself: the call is read from the log and answered through LiveKit
+      setTimeout(async () => {
+        if (kitWant.current?.id !== id || callRef.current) return
+        const { data: row } = await supabase.from('roar_calls').select('id, caller, room_id, video, ended_at').eq('id', id).maybeSingle()
+        if (kitWant.current?.id !== id || callRef.current) return
+        kitWant.current = null
+        if (!row || row.ended_at) { callKitEnd(id); kitCall.current = ''; if (row) toast('The call has ended'); return }
+        let peer = people.current[row.caller]
+        if (!peer) { await loadPeople([row.caller]); peer = people.current[row.caller] || { id: row.caller, username: '', display_name: 'Someone' } }
+        const c = { id, peer, roomId: row.room_id, video: !!row.video, lk: true, dir: 'in', stage: 'ringing', muted: false, camOff: false }
+        callRef.current = c
+        setCall(c)
+        acceptRef.current?.(!!row.video)
+      }, 2500)
+    },
+    decline: async (id) => {
+      if (callRef.current?.id === id) { declineRef.current?.(); return }
+      if (kitWant.current?.id === id) kitWant.current = null
+      const { data: row } = await supabase.from('roar_calls').select('caller, ended_at').eq('id', id).maybeSingle()
+      if (row && !row.ended_at) {
+        signal(row.caller, 'decline', { callId: id, from: me.id }).catch(() => {})
+        log(id, { status: 'declined', ended_at: new Date().toISOString() })
+      }
+    },
+    hangup: (id) => { if (callRef.current?.id === id) hangupRef.current?.() },
+    mute: (id, muted) => {
+      const t = local.current?.getAudioTracks()[0]
+      if (callRef.current?.id !== id || !t) return
+      t.enabled = !muted
+      setCall((x) => (x ? { ...x, muted } : x))
+    },
+  }), [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = call && (
     <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} />

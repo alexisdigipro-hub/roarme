@@ -82,7 +82,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSUserActivityTypes array" -c "Add :NSUserActivityTypes:0 string INSendMessageIntent" "$P"
           # songs go on with the screen locked, with play / pause / next on the lock screen and AirPods (Alex, 21 Nov)
           /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$P" 2>/dev/null || true
-          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" "$P"
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" -c "Add :UIBackgroundModes:1 string voip" "$P"
           # the iPhone stays upright (Alex, 25 Nov: "turned on its side it goes wild"); an iPad keeps every way round
           /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" "$P" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$P"
@@ -113,6 +113,10 @@ jobs:
           # the device's token handed to Capacitor's push plugin (its README's two AppDelegate methods)
           A=App/AppDelegate.swift
           grep -q capacitorDidRegisterForRemoteNotifications "$A" || perl -0pi -e 's#\}\s*\z#    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {\n        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)\n    }\n\n    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {\n        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)\n    }\n}\n#' "$A"
+          # calls ring as the Phone app's (mobile/ios-app/RoarCall.swift, Alex, 30 Nov): PushKit listens from launch, so a
+          # VoIP push that wakes a closed app is heard
+          grep -q "RoarCallCenter.shared.start" "$A" || perl -0pi -e 's#(didFinishLaunchingWithOptions[^{]*\{)#$1\n        RoarCallCenter.shared.start()#' "$A"
+          grep -c "RoarCallCenter.shared.start" "$A"
           tail -12 "$A"
       - name: Icon
         working-directory: mobile
@@ -136,7 +140,7 @@ jobs:
             p = Xcodeproj::Project.open("App.xcodeproj")
             t = p.targets.find { |x| x.name == "App" }
             g = p.main_group["App"]
-            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarViewController.swift].each do |n|
+            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarViewController.swift].each do |n|
               next if g.files.any? { |x| x.path == n }
               t.source_build_phase.add_file_reference(g.new_reference(n))
             end

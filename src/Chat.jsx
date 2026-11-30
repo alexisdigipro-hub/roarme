@@ -2159,7 +2159,8 @@ export default function Chat({ me, setMe }) {
           fav={favs.includes(cardPerson.id)} onFav={() => { const on = favs.includes(cardPerson.id); setFavs(on ? favs.filter((x) => x !== cardPerson.id) : [...favs, cardPerson.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
           blocked={blocks.has(cardPerson.id)} onBlocks={loadBlocks}
           onMessage={() => { setCard(''); chatWith(cardPerson) }} onCall={(v) => { setCard(''); startCall(cardPerson, directWith(cardPerson), v) }}
-          onAddBook={() => { const p = cardPerson; setCard(''); const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id }) }} />
+          onAddBook={() => { const p = cardPerson; setCard(''); const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id }) }
+          onEdit={() => { const p = cardPerson; setCard(''); const had = book.find((x) => x.person === p.id); if (had) { setBookEdit(had); return } const parts = nameOf(p).split(' '); setBookEdit({ first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '' }) }} />
       )}
       {bookOpen && book.find((e) => e.id === bookOpen) && (() => {
         const e = book.find((x) => x.id === bookOpen)
@@ -2174,7 +2175,18 @@ export default function Chat({ me, setMe }) {
         )
       })()}
       {bookEdit && <BookEdit me={me} entry={bookEdit.id || bookEdit.person || bookEdit.first_name ? bookEdit : null} allGroups={bookGroups} findPerson={findPerson} onClose={() => setBookEdit(null)}
-        onSaved={(saved) => { putBook(saved); setBookEdit(null); setBookOpen(saved.id); toast('Contact saved') }} />}
+        toneRoom={bookEdit.person ? directWith({ id: bookEdit.person }) : null}
+        onDelete={bookEdit.id ? async () => { const e = bookEdit; if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookEdit(null); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null}
+        onSaved={async (saved) => {
+          putBook(saved); setBookEdit(null); setBookOpen(saved.id); toast('Contact saved')
+          // a contact who is on RoarMe: the name, photo and notes I gave them also go to my side of RoarMe (roar_contacts), so
+          // the chats, calls and notifications show them the same way
+          if (saved.person) {
+            const nm = entryName(saved)
+            await supabase.from('roar_contacts').upsert({ owner: me.id, person: saved.person, nickname: nm === 'No name' ? '' : nm, note: saved.notes || '', ...(saved.photo_url ? { photo_url: saved.photo_url } : {}), updated_at: new Date().toISOString() })
+            loadPeople([saved.person])
+          }
+        }} />}
       {bookIO && <BookIO me={me} book={book} groups={bookGroups} toast={toast} onDone={setBook} onClose={() => setBookIO(false)} />}
       {modal === 'pickfolder' && (
         <Modal title="Add to a folder" onClose={() => setModal('')}>

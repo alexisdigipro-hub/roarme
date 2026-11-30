@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { errText, fold, nameOf, supabase } from './lib.js'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
 import { HubMemberBox } from './hub.jsx'
+import { SOUNDS, chime } from './prefs.js'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
    with another app whenever they want; a full contacts suite", from the sample https://claude.ai/artifact/DFB7sDjj3c7TyQhTTWmHnv,
@@ -351,7 +352,19 @@ function Lines({ kind, items, set, placeholder, inputMode }) {
   )
 }
 
-export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPerson }) {
+export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPerson, onDelete, toneRoom }) {
+  // Text Tone (Alex, 30 Nov, from the iPhone's Edit Contact): the sound of this person's messages, kept on my side of our
+  // chat (roar_members.sound, the same the profile's Notifications and Sounds sets); shown only when there is a chat
+  const [tone, setTone] = useState(null)
+  useEffect(() => {
+    if (!toneRoom) return
+    supabase.from('roar_members').select('*').eq('room_id', toneRoom).eq('user_id', me.id).maybeSingle().then(({ data }) => setTone(data?.sound || ''))
+  }, [toneRoom, me.id])
+  const pickTone = async (k) => {
+    setTone(k); if (k) chime(k)
+    const { error } = await supabase.from('roar_members').update({ sound: k || null }).eq('room_id', toneRoom).eq('user_id', me.id)
+    if (error) setErr(errText(error))
+  }
   const [e, setE] = useState(() => ({ ...emptyEntry(), ...(entry || {}) }))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -389,11 +402,11 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
   const linked = e.person ? findPerson.byId?.(e.person) : null
   const shown = entryName(e) === 'No name' ? '' : entryName(e)
   return (
-    <Modal title="" onClose={onClose}>
+    <Modal title="" onClose={onClose} page>
       <div className="cc bk bk-form">
         <div className="bk-ftop">
           <button type="button" className="round" onClick={onClose} aria-label="Cancel">{I.x}</button>
-          <b>{entry?.id ? 'Edit Contact' : 'New Contact'}</b>
+          <b>{entry?.id || entry?.person ? 'Edit Contact' : 'New Contact'}</b>
           <button type="button" className="round bk-save" disabled={busy} onClick={save} aria-label="Save">{I.check}</button>
         </div>
         <button type="button" className="bk-pic" onClick={() => picRef.current?.click()}>
@@ -449,6 +462,14 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
             <input className="bk-chip-in" value={groupIn} onChange={(ev) => setGroupIn(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); addGroup() } }} onBlur={() => addGroup()} placeholder="New group" maxLength={40} />
           </span>
         </div>
+        {toneRoom && tone !== null && (
+          <div className="bk-box bk-tone">
+            <span className="bk-tone-l">Text Tone</span>
+            <span className="bk-tone-v">{(SOUNDS.find(([k]) => k === tone) || [])[1] || 'Default'}</span>
+            <span className="bk-tone-c" aria-hidden="true">›</span>
+            <select value={tone} onChange={(ev) => pickTone(ev.target.value)} aria-label="Text Tone"><option value="">Default</option>{SOUNDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </div>
+        )}
         <div className="bk-box bk-fields"><textarea rows={3} value={e.notes} onChange={(ev) => set({ notes: ev.target.value })} placeholder="Notes" maxLength={4000} /></div>
         <div className="bk-box bk-fields">
           {e.person ? (
@@ -457,6 +478,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
             <div className="bk-linked"><input value={linkIn} onChange={(ev) => setLinkIn(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); link() } }} placeholder="Their RoarMe @username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />{linkIn.trim() && <button type="button" className="pill-btn" onClick={link}>Link</button>}</div>
           )}
         </div>
+        {entry?.id && onDelete && <div className="bk-box bk-links"><button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button></div>}
         {err && <p className="auth-err">{err}</p>}
       </div>
       <input ref={picRef} type="file" accept="image/*" hidden onChange={(ev) => { setCrop(ev.target.files?.[0] || null); ev.target.value = '' }} />

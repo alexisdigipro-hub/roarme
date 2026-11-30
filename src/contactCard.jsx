@@ -10,7 +10,7 @@ import { HubMemberBox } from './hub.jsx'
    picture and the name, round Message · Call · Video, then what we know: the username, their bio, my note for them,
    Share Contact and Add to Favourites, and Block Contact on its own. Edit (top right) is Edit Contact: my own name,
    photo and note for them, which only I see. */
-export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMessage, onCall, onClose, loadPeople, toast, onAddBook }) {
+export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMessage, onCall, onClose, loadPeople, toast, onAddBook, onEdit }) {
   // Edit turns the card itself into the form (Alex, 21 Oct): my name for them, my note, my photo; Done saves
   const [editing, setEditing] = useState(false)
   const [nick, setNick] = useState('')
@@ -95,7 +95,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
         <div className="cc-top">
           {editing
             ? <><button type="button" className="pill-btn" onClick={() => setEditing(false)}>Cancel</button><button type="button" className="pill-btn cc-done" disabled={saving} onClick={saveEdit}>{saving ? '…' : 'Done'}</button></>
-            : <button type="button" className="pill-btn" onClick={startEdit}>Edit</button>}
+            : <button type="button" className="pill-btn" onClick={onEdit || startEdit}>Edit</button>}
         </div>
         {editing ? (
           <button type="button" className="cc-pic" onClick={() => picRef.current?.click()} title="Set a photo for them, only you see it">

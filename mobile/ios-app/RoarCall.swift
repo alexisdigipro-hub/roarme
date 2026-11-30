@@ -28,7 +28,7 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         cfg.maximumCallsPerCallGroup = 1
         cfg.supportedHandleTypes = [.generic]
         cfg.includesCallsInRecents = false
-        cfg.ringtoneSound = "ring.wav"
+        // no ringtoneSound: CallKit rings with the iPhone's own ringtone, the one chosen in Settings > Sounds (Alex, 30 Nov)
         provider = CXProvider(configuration: cfg)
         super.init()
         provider.setDelegate(self, queue: nil)

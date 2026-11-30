@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { errText, fold, nameOf, supabase } from './lib.js'
+import { errText, fold, lastSeenText, nameOf, statusOf, supabase } from './lib.js'
+import { batteryText } from './battery.js'
+import { inviteLink } from './invite.jsx'
+import { report } from './report.jsx'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { SOUNDS, chime } from './prefs.js'
@@ -285,7 +288,11 @@ function Row({ icon, label, children, href, onCopy }) {
 
 /* a contact's card: the picture, the name and what they do; the round actions; then one soft box for each kind of
    detail, no lines inside a box; Share / Save to Phone / Favourite grouped; Delete alone */
-export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onCall, onInvite, onFav, onDelete, toast }) {
+/* One card for every contact (Alex, 30 Nov: "the same card, and the notes shown when something is written; only what is
+   filled shows"): an address-book entry, a RoarMe person in it, or a RoarMe person not yet in it (inBook false: an
+   entry made from them, Add to Contacts in place of Delete). A RoarMe person adds the last seen line, the link
+   button, @username, Block and Report. */
+export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onCall, onInvite, onFav, onDelete, toast, inBook = true, onAddBook, blocked, onBlock }) {
   const name = entryName(e)
   const sub = [e.job_title, e.company].filter(Boolean).join(' · ')
   const copy = async (v, what) => { try { await navigator.clipboard.writeText(v); toast?.(`${what} copied`) } catch { toast?.(v) } }
@@ -294,6 +301,11 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
   const age = ageOf(e)
   // on RoarMe and with a number: Call asks which (Alex, 22 Nov: "the choice to call through the carrier")
   const [callMenu, setCallMenu] = useState(false)
+  const copyLink = async (v, done) => {
+    try { await navigator.clipboard.writeText(v); toast?.(done); return } catch { /* not allowed here */ }
+    try { const t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast?.(ok ? done : v) } catch { toast?.(v) }
+  }
+  const seen = person ? [statusOf(person), lastSeenText(person), batteryText(person)].filter(Boolean).join(' · ') : ''
   return (
     <Modal title="" onClose={onClose} page back>
       <div className="cc bk">
@@ -301,7 +313,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         <Avatar src={e.photo_url || person?.avatar_url} name={name} size={96} />
         <h2 className="cc-name">{name}</h2>
         {(sub || e.nickname) && <p className="cc-sub">{sub || e.nickname}</p>}
-        {person ? <p className="bk-on"><i />On RoarMe · @{person.username}</p> : null}
+        {person ? (seen ? <p className="cc-sub">{seen}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}
         <div className="cc-acts">
           {person && <button type="button" onClick={onMessage} aria-label="Message">{I.chats}</button>}
           {person
@@ -319,7 +331,9 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
           {person && <button type="button" onClick={() => onCall(true)} aria-label="Video call">{I.video}</button>}
           {!person && tel && <a href={`sms:${tel.replace(/[^\d+]/g, '')}`} aria-label="Message">{I.chats}</a>}
           {mail && <a href={`mailto:${mail}`} aria-label="Email">{B.mail}</a>}
+          {person && <button type="button" onClick={() => copyLink(inviteLink(person.username), 'Contact link copied')} aria-label="Copy Link">{I.link}</button>}
         </div>
+        {person && <div className="bk-box"><Row icon={B.at} label="username" onCopy={() => copyLink(`@${person.username}`, 'Username copied')}>@{person.username}</Row></div>}
         {!person && tel && <div className="bk-invite"><span>{(e.first_name || name).split(' ')[0]} isn't on RoarMe yet</span><button type="button" className="pill-btn" onClick={onInvite}>Invite</button></div>}
         {!!e.phones?.length && <div className="bk-box">{e.phones.map((p, i) => <Row key={i} icon={I.phone} label={p.label} href={telHref(p.value)}>{p.value}</Row>)}</div>}
         {!!e.emails?.length && <div className="bk-box">{e.emails.map((m, i) => <Row key={i} icon={B.mail} label={m.label} href={`mailto:${m.value}`}>{m.value}</Row>)}</div>}
@@ -342,11 +356,18 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         ) : null}
         {person?.id && <HubMemberBox me={me} personId={person.id} toast={toast} />}
         <div className="bk-box bk-links">
+          {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Add to Contacts</span></button>}
           <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
           <button type="button" onClick={async () => { const how = await toPhone(e); if (how === 'phone') toast?.('Saved to your iPhone Contacts') }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>
-        <div className="bk-box bk-links"><button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button></div>
+        {(person || (inBook && onDelete)) && (
+          <div className="bk-box bk-links">
+            {person && onBlock && <button type="button" className="danger" onClick={onBlock}><span>{blocked ? 'Unblock Contact' : 'Block Contact'}</span></button>}
+            {person && <button type="button" className="danger" onClick={() => report({ person })}><span>Report Contact</span></button>}
+            {inBook && onDelete && <button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button>}
+          </div>
+        )}
       </div>
     </Modal>
   )

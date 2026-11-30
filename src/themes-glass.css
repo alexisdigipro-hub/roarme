@@ -907,7 +907,7 @@ html:root:root:root:root:root:root[data-glass][data-theme][data-mode='dark']:not
   100% { transform: none; box-shadow: var(--gx-none); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal:has(> .modal-body > .cc) { animation: gx-liquid .6s cubic-bezier(.2, .9, .3, 1) backwards !important; transform-origin: 50% 40%; }
+  html:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal-back:not(.as-page) > .modal:has(> .modal-body > .cc) { animation: gx-liquid .6s cubic-bezier(.2, .9, .3, 1) backwards !important; transform-origin: 50% 40%; }
   html:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .ctx .ctx-card { animation: gx-liquid .58s cubic-bezier(.2, .9, .3, 1) backwards !important; transform-origin: 50% 100%; }
   html:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .ctx .ctx-menu { animation: gx-liquid .56s cubic-bezier(.2, .9, .3, 1) .07s backwards !important; transform-origin: 0 0; }
   html:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .msg-menu { animation: none !important; }
@@ -1192,5 +1192,5 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
    Power Saving and reduced motion. */
 @keyframes cc-rise { from { transform: translateY(70vh); } to { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:root:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal:has(> .modal-body > .cc) { animation: cc-rise .38s cubic-bezier(.2, .9, .25, 1) backwards !important; }
+  html:root:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal-back:not(.as-page) > .modal:has(> .modal-body > .cc) { animation: cc-rise .38s cubic-bezier(.2, .9, .25, 1) backwards !important; }
 }

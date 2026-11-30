@@ -236,6 +236,8 @@ export function Modal({ title, onClose, children, foot, wide = false, page = fal
   // page: the window takes the chat's own pane and slides in from the right, as a page, not a small window over it
   // (Alex, 18 Nov, the profile); with no pane in sight it is the usual window
   const pane = page && !inline ? [...document.querySelectorAll('.app > .main')].find((m) => m.offsetWidth > 0) : null
+  // on a phone with no chat pane in sight a page fills the whole screen and slides in from the right (Alex, 30 Nov, the contact)
+  const full = page && !inline && !pane && typeof window !== 'undefined' && window.innerWidth < 761
   // inline: the same page drawn where it stands, in a panel (Pro's profile beside a chat with one person)
   if (inline) {
     return (
@@ -247,7 +249,7 @@ export function Modal({ title, onClose, children, foot, wide = false, page = fal
     )
   }
   return createPortal(
-    <div className={`modal-back${pane ? ' as-page' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={`modal-back${pane ? ' as-page' : full ? ' as-page as-full' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={box} className={`modal${wide ? ' modal-wide' : ''}`} role="dialog" aria-label={title}>
         <div className="modal-head"><h2>{title}</h2><button type="button" className="round" onClick={onClose} aria-label="Close">{I.x}</button></div>
         <div className="modal-body">{children}</div>

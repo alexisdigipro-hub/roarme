@@ -8874,7 +8874,7 @@ html:root:root:root:root:root:root:root:root:root:root .contacts-list .contact .
 /* A contact as a page on a phone (Alex, 30 Nov: "a page sliding in from the right, the whole contact, and a swipe right
    back to the contacts"): Modal page with no chat pane in sight (.as-full) covers the whole screen, slides in from the
    right (page-in) and a slide to the right closes it (useSwipeClose); its inside clears the clock and the home line. */
-html:root:root:root:root:root:root:root .modal-back.as-page.as-full { position: fixed !important; inset: 0 !important; z-index: 45; border-radius: 0; }
+html:root:root:root:root:root:root:root .modal-back.as-page.as-full { position: fixed !important; inset: 0 !important; z-index: 39; border-radius: 0; }
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal { padding-top: env(safe-area-inset-top, 0px) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; overflow: hidden !important; }
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 html.kb-native .modal-back.as-page.as-full > .modal .modal-body { padding-bottom: var(--kbh, 0px); }
@@ -8895,3 +8895,17 @@ html:root:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .moda
 /* The contact page's back arrow stands level with Edit / Cancel / Done under the clock (Alex, 30 Nov): the head lies
    over the page from its very top, so on the full-screen page it steps down by the safe area as the card's row does */
 html:root:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal > .modal-head.pg-head { top: env(safe-area-inset-top, 0px) !important; }
+
+/* Merge with iPhone Contact (Alex, 30 Nov): the found contact with Not Them / Merge, or the iPhone's list to pick from */
+.bk-mfound, .bk-mpick { display: flex; flex-direction: column; gap: 12px; }
+.bk-mnote { margin: 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+.bk-mrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 14px; text-align: left; background: none; border: 0; color: inherit; font: inherit; }
+.bk-mrow > span:not(.av) { display: flex; flex-direction: column; min-width: 0; }
+.bk-mrow b { font-weight: 500; font-size: 15px; }
+.bk-mrow small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-mlist { padding: 4px 0 !important; max-height: 60vh; overflow-y: auto; }
+.bk-mlist > .bk-mrow + .bk-mrow { border-top: .5px solid color-mix(in srgb, currentColor 10%, transparent); }
+.bk-macts { display: flex; gap: 10px; justify-content: center; }
+.bk-macts .pill-btn { min-width: 120px; }
+html:root:root:root:root .bk .bk-mrow { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; }
+html:root:root:root:root .bk .bk-mrow > span:not(.av) { align-items: flex-start; }

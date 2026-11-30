@@ -38,7 +38,7 @@ returns integer language plpgsql security definer set search_path = public as $$
 declare k integer;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
-  update public.roar_transfer_bundles set title = nullif(left(btrim(coalesce(n, '')), 120), '')
+  update public.roar_transfer_bundles set title = left(btrim(coalesce(n, '')), 120)
     where created_by = auth.uid() and (token = t or t = any(tokens));
   get diagnostics k = row_count;
   return k;

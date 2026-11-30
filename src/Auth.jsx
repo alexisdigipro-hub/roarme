@@ -6,6 +6,8 @@ import { pendingInvite } from './invite.jsx'
 import { COUNTRIES, PhoneField, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { useAuthBg } from './authBg.js'
 import { LegalDoc, legalTitle } from './legal.jsx'
+import { QrSignIn } from './qrLogin.jsx'
+import { onPhone } from './push.js'
 
 // the signs inside the fields (Alex, 21 Nov): an envelope, and the eye that shows or hides the password
 const MAIL_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
@@ -103,6 +105,8 @@ export function Auth() {
       <div className="ax-sheet" onTouchStart={(e) => { swipe.current = { y: e.touches[0].clientY, top: e.currentTarget.scrollTop } }}
         onTouchEnd={(e) => { const s0 = swipe.current; swipe.current = null; if (s0 && s0.top <= 0 && e.changedTouches[0].clientY - s0.y > 90 && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) setShown(null) }}>
         <button type="button" className="ax-close" aria-label="Back" onClick={() => setShown(null)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></button>
+      {/* on a computer: sign in by scanning a QR code with the phone (qrLogin.jsx, Alex, 30 Nov) */}
+      {mode === 'qr' ? <QrSignIn onBack={() => setMode('in')} /> : (
       <form className="auth-card" onSubmit={submit} onFocus={(e) => { const f = e.currentTarget; if (e.target.tagName === 'INPUT') setTimeout(() => f.lastElementChild?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 380) }}>
         <Brand />
         {invitedBy && mode !== 'forgot' && <p className="auth-invite"><b>@{invitedBy}</b> invited you to RoarMe. {mode === 'up' ? 'Create your account and your chat opens.' : 'Sign in and your chat opens.'}</p>}
@@ -150,8 +154,10 @@ export function Auth() {
           {/* adding one more account (accounts.js): the way back to the accounts already here */}
           {addingAccount() && accounts().length > 0 && <button type="button" className="auth-back" onClick={cancelAdd}>Back to Your Account</button>}
           {mode !== 'in' && <button type="button" onClick={() => setMode('in')}>I have an account, sign in</button>}
+          {mode === 'in' && !onPhone() && <button type="button" className="qrl-go" onClick={() => { setMode('qr'); setErr('') }}>Sign in with QR Code</button>}
         </div>
       </form>
+      )}
       </div>
       {legal && (
         <div className="ax-legal" role="dialog" aria-label={legalTitle(legal)}>

@@ -8809,3 +8809,35 @@ html[data-lite] .fmt-bar.fmt-full .clip-row { animation: none; }
 @keyframes ty-in { from { opacity: 0; transform: scale(.8) translateY(6px); transform-origin: left bottom; } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .msg.ty-row, .msg.ty-row .bubble.ty-bubble i { animation: none; } }
 html[data-lite] .msg.ty-row, html[data-lite] .msg.ty-row .bubble.ty-bubble i { animation: none; }
+
+/* Devices (Alex, 30 Nov, as Telegram's): a computer drawn on top, one line, Link a Device in the accent's pair */
+.dev-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin: 4px 0 18px; }
+.dev-top .dev-laptop { width: 170px; height: auto; }
+.dev-top p { margin: 0 12px; font-size: 15px; text-wrap: balance; }
+.dev-top small { color: var(--muted); font-size: 12.5px; margin: 0 16px; text-wrap: balance; }
+html:root:root:root:root .dev-top .btn.dev-link { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; border-radius: 26px; font-size: 17px; font-weight: 600; border: 0; background: linear-gradient(170deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa7e8)) !important; color: var(--halo-ink, #fff) !important; box-shadow: 0 8px 22px rgba(58, 167, 232, .28); }
+.set-row.set-dev .dev-ico svg { width: 18px; height: 18px; }
+
+/* the computer's sign-in by QR (qrLogin.jsx) */
+.auth-card.qrl { text-align: center; align-items: center; }
+.auth-card.qrl h1 { margin: 0 0 4px; }
+.qrl-code { position: relative; width: 220px; height: 220px; margin: 10px auto; padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.qrl-code svg { width: 100%; height: 100%; display: block; }
+.qrl-wait { display: block; width: 100%; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #eee, #f8f8f8, #eee); background-size: 200% 100%; animation: qrl-shim 1.2s linear infinite; }
+@keyframes qrl-shim { to { background-position: -200% 0; } }
+.qrl-ok { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 22px; background: rgba(48, 209, 88, .92); color: #fff; font-size: 64px; font-weight: 700; }
+.qrl-steps { text-align: left; margin: 6px auto 4px; padding-left: 22px; font-size: 14px; line-height: 1.7; opacity: .9; max-width: 300px; }
+
+/* the phone's reader (qrLogin.jsx QrScan): the camera full screen, a rounded frame, then a card to say yes */
+.qrs { position: fixed; inset: 0; z-index: 400; background: #000; display: grid; place-items: center; }
+.qrs-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qrs-veil { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, transparent 0 132px, rgba(0, 0, 0, .55) 134px); pointer-events: none; }
+.qrs-frame { position: relative; width: 250px; height: 250px; margin-top: -8vh; border-radius: 30px; border: 3px solid rgba(255, 255, 255, .92); box-shadow: 0 0 0 2px rgba(0, 0, 0, .12); }
+.qrs-hint { position: absolute; left: 24px; right: 24px; top: calc(46% + 150px); margin: 0; text-align: center; color: #fff; font-size: 15px; text-wrap: balance; }
+html:root:root:root:root .qrs .round.qrs-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 16px; width: 44px; height: 44px; background: rgba(255, 255, 255, .16) !important; color: #fff; border: 0; }
+.qrs-card { position: relative; width: min(340px, calc(100% - 40px)); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 20px 18px; border-radius: 28px; background: var(--bg, #fff); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.qrs-card b { font-size: 19px; }
+.qrs-card small { opacity: .65; font-size: 13px; }
+.qrs-card .qrs-done { color: #30d158; }
+.qrs-acts { display: flex; gap: 10px; width: 100%; margin-top: 10px; }
+.qrs-acts .btn { flex: 1; height: 46px; border-radius: 23px; }

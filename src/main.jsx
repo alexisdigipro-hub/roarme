@@ -79,6 +79,18 @@ if (window.matchMedia?.('(pointer: coarse)').matches) {
     // controls only: rows of lists (chats, people, messages) are touched to scroll too, so they tick only on a long press
     const TAP = '.round, .send, .btn, .switch, .tick, .foot button, .tabs button, .seg button, .lens button, .as-tabs button, .pf-acts > button, .menu > button, .menu-list > button, .head-card, .chip, .call-minus, .call-del-go'
     document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.target.closest?.(TAP) && !e.target.closest('[disabled]')) nativeTap('LIGHT') }, { capture: true, passive: true })
+    // more of them (Alex, 30 Nov: "haptics in many places"): a row of a list, a Settings row, a sound or a choice in a list
+    // ticks when it is really tapped (a click, which a scrolling finger never makes), the rest of the buttons and links too
+    const ROW = '.room, .contact, .call-row, .set-row, .set-pick, .ns-row, .rmx .room, .pill-btn, .bk-row, .cp-row, .lib-tile, button, a[href]'
+    document.addEventListener('click', (e) => { const t = e.target.closest?.(ROW); if (t && !t.closest(TAP) && !t.closest('[disabled]')) nativeTap('LIGHT') }, { capture: true, passive: true })
+    // a slider ticks as it moves, one tick each 5 % of its way
+    let lastTick = -1
+    document.addEventListener('input', (e) => {
+      const r = e.target
+      if (r?.type !== 'range') return
+      const step = Math.round(((r.value - (r.min || 0)) / ((r.max || 100) - (r.min || 0))) * 20)
+      if (step !== lastTick) { lastTick = step; nativeTap('LIGHT') }
+    }, { capture: true, passive: true })
   }
   if (shell) {
     const C = window.Capacitor

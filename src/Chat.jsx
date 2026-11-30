@@ -500,7 +500,8 @@ export default function Chat({ me, setMe }) {
   }, [])
   const [note, setNote] = useState('')
   const noteTimer = useRef(0)
-  const toast = useCallback((s) => { setNote(s); clearTimeout(noteTimer.current); noteTimer.current = setTimeout(() => setNote(''), 2200) }, [])
+  // a notice says something was done (Copied, Muted, Pinned, Saved…): a soft tap with it (Alex, 30 Nov: haptics in many places)
+  const toast = useCallback((s) => { if (s) haptic(6); setNote(s); clearTimeout(noteTimer.current); noteTimer.current = setTimeout(() => setNote(''), 2200) }, [])
   // a file dropped anywhere outside a chat is never opened by the browser itself (it played songs, showed PDFs)
   useEffect(() => {
     const stop = (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault() }
@@ -3833,6 +3834,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [typer, setTyper] = useState('')
   useEffect(() => onTyping((m) => setTyper((t) => (m[room.room_id] || '') === t ? t : (m[room.room_id] || ''))), [room.room_id])
   const typingSub = typer && typer !== me.id ? (room.kind === 'group' && people[typer] ? `${nameOf(people[typer]).split(' ')[0]} is typing` : 'typing') : ''
+  // the dots at the foot come into sight when the chat is already at its newest message
+  useEffect(() => {
+    if (!typingSub) return
+    const el = scrollRef.current
+    if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 160) requestAnimationFrame(() => { el.scrollTop = el.scrollHeight })
+  }, [typingSub]) // eslint-disable-line react-hooks/exhaustive-deps
   // a scheduled call in this chat: a notice when it starts (while the app is open)
   useEffect(() => {
     const timers = msgs.filter((m) => m.file?.event && !m.deleted_at).map((m) => {
@@ -4363,6 +4370,16 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             </div>
           )
         })}
+        {/* the other person writing, as a bubble of three dots at the foot of the chat (Alex, 30 Nov: "the typing
+            animation inside the chat too"); in a group with their name over it */}
+        {typingSub && find === null && (
+          <div className="msg ty-row first" aria-label={typingSub}>
+            <div className="bubble-col">
+              {room.kind === 'group' && people[typer] && <span className="ty-who">{nameOf(people[typer]).split(' ')[0]}</span>}
+              <div className="bubble ty-bubble"><i /><i /><i /></div>
+            </div>
+          </div>
+        )}
       </div>
 
       {find !== null && (

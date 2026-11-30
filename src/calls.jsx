@@ -107,7 +107,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
 
   const finish = useCallback((note) => {
     const c = callRef.current
-    if (c) callKitEnd(c.id) // the iPhone's own call screen goes with it (callkit.js)
+    if (c) { callKitEnd(c.id); haptic(10) } // the iPhone's own call screen goes with it (callkit.js); a tap as the call ends
     kitCall.current = ''
     cleanup()
     setCall(null)
@@ -140,7 +140,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
     r.on(RoomEvent.TrackSubscribed, (track, pub) => {
       tracks.set(pub.trackSid, track.mediaStreamTrack)
       show()
-      setCall((x) => (x ? { ...x, stage: 'live', liveAt: x.liveAt || Date.now() } : x))
+      setCall((x) => { if (x && !x.liveAt) haptic(14); return x ? { ...x, stage: 'live', liveAt: x.liveAt || Date.now() } : x }) // a firm tap as the call connects
     })
     r.on(RoomEvent.TrackUnsubscribed, (track, pub) => { tracks.delete(pub.trackSid); show() })
     r.on(RoomEvent.Reconnecting, () => setCall((x) => (x?.stage === 'live' ? { ...x, stage: 'connecting' } : x)))

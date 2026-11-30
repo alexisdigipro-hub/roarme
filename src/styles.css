@@ -8796,3 +8796,16 @@ html[data-lite] .fmt-bar.fmt-full .clip-row { animation: none; }
 /* a message sent centred or to the right takes the row's width, so its alignment shows even on one line (Alex, 29 Nov) */
 .msg .bubble:has(> .text[style*='text-align']) { width: 100%; }
 .msg .bubble-col:has(> .bubble > .text[style*='text-align']) { width: 100%; }
+
+/* The other person writing, as a bubble of three dots at the foot of the chat (Alex, 30 Nov: "the typing animation
+   inside the chat too"): their bubble's own colour, the dots rising one after the other, a soft pop as it comes */
+.msg.ty-row { justify-content: flex-start; animation: ty-in .28s cubic-bezier(.25, 1.35, .45, 1) both; }
+.msg.ty-row .ty-who { display: block; font-size: 12px; font-weight: 600; opacity: .6; margin: 0 0 3px 12px; }
+.msg.ty-row .bubble.ty-bubble { display: inline-flex; align-items: center; gap: 5px; min-width: 0; width: auto; padding: 12px 15px; }
+.msg.ty-row .bubble.ty-bubble i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .45; animation: ty-dot 1.25s ease-in-out infinite; }
+.msg.ty-row .bubble.ty-bubble i:nth-child(2) { animation-delay: .16s; }
+.msg.ty-row .bubble.ty-bubble i:nth-child(3) { animation-delay: .32s; }
+@keyframes ty-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-4px); opacity: .9; } }
+@keyframes ty-in { from { opacity: 0; transform: scale(.8) translateY(6px); transform-origin: left bottom; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .msg.ty-row, .msg.ty-row .bubble.ty-bubble i { animation: none; } }
+html[data-lite] .msg.ty-row, html[data-lite] .msg.ty-row .bubble.ty-bubble i { animation: none; }

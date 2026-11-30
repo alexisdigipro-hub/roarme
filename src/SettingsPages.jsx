@@ -378,8 +378,6 @@ function Chats({ p }) {
         )}
         <Switch on={!!p.fmtBar} set={(v) => setPrefs({ fmtBar: v })} hint="Undo, B, I, U, S and lists over the box as you start writing">Formatting Bar</Switch>
         <Switch on={p.spell} set={(v) => setPrefs({ spell: v })}>Check Spelling While Typing</Switch>
-        <Switch on={p.autoEmoji} set={(v) => setPrefs({ autoEmoji: v })} hint=":) becomes 🙂 and <3 becomes ❤️ when you send">Replace Emoji Automatically</Switch>
-        <Switch on={p.copyFormat !== false} set={(v) => setPrefs({ copyFormat: v })} hint="**bold**, _italic_, ~~strike~~, `code`, ||spoiler|| stay when you copy">Copy Text Formatting</Switch>
       </Box>
       <Box title={tap} note={p.doubleTap === 'edit' ? "On someone else's message it replies." : null}>
         {[['react', 'Add Reaction'], ['reply', 'Reply to Message'], ['edit', 'Edit Message'], ['forward', 'Forward Message']].map(([k, l]) => <Check key={k} on={p.doubleTap === k} onClick={() => setPrefs({ doubleTap: k })}>{l}</Check>)}

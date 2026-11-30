@@ -96,6 +96,9 @@ export function getPrefs() {
     p.frost = false
     // animations always smooth (Alex, 22 Nov): the switch is gone; Power Saving and the system's Reduce Motion still calm them
     p.motion = true
+    // :) to 🙂 and Copy Text with its marks are always on (Alex, 30 Nov: "take them out of Settings, leave them on")
+    p.autoEmoji = true
+    p.copyFormat = true
     // Glass was for a few hours a mode beside Light; it is a theme of its own (Alex, 12 Nov)
     if (p.mode === 'glass') { p.mode = 'light'; p.theme = 'glass' }
     // Stone, Halo and Air are gone (Alex, 12 Nov): everyone is on Glass. Halo's own look carries over as it is; a colour or

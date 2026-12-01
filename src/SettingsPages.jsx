@@ -11,7 +11,7 @@ import { ColorPick } from './themeEditor.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { LegalDoc, legalTitle } from './legal.jsx'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
-import { LANGS as UI_LANGS, lang, locale } from './i18n.js'
+import { LANGS as UI_LANGS, lang, langName, locale } from './i18n.js'
 import { Admin } from './admin.jsx'
 import { WhatsNewPage } from './whatsnew.jsx'
 import { ProjectsPage } from './hub.jsx'
@@ -175,7 +175,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
           {g === 2 && onMedia && <button type="button" className="set-row set-pick set-nav" onClick={onMedia}><span className="nav-ico" style={{ '--c': '#ff9f0a' }}>{I.media}</span><span className="set-text">AllMedia</span><i className="set-chev">{I.right}</i></button>}
           {ids.map((k) => PAGES.find((x) => x[0] === k)).filter(Boolean).map(([id, label, c, ico]) => (
             <button key={id} type="button" className={`set-row set-pick set-nav${page === id ? ' on' : ''}`} onClick={() => onPage(id)}>
-              <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>}{id === 'language' && <small className="set-val" data-raw="">{lang() === 'el' ? 'Ελληνικά' : 'English'}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
+              <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>}{id === 'language' && <small className="set-val" data-raw="">{langName()}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
             </button>
           ))}
           {/* everything shared in all chats, out of the bar at the foot and in here (Alex, 19 Oct) */}
@@ -1140,7 +1140,7 @@ function ResetAll({ toast }) {
 }
 
 function Language({ p }) {
-  const ui = p.lang === 'el' ? 'el' : 'en'
+  const ui = lang()
   const setUi = (k) => { if (k === ui) return; setPrefs({ lang: k }); setTimeout(() => window.location.reload(), 150) }
   return (
     <>

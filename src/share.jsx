@@ -134,7 +134,7 @@ export function MapView({ at, zoom, onMove, interactive = true, marks = [], onDr
 /* ---------- place names ---------- */
 const nominatim = async (path, params) => {
   const u = new URL(`https://nominatim.openstreetmap.org/${path}`)
-  Object.entries({ format: 'jsonv2', addressdetails: 1, 'accept-language': lang() === 'el' ? 'el,en' : 'en,el', ...params }).forEach(([k, v]) => u.searchParams.set(k, v))
+  Object.entries({ format: 'jsonv2', addressdetails: 1, 'accept-language': lang() === 'en' ? 'en' : `${lang()},en`, ...params }).forEach(([k, v]) => u.searchParams.set(k, v))
   const r = await fetch(u)
   if (!r.ok) throw new Error('No place names right now')
   return r.json()

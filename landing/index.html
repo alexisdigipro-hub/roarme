@@ -189,6 +189,43 @@ h2 { font: 800 clamp(32px, 4.6vw, 56px)/1.06 var(--sans); letter-spacing: -.03em
 details[open] .chev { transform: rotate(180deg); }
 .free .in { padding: 0 22px 22px 78px; color: var(--gold-soft); font-size: 16px; }
 
+
+/* the tour (Alex, 1 Dec: "a full tour of the app, with pictures"): fourteen stops, each a phone and three lines.
+   A computer sees them as a grid; a phone slides through them one at a time, with arrows and a count. */
+.tour { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 56px; }
+.tour > .step { flex: 0 1 calc((100% - 36px) / 3); min-width: 0; }
+.step { border-radius: 34px; padding: 18px 18px 24px; display: flex; flex-direction: column; gap: 18px; transition: transform .35s var(--spring), box-shadow .35s; }
+.step:hover { transform: translateY(-4px); }
+.sshot { position: relative; margin: 0 auto; width: 72%; border-radius: 30px; padding: 6px; background: rgba(255, 255, 255, .6); border: 1px solid var(--rim); box-shadow: 0 22px 44px rgba(0, 0, 0, .13); }
+.sshot img { border-radius: 24px; width: 100%; }
+.stxt { display: flex; flex-direction: column; gap: 8px; padding: 0 6px; }
+.shead { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.snum { font: 800 13px/1 var(--sans); letter-spacing: .08em; color: var(--dim); }
+.shead .ic { width: 38px; height: 38px; margin-left: auto; } .shead .ic svg { width: 18px; height: 18px; }
+.step h3 { font: 800 21px/1.2 var(--sans); letter-spacing: -.01em; }
+.step p { margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.5; }
+.pts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.pts li { position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.pts li::before { content: ''; position: absolute; left: 3px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(170deg, var(--b1), var(--b2)); box-shadow: 0 0 0 3px rgba(58, 161, 226, .16); }
+.step.gold { background: linear-gradient(150deg, rgba(255, 248, 232, .9), rgba(255, 255, 255, .62)); }
+.step.gold .ic, .step.gold .pts li::before { background: linear-gradient(160deg, #e3b94c, #b8860b); box-shadow: 0 0 0 3px rgba(184, 134, 11, .16); }
+.step.gold h3 { color: #2a2112; } .step.gold p { color: var(--gold-soft); }
+.tour-nav { display: none; }
+@media (max-width: 1020px) { .tour > .step { flex-basis: calc((100% - 18px) / 2); } }
+@media (max-width: 760px) {
+  .tour { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 40px calc(-1 * var(--side-r)) 0 calc(-1 * var(--side)); padding: 6px var(--side-r) 18px var(--side); scroll-padding: 0 var(--side); -webkit-overflow-scrolling: touch; }
+  .tour::-webkit-scrollbar { display: none; }
+  .tour > .step { flex: 0 0 82%; scroll-snap-align: center; text-align: center; }
+  .step:hover { transform: none; }
+  .sshot { width: 74%; }
+  .shead { justify-content: center; } .shead .ic { margin-left: 0; }
+  .pts { align-items: center; } .pts li { text-align: left; }
+  .tour-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px; }
+  .tnav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rim); padding: 0; }
+  .tnav svg { width: 18px; height: 18px; }
+  .tcount { font: 700 14px/1 var(--sans); color: var(--soft); min-width: 54px; text-align: center; }
+}
+
 /* privacy */
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 52px; }
 .trio .tile { min-height: 0; }
@@ -303,6 +340,7 @@ footer img { width: 128px; opacity: .72; }
       <a href="#chats" data-t="nav.chats">Chats</a>
       <a href="#calls" data-t="nav.calls">Calls</a>
       <a href="#files" data-t="nav.files">Files</a>
+      <a href="#tour" data-t="nav.tour">Tour</a>
       <a href="#projects"><span class="gold-word"><b>PRO</b><i>JECTS</i></span></a>
     </nav>
   </div>
@@ -358,6 +396,75 @@ footer img { width: 128px; opacity: .72; }
           <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><p data-t="fi.c3" data-html><b>PDFs open inside.</b> Scripts and call sheets open in RoarMe, page by page, with Save and Share.</p></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="feat-sec" id="tour">
+    <div class="wrap">
+      <div class="head rv">
+        <span class="badge glass" data-t="tr.kick">The tour</span>
+        <h2 data-t="tr.title" data-html>A walk through RoarMe, <span>screen by screen.</span></h2>
+        <p class="lede" data-t="tr.lead">Fourteen stops, from your chat list to a whole production. Every picture is the app itself.</p>
+      </div>
+      <div class="tour" id="tourTrack">
+        <article class="step glass" id="tour-1">
+          <div class="sshot"><img src="screens/phone-chats.jpg" alt="Your chats" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">01</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span></div><h3 data-t="tr1.t">Your chats</h3><p data-t="tr1.p">Everything you talk about, sorted the way you want.</p><ul class="pts"><li data-t="tr1.l1">Folders of your own, in any colour</li><li data-t="tr1.l2">Unread one slide away</li><li data-t="tr1.l3">See who is typing, right in the list</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-2">
+          <div class="sshot"><img src="screens/tour-format.jpg" alt="Write it your way" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">02</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h7a4 4 0 0 1 0 8H6zM6 12h8a4 4 0 0 1 0 8H6z"/></svg></span></div><h3 data-t="tr2.t">Write it your way</h3><p data-t="tr2.p">The Formatting Bar rises over the box while you type.</p><ul class="pts"><li data-t="tr2.l1">Bold, italic, underline, strike, spoiler</li><li data-t="tr2.l2">Lists, quotes, alignment, undo</li><li data-t="tr2.l3">Reply, react, voice and round video</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-3">
+          <div class="sshot"><img src="screens/tour-attach.jpg" alt="The + sheet" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">03</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span></div><h3 data-t="tr3.t">The + sheet</h3><p data-t="tr3.p">One tap for anything you want to send.</p><ul class="pts"><li data-t="tr3.l1">Camera and photo library, with an editor</li><li data-t="tr3.l2">Files exactly as they are, up to 5 GB</li><li data-t="tr3.l3">Location, live location, polls, contacts</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-4">
+          <div class="sshot"><img src="screens/tour-moji.jpg" alt="Roary and RoarMoji" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">04</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></span></div><h3 data-t="tr4.t">Roary and RoarMoji</h3><p data-t="tr4.p">Stickers and emoji that are only ours.</p><ul class="pts"><li data-t="tr4.l1">Roary the lion cub in 20 moods</li><li data-t="tr4.l2">RoarMoji, our own 3D emoji, each with a motion</li><li data-t="tr4.l3">Send one alone and it goes big</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-5">
+          <div class="sshot"><img src="screens/phone-calls.jpg" alt="Calls that ring" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">05</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg></span></div><h3 data-t="tr5.t">Calls that ring</h3><p data-t="tr5.p">Voice and video, one to one or the whole crew.</p><ul class="pts"><li data-t="tr5.l1">Rings even with the phone locked</li><li data-t="tr5.l2">Group video chats and call links</li><li data-t="tr5.l3">Hold a call for Message or Contact</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-6">
+          <div class="sshot"><img src="screens/tour-contacts.jpg" alt="A real address book" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">06</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17a4 4 0 0 1 8 0"/></svg></span></div><h3 data-t="tr6.t">A real address book</h3><p data-t="tr6.p">Everyone in one list, on RoarMe or not.</p><ul class="pts"><li data-t="tr6.l1">Favourites on top, every detail kept</li><li data-t="tr6.l2">Import and export as vCard</li><li data-t="tr6.l3">Merge with your iPhone contact</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-7">
+          <div class="sshot"><img src="screens/tour-contact.jpg" alt="A page for each contact" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">07</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8 17h8"/></svg></span></div><h3 data-t="tr7.t">A page for each contact</h3><p data-t="tr7.p">Their photo becomes the page, in its own colours.</p><ul class="pts"><li data-t="tr7.l1">A colour taken from their photo</li><li data-t="tr7.l2">Or the photo whole, as a poster</li><li data-t="tr7.l3">Call, video, mail and link in one row</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-8">
+          <div class="sshot"><img src="screens/tour-style.jpg" alt="Style" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">08</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/></svg></span></div><h3 data-t="tr8.t">Style</h3><p data-t="tr8.p">Choose how each contact looks to you.</p><ul class="pts"><li data-t="tr8.l1">Picture: photo, initials in colour, RoarMoji or Roary</li><li data-t="tr8.l2">Backdrop: Auto, Poster, a photo or a colour</li><li data-t="tr8.l3">Only you see it</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-9">
+          <div class="sshot"><img src="screens/tour-newgroup.jpg" alt="Groups, made in one page" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">09</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span></div><h3 data-t="tr9.t">Groups, made in one page</h3><p data-t="tr9.p">Name it, add people, and decide how long it lives.</p><ul class="pts"><li data-t="tr9.l1">Auto-delete messages after a day, week or month</li><li data-t="tr9.l2">Temporary groups that end on a date</li><li data-t="tr9.l3">Choose who sees the earlier messages</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-10">
+          <div class="sshot"><img src="screens/tour-appearance.jpg" alt="Make it yours" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">10</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.4-1.3-1.6-1.3-2.9 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></span></div><h3 data-t="tr10.t">Make it yours</h3><p data-t="tr10.p">Colours, wallpapers and type, all on one page.</p><ul class="pts"><li data-t="tr10.l1">25 colours and any colour you pick</li><li data-t="tr10.l2">Wallpapers, text size, message corners</li><li data-t="tr10.l3">Day, night or automatic</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-11">
+          <div class="sshot"><img src="screens/tour-devices.jpg" alt="Sign in with a QR code" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">11</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></svg></span></div><h3 data-t="tr11.t">Sign in with a QR code</h3><p data-t="tr11.p">Your chats on every screen, without typing a password.</p><ul class="pts"><li data-t="tr11.l1">Scan the code on your computer with your phone</li><li data-t="tr11.l2">Face ID or Touch ID lock</li><li data-t="tr11.l3">See and sign out every device</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-12">
+          <div class="sshot"><img src="screens/tour-settings.jpg" alt="Settings, simple" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">12</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span></div><h3 data-t="tr12.t">Settings, simple</h3><p data-t="tr12.p">Every page has its own row, nothing hidden.</p><ul class="pts"><li data-t="tr12.l1">Up to three accounts on one phone</li><li data-t="tr12.l2">Online, Away, Do Not Disturb, Invisible</li><li data-t="tr12.l3">Sounds of our own for messages and calls</li></ul></div>
+        </article>
+        <article class="step glass gold" id="tour-13">
+          <div class="sshot"><img src="screens/phone-pro-page.jpg" alt="PROjects" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">13</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5h6v2M3 13h18"/></svg></span></div><h3 data-t="tr13.t">PROjects</h3><p data-t="tr13.p">A group becomes a whole production.</p><ul class="pts"><li data-t="tr13.l1">Pre, Production and Post chats</li><li data-t="tr13.l2">Overview, Tasks, Locations, Files, Calendar</li><li data-t="tr13.l3">Linked to your Production Hub</li></ul></div>
+        </article>
+        <article class="step glass" id="tour-14">
+          <div class="sshot"><img src="screens/phone-dark.jpg" alt="Night, too" loading="lazy" width="600" height="1303"></div>
+          <div class="stxt"><div class="shead"><span class="snum">14</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span></div><h3 data-t="tr14.t">Night, too</h3><p data-t="tr14.p">Every screen made for the dark.</p><ul class="pts"><li data-t="tr14.l1">Deep greys, never blue</li><li data-t="tr14.l2">Your colour carries over</li><li data-t="tr14.l3">Follows your phone, or set it yourself</li></ul></div>
+        </article>
+      </div>
+      <div class="tour-nav"><button type="button" class="tnav glass" data-d="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tcount" id="tourCount">1 / 14</span><button type="button" class="tnav glass" data-d="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </section>
 
@@ -539,9 +646,92 @@ footer img { width: 128px; opacity: .72; }
   window.__proCap()
   btns.forEach((b) => { const i = new Image(); i.src = `screens/${b.dataset.shot}.jpg` })
 })()
+// the tour's arrows and count on a phone
+;(() => {
+  const t = document.getElementById('tourTrack'), c = document.getElementById('tourCount')
+  if (!t) return
+  const steps = [...t.children]
+  const at = () => { const mid = t.scrollLeft + t.clientWidth / 2; let best = 0, d = 1e9; steps.forEach((s, i) => { const x = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (x < d) { d = x; best = i } }); return best }
+  t.addEventListener('scroll', () => { c.textContent = `${at() + 1} / ${steps.length}` }, { passive: true })
+  document.querySelectorAll('.tnav').forEach((b) => { b.onclick = () => { const i = Math.max(0, Math.min(steps.length - 1, at() + Number(b.dataset.d))); const s = steps[i]; t.scrollTo({ left: s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2, behavior: 'smooth' }) } })
+})()
 // English and Greek
 ;(() => {
   const EL = {
+    'tr1.t': 'Οι συζητήσεις σου',
+    'tr1.p': 'Ό,τι συζητάς, ταξινομημένο όπως το θες.',
+    'tr1.l1': 'Δικοί σου φάκελοι, σε όποιο χρώμα',
+    'tr1.l2': 'Τα αδιάβαστα ένα slide μακριά',
+    'tr1.l3': 'Βλέπεις ποιος γράφει, μέσα στη λίστα',
+    'tr2.t': 'Γράψε όπως θες',
+    'tr2.p': 'Η μπάρα μορφοποίησης ανεβαίνει πάνω από το κουτί καθώς γράφεις.',
+    'tr2.l1': 'Έντονα, πλάγια, υπογράμμιση, spoiler',
+    'tr2.l2': 'Λίστες, παράθεση, στοίχιση, αναίρεση',
+    'tr2.l3': 'Απάντηση, αντίδραση, φωνητικό και στρογγυλό βίντεο',
+    'tr3.t': 'Το φύλλο +',
+    'tr3.p': 'Ένα πάτημα για ό,τι θες να στείλεις.',
+    'tr3.l1': 'Κάμερα και φωτογραφίες, με επεξεργασία',
+    'tr3.l2': 'Αρχεία ακριβώς όπως είναι, έως 5 GB',
+    'tr3.l3': 'Τοποθεσία, ζωντανή τοποθεσία, ψηφοφορίες, επαφές',
+    'tr4.t': 'Roary και RoarMoji',
+    'tr4.p': 'Αυτοκόλλητα και emoji μόνο δικά μας.',
+    'tr4.l1': 'Ο Roary το λιονταράκι σε 20 διαθέσεις',
+    'tr4.l2': 'Τα RoarMoji, δικά μας 3D emoji, με κίνηση',
+    'tr4.l3': 'Στείλε ένα μόνο του και βγαίνει μεγάλο',
+    'tr5.t': 'Κλήσεις που χτυπάνε',
+    'tr5.p': 'Φωνή και εικόνα, ένας με έναν ή όλο το συνεργείο.',
+    'tr5.l1': 'Χτυπάει ακόμα και με κλειδωμένο κινητό',
+    'tr5.l2': 'Ομαδικές βιντεοκλήσεις και links κλήσης',
+    'tr5.l3': 'Κράτα μια κλήση για Μήνυμα ή Επαφή',
+    'tr6.t': 'Ένας κανονικός τηλεφωνικός κατάλογος',
+    'tr6.p': 'Όλοι σε μία λίστα, στο RoarMe ή όχι.',
+    'tr6.l1': 'Αγαπημένοι πάνω, κάθε στοιχείο κρατιέται',
+    'tr6.l2': 'Εισαγωγή και εξαγωγή σε vCard',
+    'tr6.l3': 'Ένωση με την επαφή του iPhone σου',
+    'tr7.t': 'Μια σελίδα για κάθε επαφή',
+    'tr7.p': 'Η φωτογραφία τους γίνεται η σελίδα, στα δικά της χρώματα.',
+    'tr7.l1': 'Ένα χρώμα από τη φωτογραφία τους',
+    'tr7.l2': 'Ή η φωτογραφία ολόκληρη, σαν poster',
+    'tr7.l3': 'Κλήση, βίντεο, mail και link σε μία σειρά',
+    'tr8.t': 'Style',
+    'tr8.p': 'Διάλεξε πώς φαίνεται κάθε επαφή σε σένα.',
+    'tr8.l1': 'Εικόνα: φωτογραφία, αρχικά σε χρώμα, RoarMoji ή Roary',
+    'tr8.l2': 'Φόντο: Auto, Poster, φωτογραφία ή χρώμα',
+    'tr8.l3': 'Το βλέπεις μόνο εσύ',
+    'tr9.t': 'Ομάδες σε μία σελίδα',
+    'tr9.p': 'Δώσε όνομα, πρόσθεσε κόσμο και διάλεξε πόσο θα ζήσει.',
+    'tr9.l1': 'Τα μηνύματα σβήνουν μετά από μέρα, εβδομάδα ή μήνα',
+    'tr9.l2': 'Προσωρινές ομάδες που λήγουν σε μια ημερομηνία',
+    'tr9.l3': 'Διαλέγεις ποιος βλέπει τα παλιότερα μηνύματα',
+    'tr10.t': 'Κάν’ το δικό σου',
+    'tr10.p': 'Χρώματα, ταπετσαρίες και γράμματα, σε μία σελίδα.',
+    'tr10.l1': '25 χρώματα και όποιο χρώμα διαλέξεις',
+    'tr10.l2': 'Ταπετσαρίες, μέγεθος γραμμάτων, γωνίες μηνυμάτων',
+    'tr10.l3': 'Μέρα, νύχτα ή αυτόματα',
+    'tr11.t': 'Σύνδεση με QR code',
+    'tr11.p': 'Οι συζητήσεις σου σε κάθε οθόνη, χωρίς κωδικό.',
+    'tr11.l1': 'Σκανάρεις τον κωδικό του υπολογιστή με το κινητό',
+    'tr11.l2': 'Κλείδωμα με Face ID ή Touch ID',
+    'tr11.l3': 'Βλέπεις και αποσυνδέεις κάθε συσκευή',
+    'tr12.t': 'Ρυθμίσεις, απλές',
+    'tr12.p': 'Κάθε σελίδα έχει τη δική της σειρά, τίποτα κρυμμένο.',
+    'tr12.l1': 'Έως τρεις λογαριασμοί σε ένα κινητό',
+    'tr12.l2': 'Online, Away, Do Not Disturb, Invisible',
+    'tr12.l3': 'Δικοί μας ήχοι για μηνύματα και κλήσεις',
+    'tr13.t': 'PROjects',
+    'tr13.p': 'Μια ομάδα γίνεται ολόκληρη παραγωγή.',
+    'tr13.l1': 'Chat για Pre, Production και Post',
+    'tr13.l2': 'Overview, Tasks, Locations, Files, Ημερολόγιο',
+    'tr13.l3': 'Συνδεδεμένο με το Production Hub σου',
+    'tr14.t': 'Και νύχτα',
+    'tr14.p': 'Κάθε οθόνη φτιαγμένη για το σκοτάδι.',
+    'tr14.l1': 'Βαθιά γκρι, ποτέ μπλε',
+    'tr14.l2': 'Το χρώμα σου σε ακολουθεί',
+    'tr14.l3': 'Ακολουθεί το κινητό σου, ή το ορίζεις εσύ',
+    'tr.kick': 'Η ξενάγηση',
+    'tr.title': 'Μια βόλτα στο RoarMe, <span>οθόνη την οθόνη.</span>',
+    'tr.lead': 'Δεκατέσσερις στάσεις, από τη λίστα των συζητήσεων ως μια ολόκληρη παραγωγή. Κάθε εικόνα είναι η ίδια η εφαρμογή.',
+    'nav.tour': 'Ξενάγηση',
     'nav.chats': 'Chat', 'nav.calls': 'Κλήσεις', 'nav.files': 'Αρχεία',
     'cta.open': 'Άνοιξε το RoarMe', 'cta.go': 'Άνοιξε', 'cta.dl': 'Λήψη',
     'h.kick': '<b>RoarMe</b> · το chat για συνεργεία', 'h.title': 'Ό,τι λέει ένα συνεργείο, <span>σε ένα μέρος.</span>',

@@ -5,6 +5,8 @@
 // computer; Alex, 22 Nov), or a new entry on a new day.
 import { useEffect, useState } from 'react'
 import { Modal } from './ui.jsx'
+import { lang, locale } from './i18n.js'
+import { NEWS_EL } from './whatsnew-el.js'
 
 // a section with lab: true shows only to who sees what is still being built (inThemeLab; Chat.jsx sets it with newsLab)
 let LAB = false
@@ -323,13 +325,14 @@ const WHERE = { 'On a phone': 'phone', 'On a computer': 'computer', RoarMail: 'p
 const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).filter((g) => !g.lab || LAB).flatMap((g) => g.items.map((t) => ({ t, w: WHERE[g.title] || 'all' })))
 // the newest entry with something for this person (an entry of lab lines alone is nothing for everyone else)
 const newest = () => NEWS.find((n) => itemsOf(n).length) || NEWS[0]
-function Line({ t, w, showTag }) {
+function Line({ t: en, w, showTag }) {
+  const t = lang() === 'el' ? NEWS_EL[en] || en : en
   const i = t.indexOf(': ')
   const head = i > 0 && i < 42 ? t.slice(0, i) : ''
   return (
-    <li className="wn-i">
+    <li className="wn-i" data-raw="">
       {head ? <><b>{head}.</b> <span className="wn-d">{t.slice(i + 2, i + 3).toUpperCase() + t.slice(i + 3)}</span></> : <span className="wn-d">{t}</span>}
-      {showTag && w !== 'all' && <span className="wn-tag">{w === 'phone' ? 'Phone' : 'Computer'}</span>}
+      {showTag && w !== 'all' && <span className="wn-tag">{lang() === 'el' ? (w === 'phone' ? 'Κινητό' : 'Υπολογιστής') : (w === 'phone' ? 'Phone' : 'Computer')}</span>}
     </li>
   )
 }
@@ -340,7 +343,7 @@ function Entry({ n, where = 'all' }) {
   if (!list.length) return null
   return (
     <section className="wn-entry">
-      <div className="wn-date"><b>{d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</b><span>{d.getFullYear()}</span></div>
+      <div className="wn-date"><b>{d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}</b><span>{d.getFullYear()}</span></div>
       <ul className="wn-tl">{list.map((x) => <Line key={x.t} t={x.t} w={x.w} showTag={where === 'all'} />)}</ul>
     </section>
   )

@@ -9014,3 +9014,14 @@ html:root:root:root .cc-acts svg { stroke-width: 1.3; }
   html:root:root:root:root .side:not(:has(.rmx-rd)) .rooms-pager { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   html:root:root:root:root .side:not(:has(.rmx-rd)) .rooms-pager .rooms { margin-left: -16px !important; margin-right: -16px !important; padding-left: 16px !important; padding-right: 16px !important; }
 }
+
+/* A contact's page (card and Edit) keeps one width on a computer, centred, as the profile does (Alex, 1 Dec: "a fixed
+   width, not stretching left and right"); the background still fills the pane. */
+@media (min-width: 761px) {
+  html:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc { max-width: 560px; width: 100%; margin-left: auto; margin-right: auto; }
+  /* Edit stays at the pane's right corner, level with Back at its left, not at the column's edge */
+  html:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .modal-body > .cc) { position: relative; }
+  html:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .modal-body > .cc) .modal-body { position: static; }
+  html:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc { position: static; }
+  html:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc > .cc-top { position: absolute; top: 12px; right: 12px; width: auto; margin: 0; z-index: 5; }
+}

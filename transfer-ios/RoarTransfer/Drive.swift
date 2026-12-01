@@ -534,6 +534,10 @@ struct DriveView: View {
             if let l = folderLink {
                 GlassWindow(title: t("Link to") + " “\(l.name)”", close: { folderLink = nil; linkCopied = false }) { linkBody(l) }.zIndex(8)
             }
+            if chooser {
+                SourceDialog(title: t("Upload from"), photos: { chooser = false; photos = true }, files: { chooser = false; files = true }, cancel: { chooser = false })
+                    .zIndex(9)
+            }
             if let a = ask {
                 AskDialog(title: a.title, value: a.value, save: { v in answer(a, v) }, cancel: { ask = nil })
                     .id(a.id).zIndex(9)
@@ -549,11 +553,6 @@ struct DriveView: View {
         }
         .confirmationDialog(delFolder.map { t("Delete the folder") + " “\($0.name)”? " + t("The files in it stay in My files.") } ?? "", isPresented: Binding(get: { delFolder != nil }, set: { if !$0 { delFolder = nil } }), titleVisibility: .visible) {
             Button(t("Delete folder"), role: .destructive) { if let f = delFolder { deleteFolder(f) } }
-            Button(t("Cancel"), role: .cancel) {}
-        }
-        .confirmationDialog(t("Upload from"), isPresented: $chooser, titleVisibility: .visible) {
-            Button(t("Photos & Videos")) { photos = true }
-            Button(t("Files")) { files = true }
             Button(t("Cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $photos) { PhotoPicker { p, e in upload(p, e) }.ignoresSafeArea() }
@@ -1417,5 +1416,45 @@ struct AudioPlayerView: View {
         guard s.isFinite else { return "0:00" }
         let n = Int(s.rounded(.down))
         return n >= 3600 ? String(format: "%d:%02d:%02d", n / 3600, (n / 60) % 60, n % 60) : String(format: "%d:%02d", n / 60, n % 60)
+    }
+}
+
+// Where the files come from (Alex, 1 Dec: the system's menu stood high by the tabs with red words): a small glass window in
+// the middle of the screen, as AskDialog, two white glass pills with their sign, Cancel under them.
+struct SourceDialog: View {
+    var title: String
+    var photos: () -> Void
+    var files: () -> Void
+    var cancel: () -> Void
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(shown ? 0.45 : 0).ignoresSafeArea().onTapGesture { cancel() }
+            VStack(spacing: 12) {
+                Text(title).font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                    .padding(.bottom, 2)
+                Button { photos() } label: { Label(t("Photos & Videos"), systemImage: "photo.on.rectangle").frame(maxWidth: .infinity) }
+                    .buttonStyle(PillStyle())
+                Button { files() } label: { Label(t("Files"), systemImage: "folder").frame(maxWidth: .infinity) }
+                    .buttonStyle(PillStyle())
+                Button { cancel() } label: { Text(t("Cancel")).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, minHeight: 40) }
+                    .buttonStyle(.plain)
+            }
+            .padding(20)
+            .frame(maxWidth: 340)
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.ultraThinMaterial))
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.1, green: 0.1, blue: 0.11).opacity(0.78)))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+            .shadow(color: .black.opacity(0.45), radius: 30, y: 14)
+            .padding(.horizontal, 24)
+            .scaleEffect(shown || Glass.calm ? 1 : 0.7)
+            .opacity(shown ? 1 : 0)
+        }
+        .onAppear {
+            Glass.windows += 1
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { shown = true }
+        }
+        .onDisappear { Glass.windows = max(0, Glass.windows - 1) }
     }
 }

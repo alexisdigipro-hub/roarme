@@ -58,15 +58,14 @@ struct SendView: View {
         // pull down: the account, its Pro and its limits read again
         .refreshable { await pro.load(); Glass.tap(.soft) }
         .onAppear { notify = pro.mails.downloads ?? true }
-        .confirmationDialog(t("Choose from"), isPresented: $chooser, titleVisibility: .visible) {
-            Button(t("Photos & Videos")) { photos = true }
-            Button(t("Files")) { files = true }
-            Button(t("Cancel"), role: .cancel) {}
-        }
         .sheet(isPresented: $photos) { PhotoPicker { p, e in add(p, e) }.ignoresSafeArea() }
         .sheet(isPresented: $files) { FilePicker { p, e in add(p, e) }.ignoresSafeArea() }
         .sheet(isPresented: $share) { if let l = up.link, let u = URL(string: l) { ShareSheet(items: [u]).presentationDetents([.medium, .large]) } }
         if more { GlassWindow(title: t("More options"), close: { more = false }) { moreBody }.zIndex(5) }
+        if chooser {
+            SourceDialog(title: t("Choose from"), photos: { chooser = false; photos = true }, files: { chooser = false; files = true }, cancel: { chooser = false })
+                .zIndex(6)
+        }
         }
     }
 

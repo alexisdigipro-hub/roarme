@@ -376,6 +376,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         <div className="bk-box bk-links">
           {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Add to Contacts</span></button>}
           <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
+          {phoneBookOn() && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>
         {(person || (inBook && onDelete)) && (
@@ -409,7 +410,7 @@ function Lines({ kind, items, set, placeholder, inputMode }) {
   )
 }
 
-export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPerson, onDelete, toneRoom }) {
+export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPerson, onDelete, toneRoom, autoMerge = false }) {
   // Text Tone (Alex, 30 Nov, from the iPhone's Edit Contact): the sound of this person's messages, kept on my side of our
   // chat (roar_members.sound, the same the profile's Notifications and Sounds sets); shown only when there is a chat
   const [tone, setTone] = useState(null)
@@ -469,6 +470,8 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       setMp(match ? { match, list } : { list, q: '' })
     } catch (x) { setMp(null); setErr(errText(x)) }
   }
+  // Merge pressed on the contact's card: start it as Edit opens
+  useEffect(() => { if (autoMerge && phoneBookOn()) startMerge() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const pickList = useMemo(() => {
     if (!mp?.list || mp.match) return []
     const nm = fold(entryName(e)), words = nm.split(/\s+/).filter((w) => w.length > 1)
@@ -563,10 +566,10 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
           )}
         </div>
         <div className="bk-box bk-links">
-          {phoneBookOn() && <button type="button" disabled={!!mp?.busy} onClick={startMerge}>{I.phone}<span>{mp?.busy ? 'Looking in your iPhone…' : 'Merge with iPhone Contact'}</span></button>}
           <button type="button" onClick={async () => { setErr(''); try { const how = await toPhone(clean(e)); if (how === 'phone') setSavedNote('Saved to your iPhone Contacts') } catch (x) { setErr(errText(x)) } }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
         </div>
         {savedNote && <p className="bk-mnote">{savedNote}</p>}
+        {mp?.busy && <p className="bk-mnote">Looking in your iPhone…</p>}
         {entry?.id && onDelete && <div className="bk-box bk-links"><button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button></div>}
         {err && <p className="auth-err">{err}</p>}
       </div>

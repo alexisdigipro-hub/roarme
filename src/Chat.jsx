@@ -1577,6 +1577,7 @@ export default function Chat({ me, setMe }) {
   const [book, setBook] = useState(() => keptBook(me.id))
   const [bookOpen, setBookOpen] = useState('') // a contact's id: its card
   const [bookEdit, setBookEdit] = useState(null) // {} New Contact, or the contact being edited
+  const [bookMerge, setBookMerge] = useState(false) // Merge with iPhone Contact pressed on the card: Edit opens with the merge started
   const [bookIO, setBookIO] = useState(false)
   const [bookGroup, setBookGroup] = useState('')
   useEffect(() => { if (tab === 'contacts') loadBook(me.id).then(setBook).catch(() => {}) }, [tab, me.id])
@@ -2172,7 +2173,7 @@ export default function Chat({ me, setMe }) {
             }}
             onMessage={() => { setCard(''); chatWith(p) }} onCall={(v) => { setCard(''); startCall(p, directWith(p), v) }}
             onAddBook={() => { setCard(''); setBookEdit({ first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
-            onEdit={() => { setCard(''); setBookEdit(had || { first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
+            onEdit={(o) => { setBookMerge(!!o?.merge); setCard(''); setBookEdit(had || { first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
             onFav={had
               ? async () => { try { putBook(await saveEntry(me.id, { ...had, favourite: !had.favourite })); toast(had.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }
               : () => { const on = favs.includes(p.id); setFavs(on ? favs.filter((x) => x !== p.id) : [...favs, p.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
@@ -2191,14 +2192,14 @@ export default function Chat({ me, setMe }) {
               const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
               if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} blocked`) }
             } : null}
-            onEdit={() => { setBookOpen(''); setBookEdit(e) }}
+            onEdit={(o) => { setBookMerge(!!o?.merge); setBookOpen(''); setBookEdit(e) }}
             onMessage={() => { setBookOpen(''); if (p) chatWith(p) }} onCall={(v) => { setBookOpen(''); if (p) startCall(p, directWith(p), v) }}
             onInvite={() => { setBookOpen(''); setModal('invite') }}
             onFav={async () => { try { putBook(await saveEntry(me.id, { ...e, favourite: !e.favourite })); toast(e.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }}
             onDelete={async () => { if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } }} />
         )
       })()}
-      {bookEdit && <BookEdit me={me} entry={bookEdit.id || bookEdit.person || bookEdit.first_name ? bookEdit : null} allGroups={bookGroups} findPerson={findPerson} onClose={() => setBookEdit(null)}
+      {bookEdit && <BookEdit me={me} autoMerge={bookMerge} entry={bookEdit.id || bookEdit.person || bookEdit.first_name ? bookEdit : null} allGroups={bookGroups} findPerson={findPerson} onClose={() => { setBookEdit(null); setBookMerge(false) }}
         toneRoom={bookEdit.person ? directWith({ id: bookEdit.person }) : null}
         onDelete={bookEdit.id ? async () => { const e = bookEdit; if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookEdit(null); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null}
         onSaved={async (saved) => {

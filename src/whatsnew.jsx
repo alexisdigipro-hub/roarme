@@ -5,7 +5,7 @@
 // computer; Alex, 22 Nov), or a new entry on a new day.
 import { useEffect, useState } from 'react'
 import { Modal } from './ui.jsx'
-import { lang, locale } from './i18n.js'
+import { lang, locale, tr } from './i18n.js'
 import { NEWS_EL } from './whatsnew-el.js'
 
 // a section with lab: true shows only to who sees what is still being built (inThemeLab; Chat.jsx sets it with newsLab)
@@ -13,6 +13,16 @@ let LAB = false
 export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
+  {
+    id: '2026-12-01',
+    date: '1 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        'RoarMe in Russian and German: Settings > Language.',
+        'Greek brought up to date on every new screen, with shorter words in the menus.',
+      ] },
+    ],
+  },
   {
     id: '2026-11-30',
     date: '30 November 2026',
@@ -326,13 +336,13 @@ const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).fil
 // the newest entry with something for this person (an entry of lab lines alone is nothing for everyone else)
 const newest = () => NEWS.find((n) => itemsOf(n).length) || NEWS[0]
 function Line({ t: en, w, showTag }) {
-  const t = lang() === 'el' ? NEWS_EL[en] || en : en
+  const t = lang() === 'el' ? NEWS_EL[en] || en : tr(en)
   const i = t.indexOf(': ')
   const head = i > 0 && i < 42 ? t.slice(0, i) : ''
   return (
     <li className="wn-i" data-raw="">
       {head ? <><b>{head}.</b> <span className="wn-d">{t.slice(i + 2, i + 3).toUpperCase() + t.slice(i + 3)}</span></> : <span className="wn-d">{t}</span>}
-      {showTag && w !== 'all' && <span className="wn-tag">{lang() === 'el' ? (w === 'phone' ? 'Κινητό' : 'Υπολογιστής') : (w === 'phone' ? 'Phone' : 'Computer')}</span>}
+      {showTag && w !== 'all' && <span className="wn-tag">{lang() === 'el' ? (w === 'phone' ? 'Κινητό' : 'Υπολογιστής') : tr(w === 'phone' ? 'Phone' : 'Computer')}</span>}
     </li>
   )
 }

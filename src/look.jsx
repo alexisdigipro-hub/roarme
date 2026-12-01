@@ -27,7 +27,7 @@ function rgbHsl(r, g, b) {
 const hsl = (h, s, l) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`
 // a calm page colour from any colour: never too bright, never too dark, so white words read on it
 function pageOf(h, s, l) {
-  const S = Math.min(s, 0.55), L = Math.min(0.5, Math.max(0.34, l))
+  const S = Math.min(s, 0.55), L = Math.min(0.5, Math.max(l <= 0.3 ? 0.2 : 0.34, l))
   return `linear-gradient(180deg, ${hsl(h, S, L)} 0%, ${hsl(h, S, Math.max(0.22, L - 0.08))} 100%)`
 }
 const pageOfHex = (hex) => pageOf(...rgbHsl(...hexRgb(hex)))
@@ -80,18 +80,22 @@ export function useTint(url) {
   return v
 }
 
-// what the page wears: { bg: css background, img: a photo laid blurred under it } or null for the theme's own page
-export function backdropOf(look, tint) {
+// what the page wears: { bg: css background, img: a photo shown whole at the top as a poster } or null for the theme's page
+// photo: the contact's own picture (for 'poster'); imgTint: the colour of the poster's photo, for the page under it
+export function backdropOf(look, tint, photo, imgTint) {
   const b = look?.bg || {}
   const p = look?.pic || {}
   if (b.kind === 'none') return null
   if (b.kind === 'color' && b.color) return { bg: pageOfHex(b.color) }
-  if (b.kind === 'photo' && b.img) return { bg: 'linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.5))', img: b.img }
+  const img = b.kind === 'poster' ? photo : b.kind === 'photo' ? b.img : ''
+  if (img) { const t = imgTint || tint; return { bg: t ? pageOf(t[0], Math.min(t[1], 0.35), Math.min(t[2], 0.3)) : 'linear-gradient(180deg, #2b2b30, #18181b)', img } }
   // auto: from the picture shown
   if (p.kind === 'initials' || p.kind === 'moji') return { bg: pageOfHex((PAIRS[p.pair] || PAIRS[0])[1]) }
   if (tint) return { bg: pageOf(...tint) }
   return null
 }
+// the photo a look lays as a poster, to read its colour
+export const posterOf = (look, photo) => (look?.bg?.kind === 'poster' ? photo : look?.bg?.kind === 'photo' ? look.bg.img : '') || ''
 // what Modal takes as its tone
 export const toneOf = (bd) => (bd ? { bg: bd.bg, img: bd.img || '' } : null)
 

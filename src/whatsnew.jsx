@@ -21,7 +21,7 @@ export const NEWS = [
         'Settings, easier: every page has its own row in the menu (Chat Folders, Devices, Data and Storage, Auto-Reply, Language, Features), with its number beside it.',
         'Devices: every place you are signed in, and on a computer Sign in with QR Code: scan it from your phone (Settings > Devices > Link a Device) and you are in, no password.',
         'Someone writing shows in the chat itself too, as three dots at the foot.',
-        'Contacts wear a colour: a contact with a photo gets a page in a colour taken from it, and Edit > Style lets you pick their picture (photo, initials in colour, a RoarMoji or Roary) and the backdrop (Auto, a colour or a photo). Only you see it.',
+        'Contacts wear a colour: a contact with a photo gets a page in a colour taken from it, and Edit > Style lets you pick their picture (photo, initials in colour, a RoarMoji or Roary) and the backdrop (Auto, Poster with their photo whole at the top, a colour or another photo). Only you see it.',
         'New sounds: ten more for messages, a sound for mentions and Urgent messages, a sound as your message goes, and six ringtones. Settings > Notifications and Sounds, one row for each.',
       ] },
       { title: 'On a phone', items: [

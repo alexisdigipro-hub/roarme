@@ -115,4 +115,6 @@ export const NEWS_EL = {
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Κράτα το Αποστολή για Αθόρυβα, Προγραμματισμό και Κλειδωμένο μήνυμα.",
   "Birthdays: a small bar on the day, with Wish.": "Γενέθλια: μια μικρή μπάρα τη μέρα, με Ευχήσου.",
   "Share Battery, if you want your contacts to see it.": "Μπαταρία: αν θες να τη βλέπουν οι επαφές σου.",
+  "RoarMe in Russian and German: Settings > Language.": "Το RoarMe στα ρωσικά και στα γερμανικά: Ρυθμίσεις > Γλώσσα.",
+  "Greek brought up to date on every new screen, with shorter words in the menus.": "Τα ελληνικά ενημερώθηκαν σε κάθε νέα οθόνη, με πιο σύντομες λέξεις στα μενού.",
 }

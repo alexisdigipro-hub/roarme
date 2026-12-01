@@ -9,9 +9,14 @@ import { getPrefs } from './prefs.js'
 let EL = {}
 const done = new Map() // texts already looked up: the patterns below run once per text, not on every redraw
 
-export const LANGS = [['en', 'English', 'English'], ['el', 'Greek', 'Ελληνικά']]
-export const lang = () => (getPrefs().lang === 'el' ? 'el' : 'en')
-export const locale = () => (lang() === 'el' ? 'el-GR' : 'en-GB')
+// Russian and German (Alex, 1 Dec): their own dictionaries (i18n-ru.js, i18n-de.js), each with EL (exact texts,
+// What's New lines too) and PAT ([regex source, replace template]) for the texts with names and numbers
+export const LANGS = [['en', 'English', 'English'], ['el', 'Greek', 'Ελληνικά'], ['ru', 'Russian', 'Русский'], ['de', 'German', 'Deutsch']]
+const LOCALES = { en: 'en-GB', el: 'el-GR', ru: 'ru-RU', de: 'de-DE' }
+export const lang = () => { const l = getPrefs().lang; return LOCALES[l] ? l : 'en' }
+export const locale = () => LOCALES[lang()]
+export const langName = () => (LANGS.find(([k]) => k === lang()) || LANGS[0])[2]
+let PAT = [] // the patterns of Russian or German, compiled once loaded
 
 const plural = (n, one, many) => (Number(n) === 1 ? one : many)
 const dur = (n, unit) => {
@@ -158,16 +163,22 @@ const PATTERNS = [
 
 /* one text in Greek, keeping the spaces around it; anything unknown stays as it is */
 export function tr(s) {
-  if (lang() !== 'el' || typeof s !== 'string') return s
+  if (lang() === 'en' || typeof s !== 'string') return s
   const t = s.trim()
   if (!t || !/[A-Za-z]/.test(t)) return s
   let out = done.get(t)
   if (out === undefined) {
     out = EL[t]
     if (out == null) {
-      for (const [re, f] of PATTERNS) {
-        const m = t.match(re)
-        if (m) { out = f(...m); break }
+      if (lang() === 'el') {
+        for (const [re, f] of PATTERNS) {
+          const m = t.match(re)
+          if (m) { out = f(...m); break }
+        }
+      } else {
+        for (const [re, tpl] of PAT) {
+          if (re.test(t)) { out = t.replace(re, tpl); break }
+        }
       }
     }
     if (out == null) out = null
@@ -218,8 +229,8 @@ function walk(root) {
 
 export function startI18n() {
   document.documentElement.lang = lang()
-  if (lang() !== 'el') return
-  // the browser's own windows (confirm, prompt) in Greek too
+  if (lang() === 'en') return
+  // the browser's own windows (confirm, prompt) in the language too
   const oc = window.confirm.bind(window)
   const op = window.prompt.bind(window)
   window.confirm = (m) => oc(tr(m))
@@ -235,8 +246,10 @@ export function startI18n() {
     walk(document.body)
     obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS })
   }
-  import('./i18n-el.js').then((m) => {
+  const load = { el: () => import('./i18n-el.js'), ru: () => import('./i18n-ru.js'), de: () => import('./i18n-de.js') }[lang()]
+  load().then((m) => {
     EL = m.EL
+    PAT = (m.PAT || []).map(([src, tpl]) => [new RegExp(src), tpl])
     done.clear()
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go)
   })

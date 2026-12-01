@@ -376,7 +376,6 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         <div className="bk-box bk-links">
           {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Add to Contacts</span></button>}
           <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
-          <button type="button" onClick={async () => { const how = await toPhone(e); if (how === 'phone') toast?.('Saved to your iPhone Contacts') }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>
         {(person || (inBook && onDelete)) && (
@@ -426,6 +425,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
   const [e, setE] = useState(() => ({ ...emptyEntry(), ...(entry || {}) }))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [savedNote, setSavedNote] = useState('')
   const [crop, setCrop] = useState(null)
   const [groupIn, setGroupIn] = useState('')
   const [bdayOpen, setBdayOpen] = useState(!!(entry?.birth_month))
@@ -562,7 +562,11 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
             <div className="bk-linked"><input value={linkIn} onChange={(ev) => setLinkIn(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); link() } }} placeholder="Their RoarMe @username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />{linkIn.trim() && <button type="button" className="pill-btn" onClick={link}>Link</button>}</div>
           )}
         </div>
-        {phoneBookOn() && <div className="bk-box bk-links"><button type="button" disabled={!!mp?.busy} onClick={startMerge}>{I.phone}<span>{mp?.busy ? 'Looking in your iPhone…' : 'Merge with iPhone Contact'}</span></button></div>}
+        <div className="bk-box bk-links">
+          {phoneBookOn() && <button type="button" disabled={!!mp?.busy} onClick={startMerge}>{I.phone}<span>{mp?.busy ? 'Looking in your iPhone…' : 'Merge with iPhone Contact'}</span></button>}
+          <button type="button" onClick={async () => { setErr(''); try { const how = await toPhone(clean(e)); if (how === 'phone') setSavedNote('Saved to your iPhone Contacts') } catch (x) { setErr(errText(x)) } }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
+        </div>
+        {savedNote && <p className="bk-mnote">{savedNote}</p>}
         {entry?.id && onDelete && <div className="bk-box bk-links"><button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button></div>}
         {err && <p className="auth-err">{err}</p>}
       </div>

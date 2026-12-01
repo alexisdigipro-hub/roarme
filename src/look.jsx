@@ -96,6 +96,12 @@ export function backdropOf(look, tint, photo, imgTint) {
 }
 // the photo a look lays as a poster, to read its colour
 export const posterOf = (look, photo) => (look?.bg?.kind === 'poster' ? photo : look?.bg?.kind === 'photo' ? look.bg.img : '') || ''
+// The official RoarMe account's card wears this poster for everyone who has not set a look of their own for it
+// (Alex, 1 Dec: "this is how I want the RoarMe account to show to everyone")
+const OFFICIAL_LOOKS = {
+  '7a1b982a-5e1e-441c-a1c0-0a99aa1fb3a5': { bg: { kind: 'photo', img: 'https://bzmjhbnwhdwmncxkqkdl.supabase.co/storage/v1/object/public/roar-avatars/9707916f-5e0f-4023-bb0b-b99d822c2814/backdrop-1796088648944.jpg' }, pic: { kind: 'photo', pair: 0 } },
+}
+export const lookFor = (look, personId) => (look?.bg?.kind || look?.pic?.kind ? look : OFFICIAL_LOOKS[personId] || look)
 // what Modal takes as its tone
 export const toneOf = (bd) => (bd ? { bg: bd.bg, img: bd.img || '' } : null)
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// Send, as roartransfer.com's card: SEND BIG FILES, the box to choose files, the chosen files, then the three steps
+// Send, as roartransfer.com's card (since 1 Dec without the SEND BIG FILES title): the box to choose files, the chosen files, then the three steps
 // (how to send it, how long it stays, more options) and Get the link. Videos go as they are (no making smaller).
 struct SendView: View {
     @EnvironmentObject var session: Session
@@ -45,7 +45,6 @@ struct SendView: View {
                 Spacer(minLength: 4)
                 Card {
                     VStack(spacing: 16) {
-                        BigTitle(a: "send", b: "BIG", c: "files")
                         if up.busy { sending } else if let l = up.link { done(l) } else { pick }
                     }
                 }

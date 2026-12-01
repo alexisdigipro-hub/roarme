@@ -14,7 +14,42 @@ struct Received: Codable, Identifiable, Hashable {
     var id: String { (bundle ?? "") + (created_at ?? "") }
 }
 struct ProInfo: Codable { var pro: Bool?; var slug: String?; var name: String?; var received: [Received]? }
-struct Brand: Codable, Equatable { var name: String?; var logo: String?; var bgs: [String]? }
+// the brand's look (MyBrand, as the website's brand_style): the colour, how solid the glass is, the titles' face, and
+// whether one's own RoarTransfer wears it too ("self" on the server). Read leniently: a field of an odd kind is let go.
+struct BrandStyle: Codable, Equatable {
+    var accent: String?
+    var glass: Double?
+    var font: String?
+    var own: Bool?
+    enum CodingKeys: String, CodingKey { case accent, glass, font, own = "self" }
+    init(accent: String? = nil, glass: Double? = nil, font: String? = nil, own: Bool? = nil) {
+        self.accent = accent; self.glass = glass; self.font = font; self.own = own
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        accent = try? c.decodeIfPresent(String.self, forKey: .accent)
+        glass = try? c.decodeIfPresent(Double.self, forKey: .glass)
+        font = try? c.decodeIfPresent(String.self, forKey: .font)
+        own = try? c.decodeIfPresent(Bool.self, forKey: .own)
+    }
+}
+struct Brand: Codable, Equatable {
+    var name: String?
+    var logo: String?
+    var bgs: [String]?
+    var style: BrandStyle?
+    enum CodingKeys: String, CodingKey { case name, logo, bgs, style }
+    init(name: String? = nil, logo: String? = nil, bgs: [String]? = nil, style: BrandStyle? = nil) {
+        self.name = name; self.logo = logo; self.bgs = bgs; self.style = style
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try? c.decodeIfPresent(String.self, forKey: .name)
+        logo = try? c.decodeIfPresent(String.self, forKey: .logo)
+        bgs = try? c.decodeIfPresent([String].self, forKey: .bgs)
+        style = try? c.decodeIfPresent(BrandStyle.self, forKey: .style)
+    }
+}
 struct ProMe: Codable { var admin: Bool?; var until: String?; var brand: Brand? }
 struct LinkEvent: Codable, Hashable { var kind: String?; var at: String?; var country: String?; var device: String? }
 struct LinkDetails: Codable {

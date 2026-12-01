@@ -209,6 +209,8 @@ struct TransferWindow: View {
     var onChanged: () -> Void
     var close: () -> Void
     @Binding var asking: Bool
+    // opened from MyDrive's Send by email: the email part open at once
+    var startMail = false
     @State private var copied = false
     @State private var share = false
     @State private var err = ""
@@ -299,6 +301,7 @@ struct TransferWindow: View {
             Button(t("Cancel"), role: .cancel) {}
         }
         .task { await loadDetails() }
+        .onAppear { if startMail && m.live { mailOpen = true } }
     }
 
     @ViewBuilder private var proPart: some View {

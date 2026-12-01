@@ -120,7 +120,7 @@ struct ReceiveView: View {
     private func passwordTile(_ i: LinkInfo) -> some View {
         Tile {
             VStack(alignment: .leading, spacing: 12) {
-                if let f = i.from, !f.isEmpty { Text("\(f) \(t("sent you"))").font(.system(size: 15)).foregroundStyle(Theme.muted) }
+                SenderHead(brand: i.brand, from: i.from).frame(maxWidth: .infinity)
                 Text(t("This transfer has a password")).font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.text)
                 GlassField(placeholder: t("Password"), text: $password, secure: true).submitLabel(.go).onSubmit { unlock() }
                 if !pwError.isEmpty { Text(pwError).font(.system(size: 14)).foregroundStyle(Theme.redHi) }
@@ -150,14 +150,18 @@ struct ReceiveView: View {
         let total = i.allFiles.reduce(Int64(0)) { $0 + $1.bytes }
         return VStack(spacing: 14) {
             Tile {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let f = i.from, !f.isEmpty { Text("\(f) \(t("sent you"))").font(.system(size: 15)).foregroundStyle(Theme.muted) }
+                // as the website's download page (1 Dec): the sender's logo (or name), then who sent it and "sent you"
+                // under it, all centred
+                VStack(spacing: 6) {
+                    SenderHead(brand: i.brand, from: i.from)
                     Text((i.title ?? "").isEmpty ? (i.allFiles.count == 1 ? i.allFiles[0].displayName : "\(i.allFiles.count) \(t("files"))") : i.title!)
-                        .font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.text)
+                        .font(.system(size: 24, weight: .bold)).foregroundStyle(Theme.text).padding(.top, 4)
                     Text([sizeText(total), i.expires.map { t("until") + " " + Dates.short($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.system(size: 13, design: .monospaced)).foregroundStyle(Theme.dim)
                     if let m = i.message, !m.isEmpty { Text(m).font(.system(size: 15)).foregroundStyle(Theme.text).padding(.top, 6) }
                 }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
             }
             if !all.isEmpty {
                 Button { all.forEach { save($0) } } label: {
@@ -282,6 +286,47 @@ struct DownloadRow: View {
                 }
             }
         }
+    }
+}
+
+// who sent it, in two centred lines: the name, then "sent you" under it; THEMADLIONS written as its wordmark (THE light,
+// MAD heavy, LIONS light, letter-spaced), as the website's subHtml (Alex, 29 Nov)
+struct SenderLines: View {
+    var name: String
+    var size: CGFloat = 15
+    var body: some View {
+        VStack(spacing: 1) {
+            if name.trimmingCharacters(in: .whitespaces).lowercased() == "themadlions" {
+                (Text("THE").font(jost(size + 1, 300)) + Text("MAD").font(jost(size + 1, 800)) + Text("LIONS").font(jost(size + 1, 300)))
+                    .kerning((size + 1) * 0.12).foregroundStyle(Theme.text)
+            } else {
+                Text(name).font(.system(size: size, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(2)
+            }
+            Text(t("sent you")).font(.system(size: size - 1)).foregroundStyle(Theme.muted)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// the top of a link's page: the sender's logo, larger (at most 78 pt high), or their brand's name, with the sender lines
+// close under it
+struct SenderHead: View {
+    var brand: Brand?
+    var from: String?
+    var body: some View {
+        let logo = (brand?.logo ?? "").isEmpty ? nil : brand?.logo
+        let bname = (brand?.name ?? "").isEmpty ? nil : brand?.name
+        VStack(spacing: logo != nil ? 2 : 8) {
+            if let l = logo, let u = URL(string: l) {
+                AsyncImage(url: u) { img in img.resizable().scaledToFit() } placeholder: { Color.clear }
+                    .frame(maxWidth: 240, maxHeight: 78)
+            } else if let n = bname {
+                Text(n).font(jost(22, 700)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+            }
+            if let f = from, !f.isEmpty { SenderLines(name: f) }
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

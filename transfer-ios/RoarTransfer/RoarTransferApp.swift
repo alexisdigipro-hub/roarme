@@ -53,7 +53,7 @@ enum UIApplicationBackground {
 
 @MainActor
 final class Router: ObservableObject {
-    enum Tab: Hashable { case send, mine, receive, settings }
+    enum Tab: Hashable { case send, mine, drive, brand, receive, settings }
     static weak var shared: Router?
     @Published var tab: Tab = .send
     @Published var page: String?          // about, pricing, privacy, terms: the footer's pages, in a window
@@ -100,14 +100,16 @@ struct RootView: View {
                 }
                 .padding(.horizontal, 16)
 
-                Segments(items: [(Router.Tab.send, t("Send"), nil), (.mine, t("My transfers"), nil), (.receive, t("Receive"), nil)], value: $router.tab, height: 46, solid: true)
-                    .frame(maxWidth: 330)
-                    .padding(.horizontal, 30)
+                // the site's menu (1 Dec): Send · My transfers · MyDrive · MyBrand (Pro) · Studio (opens the Studio) · Receive
+                TopTabs(tab: $router.tab, pro: pro.isPro)
+                    .padding(.horizontal, 10)
 
                 ZStack {
                     switch router.tab {
                     case .send: SendView().transition(.glassDrop)
                     case .mine: MineView().transition(.glassDrop)
+                    case .drive: DriveView().transition(.glassDrop)
+                    case .brand: MyBrandView().transition(.glassDrop)
                     case .receive: ReceiveView().transition(.glassDrop)
                     case .settings: SettingsView().transition(.glassDrop)
                     }
@@ -119,7 +121,7 @@ struct RootView: View {
                 .simultaneousGesture(DragGesture(minimumDistance: 28).onEnded { g in
                     let w = g.translation.width, h = g.translation.height
                     guard Glass.windows == 0, router.page == nil, abs(w) > 70, abs(w) > abs(h) * 2 else { return }
-                    let order: [Router.Tab] = [.send, .mine, .receive]
+                    let order: [Router.Tab] = pro.isPro ? [.send, .mine, .drive, .brand, .receive] : [.send, .mine, .receive]
                     guard let i = order.firstIndex(of: router.tab) else {
                         // Settings: a slide to the right goes back to Send
                         if w > 0 { Glass.tap(.soft); withAnimation(Glass.spring) { router.tab = .send } }
@@ -153,11 +155,87 @@ struct RootView: View {
             guard let i = a.firstIndex(of: "-shot"), i + 1 < a.count else { return }
             switch a[i + 1] {
             case "mine": router.tab = .mine
+            case "drive": router.tab = .drive
+            case "brand": router.tab = .brand
             case "receive": router.tab = .receive
             case "settings": router.tab = .settings
             case "pricing": router.page = "pricing"
             default: router.tab = .send
             }
         }
+    }
+}
+
+// The menu under the wordmark, as roartransfer.com's on a phone (.tabs at 560 px: 8 pt each side, 12.5 pt words):
+// Send · My transfers · MyDrive · MyBrand (only for a Pro) · Studio, which opens studio.roartransfer.com, · Receive.
+// One frosted capsule as wide as its words, centred; when it is wider than the phone it slides sideways.
+struct TopTabs: View {
+    @Binding var tab: Router.Tab
+    var pro: Bool
+    @Namespace private var ns
+    @State private var going = false
+
+    private var items: [Router.Tab] { pro ? [.send, .mine, .drive, .brand] : [.send, .mine] }
+    private func title(_ v: Router.Tab) -> String {
+        switch v {
+        case .send: return t("Send")
+        case .mine: return t("My transfers")
+        case .drive: return "MyDrive"
+        case .brand: return "MyBrand"
+        case .receive: return t("Receive")
+        case .settings: return t("Settings")
+        }
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            ScrollViewReader { sp in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 1) {
+                        ForEach(items, id: \.self) { v in button(v, title(v)).id(v) }
+                        Button {
+                            Glass.tap(.soft)
+                            if let u = URL(string: "https://studio.roartransfer.com/") { UIApplication.shared.open(u) }
+                        } label: {
+                            Text(verbatim: "Studio").font(.system(size: 12.5, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.77, green: 0.71, blue: 0.99))
+                                .padding(.horizontal, 8).frame(height: 34).contentShape(Capsule())
+                        }
+                        .buttonStyle(FootPress())
+                        .accessibilityLabel("Studio Delivery")
+                        button(.receive, t("Receive")).id(Router.Tab.receive)
+                    }
+                    .padding(3)
+                    .background(ZStack { Capsule().fill(.ultraThinMaterial); Capsule().fill(Color(red: 0.07, green: 0.08, blue: 0.09).opacity(0.65)) })
+                    .overlay(Capsule().stroke(Theme.edge, lineWidth: 1))
+                    .frame(minWidth: g.size.width)
+                }
+                .onChange(of: tab) { v in withAnimation(Glass.spring) { sp.scrollTo(v, anchor: .center) } }
+                .onAppear { sp.scrollTo(tab, anchor: .center) }
+            }
+        }
+        .frame(height: 40)
+    }
+
+    private func button(_ v: Router.Tab, _ title: String) -> some View {
+        let on = tab == v
+        return Button { pick(v) } label: {
+            Text(title).font(.system(size: 12.5, weight: on ? .semibold : .medium)).lineLimit(1)
+                .foregroundStyle(on ? Theme.text : Theme.text.opacity(0.72))
+                .padding(.horizontal, 8).frame(height: 34)
+                .background { if on { Lens(going: going).matchedGeometryEffect(id: "toptab", in: ns) } }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func pick(_ v: Router.Tab) {
+        guard v != tab else { return }
+        Glass.tap(.soft)
+        if Glass.calm { tab = v; return }
+        withAnimation(Glass.lift) { going = true }
+        withAnimation(Glass.spring) { tab = v }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { withAnimation(Glass.land) { going = false } }
     }
 }

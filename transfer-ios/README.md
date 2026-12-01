@@ -17,3 +17,6 @@ Store Connect once (New App), then archives and uploads with the App Store Conne
 
 Universal links need roartransfer.com/.well-known/apple-app-site-association naming <TeamID>.com.themadlions.roartransfer
 (the Team ID is printed by the testflight run).
+
+Since 1 Dec 2026 the app also has MyDrive (Drive.swift) and MyBrand (BrandView.swift) for a Pro, and the Studio in the
+menu, as roartransfer.com on a phone.

@@ -58,6 +58,8 @@ struct LinkInfo: Codable {
     var view: String?
     var used: Bool?
     var left: Int?
+    // the sender's brand (name, logo, backgrounds, look), as the website's download page shows it
+    var brand: Brand?
 
     var allFiles: [LinkFile] {
         if let f = files { return f }
@@ -89,6 +91,8 @@ struct MyTransfer: Codable, Identifiable, Hashable {
     var files: [MyTransfer]?
     var title: String?
     var sentTo: [String]?
+    // the upload a file came in (its own link token), as the website's m.cover: what Rename renames
+    var cover: String?
     var id: String { (token ?? "") + (path ?? "") + (created_at ?? "") }
     var proToken: String? { files?.first?.token ?? token }
     var paths: [String] { files.map { $0.compactMap { $0.path } } ?? [path].compactMap { $0 } }
@@ -190,10 +194,18 @@ enum API {
         // who each file went to by email, from every upload or resend that holds it (Alex, 15 Nov)
         for b in bundles { for t in b.tokens ?? [] { for e in b.recipients ?? [] where !(to[t] ?? []).contains(e) { to[t, default: []].append(e) } } }
         for b in bundles where (b.tokens?.count ?? 0) > 1 { for t in b.tokens ?? [] { of[t] = b } }
+        // the upload each file came in, and a one-file upload's own title (as the website's byUpload, 1 Dec)
+        var up: [String: String] = [:]
+        var one: [String: String] = [:]
+        for b in bundles {
+            for t in b.tokens ?? [] where up[t] == nil { up[t] = b.token }
+            if (b.tokens?.count ?? 0) == 1, let tt = b.title, !tt.isEmpty, let t0 = b.tokens?.first { one[t0] = tt }
+        }
         var out: [MyTransfer] = []
         var at: [String: Int] = [:]
         for var m in rows {
             if let t = m.token, let e = to[t] { m.sentTo = e }
+            if let t = m.token { m.cover = up[t]; if let tt = one[t] { m.name = tt } }
             guard let t = m.token, let b = of[t] else { out.append(m); continue }
             if let i = at[b.token] {
                 var g = out[i]
@@ -209,7 +221,7 @@ enum API {
             } else {
                 var g = MyTransfer(path: "bundle:" + b.token, name: nil, size: m.size, type: "bundle", created_at: b.created_at ?? m.created_at, expires: m.expires,
                                    source: "link", token: b.token, opens: m.opens, downloads: m.downloads, stopped: m.stopped, deleted: m.deleted)
-                g.files = [m]; g.title = b.title; g.sentTo = m.sentTo
+                g.files = [m]; g.title = b.title; g.sentTo = m.sentTo; g.cover = b.token
                 at[b.token] = out.count
                 out.append(g)
             }

@@ -4,7 +4,7 @@ import { batteryText } from './battery.js'
 import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
-import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, posterOf, toneOf, useTint } from './look.jsx'
+import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, posterOf, toneOf, useTint, lookFor } from './look.jsx'
 import { MOJI, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { SOUNDS, chime } from './prefs.js'
@@ -322,13 +322,14 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
   const seen = person ? [statusOf(person), lastSeenText(person), batteryText(person)].filter(Boolean).join(' · ') : ''
   const photo = e.photo_url || person?.avatar_url || ''
   const tint = useTint(photo)
-  const imgTint = useTint(posterOf(e.look, photo))
-  const tone = toneOf(backdropOf(e.look, tint, photo, imgTint))
+  const look = lookFor(e.look, e.person || person?.id)
+  const imgTint = useTint(posterOf(look, photo))
+  const tone = toneOf(backdropOf(look, tint, photo, imgTint))
   return (
     <Modal title="" onClose={onClose} page back tone={tone}>
       <div className="cc bk">
         <div className="cc-top"><button type="button" className="pill-btn" onClick={onEdit}>Edit</button></div>
-        <LookAvatar look={e.look} photo={photo} name={name} size={96} />
+        <LookAvatar look={look} photo={photo} name={name} size={96} />
         <h2 className="cc-name">{name}</h2>
         {(sub || e.nickname) && <p className="cc-sub">{sub || e.nickname}</p>}
         {person ? (seen ? <p className="cc-sub">{seen}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}

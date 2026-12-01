@@ -969,6 +969,23 @@ function MailMenu({ m, at, inJunk, noSelect, onAct, onClose }) {
 
 // Move To: the account's folders, as on the folders page
 function MovePick({ m, folders, onPick, onClose }) {
+  // picked mails of several accounts (All Inboxes, All Trash…): the kinds of folder, each mail to its own account's
+  // (Alex, 1 Dec: "when I pick many, all of them move")
+  const accs = new Set((m._bulk || [m]).map((x) => x.account))
+  if (accs.size > 1) {
+    const kinds = ROLES.filter(([r]) => r !== 'drafts' && r !== 'sent' && folders.some((f) => accs.has(f.account) && f.role === r))
+    return (
+      <Modal title="Move To" onClose={onClose}>
+        <div className="rmx-box rmx-movebox">
+          {kinds.map(([r, label]) => (
+            <button key={r} type="button" className="rmx-fr" onClick={() => onPick({ role: r })}>
+              {MAIL_I[ROLE_I[r]]}<span>{label}</span><i className="rmx-chev">{MAIL_I.chev}</i>
+            </button>
+          ))}
+        </div>
+      </Modal>
+    )
+  }
   const mine = folders.filter((f) => f.account === m.account && f.path !== m.path && f.role !== 'flagged')
   const rank = (f) => { const i = ROLES.findIndex(([r]) => r === f.role); return i < 0 ? 99 : i }
   mine.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path))
@@ -1211,7 +1228,6 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     const list = shown.filter((m) => sel?.has(keyM(m)))
     if (!list.length) return
     if (k === 'move') {
-      if (new Set(list.map((m) => m.account)).size > 1) { say('Pick mails of one account to move them together'); return }
       setMoving({ ...list[0], _bulk: list }); return
     }
     if (k === 'trash' && prefs.askDelete && !window.confirm(`Delete ${list.length} mail${list.length === 1 ? '' : 's'}?`)) return
@@ -1229,6 +1245,11 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     setMoving(null)
     const list = m._bulk || [m]
     setSel(null)
+    if (to && to.role) {
+      const go = list.filter((x) => { const p = folderOf(x, to.role); return p && p !== x.path })
+      away(go, 'move', (x) => ({ to: folderOf(x, to.role) }), go.length > 1 ? `${go.length} moved` : 'Moved')
+      return
+    }
     away(list, 'move', { to }, list.length > 1 ? `${list.length} moved` : 'Moved')
   }
   const openMail = (m) => {

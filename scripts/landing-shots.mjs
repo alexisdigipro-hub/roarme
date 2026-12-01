@@ -189,6 +189,14 @@ const TABLES = {
   roar_members: rooms.flatMap((r) => r.members.map((u) => ({ room_id: r.room_id, user_id: u, role: u === ME || r.kind === 'direct' ? 'admin' : 'member', channels: r.project ? ['pre', 'prod', 'post'] : null, muted: false, archived: false, last_read_at: ago(0), joined_at: ago(9e4) }))),
   roar_contacts: people.filter((p) => p.id !== ME).map((p) => ({ owner: ME, person: p.id, photo_url: '', nickname: '', note: '', updated_at: ago(9e4) })),
 }
+// the address book: Sofia with a picture and her Look as a poster (the tour's contact page)
+const bookRow = (id, person, first, last, more = {}) => ({ id, owner: ME, person, first_name: first, last_name: last, nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, look: {}, updated_at: ago(9e4), ...more })
+TABLES.roar_book = [
+  bookRow('b1', uid(2), 'Sofia', 'Andreou', { job_title: 'Director of Photography', photo_url: '/tour-sofia.jpg', phones: [{ label: 'mobile', value: '+30 690 000 0000' }], emails: [{ label: 'work', value: 'sofia@example.com' }], favourite: true, look: { pic: { kind: 'photo' }, bg: { kind: 'poster' } } }),
+  bookRow('b2', uid(3), 'Leo', 'Martin', { look: { pic: { kind: 'moji', moji: 'roary-cool', pair: 4 } } }),
+  bookRow('b3', uid(5), 'Elena', 'Petrou', { look: { pic: { kind: 'initials', pair: 1 } } }),
+  bookRow('b4', null, 'Yannis', 'Harbour Café', { company: 'Harbour Café', phones: [{ label: 'work', value: '+30 210 000 0000' }] }),
+]
 const RPC = {
   roar_my_rooms: rooms, roar_am_blocked: false, roar_poll_state: pollState, roar_my_mentions: [], roar_is_admin: false, roar_findable: true,
   roar_visit_stats: visits, roar_hub_me: null, roar_hub_state: null,
@@ -307,6 +315,7 @@ const click = (sel, text) => async (page) => {
 const seq = (...fs) => async (page) => { for (const f of fs) await f(page) }
 
 await build()
+execFileSync('convert', [join(ROOT, 'public/transfer/stills/sunflower.webp'), '-crop', '768x768+0+0', '+repage', '-quality', '88', join(BUILD, 'tour-sofia.jpg')])
 await mkdir(OUT, { recursive: true })
 const server = createServer(async (q, s) => {
   let f = decodeURIComponent(new URL(q.url, 'http://x').pathname)
@@ -333,6 +342,23 @@ await shot('desk-pro-overview', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pr
 await shot('desk-pro-tasks', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Tasks') })
 await shot('desk-pro-locations', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Locations') })
 await shot('desk-pro-files', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Files') })
+
+// the tour (Alex, 1 Dec: "a full tour of the app with pictures")
+const foot = (cls) => async (page) => { await page.locator(`.foot .${cls}`).first().click().catch(() => {}); await page.waitForTimeout(1200) }
+const settingsRow = (text) => seq(foot('foot-settings'), click('.set-row, .set-body button, .settings button', text))
+const plusSheet = click('.compose button[aria-label="Photo, video or file"], button[aria-label="Photo, video or file"]')
+await shot('tour-contacts', { go: foot('foot-contacts') })
+await shot('tour-contact', { go: seq(foot('foot-contacts'), click('.contacts-list .contact', 'Sofia')) })
+await shot('tour-style', { go: seq(foot('foot-contacts'), click('.contacts-list .contact', 'Sofia'), click('.cc-top .pill-btn', 'Edit'), click('.bk-style'), click('.lk-tabs button', 'Backdrop')) })
+await shot('tour-attach', { hash: `#c=${R(1)}`, go: plusSheet })
+await shot('tour-moji', { hash: `#c=${R(1)}`, go: seq(plusSheet, click('.as-tabs button', 'More'), click('.menu button', 'RoarMoji')) })
+await shot('tour-format', { hash: `#c=${R(1)}`, store: { 'roarme-prefs': JSON.stringify({ ...LOOK, mode: 'light', fmtBar: true }) }, go: async (page) => {
+  const box = page.locator('.compose textarea').first(); await box.click().catch(() => {}); await box.type('Wrap at 6, then 𝗽𝗶𝘇𝘇𝗮 on me 🍕', { delay: 10 }).catch(() => {}); await page.waitForTimeout(900)
+} })
+await shot('tour-settings', { go: foot('foot-settings') })
+await shot('tour-appearance', { go: settingsRow('Appearance') })
+await shot('tour-devices', { go: settingsRow('Devices') })
+await shot('tour-newgroup', { go: seq(click('.side-head button[aria-label="New"], .side-head .round:last-child'), click('.menu button', 'New group')) })
 
 await browser.close()
 server.close()

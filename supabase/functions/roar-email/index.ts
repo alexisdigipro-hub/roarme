@@ -22,6 +22,10 @@ Deno.serve(async (req) => {
     return new Response(offPage(ok), { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
   }
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
+  // the round of emails only for pg_cron, with the Vault secret (2 Dec, security check: anyone could set it off);
+  // the ?off= link above stays open, as it must
+  const cron = req.headers.get('x-roar-cron') || ''
+  if (!cron || (await sb.rpc('roar_cron_ok', { s: cron })).data !== true) return json({ error: 'Not allowed' }, 401)
 
   const key = Deno.env.get('RESEND_API_KEY')
   if (!key) return json({ skipped: 'RESEND_API_KEY is not set' })

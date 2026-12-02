@@ -42,12 +42,14 @@ Deno.serve(async (req) => {
   if (b.action === 'poll') {
     if (!r || r.used_at || new Date(r.expires_at).getTime() < Date.now() - (r.approved_by ? 60000 : 0)) return json({ state: 'gone' })
     if (!r.approved_by) return json({ state: 'wait' })
+    // the code is taken first, in one step, so two asks at the same moment can never both sign in (2 Dec, security check)
+    const { data: took } = await sb.from('roar_qr_logins').update({ used_at: new Date().toISOString() }).eq('id', r.id).is('used_at', null).select('id')
+    if (!took?.length) return json({ state: 'gone' })
     const { data: u } = await sb.auth.admin.getUserById(r.approved_by)
     const email = u?.user?.email
     if (!email) return json({ state: 'gone' })
     const { data: link, error } = await sb.auth.admin.generateLink({ type: 'magiclink', email })
     if (error || !link?.properties?.hashed_token) return json({ error: 'Could not sign in' }, 500)
-    await sb.from('roar_qr_logins').update({ used_at: new Date().toISOString() }).eq('id', r.id)
     return json({ state: 'ok', token_hash: link.properties.hashed_token, email })
   }
   const user = await who(req)
@@ -56,7 +58,8 @@ Deno.serve(async (req) => {
   if (b.action === 'peek') return json({ ua: r.ua || '' })
   if (b.action === 'approve') {
     if (r.approved_by) return json({ error: 'This code was already used.' }, 409)
-    await sb.from('roar_qr_logins').update({ approved_by: user.id, approved_at: new Date().toISOString() }).eq('id', r.id).is('approved_by', null)
+    const { data: got } = await sb.from('roar_qr_logins').update({ approved_by: user.id, approved_at: new Date().toISOString() }).eq('id', r.id).is('approved_by', null).is('used_at', null).select('id')
+    if (!got?.length) return json({ error: 'This code was already used.' }, 409)
     return json({ ok: true })
   }
   return json({ error: 'Unknown action' }, 400)

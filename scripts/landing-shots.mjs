@@ -1,4 +1,4 @@
-// The screens of roarme.app (landing/screens/*.jpg), rendered from the real app with made-up people (Alex, 24 Nov: "fresh
+// The screens of roarme.app (landing/screens/*.webp), rendered from the real app with made-up people (Alex, 24 Nov: "fresh
 // screenshots of the app, in my colours"): light, the warm stone grey wallpaper ('stone', the strength RoarMe starts with), one's own messages in Roar Blue,
 // PROjects on with a made-up project "Mira Vale – Night Drive". Nothing reaches Supabase: every call is answered here.
 //
@@ -300,9 +300,11 @@ async function shot(name, { hash = '', mode = 'light', go, dev = PHONE, store = 
   await page.addStyleTag({ content: '.toast, .whatsnew, .wn-back { display: none !important; }' })
   const png = join(BUILD, `${name}.png`)
   await page.screenshot({ path: png })
-  // landing/screens holds JPEGs: phones 600 x 1303, computers 1600 x 1000
+  // landing/screens holds WebP pictures (2 Dec: half the weight of the JPEGs): phones 600 x 1303, computers 1600 x 1000;
+  // the Overview also as a JPEG, the page's link picture (og:image), which some apps do not read as WebP
   const size = dev.desktop ? '1600x1000!' : '600x1303!'
-  execFileSync('convert', [png, '-resize', size, '-quality', '86', '-strip', join(OUT, `${name}.jpg`)])
+  execFileSync('convert', [png, '-resize', size, '-quality', '82', '-strip', join(OUT, `${name}.webp`)])
+  if (name === 'desk-pro-overview') execFileSync('convert', [png, '-resize', size, '-quality', '86', '-strip', join(OUT, `${name}.jpg`)])
   console.log(`shot ${name}`)
   await ctx.close()
 }

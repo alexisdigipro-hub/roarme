@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { bindLocal } from './acctLocal.js'
 import { supabase } from './lib.js'
 import { rememberAccount } from './accounts.js'
 import { watchEmailLinks } from './emailLink.js'
 import { applyLook, applyMode, haloish, setPrefs, themeFor, usePrefs, wearTheme, dressTheme } from './prefs.js'
 import { Auth, MfaGate, NewPassword, Onboarding } from './Auth.jsx'
-import Chat from './Chat.jsx'
+// the app itself comes in its own file, fetched at once beside the sign-in check (2 Dec: the sign-in page no longer
+// waits for the whole app's 1.3 MB of code before it can show)
+const chatFile = import('./Chat.jsx')
+const Chat = lazy(() => chatFile)
 import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'
 
@@ -108,5 +111,5 @@ export default function App() {
   }
   if (!profile) return <Onboarding user={session.user} onDone={setProfile} />
   bindLocal(uid) // this account's own folders, pins and the rest on the device (acctLocal.js)
-  return <Chat me={profile} setMe={setProfile} />
+  return <Suspense fallback={<div className="splash"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" /></div>}><Chat me={profile} setMe={setProfile} /></Suspense>
 }

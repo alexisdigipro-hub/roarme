@@ -2,3 +2,7 @@ node_modules/
 dist/
 desktop/out/
 shots/
+
+# made at build time (pages.yml, ios.yml, mac-appstore.yml fetch Jost) or by a local npm install
+public/fonts/
+package-lock.json

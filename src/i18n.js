@@ -159,6 +159,12 @@ const PATTERNS = [
   [/^GIF · (.+)$/, (_, s) => `GIF · ${s}`],
   [/^Open RoarMe \((\d+) unread\)$/, (_, n) => `Άνοιγμα RoarMe (${n} αδιάβαστα)`],
   [/^(\d+) px$/, (_, n) => `${n} px`],
+  [/^Chat with (.+)$/, (_, n) => `Συνομιλία με ${n}`],
+  [/^Remove (.+)$/, (_, n) => `Αφαίρεση: ${n}`],
+  [/^About (.+)$/, (_, n) => `Σχετικά: ${n}`],
+  [/^Unread, (\d+)$/, (_, n) => `Μη αναγνωσμένα, ${n}`],
+  [/^(\d+) Photos?$/, (_, n) => `${n} ${plural(n, 'φωτογραφία', 'φωτογραφίες')}`],
+  [/^(\d+) Videos?$/, (_, n) => `${n} βίντεο`],
 ]
 
 /* one text in Greek, keeping the spaces around it; anything unknown stays as it is */
@@ -169,6 +175,9 @@ export function tr(s) {
   let out = done.get(t)
   if (out === undefined) {
     out = EL[t]
+    // "@nina · last seen 21:04": the name stays, the rest is translated (2 Dec)
+    const at = out == null && /^(@\S+ · )(.+)$/.exec(t)
+    if (at) { const rest = tr(at[2]); if (rest !== at[2]) out = at[1] + rest }
     if (out == null) {
       if (lang() === 'el') {
         for (const [re, f] of PATTERNS) {

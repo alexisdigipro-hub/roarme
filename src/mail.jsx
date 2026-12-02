@@ -1458,11 +1458,15 @@ function sealMail(mail, prefs, pics) {
   const src = mail.html ? cleanHtml(mail.html, prefs) : `<body>${plainHtml(mail.text, prefs)}</body>`
   const doc = new DOMParser().parseFromString(src, 'text/html')
   doc.querySelectorAll('script, iframe, frame, frameset, object, embed, applet, form, link, meta, base, noscript, template, audio, video, input, button, select, textarea').forEach((n) => n.remove())
+  // SVG and MathML pieces that can turn a link into script (an <animate> that sets href to javascript:) or bring in
+  // other documents go too, matched by their own names whatever their case (2 Dec, security check)
+  const BAD = new Set(['animate', 'set', 'animatetransform', 'animatemotion', 'discard', 'foreignobject', 'use', 'math', 'handler', 'listener'])
+  for (const el of [...doc.querySelectorAll('*')]) if (BAD.has(el.localName.toLowerCase())) el.remove()
   const css = [...doc.querySelectorAll('style')].map((n) => { const t = n.textContent || ''; n.remove(); return t }).join('\n')
   for (const el of doc.body.querySelectorAll('*')) {
     for (const at of [...el.attributes]) {
       const n = at.name.toLowerCase(), v = at.value.trim()
-      if (n.startsWith('on') || n === 'formaction' || n === 'srcdoc') el.removeAttribute(at.name)
+      if (n.startsWith('on') || n === 'formaction' || n === 'srcdoc' || /^\s*(javascript|vbscript|data:text\/html)/i.test(v.replace(/[\u0000-\u001f]/g, ''))) el.removeAttribute(at.name)
       else if (n === 'href' || n === 'xlink:href') { if (!['A', 'AREA'].includes(el.tagName) || !/^(https?:|mailto:|tel:|#)/i.test(v)) el.removeAttribute(at.name) }
       else if (n === 'src' || n === 'srcset' || n === 'background' || n === 'poster') { if (!/^data:image\//i.test(v) && !(pics && /^https?:/i.test(v))) el.removeAttribute(at.name) }
       else if (n === 'style') {

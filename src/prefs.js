@@ -190,6 +190,8 @@ export { RINGS }
 let ctx = null
 export function audioCtx() {
   try {
+    // before the first tap a browser keeps sound shut and warns about it, so the engine waits for that tap (2 Dec)
+    if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return null
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
     if (ctx.state !== 'running') ctx.resume?.().catch(() => {})
   } catch { /* no sound here */ }
@@ -205,7 +207,7 @@ if (typeof window !== 'undefined') {
 }
 export function chime(kind) {
   try {
-    audioCtx()
+    if (!audioCtx()) return
     const want = kind || getPrefs().soundKind
     // the sounds of sounds.js (new message, sent, mentions and Urgent): one synth for all
     if (SPEC[want]) { synth(ctx, ctx.destination, SPEC[want]); return }

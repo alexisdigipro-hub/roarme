@@ -128,8 +128,8 @@ struct MyBrandView: View {
                     .buttonStyle(PressRow()).disabled(busy)
                 }
                 Text(t("Logo") + " · PNG, JPG, WebP").font(.system(size: 12)).foregroundStyle(Theme.dim)
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .center)
 
             SectionHead(text: t("Colour"))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 36), spacing: 10)], spacing: 10) {
@@ -167,11 +167,8 @@ struct MyBrandView: View {
                 }
             }
 
-            HStack {
-                SectionHead(text: t("Backgrounds"))
-                Text("\(bgs.count)/8").font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.dim)
-            }
-            Text(t("Up to 8 pictures, one shown at a time.")).font(.system(size: 12)).foregroundStyle(Theme.dim).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
+            SectionHead(text: t("Backgrounds") + " · \(bgs.count)/8")
+            Text(t("Up to 8 pictures, one shown at a time.")).font(.system(size: 12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center).frame(maxWidth: .infinity, alignment: .center)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 10)], spacing: 10) {
                 ForEach(Array(bgs.enumerated()), id: \.offset) { i, u in tile(u, w: 92, h: 64, fit: false) { if bgs.indices.contains(i) { bgs.remove(at: i) }; msg = "" } }
                 if bgs.count < 8 {

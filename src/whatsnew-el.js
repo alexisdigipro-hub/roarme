@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Sign in with Google: on the website, under Sign in and Sign up.": "Σύνδεση με Google: στο web, κάτω από το Sign in και το Sign up.",
   "Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.": "Οι κλήσεις χτυπάνε: όποιος σε καλεί φτάνει στο κινητό σου ακόμα κι όταν είναι κλειδωμένο ή το RoarMe κλειστό, με δικό του ήχο.",
   "The ring inside RoarMe is heard again, with a buzz on the phone.": "Ο ήχος κλήσης μέσα στο RoarMe ακούγεται ξανά, με δόνηση στο κινητό.",
   "Settings, easier: every page has its own row in the menu (Chat Folders, Devices, Data and Storage, Auto-Reply, Language, Features), with its number beside it.": "Πιο εύκολες Ρυθμίσεις: κάθε σελίδα έχει τη δική της γραμμή στο μενού (Φάκελοι, Συσκευές, Δεδομένα, Αυτόματη απάντηση, Γλώσσα, Λειτουργίες), με τον αριθμό της δίπλα.",

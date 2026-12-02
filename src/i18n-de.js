@@ -2752,6 +2752,7 @@ export const EL = {
   "Something went wrong.": "Etwas ist schiefgelaufen.",
   "We have been told about it. Reload to carry on.": "Wir wissen Bescheid. Lade neu, um weiterzumachen.",
   "Reload": "Neu laden",
+  "Too many calls. Try again in a few minutes.": "Zu viele Anrufe. Versuch es in ein paar Minuten noch einmal.",
   "No connection. Try again.": "Keine Verbindung. Versuch es noch einmal.",
   "Not signed in": "Nicht angemeldet",
   "The upload stopped. Check the connection and try again.": "Der Upload ist abgebrochen. Prüf die Verbindung und versuch es noch einmal.",

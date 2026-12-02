@@ -2659,6 +2659,7 @@ export const EL = {
   "Something went wrong.": "Κάτι πήγε στραβά.",
   "We have been told about it. Reload to carry on.": "Το μάθαμε. Ξαναφόρτωσε για να συνεχίσεις.",
   "Reload": "Επαναφόρτωση",
+  "Too many calls. Try again in a few minutes.": "Πάρα πολλές κλήσεις. Δοκίμασε ξανά σε λίγα λεπτά.",
   "No connection. Try again.": "Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.",
   "Not signed in": "Δεν έχεις συνδεθεί",
   "The upload stopped. Check the connection and try again.": "Το ανέβασμα σταμάτησε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",

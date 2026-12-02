@@ -277,7 +277,7 @@ struct SectionHead: View {
     var text: String
     var body: some View {
         Text(text.uppercased()).font(.system(size: 12, weight: .semibold)).kerning(1.2).foregroundStyle(Theme.dim)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6).padding(.top, 6)
+            .frame(maxWidth: .infinity, alignment: .center).padding(.top, 6)   // what stands alone is centred on a phone (Alex, 2 Dec), as the site
     }
 }
 

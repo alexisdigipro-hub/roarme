@@ -90,7 +90,7 @@ struct SettingsView: View {
                 SwitchRow(title: t("When someone sends me files on my page"), on: Binding(get: { pro.mails.received ?? true }, set: { pro.setMail(received: $0) }))
             }
         }
-        Text(t("Sign-up and password emails always come.")).font(.system(size: 12)).foregroundStyle(Theme.dim).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
+        Text(t("Sign-up and password emails always come.")).font(.system(size: 12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center).frame(maxWidth: .infinity, alignment: .center)
 
         if pro.isPro { proSections }
     }

@@ -20,7 +20,7 @@ create table if not exists public.roarstudio_selections (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.roarstudio_projects(id) on delete cascade,
   folder_id uuid references public.roarstudio_folders(id) on delete cascade,
-  share_id uuid references public.roarstudio_shares(id) on delete set null,
+  share_token text references public.roarstudio_shares(token) on delete set null,
   user_id uuid references auth.users(id) on delete set null,
   guest_name text,
   picked uuid[] not null default '{}',

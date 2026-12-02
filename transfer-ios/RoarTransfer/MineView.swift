@@ -12,7 +12,7 @@ struct MineView: View {
     @State private var list: [MyTransfer]?
     @State private var listErr = ""
     @State private var side = "sent"
-    @State private var filter = 0
+    @State private var filter = 1   // Active first, no All (Alex, 2 Dec), as the site
     @State private var query = ""
     @State private var open: MyTransfer?
     @State private var picking = false
@@ -75,7 +75,7 @@ struct MineView: View {
     // ---- what I sent ----
     @ViewBuilder private var sent: some View {
         if !facts.isEmpty { Text(facts).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center) }
-        Segments(items: [(0, t("All"), nil), (1, t("Active"), nil), (2, t("Expired"), nil)], value: $filter)
+        Segments(items: [(1, t("Active"), nil), (2, t("Expired"), nil)], value: $filter)
         HStack(spacing: 8) {
             GlassField(placeholder: t("Search by file"), text: $query)
                 .frame(maxWidth: .infinity)

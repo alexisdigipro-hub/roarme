@@ -411,6 +411,8 @@ export function nativeTap(style = 'LIGHT') {
 export function haptic(ms = 10) {
   try {
     if (nativeTap(ms > 10 ? 'MEDIUM' : 'LIGHT')) return
+    // a buzz before the first tap is refused by the browser and logs a warning (a toast on start, 2 Dec)
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
     if (navigator.vibrate && navigator.vibrate(ms)) return
     if (!isIPhone()) return
     const label = document.createElement('label')

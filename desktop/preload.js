@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('roarDesktop', {
   store: !!process.mas,
   // Touch ID for the passcode lock (Mac only)
   touchId: process.platform === 'darwin' ? { can: () => ipcRenderer.invoke('roar:touchid-can'), ask: () => ipcRenderer.invoke('roar:touchid') } : undefined,
+  // Sign in with Apple or Google in the Mac's own browser; answers the roarme://auth-callback address, or null
+  oauth: (url) => ipcRenderer.invoke('roar:oauth', String(url || '')),
   // the Workspace of a PROjects group in a window of its own, snapped to the main one (26 Nov; src/wsPop.js)
   ws: {
     open: (room) => ipcRenderer.invoke('roar:ws-open', String(room || '')),

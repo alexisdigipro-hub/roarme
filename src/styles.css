@@ -9040,3 +9040,10 @@ html:root:root .auth.ax .auth-card .ax-apple:hover { filter: brightness(.94); }
 html:root:root .auth.ax .auth-card .ax-google { background: rgba(255, 255, 255, .06); color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
 html:root:root .auth.ax .auth-card .ax-google:hover { background: rgba(255, 255, 255, .12); }
 html:root:root .auth.ax .auth-card .ax-sso-b:disabled { opacity: .7; }
+
+/* the sign-in card's links on a computer (Alex, 2 Dec: the three pills were cut, "Create an …"): Create an account and
+   Forgot password share the first row, each whole; Sign in with QR Code takes a row of its own under them, with its sign */
+html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet .auth-card .auth-links > button { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; }
+html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet .auth-card .auth-links > button.qrl-go { flex: 1 0 100% !important; order: 8; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet .auth-card .auth-links > button.qrl-go svg { flex: none; opacity: .9; }
+html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .auth-card .ax-or { margin: 6px 0 4px !important; }

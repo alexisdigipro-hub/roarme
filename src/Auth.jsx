@@ -3,11 +3,11 @@ import { accounts, addingAccount, cancelAdd } from './accounts.js'
 import { USERNAME_RE, appUrl, cleanUsername, errText, supabase } from './lib.js'
 import { Wordmark } from './ui.jsx'
 import { pendingInvite } from './invite.jsx'
-import { COUNTRIES, PhoneField, smsErr, toE164, usePhoneAuth } from './phone.jsx'
+import { COUNTRIES, PhoneField, authProviders, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { useAuthBg } from './authBg.js'
 import { LegalDoc, legalTitle } from './legal.jsx'
 import { QrSignIn } from './qrLogin.jsx'
-import { onPhone } from './push.js'
+import { inApp, onPhone } from './push.js'
 
 // the signs inside the fields (Alex, 21 Nov): an envelope, and the eye that shows or hides the password
 const MAIL_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
@@ -34,6 +34,43 @@ function Brand() {
 
 /* Sign in with a phone number (Alex, 14 Nov: "the main way, with email only an option for some"): the number, then the
    6-digit code from the SMS; the same two steps sign in and sign up. Shown first only while Supabase's phone sign-in is on. */
+// Sign in with Apple and Google (Alex, 2 Dec, B of https://claude.ai/artifact/C9UspjfDywhr6NucRN7pbb): under Sign in,
+// side by side; each shows only while Supabase has that way in turned on, and only on the website for now (the iPhone
+// and Mac App Store apps will get Apple alone, signed in natively; Google does not allow its sign-in inside an app's window)
+const APPLE_I = <svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.4 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z" /></svg>
+const GOOGLE_I = <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
+const ssoHere = () => typeof window !== 'undefined' && !inApp() && !window.roarDesktop
+function useSso() {
+  const [on, setOn] = useState({ apple: false, google: false })
+  useEffect(() => {
+    if (!ssoHere()) return
+    let live = true
+    authProviders().then((x) => { if (live) setOn({ apple: !!x.apple, google: !!x.google }) })
+    return () => { live = false }
+  }, [])
+  return on
+}
+function SsoRow({ on, before, onErr }) {
+  const [busy, setBusy] = useState('')
+  if (!on.apple && !on.google) return null
+  const go = async (provider) => {
+    if (busy || (before && !before())) return
+    setBusy(provider)
+    // back to this very page; supabase-js reads the answer from the address (detectSessionInUrl)
+    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } })
+    if (error) { setBusy(''); onErr(errText(error)) }
+  }
+  return (
+    <>
+      <div className="ax-or">or</div>
+      <div className="ax-sso">
+        {on.apple && <button type="button" className="ax-sso-b ax-apple" disabled={!!busy} onClick={() => go('apple')}>{APPLE_I}{busy === 'apple' ? '…' : 'Apple'}</button>}
+        {on.google && <button type="button" className="ax-sso-b ax-google" disabled={!!busy} onClick={() => go('google')}>{GOOGLE_I}{busy === 'google' ? '…' : 'Google'}</button>}
+      </div>
+    </>
+  )
+}
+
 export function Auth() {
   const bg = useAuthBg()
   const invitedBy = pendingInvite()
@@ -47,6 +84,7 @@ export function Auth() {
   const [agree, setAgree] = useState(false)
   const [news, setNews] = useState(false)
   const [nudge, setNudge] = useState(false)
+  const sso = useSso()
   // the first screen is the photo with ROARME and two buttons; Sign in or Sign up slides the panel up (Alex, 26 Nov)
   const [shown, setShown] = useState(() => (invitedBy ? 'up' : null))
   const show = (m) => { setMode(m); setErr(''); setNote(''); setShown(m) }
@@ -149,6 +187,7 @@ export function Auth() {
           </div>
         )}
         <button className="btn btn-main" disabled={busy}>{busy ? '…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Sign up' : 'Send the link'}</button>
+        {(mode === 'in' || mode === 'up') && <SsoRow on={sso} onErr={setErr} before={mode === 'up' ? () => { if (agree) return true; setNudge(true); setTimeout(() => setNudge(false), 700); setErr('Please agree to the Terms of Service and the Privacy Policy to continue.'); return false } : null} />}
         <div className="auth-links">
           {mode === 'in' && <><button type="button" onClick={() => { setMode('up'); setErr('') }}>Create an account</button><button type="button" onClick={() => setMode('forgot')}>Forgot password?</button></>}
           {/* adding one more account (accounts.js): the way back to the accounts already here */}

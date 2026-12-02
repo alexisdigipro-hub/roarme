@@ -2730,6 +2730,7 @@ export const EL = {
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Halte Senden gedrückt für Ohne Ton senden, Nachricht planen und Gesperrte Nachricht.",
   "Birthdays: a small bar on the day, with Wish.": "Geburtstage: eine kleine Leiste am Tag, mit Gratulieren.",
   "Share Battery, if you want your contacts to see it.": "Akku teilen, wenn deine Kontakte ihn sehen sollen.",
+  "Sign in with Google: on the website, under Sign in and Sign up.": "Anmelden mit Google: auf der Website, unter Sign in und Sign up.",
   "RoarMe in Russian and German: Settings > Language.": "RoarMe auf Russisch und Deutsch: Einstellungen > Sprache.",
   "Greek brought up to date on every new screen, with shorter words in the menus.": "Griechisch auf allen neuen Bildschirmen aktualisiert, mit kürzeren Wörtern in den Menüs.",
   "1 hour": "1 Stunde",

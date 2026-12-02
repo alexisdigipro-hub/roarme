@@ -63,12 +63,16 @@ export function smsErr(error) {
   return 'Couldn\'t send the SMS right now. Try again later.'
 }
 
-export function phoneAuthOn() {
+// Supabase's public sign-in settings, asked once: which ways in are on (phone, google, apple…)
+export function authProviders() {
   if (!phoneOn) {
     phoneOn = fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
-      .then((r) => r.json()).then((s) => !!s?.external?.phone).catch(() => false)
+      .then((r) => r.json()).then((s) => s?.external || {}).catch(() => ({}))
   }
   return phoneOn
+}
+export function phoneAuthOn() {
+  return authProviders().then((x) => !!x.phone)
 }
 export function usePhoneAuth() {
   const [on, setOn] = useState(false)

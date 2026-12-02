@@ -354,6 +354,9 @@ Deno.serve(async (req) => {
     const { data: mem } = await db.from('roar_members').select('role').eq('room_id', room).eq('user_id', me).maybeSingle()
     if (!mem) return json({ error: 'You are not in this chat' }, 403)
     if (action === 'link') {
+      // only a group's admin ties it to a hub (2 Dec, security check: any member could tie someone else's project to
+      // their own hub, which then wrote its title, stage and tasks back into the group)
+      if (mem.role !== 'admin') return json({ error: 'Only an admin of the group can add it to a Production Hub.' }, 403)
       const acc = await accountOf(me)
       if (!acc) return json({ ok: true, linked: false })
       const { data: l } = await db.from('roar_hub_links').select('hub_project').eq('room_id', room).maybeSingle()

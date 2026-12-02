@@ -35,11 +35,51 @@ function Brand() {
 /* Sign in with a phone number (Alex, 14 Nov: "the main way, with email only an option for some"): the number, then the
    6-digit code from the SMS; the same two steps sign in and sign up. Shown first only while Supabase's phone sign-in is on. */
 // Sign in with Apple and Google (Alex, 2 Dec, B of https://claude.ai/artifact/C9UspjfDywhr6NucRN7pbb): under Sign in,
-// side by side; each shows only while Supabase has that way in turned on, and only on the website for now (the iPhone
-// and Mac App Store apps will get Apple alone, signed in natively; Google does not allow its sign-in inside an app's window)
+// side by side; each shows only while Supabase has that way in turned on
 const APPLE_I = <svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.4 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z" /></svg>
 const GOOGLE_I = <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
-const ssoHere = () => typeof window !== 'undefined' && !inApp() && !window.roarDesktop
+// in the apps too (Alex, 2 Dec: "both everywhere, the app too"): the iPhone app asks Apple natively and opens Google in
+// the system's browser sheet (mobile/ios-app/RoarAuth.swift); the computer apps open both in the computer's browser
+// (desktop/main.js roar:oauth); either way Supabase comes back to roarme://auth-callback with the session
+const QR_I = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5" /><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5" /><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5" /><path d="M14 14h2.5v2.5M20.5 14v.01M14 20.5h.01M17.5 20.5h3v-3" /></svg>
+const CALLBACK = 'roarme://auth-callback'
+const iosAuth = (m, args) => { const C = window.Capacitor; return C?.Plugins?.RoarAuth?.[m]?.(args) || C?.nativePromise?.('RoarAuth', m, args) }
+const iosAuthOn = () => !!window.Capacitor?.isPluginAvailable?.('RoarAuth')
+const ssoHere = () => typeof window !== 'undefined' && (inApp() ? iosAuthOn() : (!window.roarDesktop || !!window.roarDesktop.oauth))
+// the session out of the address Supabase came back to (#access_token… for the implicit flow, ?code= for PKCE)
+async function takeCallback(url) {
+  const u = new URL(url.replace(/^roarme:\/\//, 'https://x/'))
+  const q = new URLSearchParams(u.hash.slice(1))
+  u.searchParams.forEach((v, k) => { if (!q.has(k)) q.set(k, v) })
+  if (q.get('error')) throw new Error(q.get('error_description') || q.get('error'))
+  if (q.get('code')) { const { error } = await supabase.auth.exchangeCodeForSession(q.get('code')); if (error) throw error; return }
+  const access_token = q.get('access_token'), refresh_token = q.get('refresh_token')
+  if (!access_token || !refresh_token) throw new Error('Sign-in did not finish. Try again.')
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token })
+  if (error) throw error
+}
+// true when signed in, false when the person stopped it
+async function appSso(provider) {
+  if (inApp() && provider === 'apple') {
+    const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
+    const r = await iosAuth('apple', { nonce: raw })
+    if (!r || r.cancelled) return false
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: raw })
+    if (error) throw error
+    // Apple gives the name only the first time: keep it as the account's name for Onboarding
+    const name = [r.given, r.family].filter(Boolean).join(' ')
+    if (name) supabase.auth.updateUser({ data: { full_name: name } }).catch(() => {})
+    return true
+  }
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: CALLBACK, skipBrowserRedirect: true } })
+  if (error) throw error
+  let back = null
+  if (inApp()) { const r = await iosAuth('web', { url: data.url, scheme: 'roarme' }); back = r?.url || null }
+  else back = await window.roarDesktop.oauth(data.url)
+  if (!back) return false
+  await takeCallback(back)
+  return true
+}
 function useSso() {
   const [on, setOn] = useState({ apple: false, google: false })
   useEffect(() => {
@@ -56,6 +96,12 @@ function SsoRow({ on, before, onErr }) {
   const go = async (provider) => {
     if (busy || (before && !before())) return
     setBusy(provider)
+    onErr('')
+    if (inApp() || window.roarDesktop) {
+      try { await appSso(provider) } catch (e) { onErr(errText(e)) }
+      setBusy('')
+      return
+    }
     // back to this very page; supabase-js reads the answer from the address (detectSessionInUrl)
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } })
     if (error) { setBusy(''); onErr(errText(error)) }
@@ -193,7 +239,7 @@ export function Auth() {
           {/* adding one more account (accounts.js): the way back to the accounts already here */}
           {addingAccount() && accounts().length > 0 && <button type="button" className="auth-back" onClick={cancelAdd}>Back to Your Account</button>}
           {mode !== 'in' && <button type="button" onClick={() => setMode('in')}>I have an account, sign in</button>}
-          {mode === 'in' && !onPhone() && <button type="button" className="qrl-go" onClick={() => { setMode('qr'); setErr('') }}>Sign in with QR Code</button>}
+          {mode === 'in' && !onPhone() && <button type="button" className="qrl-go" onClick={() => { setMode('qr'); setErr('') }}>{QR_I}Sign in with QR Code</button>}
         </div>
       </form>
       )}
@@ -255,7 +301,8 @@ export function Onboarding({ user, onDone }) {
   const [code, setCode] = useState('')
   const [username, setUsername] = useState(() => cleanUsername((user.email || '').split('@')[0]))
   const [free, setFree] = useState(null) // null not checked · true · false (taken)
-  const [name, setName] = useState('')
+  // the name Google or Apple gave, ready in the field (it may still be changed or left empty)
+  const [name, setName] = useState(() => String(user.user_metadata?.full_name || user.user_metadata?.name || '').slice(0, 64))
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const okShape = USERNAME_RE.test(username)

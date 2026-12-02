@@ -105,7 +105,8 @@ jobs:
           <plist version="1.0"><dict><key>aps-environment</key><string>development</string>
             <key>com.apple.developer.usernotifications.time-sensitive</key><true/>
             <key>com.apple.developer.usernotifications.communication</key><true/>
-            <key>com.apple.developer.associated-domains</key><array><string>applinks:roarme.app</string></array></dict></plist>
+            <key>com.apple.developer.associated-domains</key><array><string>applinks:roarme.app</string></array>
+            <key>com.apple.developer.applesignin</key><array><string>Default</string></array></dict></plist>
           EOF
           P=App.xcodeproj/project.pbxproj
           grep -q CODE_SIGN_ENTITLEMENTS "$P" || perl -0pi -e 's#(INFOPLIST_FILE = App/Info.plist;)#$1\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;#g' "$P"
@@ -140,7 +141,7 @@ jobs:
             p = Xcodeproj::Project.open("App.xcodeproj")
             t = p.targets.find { |x| x.name == "App" }
             g = p.main_group["App"]
-            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarViewController.swift].each do |n|
+            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarAuth.swift RoarViewController.swift].each do |n|
               next if g.files.any? { |x| x.path == n }
               t.source_build_phase.add_file_reference(g.new_reference(n))
             end

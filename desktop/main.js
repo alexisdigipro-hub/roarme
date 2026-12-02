@@ -60,7 +60,24 @@ const linkHash = (url) => {
   return ''
 }
 let pendingHash = ''
+// Sign in with Apple or Google (Alex, 2 Dec: "both everywhere, the app too"): Google will not sign in inside an app's
+// window, so the page hands the sign-in address here, the Mac's own browser opens it, and Supabase sends the browser
+// back to roarme://auth-callback with the session, which comes here through open-url (second-instance on Windows)
+let oauthWait = null
+const SB_AUTH = 'https://bzmjhbnwhdwmncxkqkdl.supabase.co/auth/v1/authorize'
+ipcMain.handle('roar:oauth', (_e, url) => new Promise((resolve) => {
+  if (typeof url !== 'string' || !url.startsWith(SB_AUTH)) return resolve(null)
+  if (oauthWait) oauthWait(null)
+  const t = setTimeout(() => { if (oauthWait) { oauthWait = null; resolve(null) } }, 10 * 60 * 1000)
+  oauthWait = (back) => { clearTimeout(t); oauthWait = null; resolve(back) }
+  shell.openExternal(url)
+}))
 function openLink(url) {
+  if (/^roarme:\/\/auth-callback/i.test(String(url))) {
+    show()
+    if (oauthWait) oauthWait(String(url))
+    return
+  }
   const h = linkHash(url)
   if (h === null) return
   show()

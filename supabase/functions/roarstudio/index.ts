@@ -345,8 +345,9 @@ async function handle(req: Request): Promise<Response> {
       let library: any = null
       if (s.kind === 'select') {
         tq = tq.eq('folder_id', s.folder_id || '00000000-0000-0000-0000-000000000000')
-        const { data: fo } = await sb.from('roarstudio_folders').select('id, name').eq('id', s.folder_id || '00000000-0000-0000-0000-000000000000').maybeSingle()
-        library = fo
+        const { data: fo } = await sb.from('roarstudio_folders').select('id, name, sel').eq('id', s.folder_id || '00000000-0000-0000-0000-000000000000').maybeSingle()
+        // the PIN for downloads never goes to the page: only whether there is one
+        if (fo) { const st = { ...(fo.sel || {}) }; const pin = !!st.pin; delete st.pin; library = { id: fo.id, name: fo.name, sel: { ...st, pin } } }
       }
       let { data: tracks } = await tq
       if (playlist) tracks = (playlist.items as string[]).map((id) => (tracks || []).find((t: any) => t.id === id)).filter(Boolean)
@@ -373,6 +374,16 @@ async function handle(req: Request): Promise<Response> {
       return json({ project: { ...project, owner_name: who[project?.owner] || '' }, tracks, versions, comments, names: who,
         picks: s.kind === 'finals' ? [] : await picksOf(s.project_id), reactions: s.kind === 'finals' ? [] : await reactionsOf(s.project_id), kind: s.kind || 'review', playlist: playlist ? { id: playlist.id, title: playlist.title } : null, library, studio: await studioOf(project?.owner),
         can: finals ? { comment: false, approve: false, download: true } : { comment: s.can_comment, approve: s.can_approve, download: s.can_download }, expires: s.expires_at })
+    }
+    if (b.action === 'share-pin') {
+      if (s.kind !== 'select' || !s.folder_id) return json({ error: 'not allowed' }, 403)
+      const { data: fo } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
+      const pin = String(fo?.sel?.pin || '')
+      if (!pin) return json({ ok: true })
+      const { count: fails } = await sb.from('roarstudio_pw_fails').select('id', { count: 'exact', head: true }).eq('token', s.token).gte('at', new Date(Date.now() - 15 * 60e3).toISOString())
+      if ((fails || 0) >= 10) return json({ error: 'Too many tries. Try again in 15 minutes.' }, 429)
+      if (String(b.pin || '') !== pin) { await sb.from('roarstudio_pw_fails').insert({ token: s.token, ip: b._ip || null }); return json({ error: 'That PIN is not right.' }, 401) }
+      return json({ ok: true })
     }
     if (b.action === 'share-url') {
       const v = await inShare(b.version)
@@ -433,7 +444,11 @@ async function handle(req: Request): Promise<Response> {
       const picked = (ts || []).filter((t: any) => (pk || []).some((p: any) => p.track_id === t.id))
       if (!picked.length) return json({ error: 'Pick at least one photo first.' }, 400)
       const note = String(b.note || '').trim().slice(0, 4000) || null
-      const { data: sel, error } = await sb.from('roarstudio_selections').insert({ project_id: s.project_id, folder_id: s.folder_id, share_token: s.token, user_id: uid, guest_name: uid ? null : name, picked: picked.map((t: any) => t.id), note }).select('id, created_at').single()
+      const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || '').trim()) ? String(b.email).trim().toLowerCase().slice(0, 200) : null
+      const { data: fset } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
+      const most = Number(fset?.sel?.limit) || 0
+      if (most > 0 && picked.length > most) return json({ error: `You can choose up to ${most} photos. Take some out first.` }, 400)
+      const { data: sel, error } = await sb.from('roarstudio_selections').insert({ project_id: s.project_id, folder_id: s.folder_id, share_token: s.token, user_id: uid, guest_name: uid ? null : name, email, picked: picked.map((t: any) => t.id), note }).select('id, created_at').single()
       if (error) return json({ error: error.message }, 500)
       const { data: fo } = await sb.from('roarstudio_folders').select('name').eq('id', s.folder_id).maybeSingle()
       const { data: pr } = await sb.from('roarstudio_projects').select('id, title, owner').eq('id', s.project_id).maybeSingle()
@@ -455,7 +470,7 @@ async function handle(req: Request): Promise<Response> {
         if (ou?.user?.email) to.push({ user_id: pr.owner, email: ou.user.email, name: '' })
       }
       const link = `${PAGE}#d/${s.folder_id}`
-      const what = `${name} chose ${picked.length} photo${picked.length === 1 ? '' : 's'} from ${lib}`
+      const what = `${name}${email ? ' (' + email + ')' : ''} chose ${picked.length} photo${picked.length === 1 ? '' : 's'} from ${lib}`
       let sent = 0
       for (const p of to.slice(0, 10)) {
         const r = await sendMail(p.email, what, selectionMail(p.name, what, pr?.title || '', lines, note, link),

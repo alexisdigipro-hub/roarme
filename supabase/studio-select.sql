@@ -35,3 +35,10 @@ revoke insert, update, delete on public.roarstudio_selections from anon, authent
 
 -- a Photo library's watermark (Alex, 3 Dec): written into every photo as it is made small in the browser before upload
 alter table public.roarstudio_folders add column if not exists watermark text check (watermark is null or char_length(watermark) <= 80);
+
+-- Selection folder (Alex, 3 Dec, after Pixieset): its settings (watermark on/off, text, opacity; downloads on/off and a PIN;
+-- how many photos the client may choose; asking the client's email first; the cover photo), and the client's email on a selection
+alter table public.roarstudio_folders add column if not exists sel jsonb not null default '{}'::jsonb;
+alter table public.roarstudio_folders drop constraint if exists roarstudio_folders_sel_size;
+alter table public.roarstudio_folders add constraint roarstudio_folders_sel_size check (pg_column_size(sel) < 4000);
+alter table public.roarstudio_selections add column if not exists email text check (email is null or char_length(email) <= 200);

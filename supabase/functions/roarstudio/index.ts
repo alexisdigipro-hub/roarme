@@ -320,6 +320,10 @@ async function handle(req: Request): Promise<Response> {
       const { data: v } = await sb.from('roarstudio_versions').select('*').eq('id', versionId).eq('project_id', s.project_id).maybeSingle()
       if (!v || (s.track_id && v.track_id !== s.track_id)) return null
       if (s.kind === 'finals' && !v.final_at) return null
+      if (s.kind === 'select') {
+        const { data: tf } = await sb.from('roarstudio_tracks').select('folder_id').eq('id', v.track_id).maybeSingle()
+        if (!tf || !s.folder_id || tf.folder_id !== s.folder_id) return null
+      }
       if (s.kind === 'playlist') {
         const { data: pl } = await sb.from('roarstudio_playlists').select('items').eq('id', s.playlist_id).maybeSingle()
         if (!pl || !(pl.items || []).includes(v.track_id)) return null
@@ -337,6 +341,14 @@ async function handle(req: Request): Promise<Response> {
       let tq = sb.from('roarstudio_tracks').select('id, title, position').eq('project_id', s.project_id).order('position').order('created_at')
       if (s.track_id) tq = tq.eq('id', s.track_id)
       if (s.kind === 'playlist') tq = tq.in('id', playlist?.items?.length ? playlist.items : ['00000000-0000-0000-0000-000000000000'])
+      // Photo library (Alex, 2 Dec): a selection link shows only the pictures of its library
+      let library: any = null
+      if (s.kind === 'select') {
+        tq = tq.eq('folder_id', s.folder_id || '00000000-0000-0000-0000-000000000000')
+        const { data: fo } = await sb.from('roarstudio_folders').select('id, name, sel').eq('id', s.folder_id || '00000000-0000-0000-0000-000000000000').maybeSingle()
+        // the PIN for downloads never goes to the page: only whether there is one
+        if (fo) { const st = { ...(fo.sel || {}) }; const pin = !!st.pin; delete st.pin; library = { id: fo.id, name: fo.name, sel: { ...st, pin } } }
+      }
       let { data: tracks } = await tq
       if (playlist) tracks = (playlist.items as string[]).map((id) => (tracks || []).find((t: any) => t.id === id)).filter(Boolean)
       const tids = (tracks || []).map((t: any) => t.id)
@@ -360,8 +372,18 @@ async function handle(req: Request): Promise<Response> {
           playlist: playlist ? { title: playlist.title } : null })
       }
       return json({ project: { ...project, owner_name: who[project?.owner] || '' }, tracks, versions, comments, names: who,
-        picks: s.kind === 'finals' ? [] : await picksOf(s.project_id), reactions: s.kind === 'finals' ? [] : await reactionsOf(s.project_id), kind: s.kind || 'review', playlist: playlist ? { id: playlist.id, title: playlist.title } : null, studio: await studioOf(project?.owner),
+        picks: s.kind === 'finals' ? [] : await picksOf(s.project_id), reactions: s.kind === 'finals' ? [] : await reactionsOf(s.project_id), kind: s.kind || 'review', playlist: playlist ? { id: playlist.id, title: playlist.title } : null, library, studio: await studioOf(project?.owner),
         can: finals ? { comment: false, approve: false, download: true } : { comment: s.can_comment, approve: s.can_approve, download: s.can_download }, expires: s.expires_at })
+    }
+    if (b.action === 'share-pin') {
+      if (s.kind !== 'select' || !s.folder_id) return json({ error: 'not allowed' }, 403)
+      const { data: fo } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
+      const pin = String(fo?.sel?.pin || '')
+      if (!pin) return json({ ok: true })
+      const { count: fails } = await sb.from('roarstudio_pw_fails').select('id', { count: 'exact', head: true }).eq('token', s.token).gte('at', new Date(Date.now() - 15 * 60e3).toISOString())
+      if ((fails || 0) >= 10) return json({ error: 'Too many tries. Try again in 15 minutes.' }, 429)
+      if (String(b.pin || '') !== pin) { await sb.from('roarstudio_pw_fails').insert({ token: s.token, ip: b._ip || null }); return json({ error: 'That PIN is not right.' }, 401) }
+      return json({ ok: true })
     }
     if (b.action === 'share-url') {
       const v = await inShare(b.version)
@@ -403,9 +425,59 @@ async function handle(req: Request): Promise<Response> {
       const { data: t } = await sb.from('roarstudio_tracks').select('id, project_id').eq('id', b.track).eq('project_id', s.project_id).maybeSingle()
       if (!t || (s.track_id && s.track_id !== t.id)) return json({ error: 'not found' }, 404)
       if (s.kind === 'playlist') { const { data: pl } = await sb.from('roarstudio_playlists').select('items').eq('id', s.playlist_id).maybeSingle(); if (!pl || !(pl.items || []).includes(t.id)) return json({ error: 'not found' }, 404) }
+      if (s.kind === 'select') { const { data: tf } = await sb.from('roarstudio_tracks').select('folder_id').eq('id', t.id).maybeSingle(); if (!tf || !s.folder_id || tf.folder_id !== s.folder_id) return json({ error: 'not found' }, 404) }
       const name = String(b.name || '').trim().slice(0, 60)
       if (!name) return json({ error: 'name' }, 400)
       return await togglePick(s.project_id, t.id, null, name)
+    }
+    if (b.action === 'share-submit') {
+      if (s.kind !== 'select' || !s.folder_id) return json({ error: 'not allowed' }, 403)
+      const name = String(b.name || '').trim().slice(0, 60)
+      if (!name) return json({ error: 'name' }, 400)
+      const { count: lately } = await sb.from('roarstudio_selections').select('id', { count: 'exact', head: true }).eq('share_token', s.token).gte('created_at', new Date(Date.now() - 36e5).toISOString())
+      if ((lately || 0) >= 10) return json({ error: 'Too many selections from this link in the last hour. Try again later.' }, 429)
+      const { data: ts } = await sb.from('roarstudio_tracks').select('id, title, position').eq('folder_id', s.folder_id).order('position').order('created_at')
+      const tids = (ts || []).map((t: any) => t.id)
+      let pq = sb.from('roarstudio_picks').select('track_id').eq('project_id', s.project_id)
+      pq = uid ? pq.eq('user_id', uid) : pq.ilike('guest_name', name.replace(/[%_\\]/g, (m) => '\\' + m))
+      const { data: pk } = tids.length ? await pq.in('track_id', tids) : { data: [] }
+      const picked = (ts || []).filter((t: any) => (pk || []).some((p: any) => p.track_id === t.id))
+      if (!picked.length) return json({ error: 'Pick at least one photo first.' }, 400)
+      const note = String(b.note || '').trim().slice(0, 4000) || null
+      const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || '').trim()) ? String(b.email).trim().toLowerCase().slice(0, 200) : null
+      const { data: fset } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
+      const most = Number(fset?.sel?.limit) || 0
+      if (most > 0 && picked.length > most) return json({ error: `You can choose up to ${most} photos. Take some out first.` }, 400)
+      const { data: sel, error } = await sb.from('roarstudio_selections').insert({ project_id: s.project_id, folder_id: s.folder_id, share_token: s.token, user_id: uid, guest_name: uid ? null : name, email, picked: picked.map((t: any) => t.id), note }).select('id, created_at').single()
+      if (error) return json({ error: error.message }, 500)
+      const { data: fo } = await sb.from('roarstudio_folders').select('name').eq('id', s.folder_id).maybeSingle()
+      const { data: pr } = await sb.from('roarstudio_projects').select('id, title, owner').eq('id', s.project_id).maybeSingle()
+      const lib = fo?.name || 'Photo library'
+      await sb.from('roarstudio_events').insert({ project_id: s.project_id, kind: 'selection', actor: uid, actor_name: name, body: `${picked.length} · ${lib}${note ? ' · ' + note.slice(0, 300) : ''}`.slice(0, 400) })
+      // the notes the client left on these pictures go into the email too
+      const { data: vs } = await sb.from('roarstudio_versions').select('id, track_id').in('track_id', tids.length ? tids : ['00000000-0000-0000-0000-000000000000'])
+      const vids = (vs || []).map((v: any) => v.id)
+      const { data: cs } = vids.length ? await sb.from('roarstudio_comments').select('version_id, body').in('version_id', vids).ilike('guest_name', name.replace(/[%_\\]/g, (m) => '\\' + m)).order('created_at') : { data: [] }
+      const notesOf = (tid: string) => (cs || []).filter((c: any) => (vs || []).some((v: any) => v.id === c.version_id && v.track_id === tid) && c.body).map((c: any) => c.body)
+      const lines = picked.map((t: any) => ({ t: t.title, n: notesOf(t.id) }))
+      const { data: people } = await sb.rpc('roarstudio_member_emails', { ps: [s.project_id] })
+      const { data: ms } = await sb.from('roarstudio_members').select('user_id, role').eq('project_id', s.project_id)
+      const editors = new Set((ms || []).filter((m: any) => m.role === 'editor' || m.role === 'owner').map((m: any) => m.user_id))
+      if (pr?.owner) editors.add(pr.owner)
+      const to = (people || []).filter((p: any) => editors.has(p.user_id))
+      if (pr?.owner && !to.some((p: any) => p.user_id === pr.owner)) {
+        const { data: ou } = await sb.auth.admin.getUserById(pr.owner)
+        if (ou?.user?.email) to.push({ user_id: pr.owner, email: ou.user.email, name: '' })
+      }
+      const link = `${PAGE}#d/${s.folder_id}`
+      const what = `${name}${email ? ' (' + email + ')' : ''} chose ${picked.length} photo${picked.length === 1 ? '' : 's'} from ${lib}`
+      let sent = 0
+      for (const p of to.slice(0, 10)) {
+        const r = await sendMail(p.email, what, selectionMail(p.name, what, pr?.title || '', lines, note, link),
+          `${what} (${pr?.title || ''})\n\n${lines.map((l: any) => '- ' + l.t + (l.n.length ? '\n    ' + l.n.join('\n    ') : '')).join('\n')}${note ? '\n\nNote: ' + note : ''}\n\n${link}`)
+        if (r === true) sent++
+      }
+      return json({ ok: true, id: sel.id, count: picked.length, mailed: sent })
     }
     if (b.action === 'share-voice-add') {
       if (!s.can_comment || s.kind === 'finals') return json({ error: 'not allowed' }, 403)
@@ -703,14 +775,21 @@ async function handle(req: Request): Promise<Response> {
       if (!pl) return json({ error: 'not found' }, 404)
       playlist = pl.id
     }
-    if (finals || playlist) track = null
+    let folder: string | null = null
+    if (b.kind === 'select') {
+      if (!isId(b.folder)) return json({ error: 'not found' }, 404)
+      const { data: fo } = await sb.from('roarstudio_folders').select('id').eq('id', b.folder).eq('project_id', project).maybeSingle()
+      if (!fo) return json({ error: 'not found' }, 404)
+      folder = fo.id
+    }
+    if (finals || playlist || folder) track = null
     const days = [1, 7, 30].includes(Number(b.days)) ? Number(b.days) : null
     const password = String(b.password || '').slice(0, 100)
     let token = newToken(), error: any = null
     for (let i = 0; i < 4; i++) {
       if (i) token = newToken()
       ;({ error } = await sb.from('roarstudio_shares').insert({
-        token, project_id: project, track_id: track, kind: finals ? 'finals' : playlist ? 'playlist' : 'review', playlist_id: playlist,
+        token, project_id: project, track_id: track, kind: finals ? 'finals' : playlist ? 'playlist' : folder ? 'select' : 'review', playlist_id: playlist, folder_id: folder,
         can_comment: finals ? false : b.comment !== false, can_approve: finals ? false : !!b.approve, can_download: finals ? true : !!b.download,
         password_hash: password ? await sha(`${token}:${password}`) : null, expires_at: days ? new Date(Date.now() + days * 864e5).toISOString() : null, created_by: uid,
       }))
@@ -930,6 +1009,11 @@ async function sendMail(to: string, subject: string, html: string, text: string)
   try { return (await r.json()).message || `error ${r.status}` } catch { return `error ${r.status}` }
 }
 const escH = (s: string) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c])
+function selectionMail(name: string, what: string, pt: string, lines: any[], note: string | null, link: string) {
+  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+  const rows = lines.map((l) => `<tr><td style="padding:9px 0;border-top:1px solid #2a2d33"><div style="font:600 14px ${font};color:#eef0f3">&#10003;&nbsp; ${escH(l.t)}</div>${l.n.map((n: string) => `<div style="font:13px ${font};color:#d6dbe1;margin-top:6px;padding:8px 11px;background:#22252a;border-radius:10px">${escH(n)}</div>`).join('')}</td></tr>`).join('')
+  return `<div style="background:#f3f3f1;padding:30px 12px"><table role="presentation" style="max-width:560px;margin:0 auto;background:#16181c;border-radius:22px;padding:26px" width="100%"><tr><td style="font:500 22px Jost,Futura,${font};color:#fff;padding-bottom:6px">RoarTransfer <b>Studio</b></td></tr><tr><td style="font:14px ${font};color:#9aa1ab;padding-bottom:4px">Hi ${escH(name || '')},</td></tr><tr><td style="font:600 17px ${font};color:#fff;padding:4px 0 2px">${escH(what)}</td></tr><tr><td style="font:13px ${font};color:#9aa1ab;padding-bottom:10px">${escH(pt)}</td></tr>${note ? `<tr><td style="font:14px ${font};color:#eef0f3;padding:12px 14px;background:#22252a;border-radius:12px">${escH(note)}</td></tr><tr><td style="height:10px"></td></tr>` : ''}${rows}<tr><td style="padding-top:16px"><a href="${link}" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#e5483f;color:#fff;text-decoration:none;font:600 14px ${font}">Open the selection</a></td></tr></table></div>`
+}
 function mailHtml(name: string, lines: any[]) {
   const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
   const rows = lines.map((l) => `<tr><td style="padding:14px 0;border-top:1px solid #2a2d33"><div style="font:600 15px ${font};color:#eef0f3">${escH(l.what)}</div><div style="font:13px ${font};color:#9aa1ab;margin-top:2px">${escH(l.pt)}</div>${l.body ? `<div style="font:14px ${font};color:#d6dbe1;margin-top:8px;padding:10px 12px;background:#22252a;border-radius:12px">${escH(l.body)}</div>` : ''}<a href="${l.link}" style="display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;background:#6d28d9;color:#fff;text-decoration:none;font:600 13px ${font}">Open</a></td></tr>`).join('')

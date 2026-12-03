@@ -1,6 +1,5 @@
 // RoarMe updates itself (Alex, 18 Oct: "something you press and it updates, without downloading by hand").
-// There is no paid Apple certificate, so Electron's own updater (which insists on one on a Mac) cannot be used:
-// the app looks at the newest GitHub release itself, downloads the right installer in the background, and when it
+// The app looks at the newest GitHub release itself, downloads the right installer in the background, and when it
 // is ready the page shows "Restart to update". Restarting (or simply quitting) swaps the app for the new one:
 // on a Mac a small script waits for RoarMe to close, copies the new RoarMe.app over the old one and opens it; on
 // Windows the installer runs silently and opens RoarMe again. If the app cannot be replaced where it sits (a
@@ -115,17 +114,18 @@ function install(relaunch) {
   return true
 }
 
-// waits for RoarMe to close, puts the new RoarMe.app in place of the old (the old stays if anything fails), opens it
+// waits for RoarMe to close, puts the new RoarMe.app in place of the old (the old stays if anything fails or the new one's
+// signature does not hold), opens it. Since 1.5.4 the app is signed with Developer ID and notarized by Apple, so
+// nothing about the downloaded app is changed by hand (the old line that cleared Apple's quarantine mark is gone)
 const MAC_SWAP = `#!/bin/bash
 PID="$1"; DMG="$2"; APP="$3"; RELAUNCH="$4"
 for i in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
 MNT="$(mktemp -d /tmp/roarme-update.XXXXXX)"
 if hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$DMG" >/dev/null 2>&1; then
   SRC="$(ls -d "$MNT"/*.app 2>/dev/null | head -1)"
-  if [ -n "$SRC" ] && ditto "$SRC" "$APP.new" && [ -x "$APP.new/Contents/MacOS/RoarMe" ]; then
+  if [ -n "$SRC" ] && ditto "$SRC" "$APP.new" && [ -x "$APP.new/Contents/MacOS/RoarMe" ] && codesign --verify --deep --strict "$APP.new" 2>/dev/null; then
     rm -rf "$APP.old" && mv "$APP" "$APP.old" && mv "$APP.new" "$APP" && rm -rf "$APP.old"
     [ -d "$APP" ] || mv "$APP.old" "$APP"
-    xattr -dr com.apple.quarantine "$APP" 2>/dev/null
     rm -f "$DMG"
   else
     rm -rf "$APP.new"

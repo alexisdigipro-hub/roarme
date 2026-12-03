@@ -29,13 +29,36 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      # Developer ID signing and Apple's notarization for the Mac (3 Dec: the downloaded app opens with no warning):
+      # scripts/devid.py makes the .p12 from the App Store Connect key and hands electron-builder CSC_LINK and the
+      # notarization key (APPLE_API_KEY*); nothing of it is kept after the run
+      - if: runner.os == 'macOS'
+        working-directory: .
+        shell: bash
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q cryptography
+          "$RUNNER_TEMP/v/bin/python" scripts/devid.py
       # GitHub's Macs sometimes fail to make a .dmg ("hdiutil: resource busy"): try up to three times,
       # and on a real failure put the end of the log where it can be read (the job's annotations)
       - if: runner.os == 'macOS'
         shell: bash
         run: |
           for i in 1 2 3; do
-            if npm run dist:mac > build.log 2>&1; then cat build.log; exit 0; fi
+            if npm run dist:mac > build.log 2>&1; then
+              cat build.log
+              # proof for the log: Apple's own check of each app inside the .dmg files
+              for d in out/*.dmg; do
+                M="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$M" "$d" >/dev/null
+                spctl -a -vvv -t exec "$M"/*.app 2>&1 | sed "s|^|$(basename "$d"): |"
+                xcrun stapler validate "$M"/*.app 2>&1 | tail -1
+                hdiutil detach "$M" -force >/dev/null
+              done
+              exit 0
+            fi
             echo "attempt $i failed"; tail -40 build.log; hdiutil detach /Volumes/RoarMe -force || true; rm -rf out; sleep 10
           done
           echo "::error title=Mac build::$(tail -25 build.log | tr '\n' ' ' | cut -c1-3500)"

@@ -1,7 +1,7 @@
 {
   "name": "roar",
   "productName": "RoarMe",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "RoarMe for Mac and Windows: the chat in an app of its own",
   "author": "THEMADLIONS",
   "private": true,
@@ -36,14 +36,18 @@
         "dmg"
       ],
       "category": "public.app-category.social-networking",
-      "identity": null,
       "artifactName": "RoarMe-${version}-beta-Mac-${arch}.${ext}",
       "extendInfo": {
         "NSCameraUsageDescription": "RoarMe uses the camera for photos and video calls.",
         "NSMicrophoneUsageDescription": "RoarMe uses the microphone for voice messages and calls.",
         "NSLocationUsageDescription": "RoarMe uses your location only when you send it in a chat.",
         "NSLocationWhenInUseUsageDescription": "RoarMe uses your location only when you send it in a chat."
-      }
+      },
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": true
     },
     "dmg": {
       "artifactName": "RoarMe-${version}-beta-Mac-${arch}.${ext}",

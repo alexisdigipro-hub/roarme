@@ -6,6 +6,8 @@ const path = require('path')
 
 exports.default = async function (context) {
   if (context.electronPlatformName !== 'darwin') return
+  // with the Developer ID (CSC_LINK from scripts/devid.py, 3 Dec) electron-builder signs and notarizes it itself
+  if (process.env.CSC_LINK) return
   const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`)
   execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' })
 }

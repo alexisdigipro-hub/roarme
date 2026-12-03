@@ -3,6 +3,10 @@
    Add the new version here, at the top, whenever desktop/package.json goes up: the release's text is made from it too
    (.github/workflows/desktop.yml). */
 export const CHANGES = {
+  '1.5.4': [
+    'Signed and checked by Apple: opens with no warning',
+    'Sign in with Apple or Google',
+  ],
   '1.5.3': [
     'Unlock with Touch ID',
     'The Workspace in a window of its own, snapped to the chat',

@@ -32,3 +32,6 @@ alter table public.roarstudio_selections enable row level security;
 drop policy if exists rs_selections_read on public.roarstudio_selections;
 create policy rs_selections_read on public.roarstudio_selections for select to authenticated using (public.roarstudio_can(project_id, 'editor'));
 revoke insert, update, delete on public.roarstudio_selections from anon, authenticated;
+
+-- a Photo library's watermark (Alex, 3 Dec): written into every photo as it is made small in the browser before upload
+alter table public.roarstudio_folders add column if not exists watermark text check (watermark is null or char_length(watermark) <= 80);

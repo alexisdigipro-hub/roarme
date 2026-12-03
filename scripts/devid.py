@@ -114,6 +114,12 @@ if cert is None:
         except RuntimeError as e:
             last = e; print(f'{t}: {e}')
     if cert is None:
+        # Apple lets only the Account Holder make a Developer ID certificate. The request below carries only the public
+        # key: uploaded once at developer.apple.com > Certificates > + > Developer ID Application, the certificate it
+        # gives is found by the next run (the private key never leaves this script).
+        print('----- CSR FOR DEVELOPER.APPLE.COM -----')
+        print(pem.strip())
+        print('----- END CSR -----')
         print(f'::error title=Developer ID::Apple did not give a Developer ID Application certificate to this API key. {last}')
         sys.exit(2)
 

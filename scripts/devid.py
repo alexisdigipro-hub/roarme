@@ -138,9 +138,28 @@ p8_path = os.path.join(OUT, 'asc.p8')
 open(p12_path, 'wb').write(p12)
 open(p8_path, 'w').write(P8)
 os.chmod(p12_path, 0o600); os.chmod(p8_path, 0o600)
+# Our own keychain: electron-builder's temporary one failed to unlock on GitHub's Mac (set-key-partition-list,
+# 3 Dec), so the identity goes into a keychain made here and electron-builder is told its name (CSC_NAME, CSC_KEYCHAIN).
+import subprocess
+cn = cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
+name = cn.split(': ', 1)[1] if ': ' in cn else cn
+kc = os.path.join(OUT, 'roarme-sign.keychain-db')
+kpw = secrets.token_urlsafe(24)
+print(f'::add-mask::{pw}'); print(f'::add-mask::{kpw}')
+def sec(*a): subprocess.run(['security', *a], check=True, stdout=subprocess.DEVNULL)
+if os.path.exists(kc): os.remove(kc)
+sec('create-keychain', '-p', kpw, kc)
+sec('set-keychain-settings', '-lut', '21600', kc)
+sec('unlock-keychain', '-p', kpw, kc)
+sec('import', p12_path, '-k', kc, '-P', pw, '-T', '/usr/bin/codesign', '-T', '/usr/bin/security', '-T', '/usr/bin/productbuild')
+sec('set-key-partition-list', '-S', 'apple-tool:,apple:,codesign:', '-s', '-k', kpw, kc)
+listed = subprocess.run(['security', 'list-keychains', '-d', 'user'], capture_output=True, text=True).stdout
+kcs = [x.strip().strip('"') for x in listed.split() if x.strip()]
+sec('list-keychains', '-d', 'user', '-s', kc, *[k for k in kcs if k != kc])
+found = subprocess.run(['security', 'find-identity', '-v', '-p', 'codesigning', kc], capture_output=True, text=True).stdout
+print(found.strip())
 env = os.environ.get('GITHUB_ENV')
 if env:
     with open(env, 'a') as f:
-        f.write(f'CSC_LINK={p12_path}\nCSC_KEY_PASSWORD={pw}\nAPPLE_API_KEY={p8_path}\nAPPLE_API_KEY_ID={KEY_ID}\nAPPLE_API_ISSUER={ISSUER}\n')
-    print(f'::add-mask::{pw}')
+        f.write(f'CSC_NAME={name}\nCSC_KEYCHAIN={kc}\nAPPLE_API_KEY={p8_path}\nAPPLE_API_KEY_ID={KEY_ID}\nAPPLE_API_ISSUER={ISSUER}\n')
 print('Ready to sign and notarize')

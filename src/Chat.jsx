@@ -263,7 +263,7 @@ export default function Chat({ me, setMe }) {
   const [cleared, setCleared] = useLocal('roarme-cleared', {})
   const [marked, setMarked] = useLocal('roarme-marked', [])
   const [muteUntil, setMuteUntil] = useLocal('roarme-mute-until', {})
-  const [drafts] = useLocal('roarme-drafts', {})
+  const [drafts, setDraftsAll] = useLocal('roarme-drafts', {})
   const [roomMenu, setRoomMenu] = useState(null) // { r, x, y, sub }
   // the chat's long-press view leaves as Telegram's (Alex, 22 Nov): a copy of it stays for a moment, the menu drawing
   // back into its corner and the rest fading, while the real one is already gone
@@ -666,10 +666,18 @@ export default function Chat({ me, setMe }) {
       const next = list.map((r) => (was[r.room_id] && JSON.stringify(was[r.room_id]) === JSON.stringify(r) ? was[r.room_id] : r))
       return next.length === old.length && next.every((r, i) => r === old[i]) ? old : next
     })
+    // words Claude wrote for a chat through the Roar connector (roar_drafts, 4 Dec 2026): they go into that chat's
+    // writing box as its draft, after anything already there, and leave the cloud; nothing is ever sent by itself
+    supabase.from('roar_drafts').select('room_id, body').then(({ data: cd }) => {
+      if (!cd?.length) return
+      setDraftsAll((d) => { const n = { ...d }; for (const x of cd) n[x.room_id] = n[x.room_id]?.trim() ? `${n[x.room_id]}\n\n${x.body}` : x.body; return n })
+      for (const x of cd) window.dispatchEvent(new CustomEvent('roarme-cloud-draft', { detail: x }))
+      supabase.from('roar_drafts').delete().in('room_id', cd.map((x) => x.room_id)).then(() => {})
+    })
     // only people not known yet; the others are refreshed every 90 seconds
     const known = peopleRef.current || {}
     loadPeople(list.flatMap((r) => r.members || []).filter((id) => !known[id]))
-  }, [loadPeople, proKit.reload])
+  }, [loadPeople, proKit.reload]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // a burst of messages reloads the list once; a message read in the open chat (the message, then one's own read mark,
   // then the server's echo of it) is one reload too, not two or three (Alex, 21 Oct: lighter)
@@ -2524,6 +2532,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }
   const textNow = useRef(text)
   textNow.current = text
+  // a draft Claude wrote for this chat while it is open joins the box at once (the list's loadRooms takes it in)
+  useEffect(() => {
+    const on = (e) => { if (e.detail?.room_id !== room.room_id) return; const b = e.detail.body; setText((t) => (t.trim() ? `${t}\n\n${b}` : b)) }
+    window.addEventListener('roarme-cloud-draft', on)
+    return () => window.removeEventListener('roarme-cloud-draft', on)
+  }, [room.room_id])
   useEffect(() => {
     const id = setTimeout(() => {
       try { const d = JSON.parse(localStorage.getItem('roarme-drafts')) || {}; const n = withDraft(d, text); if (n !== d) localStorage.setItem('roarme-drafts', JSON.stringify(n)) } catch { /* private window */ }

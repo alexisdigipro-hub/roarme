@@ -117,6 +117,22 @@ await step('Availability: not in mainland China (it asks for licences there)', a
 })
 
 console.log(`Platform: ${PLATFORM}`)
+// a newer build for a version already waiting (4 Dec 2026): the submission waiting for App Review is cancelled first, so
+// the version can take the build; it is then sent again by the submit step below.
+if (process.env.SUBMIT === '1' && BUILD) await step('Take the waiting version back from App Review', async () => {
+  const subs = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=${PLATFORM}&filter[state]=WAITING_FOR_REVIEW`)).data || []
+  if (!subs.length) return 'none waiting'
+  for (const sb of subs) {
+    await api('PATCH', `/v1/reviewSubmissions/${sb.id}`, { data: { type: 'reviewSubmissions', id: sb.id, attributes: { canceled: true } } })
+    for (let i = 0; i < 60; i++) { const st = (await api('GET', `/v1/reviewSubmissions/${sb.id}`)).data.attributes.state; if (st !== 'CANCELING') break; await new Promise((ok) => setTimeout(ok, 5000)) }
+  }
+  for (let i = 0; i < 24; i++) {
+    const vs = (await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=${PLATFORM}&limit=20`)).data || []
+    if (vs.some((v) => /PREPARE_FOR_SUBMISSION|REJECTED/.test(v.attributes.appVersionState || v.attributes.appStoreState))) break
+    await new Promise((ok) => setTimeout(ok, 5000))
+  }
+  return `${subs.length} cancelled`
+})
 const versions = (await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=${PLATFORM}&limit=20`)).data || []
 const ver = versions.find((v) => /PREPARE_FOR_SUBMISSION|REJECTED/.test(v.attributes.appVersionState || v.attributes.appStoreState))
 if (!ver) { console.log('::error::No iOS version waiting to be filled (Prepare for Submission)'); process.exit(1) }

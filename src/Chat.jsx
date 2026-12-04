@@ -636,6 +636,7 @@ export default function Chat({ me, setMe }) {
   const rolesRef = useRef([])
   rolesRef.current = roles
   const seenRooms = useRef(null)
+  const freshRooms = useRef(false) // the list has come from the cloud once (the kept copy does not count)
   const loadRooms = useCallback(async () => {
     const { data, error } = await supabase.rpc('roar_my_rooms')
     if (error) return
@@ -654,6 +655,7 @@ export default function Chat({ me, setMe }) {
       setRoles(rl || [])
     }
     lsSet(`rooms-${me.id}`, list)
+    freshRooms.current = true
     // a chat new to this list (a group the Production Hub made, Alex 22 Nov) may already be a project: read the projects again
     const seen = seenRooms.current
     if (seen && list.some((r) => !seen.has(r.room_id))) proKit.reload()
@@ -708,19 +710,23 @@ export default function Chat({ me, setMe }) {
     const beat = () => {
       const here = !document.hidden && document.hasFocus()
       const now = Date.now()
-      const patch = here ? { last_seen: new Date(now).toISOString(), active_until: new Date(now + 75e3).toISOString() } : { active_until: new Date(now).toISOString() }
+      // a short window (35 s, a beat every 20 s): a phone that loses its network while RoarMe is open cannot say it left,
+      // so the phone stays quiet only that long (Alex, 4 Dec: "off Wi-Fi, then on, no notification")
+      const patch = here ? { last_seen: new Date(now).toISOString(), active_until: new Date(now + 35e3).toISOString() } : { active_until: new Date(now).toISOString() }
       supabase.from('roar_profiles').update(patch).eq('id', me.id).then(() => {})
     }
     beat()
     myDevice(me.id) // this device's keys for Encrypted Chat, made the first time
-    const id = setInterval(() => { if (!document.hidden && document.hasFocus()) beat() }, 60 * 1000)
+    const id = setInterval(() => { if (!document.hidden && document.hasFocus()) beat() }, 20 * 1000)
     const ppl = setInterval(() => { if (!document.hidden) loadPeople(Object.keys(peopleRef.current)) }, 90 * 1000)
     document.addEventListener('visibilitychange', beat)
     window.addEventListener('focus', beat)
     window.addEventListener('blur', beat)
     window.addEventListener('pagehide', beat)
+    window.addEventListener('online', beat)
     return () => {
       clearInterval(id); clearInterval(ppl)
+      window.removeEventListener('online', beat)
       document.removeEventListener('visibilitychange', beat)
       window.removeEventListener('focus', beat)
       window.removeEventListener('blur', beat)
@@ -822,6 +828,30 @@ export default function Chat({ me, setMe }) {
   // nothing shows, show how many he sent"): a dropped link is made again (liveTry), and the list is also asked every
   // 20 s while RoarMe is in front, and whenever it comes back
   const [liveTry, setLiveTry] = useState(0)
+  // what came while the link was down (no network, the phone asleep) never arrived live, so it was never told: when the
+  // list shows a chat with a newer message than the last one told, its newest message is told now (Alex, 4 Dec)
+  const notedAt = useRef(null)
+  const lostLink = useRef(false)
+  useEffect(() => {
+    if (!rooms.length || !freshRooms.current) return
+    if (!notedAt.current) { notedAt.current = Object.fromEntries(rooms.map((r) => [r.room_id, r.last_message_at || ''])); return }
+    // only after the link was lost while RoarMe was in front: in the background the phone's own notification already told
+    const lost = lostLink.current
+    if (!document.hidden) lostLink.current = false
+    const late = !lost || document.hidden ? [] : rooms.filter((r) => r.unread > 0 && r.last_user && r.last_user !== me.id && r.last_message_at && r.last_message_at > (notedAt.current[r.room_id] || ''))
+    rooms.forEach((r) => { if (r.last_message_at && r.last_message_at > (notedAt.current[r.room_id] || '')) notedAt.current[r.room_id] = r.last_message_at })
+    late.slice(0, 5).forEach(async (r) => {
+      const { data } = await supabase.from('roar_messages').select('*').eq('room_id', r.room_id).is('deleted_at', null).order('created_at', { ascending: false }).limit(1)
+      const m = data?.[0]
+      if (m && m.user_id !== me.id && !m.file?.imported) notifyRef.current(m)
+    })
+  }, [rooms]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const off = () => { lostLink.current = true }
+    const on = () => { lostLink.current = true; loadRooms(); setLiveTry((n) => n + 1) }
+    window.addEventListener('offline', off); window.addEventListener('online', on)
+    return () => { window.removeEventListener('offline', off); window.removeEventListener('online', on) }
+  }, [loadRooms])
   useEffect(() => {
     const id = setInterval(() => { if (!document.hidden) loadRooms() }, 20000)
     return () => clearInterval(id)
@@ -834,7 +864,7 @@ export default function Chat({ me, setMe }) {
         reloadSoon()
         const m = ev.new
         if (ev.eventType === 'UPDATE' && m) fixKept(m)
-        if (ev.eventType === 'INSERT' && m && m.user_id !== me.id && !m.file?.imported) notifyRef.current(m)
+        if (ev.eventType === 'INSERT' && m && m.user_id !== me.id && !m.file?.imported) { if (notedAt.current) notedAt.current[m.room_id] = m.created_at; notifyRef.current(m) }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_members', filter: `user_id=eq.${me.id}` }, reloadSoon)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'roar_rooms' }, reloadSoon)
@@ -843,6 +873,7 @@ export default function Chat({ me, setMe }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_roles' }, reloadSoon)
       .subscribe((status) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          if (!document.hidden) lostLink.current = true
           clearTimeout(redo)
           redo = setTimeout(() => setLiveTry((n) => n + 1), 3000)
         }

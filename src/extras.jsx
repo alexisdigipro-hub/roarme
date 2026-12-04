@@ -873,7 +873,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
   const libOn = lib && (tab === 'gallery' || (tab === 'file' && libRaw)) // the app's own library: Photos, or Files > Select from Gallery
   const asFile = pickedRaw || (tab === 'file' && files.length > 0) // anything picked while on the File tab goes raw
-  const big = files.filter((f) => f.size > 50e6 && !(!asFile && /^video\//.test(f.type)))
+  const big = files.filter((f) => f.size > 50e6 && !(!asFile && /^video\//.test(f.type)) && !(isAudioFile(f) && f.size <= 500 * 1024 * 1024))
   const list = recent ? (tab === 'audio' ? recent.audio : recent.mine) : null
   const psShown = !psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))
   const [, snapTo] = useSnapSheet(sheetRef, bodyRef, onClose, !wideBar && !camFirst && !psShown && !(edit >= 0 && files[edit]))

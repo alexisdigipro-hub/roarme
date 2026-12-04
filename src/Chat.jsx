@@ -3026,9 +3026,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const ext = ((file.name || '').match(/\.(\w+)$/) || [])[1]?.toLowerCase()
     const type = file.type || (ext && isAudioFile({ name: file.name }) ? `audio/${{ mp3: 'mpeg', m4a: 'mp4', aif: 'aiff', oga: 'ogg' }[ext] || ext}` : '')
     const holder = {}
-    const big = viaTransfer || file.size > SMALL_MAX
+    // a sound file up to AUDIO_MAX stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
+    const big = isBig(file, viaTransfer)
     if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
-    await (big ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
+    await (big || file.size > SMALL_MAX ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
     if (outId) setOut(outId, { stage: 'send', p: 1 })
     // RoarTransfer: past 50 MB the file goes to its own place and is kept 3 days (Alex, 16 Oct)
     const tr = big ? { bucket: TRANSFER_BUCKET, expires: new Date(Date.now() + TRANSFER_DAYS * 864e5).toISOString() } : {}
@@ -3062,7 +3063,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const ok = files.filter((f) => { if (f.size > TRANSFER_MAX) { setErr(`${f.name} is over 3 GB, the most RoarTransfer takes.`); return false } return true })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits
     const handles = new Map(ok.filter(shrinkVid).map((f) => [f, prepareVideo(f)]))
-    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: viaTransfer || (f.size > SMALL_MAX && !shrinkVid(f)), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
+    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
       shrinkImage(f, 320, 0.7).then((small) => {
@@ -5426,6 +5427,9 @@ const FMT_MARKS = [
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
 const SMALL_MAX = 50e6
+// sound files go into the chat (roar-files, kept) up to 500 MB; anything else past 50 MB goes through RoarTransfer
+const AUDIO_MAX = 500 * 1024 * 1024
+const isBig = (f, viaTransfer) => viaTransfer || (f.size > SMALL_MAX && !(isAudioFile({ name: f.name, type: f.type }) && f.size <= AUDIO_MAX))
 function TransferTile({ file, onCinema }) {
   // a fresher card (Alex, 17 Oct): no file name; the RoarTransfer mark big on top with the time left, the size as the
   // headline with the file's kind, a thin line that empties as the 3 days run out, then Download, link and Play

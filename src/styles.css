@@ -9050,11 +9050,18 @@ html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .a
 
 /* A RoarTransfer card on one's own message is in the message's own colour, so its small words, signs and the word
    Transfer take the message's ink (--halo-ink), not the grey and the accent that vanished on it (Alex, 4 Dec: "letters get lost") */
-html:root:root:root:root:not([data-my-bubble]) .msg.mine .bubble.rt-b { --rt-ink: var(--halo-ink, #fff); }
-html:root:root:root:root[data-my-bubble] .msg.mine .bubble.rt-b { --rt-ink: var(--my-bubble-ink, #fff); }
+html:root:root:root:root:not([data-my-bubble]) .msg.mine .bubble:is(.rt-b, .file-b) { --rt-ink: var(--halo-ink, #fff); }
+html:root:root:root:root[data-my-bubble] .msg.mine .bubble:is(.rt-b, .file-b) { --rt-ink: var(--my-bubble-ink, #fff); }
 html:root:root:root:root .msg.mine .bubble.rt-b :is(.rt-card-head small, .rt-card-until, .rt-card-files li small) { color: color-mix(in srgb, var(--rt-ink) 85%, transparent) !important; opacity: 1 !important; }
 html:root:root:root:root .msg.mine .bubble.rt-b :is(.rt-card-files li span, .rt-card-files li b, .rt-mark b, .rt-mark i, .rt-card-title, .rt-card-msg) { color: var(--rt-ink) !important; }
 html:root:root:root:root:root:root .msg.mine .bubble.rt-b :is(.meta, .ticks:not(.seen)) { color: color-mix(in srgb, var(--rt-ink) 75%, transparent) !important; opacity: 1 !important; }
 html:root:root:root:root .msg.mine .bubble.rt-b .rt-mark b span { color: color-mix(in srgb, var(--rt-ink) 72%, transparent) !important; }
 html:root:root:root:root .msg.mine .bubble.rt-b .rt-mark i { background: color-mix(in srgb, var(--rt-ink) 20%, transparent) !important; }
 html:root:root:root:root .msg.mine .bubble.rt-b .rt-card-files li { background: color-mix(in srgb, var(--rt-ink) 14%, transparent) !important; }
+/* the same for a big file sent through RoarTransfer (.trx: the size, its kind, the days left, the signs, the time) */
+html:root:root:root:root:root:root .msg.mine .bubble .trx :is(.trx-size b, .trx-type, .trx-type svg, .rt-mark b, .rt-mark i, .trx-round) { color: var(--rt-ink, #fff) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble .trx :is(.trx-size small, .trx-left, .trx-left svg) { color: color-mix(in srgb, var(--rt-ink, #fff) 85%, transparent) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble .trx .rt-mark b span { color: color-mix(in srgb, var(--rt-ink, #fff) 72%, transparent) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble .trx :is(.rt-mark i, .trx-type, .trx-round, .trx-left) { background: color-mix(in srgb, var(--rt-ink, #fff) 18%, transparent) !important; border-color: color-mix(in srgb, var(--rt-ink, #fff) 25%, transparent) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble .trx .trx-time i { background: color-mix(in srgb, var(--rt-ink, #fff) 85%, transparent) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble:has(.trx) :is(.meta, .ticks:not(.seen)) { color: color-mix(in srgb, var(--rt-ink, #fff) 75%, transparent) !important; opacity: 1 !important; }

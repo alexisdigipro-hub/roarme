@@ -9047,3 +9047,14 @@ html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .a
 html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet .auth-card .auth-links > button.qrl-go { flex: 1 0 100% !important; order: 8; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet .auth-card .auth-links > button.qrl-go svg { flex: none; opacity: .9; }
 html:root:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .auth-card .ax-or { margin: 6px 0 4px !important; }
+
+/* A RoarTransfer card on one's own message is in the message's own colour, so its small words, signs and the word
+   Transfer take the message's ink (--halo-ink), not the grey and the accent that vanished on it (Alex, 4 Dec: "letters get lost") */
+html:root:root:root:root:not([data-my-bubble]) .msg.mine .bubble.rt-b { --rt-ink: var(--halo-ink, #fff); }
+html:root:root:root:root[data-my-bubble] .msg.mine .bubble.rt-b { --rt-ink: var(--my-bubble-ink, #fff); }
+html:root:root:root:root .msg.mine .bubble.rt-b :is(.rt-card-head small, .rt-card-until, .rt-card-files li small) { color: color-mix(in srgb, var(--rt-ink) 85%, transparent) !important; opacity: 1 !important; }
+html:root:root:root:root .msg.mine .bubble.rt-b :is(.rt-card-files li span, .rt-card-files li b, .rt-mark b, .rt-mark i, .rt-card-title, .rt-card-msg) { color: var(--rt-ink) !important; }
+html:root:root:root:root:root:root .msg.mine .bubble.rt-b :is(.meta, .ticks:not(.seen)) { color: color-mix(in srgb, var(--rt-ink) 75%, transparent) !important; opacity: 1 !important; }
+html:root:root:root:root .msg.mine .bubble.rt-b .rt-mark b span { color: color-mix(in srgb, var(--rt-ink) 72%, transparent) !important; }
+html:root:root:root:root .msg.mine .bubble.rt-b .rt-mark i { background: color-mix(in srgb, var(--rt-ink) 20%, transparent) !important; }
+html:root:root:root:root .msg.mine .bubble.rt-b .rt-card-files li { background: color-mix(in srgb, var(--rt-ink) 14%, transparent) !important; }

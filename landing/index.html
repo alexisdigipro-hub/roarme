@@ -43,7 +43,7 @@
 <meta name="twitter:image" content="https://roarme.app/og.jpg">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="preload" as="image" href="photos/hero-balcony.webp" imagesrcset="photos/hero-balcony-s.webp 900w, photos/hero-balcony.webp 1800w" imagesizes="(max-width: 900px) 100vw, 60vw" fetchpriority="high">
+<link rel="preload" as="image" href="photos/hero-rooftop.webp" imagesrcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" imagesizes="min(100vw, 1240px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=Jost:wght@300;700&display=swap" rel="stylesheet">
@@ -151,7 +151,7 @@ p { margin: 0; text-wrap: pretty; }
 .hero-media { position: relative; width: 100%; margin-top: 10px; margin-bottom: 150px; }
 .hero-media .photo { border-radius: 34px; overflow: hidden; aspect-ratio: 21 / 9; background: var(--bg-2); }
 .hero-media .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
-.hero-media .iphone { position: absolute; left: 50%; translate: -50% 0; bottom: -150px; --w: 230px; }
+.hero-media .iphone { position: absolute; left: 86%; translate: -50% 0; bottom: -150px; --w: 230px; }
 
 /* facts under the hero */
 .facts { padding: 40px 0 30px; }
@@ -357,7 +357,7 @@ footer .c { margin-left: auto; }
   .hero-media .photo { aspect-ratio: 16 / 10; } .hero-media { margin-bottom: 120px; }
   .hero .wrap, .story .wrap, .story.flip .wrap, .pro .top, .privacy .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .story.flip .media { order: 0; }
-  .hero-media .iphone { --w: 170px; bottom: -120px; }
+  .hero-media .iphone { --w: 150px; bottom: -120px; left: 80%; }
   .media .iphone { right: 16px; --w: 180px; bottom: -40px; }
   .story.flip .media .iphone { left: 16px; }
   .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
@@ -370,6 +370,7 @@ footer .c { margin-left: auto; }
   .story, .every, .privacy, .faq { padding: 80px 0; }
 }
 @media (max-width: 640px) {
+  .hero-media { margin-bottom: 300px; } .hero-media .iphone { --w: 150px; left: 50%; top: calc(100% - 44px); bottom: auto; }
   :root { --side: max(16px, env(safe-area-inset-left, 0px)); --side-r: max(16px, env(safe-area-inset-right, 0px)); }
   body { font-size: 16px; }
   .nav .wrap { height: 62px; } .nav .end .quiet { display: none; }
@@ -405,7 +406,7 @@ footer .c { margin-left: auto; }
         <p class="note">No ads. Nothing about you is sold.</p>
       </div>
       <div class="hero-media rv">
-        <div class="photo"><img src="photos/hero-balcony.webp" srcset="photos/hero-balcony-s.webp 900w, photos/hero-balcony.webp 1800w" sizes="(max-width: 1100px) 100vw, 60vw" width="1800" height="1013" alt="Two friends laughing over a phone on a sunny Athens balcony" fetchpriority="high"></div>
+        <div class="photo"><img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="min(100vw, 1240px)" width="1800" height="1013" alt="A couple laughing over a phone on a sunny rooftop by the sea" fetchpriority="high"></div>
         <figure class="iphone" style="margin:0"><div class="scr"><img src="screens/phone-chat.webp" width="600" height="1303" alt="A chat in RoarMe with a link preview, a photo, a reply and an animated Roary sticker"><span class="island"></span><div class="sb"><span>9:41</span><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0zM3.5 6.8a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1.3 4.6a9.5 9.5 0 0 1 13.4 0l-1.4 1.4a7.5 7.5 0 0 0-10.6 0z" fill="currentColor"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg></span></div></div></figure>
       </div>
     </div>

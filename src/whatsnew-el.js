@@ -1,7 +1,7 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
   "Link previews: a link in a message shows the page's picture, title and a line under it.": "Προεπισκόπηση link: ένα link σε μήνυμα δείχνει την εικόνα, τον τίτλο και μια γραμμή της σελίδας.",
-  "Saved Messages: your own chat at the top of the list, for notes, links and anything you forward to yourself.": "Αποθηκευμένα: η δική σου συνομιλία στην κορυφή της λίστας, για σημειώσεις, links και ό,τι προωθείς στον εαυτό σου.",
+  "Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.": "Αποθηκευμένα: η δική σου συνομιλία στην κορυφή της λίστας, για σημειώσεις και links. Ενεργοποίησέ τη στις Ρυθμίσεις > Συνομιλίες.",
   "Sign in with Google: on the website, under Sign in and Sign up.": "Σύνδεση με Google: στο web, κάτω από το Sign in και το Sign up.",
   "Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.": "Οι κλήσεις χτυπάνε: όποιος σε καλεί φτάνει στο κινητό σου ακόμα κι όταν είναι κλειδωμένο ή το RoarMe κλειστό, με δικό του ήχο.",
   "The ring inside RoarMe is heard again, with a buzz on the phone.": "Ο ήχος κλήσης μέσα στο RoarMe ακούγεται ξανά, με δόνηση στο κινητό.",

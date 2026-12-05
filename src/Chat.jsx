@@ -666,8 +666,8 @@ export default function Chat({ me, setMe }) {
     const seen = seenRooms.current
     if (seen && list.some((r) => !seen.has(r.room_id))) proKit.reload()
     seenRooms.current = new Set(list.map((r) => r.room_id))
-    // Saved Messages is made once for everyone, the first time the list loads without it
-    if (!savedAsked.current && !list.some((r) => isSavedRoom(r, me.id))) {
+    // Saved Messages is made the first time the list loads without it while Settings > Chats > Show Saved Messages is on
+    if (getPrefs().savedChat && !savedAsked.current && !list.some((r) => isSavedRoom(r, me.id))) {
       savedAsked.current = true
       supabase.rpc('roar_open_saved').then(({ data }) => { if (data) setTimeout(() => loadRoomsRef.current?.(), 50) })
     }
@@ -697,6 +697,8 @@ export default function Chat({ me, setMe }) {
 
   loadRoomsRef.current = loadRooms
   useEffect(() => { loadRooms() }, [loadRooms])
+  // Saved Messages turned on in Settings: made now if it is not there yet
+  useEffect(() => { if (prefs.savedChat) { savedAsked.current = false; loadRooms() } }, [prefs.savedChat]) // eslint-disable-line react-hooks/exhaustive-deps
   // who is writing in which chat, for the list
   const [typingIn, setTypingIn] = useState({})
   useEffect(() => onTyping(setTypingIn), [])
@@ -925,7 +927,7 @@ export default function Chat({ me, setMe }) {
   const otherOf = (r) => (r?.kind === 'direct' ? people[(r.members || []).find((id) => id !== me.id)] : null)
 
   // a chat deleted from one's list stays away until something new is written in it
-  const visible = rooms.filter((r) => !hidden[r.room_id] || r.last_message_at > hidden[r.room_id])
+  const visible = rooms.filter((r) => (!hidden[r.room_id] || r.last_message_at > hidden[r.room_id]) && (prefs.savedChat || !isSavedRoom(r, me.id)))
   const unreadAll = visible.filter((r) => !r.archived && !r.muted && !(proOn && isDelivered(proKit.map[r.room_id]))).reduce((a, r) => a + (r.unread || 0), 0)
   useEffect(() => {
     document.title = unreadAll ? `(${unreadAll}) RoarMe` : 'RoarMe'
@@ -1074,6 +1076,7 @@ export default function Chat({ me, setMe }) {
       if ((mine.exclude || []).includes(r.room_id)) return false
       if (mine.rooms.includes(r.room_id)) return true
       const t = mine.types || {}
+      if (isSavedRoom(r, me.id)) return false
       return (!!t.private && r.kind !== 'group') || (!!t.groups && r.kind === 'group')
     }
     return true
@@ -1083,6 +1086,7 @@ export default function Chat({ me, setMe }) {
      keeps what is left. Archived stays Archived. Off, a chat shows in every folder it fits, as before. */
   const homeOf = (r) => {
     if (r.archived) return 'archived'
+    if (isSavedRoom(r, me.id)) return 'all'
     const has = (id) => allFolders.some((f) => f.id === id)
     if (has('unread') && fits(r, 'unread')) return 'unread'
     if (proOn && fits(r, 'projects')) return 'projects'

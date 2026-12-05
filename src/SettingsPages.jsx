@@ -360,6 +360,9 @@ function Chats({ p }) {
   const tap = onPhone() ? 'Double tap on a message' : 'Double click on a message'
   return (
     <>
+      <Box title="Saved Messages">
+        <Switch on={!!p.savedChat} set={(v) => setPrefs({ savedChat: v })}>Show Saved Messages<small>Your own chat, first in the list, for notes, links and anything you forward to yourself</small></Switch>
+      </Box>
       <Box title="Typing">
         {onPhone() ? (
           <>

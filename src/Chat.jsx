@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
-import { Fragment, Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { tmlWord } from './tml.jsx'
 import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow } from './lib.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
@@ -1809,7 +1810,7 @@ export default function Chat({ me, setMe }) {
         <div key={r.room_id} className="room" aria-hidden="true">
           <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
           <span className="room-main">
-            <span className="room-top"><strong>{titleOf(r)}</strong></span>
+            <span className="room-top"><strong>{tmlWord(titleOf(r))}</strong></span>
             <span className="room-bottom"><span className="room-prev">{preview(r)}</span>{r.unread > 0 && <span className={`badge${r.muted ? ' quiet' : ''}`}>{r.unread}</span>}</span>
           </span>
         </div>
@@ -1821,7 +1822,7 @@ export default function Chat({ me, setMe }) {
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
         <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
         <span className="room-main">
-          <span className="room-top"><strong>{titleOf(r)}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
+          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
           <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}</span>
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
@@ -1940,7 +1941,7 @@ export default function Chat({ me, setMe }) {
                   const n = folderUnread(f)
                   const dragged = tabDrag?.id === f.id
                   return <button key={`${k}:${f.id}`} type="button" data-tab={f.id} data-copy={k} title={f.name} aria-hidden={twin || undefined} tabIndex={twin ? -1 : undefined} className={`${folder === f.id && !twin ? 'on' : ''}${dragged ? ' tab-dragging' : ''}`} style={dragged ? { transform: `translateX(${tabDrag.dx}px)` } : undefined}
-                    {...(editTabs ? { onPointerDown: (e) => tabDown(e, f) } : tabPress(f))} onClick={(e) => { if (Date.now() - tabSkip.current < 400) return; if (f.id === 'all' && (folder === 'all' || folder === 'unread') && uCount > 0 && window.matchMedia('(hover: hover) and (pointer: fine)').matches) { setUOpen((o) => !(o || folder === 'unread')); if (folder === 'unread') setFolder('all'); return } setFolder(f.id); if (wheeling) { const nav = tabsLens.current, t = toMiddleCopy(nav, e.currentTarget); nav.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - nav.clientWidth / 2, behavior: 'smooth' }) } else showTab(e.currentTarget) }} onContextMenu={(e) => { e.preventDefault(); setFolderMenu({ f, x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - 160) }) }}><span className="tab-ico">{f.id === 'all' ? I.chats : f.id === 'unread' ? I.unread : f.id === 'groups' ? I.people : f.id === 'direct' ? I.person : f.id === 'projects' ? <i className="tab-gold-ico">{FOOT_I.pro}</i> : f.id === 'mail' ? <i className="tab-gold-ico">{MAIL_I.mail}</i> : f.id === 'archived' ? I.archive : I.folder}</span><span className="tab-name">{f.id === 'projects' ? <span className="tab-gold"><b>PRO</b><i>JECTS</i></span> : f.id === 'mail' ? <MailWord /> : f.id === 'unread' ? <i className={`tab-dot tab-circ${n > 0 ? ' lit' : ''}`} role="img" aria-label={n > 0 ? `Unread, ${n}` : 'Unread'} title="Unread"><span className={`badge dot${n > 0 ? '' : ' quiet'}`} /></i> : f.color ? <span className="fold-tint" style={folderTint(f.color)}>{f.name}</span> : f.name}</span>{editTabs ? (f.id !== 'all' && f.id !== 'projects' && f.id !== 'mail' && f.id !== 'unread' && <i className="tab-x" role="button" aria-label={`Delete ${f.name}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteFolder(f) }}>{I.x}</i>) : n > 0 && f.id !== 'archived' && f.id !== 'unread' && <small>{n}</small>}</button>
+                    {...(editTabs ? { onPointerDown: (e) => tabDown(e, f) } : tabPress(f))} onClick={(e) => { if (Date.now() - tabSkip.current < 400) return; if (f.id === 'all' && (folder === 'all' || folder === 'unread') && uCount > 0 && window.matchMedia('(hover: hover) and (pointer: fine)').matches) { setUOpen((o) => !(o || folder === 'unread')); if (folder === 'unread') setFolder('all'); return } setFolder(f.id); if (wheeling) { const nav = tabsLens.current, t = toMiddleCopy(nav, e.currentTarget); nav.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - nav.clientWidth / 2, behavior: 'smooth' }) } else showTab(e.currentTarget) }} onContextMenu={(e) => { e.preventDefault(); setFolderMenu({ f, x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - 160) }) }}><span className="tab-ico">{f.id === 'all' ? I.chats : f.id === 'unread' ? I.unread : f.id === 'groups' ? I.people : f.id === 'direct' ? I.person : f.id === 'projects' ? <i className="tab-gold-ico">{FOOT_I.pro}</i> : f.id === 'mail' ? <i className="tab-gold-ico">{MAIL_I.mail}</i> : f.id === 'archived' ? I.archive : I.folder}</span><span className="tab-name">{f.id === 'projects' ? <span className="tab-gold"><b>PRO</b><i>JECTS</i></span> : f.id === 'mail' ? <MailWord /> : f.id === 'unread' ? <i className={`tab-dot tab-circ${n > 0 ? ' lit' : ''}`} role="img" aria-label={n > 0 ? `Unread, ${n}` : 'Unread'} title="Unread"><span className={`badge dot${n > 0 ? '' : ' quiet'}`} /></i> : f.color ? <span className="fold-tint" style={folderTint(f.color)}>{tmlWord(f.name)}</span> : tmlWord(f.name)}</span>{editTabs ? (f.id !== 'all' && f.id !== 'projects' && f.id !== 'mail' && f.id !== 'unread' && <i className="tab-x" role="button" aria-label={`Delete ${f.name}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); deleteFolder(f) }}>{I.x}</i>) : n > 0 && f.id !== 'archived' && f.id !== 'unread' && <small>{n}</small>}</button>
                 }))}
               </nav>
               </div>
@@ -2011,7 +2012,7 @@ export default function Chat({ me, setMe }) {
                       <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
                         <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} />
                         <span className="room-main">
-                          <span className="room-top"><strong>{titleOf(r)}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
+                          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
                           <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
                         </span>
                       </button>
@@ -2062,7 +2063,7 @@ export default function Chat({ me, setMe }) {
                 onClick={() => { if (Date.now() - cHoldAt.current < 700 || Date.now() - cHoldShut.current < 500) return; if (x.e) setBookOpen(x.e.id); else setCard(x.p.id) }} onKeyDown={(ev) => { if (ev.key === 'Enter') { if (x.e) setBookOpen(x.e.id); else setCard(x.p.id) } }}>
                 <Avatar src={x.e?.photo_url || x.p?.avatar_url} name={x.name} online={x.p ? dotOf(x.p) : undefined} size={34} />
                 <span className="room-main">
-                  <span className="room-top"><strong>{x.name}</strong></span>
+                  <span className="room-top"><strong>{tmlWord(x.name)}</strong></span>
                   <span className="room-bottom"><span className={`room-prev${x.p && onlineNow(x.p) ? ' is-online' : ''}`} data-raw="">{x.p
                     ? [x.e && (x.e.job_title || x.e.company) ? [x.e.job_title, x.e.company].filter(Boolean).join(' · ') : (x.p.username ? `@${x.p.username}` : ''), statusOf(x.p) || lastSeenText(x.p)].filter(Boolean).join(' · ')
                     : [x.e.job_title, x.e.company].filter(Boolean).join(' · ') || x.e.phones?.[0]?.value || x.e.emails?.[0]?.value || ''}</span></span>
@@ -2258,7 +2259,7 @@ export default function Chat({ me, setMe }) {
       {modal === 'pickfolder' && (
         <Modal title="Add to a folder" onClose={() => setModal('')}>
           {myFolders.length ? (
-            <div className="people">{myFolders.map((f) => <button key={f.id} type="button" className="person" onClick={() => addToFolder(f.id)}><span className="file-ico">{I.folder}</span><span className="person-text"><b>{f.name}</b><small>{f.rooms.length} chats</small></span></button>)}</div>
+            <div className="people">{myFolders.map((f) => <button key={f.id} type="button" className="person" onClick={() => addToFolder(f.id)}><span className="file-ico">{I.folder}</span><span className="person-text"><b>{tmlWord(f.name)}</b><small>{f.rooms.length} chats</small></span></button>)}</div>
           ) : (
             <><p className="muted">You have no folders yet.</p><button type="button" className="btn btn-main" onClick={() => editFolder('new')}>Make a folder</button></>
           )}
@@ -2387,7 +2388,7 @@ export default function Chat({ me, setMe }) {
               {visible.map((r) => (
                 <button key={r.room_id} type="button" className="person" onClick={() => flip(r.room_id)}>
                   <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} />
-                  <span className="person-text"><b>{titleOf(r)}</b><small>{r.kind === 'group' ? 'Group' : 'Private chat'}</small></span>
+                  <span className="person-text"><b>{tmlWord(titleOf(r))}</b><small>{r.kind === 'group' ? 'Group' : 'Private chat'}</small></span>
                   <span className={`tick${f.rooms.includes(r.room_id) ? ' on' : ''}`} />
                 </button>
               ))}
@@ -2445,6 +2446,8 @@ const FAV_STAR = svg(<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.
 // three full dots for Edit as a round sign in Halo (Alex, 12 Nov, from a picture he sent)
 // the heart reaction drawn as ours, in the accent (Alex, 14 Nov: "this heart, in the chosen accent")
 const RX_HEART = <svg className="rx-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9C.9 8.6 3 4.6 6.9 4.5c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.9.1 6 4.1 4.5 7.5C19.5 16.4 12 21 12 21z" /></svg>
+// RoarMe's own reaction to THEMADLIONS (supabase/tml-like.sql): a lion's paw in the heart's red, stored as 🐾 (Alex, 5 Dec)
+const RX_PAW = <svg className="rx-heart rx-paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16.2" rx="5.4" ry="4.6" /><ellipse cx="5.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-18 5.2 10.6)" /><ellipse cx="9.3" cy="6.6" rx="2.2" ry="2.9" transform="rotate(-6 9.3 6.6)" /><ellipse cx="14.7" cy="6.6" rx="2.2" ry="2.9" transform="rotate(6 14.7 6.6)" /><ellipse cx="18.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(18 18.8 10.6)" /></svg>
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
 const mediaMsg = (m) => !!m && !m.sealed && !m.file?.asFile && !m.file?.round && !m.file?.bucket && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
 const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
@@ -4186,7 +4189,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           // what the message is, as classes on its bubble, so the themes need no :has() to find it out (Alex, 12 Nov: lighter):
           // rt-b a RoarTransfer card, aud-b a voice message or a song, file-b a file, solo with no words, quote or name over it
           const isAud = m.kind === 'voice' || (m.kind === 'file' && !isTransfer && !m.file?.roartransfer && isAudioFile(m.file))
-          const kindCls = `${m.file?.roartransfer ? ' rt-b' : ''}${isAud ? ' aud-b' : ''}${m.kind === 'file' && !isAud && !m.file?.roartransfer && !m.file?.event && !m.file?.location && !m.file?.article && (m.file?.asFile || !/^(image|video)\//.test(m.file?.type || '')) ? ' file-b' : ''}${!m.body && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group')) ? ' solo' : ''}`
+          const kindCls = `${m.body && /the\s*mad\s*lions/i.test(m.body) ? ' tml-shine' : ''}${m.file?.roartransfer ? ' rt-b' : ''}${isAud ? ' aud-b' : ''}${m.kind === 'file' && !isAud && !m.file?.roartransfer && !m.file?.event && !m.file?.location && !m.file?.article && (m.file?.asFile || !/^(image|video)\//.test(m.file?.type || '')) ? ' file-b' : ''}${!m.body && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group')) ? ' solo' : ''}`
           const isVideo = m.kind === 'file' && !isTransfer && !m.file?.asFile && /^video\//.test(m.file?.type || '')
           const ord = !m.deleted_at && ordinoOf(m) // an ordino sent from Pro: a card with View and the link with Copy (Alex, 22 Nov)
           const isGifFile = m.kind === 'file' && !isTransfer && !m.file?.asFile && /gif/.test(m.file?.type || '')
@@ -4280,7 +4283,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
                       <span className="rx rx-in">
-                        {rx && Object.entries(rx).map(([e, v]) => <button key={e} type="button" className={v.mine ? 'on' : ''} title={v.who.map((u) => (u === me.id ? 'You' : nameOf(people[u]))).join(', ')} onClick={(ev) => { ev.stopPropagation(); hands.current.react(m, e) }}>{mojiOf(e) ? <Moji e={e} /> : e === '❤️' ? RX_HEART : e}{v.n > 1 && <small>{v.n}</small>}</button>)}
+                        {rx && Object.entries(rx).map(([e, v]) => <button key={e} type="button" className={v.mine ? 'on' : ''} title={v.who.map((u) => (u === me.id ? 'You' : nameOf(people[u]))).join(', ')} onClick={(ev) => { ev.stopPropagation(); hands.current.react(m, e) }}>{e === '🐾' ? RX_PAW : mojiOf(e) ? <Moji e={e} /> : e === '❤️' ? RX_HEART : e}{v.n > 1 && <small>{v.n}</small>}</button>)}
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
@@ -4319,7 +4322,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               {/* the profile picture, large, tilted and faint, behind the name (Alex, 17 Oct) */}
               {(room.kind === 'group' ? room.avatar_url : other?.avatar_url) && <i className="head-bg" aria-hidden="true" style={{ backgroundImage: `url("${room.kind === 'group' ? room.avatar_url : other?.avatar_url}")` }} />}
               <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} online={dotOf(other)} />
-              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{title}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
+              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
             </button>
             <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>
             <button type="button" className="round head-video" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>
@@ -4965,7 +4968,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
             return (
               <button key={r.room_id} type="button" className={`rps-chat${on ? ' on' : ''}`} aria-pressed={on} onClick={() => tick(r.room_id)}>
                 <span className="rps-face"><Avatar src={r.avatar_url} name={titleOf(r)} size={58} group={r.kind === 'group'} />{on && <i className="rps-tick">{RPS_TICK}</i>}</span>
-                <small>{titleOf(r)}</small>
+                <small>{tmlWord(titleOf(r))}</small>
               </button>
             )
           })}
@@ -5078,7 +5081,7 @@ function Forward({ msgs, me, rooms, titleOf, fromRoom, onClose, onDone }) {
         {list.map((r) => (
           <button key={r.room_id} type="button" className="person" disabled={busy} onClick={() => send(r)}>
             <Avatar src={r.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} />
-            <span className="person-text"><b>{titleOf(r)}</b><small>{r.room_id === fromRoom ? 'This chat' : r.kind === 'group' ? `${(r.members || []).length} ${(r.members || []).length === 1 ? 'member' : 'members'}` : 'Chat'}</small></span>
+            <span className="person-text"><b>{tmlWord(titleOf(r))}</b><small>{r.room_id === fromRoom ? 'This chat' : r.kind === 'group' ? `${(r.members || []).length} ${(r.members || []).length === 1 ? 'member' : 'members'}` : 'Chat'}</small></span>
           </button>
         ))}
       </div>
@@ -5475,17 +5478,6 @@ const FMT_MARKS = [
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
 const SMALL_MAX = 50e6
-// THEMADLIONS however it is written (The Mad Lions, Themadlions, themadlions…) shows as the logo: THE MAD LIONS in
-// capitals, MAD bold; in a message it is a link to themadlions.com (Alex, 5 Dec). rest() renders the text around it.
-const TML_RX = /(the\s*mad\s*lions)/giu
-function tmlWord(text, link, rest = (t) => t) {
-  if (typeof text !== 'string' || !/mad\s*lions/i.test(text)) return rest(text)
-  return text.split(TML_RX).map((t, i) => {
-    if (!(i % 2)) return t ? <Fragment key={i}>{rest(t)}</Fragment> : null
-    const w = <>THE<b>MAD</b>LIONS</>
-    return link ? <a key={i} className="tml-word" href="https://themadlions.com" target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{w}</a> : <span key={i} className="tml-word">{w}</span>
-  })
-}
 const FAV_MAX = 5
 // sound files go into the chat (roar-files, kept) up to 500 MB; anything else past 50 MB goes through RoarTransfer
 const AUDIO_MAX = 500 * 1024 * 1024

@@ -1,6 +1,12 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
   "Link previews: a link in a message shows the page's picture under your words.": "Προεπισκόπηση link: ένα link σε μήνυμα δείχνει την εικόνα της σελίδας κάτω από τα λόγια σου.",
+  "YouTube links play inside the chat: a tap opens the video full screen with RoarMe's own controls.": "Τα links του YouTube παίζουν μέσα στη συνομιλία: με ένα άγγιγμα το βίντεο ανοίγει σε όλη την οθόνη, με τα χειριστήρια του RoarMe.",
+  "Remove Preview: take the picture off your own link, from the message's menu.": "Αφαίρεση προεπισκόπησης: βγάλε την εικόνα από το δικό σου link, από το μενού του μηνύματος.",
+  "Files in the + sheet: Files, Library or Camera, always sent as they are, in full quality. Up to 50 MB in the chat; bigger goes by RoarTransfer.": "Αρχεία στο +: Αρχεία, Βιβλιοθήκη ή Κάμερα, πάντα όπως είναι, σε πλήρη ποιότητα. Έως 50 MB μέσα στη συνομιλία, τα μεγαλύτερα πάνε με RoarTransfer.",
+  "A small buzz on every long press, the moment it takes, so you know to let go.": "Μικρή δόνηση σε κάθε παρατεταμένο πάτημα, τη στιγμή που πιάνει, για να ξέρεις να αφήσεις.",
+  "iPhone app: Audio in the + sheet opens the Files app straight away.": "Εφαρμογή iPhone: ο Ήχος στο + ανοίγει κατευθείαν την εφαρμογή Αρχεία.",
+  "iPhone app: tap the writing box again, or hold it, to Paste.": "Εφαρμογή iPhone: άγγιξε ξανά το πεδίο γραφής, ή κράτα το, για Επικόλληση.",
   "Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.": "Αποθηκευμένα: η δική σου συνομιλία στην κορυφή της λίστας, για σημειώσεις και links. Ενεργοποίησέ τη στις Ρυθμίσεις > Συνομιλίες.",
   "Sign in with Google: on the website, under Sign in and Sign up.": "Σύνδεση με Google: στο web, κάτω από το Sign in και το Sign up.",
   "Calls ring: someone calling you now reaches your phone even when it is locked or RoarMe is closed, with its own ring.": "Οι κλήσεις χτυπάνε: όποιος σε καλεί φτάνει στο κινητό σου ακόμα κι όταν είναι κλειδωμένο ή το RoarMe κλειστό, με δικό του ήχο.",

@@ -20,6 +20,14 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         "Link previews: a link in a message shows the page's picture under your words.",
         'Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.',
+        'YouTube links play inside the chat: a tap opens the video full screen with RoarMe\'s own controls.',
+        'Remove Preview: take the picture off your own link, from the message\'s menu.',
+        'Files in the + sheet: Files, Library or Camera, always sent as they are, in full quality. Up to 50 MB in the chat; bigger goes by RoarTransfer.',
+      ] },
+      { title: 'On a phone', items: [
+        'A small buzz on every long press, the moment it takes, so you know to let go.',
+        'iPhone app: Audio in the + sheet opens the Files app straight away.',
+        'iPhone app: tap the writing box again, or hold it, to Paste.',
       ] },
     ],
   },

@@ -1,5 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
 import { openCamera, pickAudio } from './camera.js'
+import { TransferMark } from './transfer.jsx'
+import { transferPro, transferProNow } from './r2upload.js'
 import { createPortal } from 'react-dom'
 import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
@@ -816,7 +818,8 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   }
   // the chat's + opens the camera first (Alex, 21 Nov): the sheet waits unseen behind it; the camera's library picture
   // brings the Gallery, its X the whole sheet, a photo or video goes on to the editor as any picked one
-  useEffect(() => { import('./r2upload.js').then((m) => m.transferPro()).catch(() => {}) }, []) // asked as the sheet opens, so Transfer knows before it is tapped
+  const [proHead, setProHead] = useState(transferProNow) // PRO beside the mark in the Transfer tab's head
+  useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setProHead(!!r.pro) }).catch(() => {}); return () => { alive = false } }, []) // asked as the sheet opens, so Transfer knows before it is tapped
   const [camFirst, setCamFirst] = useState(false) // the + opens the sheet on Media now, the camera its first square (Alex, 24 Nov)
   useEffect(() => {
     if (!camFirst) return
@@ -906,12 +909,13 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   if (edit >= 0 && files[edit]) return <Suspense fallback={null}><PhotoEdit file={files[edit]} onClose={() => setEdit(-1)} onDone={(nf) => { setFiles((l) => l.map((x, k) => (k === edit ? nf : x))); setEdit(-1) }} /></Suspense>
   return createPortal(
     <div className={`as-back${camFirst ? ' asx-hide' : ''}`} onClick={onClose}>
-      <div ref={sheetRef} className={`as-sheet${wideBar ? ' as-wide' : ''}${tab === 'location' && !files.length ? ' as-loc' : ''}${(tab === 'transfer' || tab === 'poll' || tab === 'moji' || libOn) && !files.length ? ' as-tall' : ''}${libOn && !files.length ? ' as-lib' : ''}`} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div ref={sheetRef} className={`as-sheet${wideBar ? ' as-wide' : ''}${tab === 'location' && !files.length ? ' as-loc' : ''}${(tab === 'transfer' || tab === 'poll' || tab === 'moji' || libOn) && !files.length ? ' as-tall' : ''}${libOn && !files.length ? ' as-lib' : ''}${tab === 'transfer' && !files.length ? ' as-tr' : ''}`} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <i className="as-grab" data-grab="" aria-hidden="true" />
         <div className={`as-head${tab === 'poll' && !files.length ? ' pl-head' : ''}`} data-grab="">
           <button type="button" className="round" onClick={onClose} aria-label="Close">{I.x}</button>
           {tab === 'gallery' && libOn && !files.length
             ? <button type="button" className={`asx-alb${albOpen ? ' open' : ''}`} onClick={() => setAlbOpen((v) => !v)} aria-haspopup="menu" aria-expanded={albOpen}><b>{albName}</b><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+            : tab === 'transfer' && !files.length ? <span className="as-trmark"><TransferMark />{proHead && <span className="rt-pro">PRO</span>}</span>
             : <b>{title}</b>}
           {tab === 'poll' && !files.length
             ? <button type="button" className={`pill-btn pl-send${pollOut ? ' on' : ''}`} disabled={!pollOut || pollBusy} onClick={sendPoll}>Send</button>

@@ -1332,14 +1332,11 @@ export function videoLinkOf(text) {
     ? { kind: 'YouTube', thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src: web ? `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}` : relay(`y=${m[1]}`) }
     : { kind: 'Vimeo', thumb: '', src: web ? `https://player.vimeo.com/video/${m[2]}?autoplay=1` : relay(`v=${m[2]}`) }
 }
-export function LinkVideo({ link, wide, onWide, onCinema }) {
-  const [on, setOn] = useState(false)
+// only the play sign in the middle; a tap opens it over the whole screen, the lights-off view (Alex, 5 Dec 2026: "nothing else")
+export function LinkVideo({ link, onCinema }) {
   return (
     <span className="vid-box link-vid" onClick={(e) => e.stopPropagation()}>
-      {on
-        ? <iframe src={link.src} title={link.kind} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-        : <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => setOn(true)} aria-label={`Play on ${link.kind}`}><i>{I.play}</i><small>{link.kind}</small></button>}
-      <VideoTools wide={wide} onWide={onWide} onCinema={onCinema && (() => { setOn(false); onCinema({ kind: 'embed', src: link.src }) })} />
+      <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => onCinema?.({ kind: 'embed', src: link.src })} aria-label={`Play on ${link.kind}`}><i>{I.play}</i></button>
     </span>
   )
 }

@@ -9163,3 +9163,12 @@ html.in-shell:root:root #root { transition: none; }
 html.in-shell.kb-rise .compose { animation: kb-rise-go .3s cubic-bezier(.2, .8, .2, 1) both; }
 html.in-shell.kb-fall .compose { animation: kb-fall-go .28s cubic-bezier(.2, .8, .2, 1) both; }
 html.in-shell.kb-rise #root, html.in-shell.kb-fall #root { overflow: clip; }
+
+/* YouTube / Vimeo links (Alex, 5 Dec 2026): only the play sign; a link alone is the video with no frame, as a photo;
+   a link with words keeps its bubble and the video stands under it, joined by a short line at the bubble's side (B) */
+html:root:root:root:root .bubble.vid-only { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
+html:root:root:root:root .bubble.vid-only .link-vid { margin: 0; display: block; border-radius: max(10px, var(--bubble-r, 18px)); }
+html:root:root:root:root .bubble-col > .link-line { display: block; position: relative; height: 12px; align-self: stretch; pointer-events: none; }
+html:root:root:root:root .bubble-col > .link-line::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 22px; width: 1.5px; border-radius: 2px; background: var(--muted); opacity: .55; }
+html:root:root:root:root .msg.mine .bubble-col > .link-line::before { left: auto; right: 22px; background: var(--halo-mine, var(--muted)); opacity: .9; }
+html:root:root:root:root .bubble-col > .link-vid { margin: 0; display: block; border-radius: max(10px, var(--bubble-r, 18px)); }

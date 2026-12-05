@@ -77,7 +77,7 @@ import { hubLink, hubStart, proSwitchLoad, proSwitchNow } from './hub.jsx'
 import { EndRow, endsText, setGroupEnd, useGroupEnd } from './groupEnd.jsx'
 import { MAIL_I, MailView, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mail.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
-import { AttachSheet, AudioNote, Cinema, LinkVideo, MusicTile, isAudioFile, MediaViewer, SharedMedia, VideoTile, NoteTile, WallTiles, videoLinkOf, peaksOf } from './extras.jsx'
+import { AttachSheet, AudioNote, Cinema, YtViewer, LinkVideo, MusicTile, isAudioFile, MediaViewer, SharedMedia, VideoTile, NoteTile, WallTiles, videoLinkOf, peaksOf } from './extras.jsx'
 
 // the moving bars while a voice message records (Alex, 16 Oct): not the real sound, a lively stand-in
 
@@ -4303,7 +4303,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
-                    {vOnly && <LinkVideo link={vlink} onCinema={hands.current.setCinema} />}
+                    {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
                       <span className="rx rx-in">
@@ -4314,7 +4314,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
-                  {vlink && !vOnly && <><span className="link-line" aria-hidden="true" /><LinkVideo link={vlink} onCinema={hands.current.setCinema} /></>}
+                  {vlink && !vOnly && <><span className="link-line" aria-hidden="true" /><LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} /></>}
                 </div>
               </div>
             </div>
@@ -4918,7 +4918,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           setViewer(null)
           if (mine) remove([m]); else hideForMe(m)
         }} /></OnTop>}
-      {cinema && <OnTop><Cinema item={cinema} onClose={() => setCinema(null)} /></OnTop>}
+      {cinema && <OnTop>{cinema.kind === 'yt'
+        ? <YtViewer item={cinema} onClose={() => setCinema(null)}
+          onShow={(m) => { setCinema(null); setTimeout(() => hands.current.goTo(m.id), 60) }}
+          onReply={(m) => { setCinema(null); setReplyTo(m); requestAnimationFrame(() => inputRef.current?.focus()) }}
+          onDelete={(m) => { const mine = m.user_id === me.id; if (!window.confirm(mine ? 'Delete this message for everyone?' : 'Delete this message for you?')) return; setCinema(null); if (mine) remove([m]); else hideForMe(m) }} />
+        : <Cinema item={cinema} onClose={() => setCinema(null)} />}</OnTop>}
     </div>
   )
 })

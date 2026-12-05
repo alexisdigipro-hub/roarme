@@ -1329,15 +1329,153 @@ export function videoLinkOf(text) {
   const web = /^https?:$/.test(window.location.protocol)
   const relay = (q) => `${SITE_URL}app/yt.html?${q}`
   return m[1]
-    ? { kind: 'YouTube', thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src: web ? `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}` : relay(`y=${m[1]}`) }
+    ? { kind: 'YouTube', id: m[1], url: m[0], thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src: web ? `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}` : relay(`y=${m[1]}`) }
     : { kind: 'Vimeo', thumb: '', src: web ? `https://player.vimeo.com/video/${m[2]}?autoplay=1` : relay(`v=${m[2]}`) }
 }
 // only the play sign in the middle; a tap opens it over the whole screen, the lights-off view (Alex, 5 Dec 2026: "nothing else")
 export function LinkVideo({ link, onCinema }) {
   return (
     <span className="vid-box link-vid" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => { if (Date.now() - (window.roarHeldAt || 0) < 800) return; onCinema?.({ kind: 'embed', src: link.src }) }} aria-label={`Play on ${link.kind}`}><i>{I.play}</i></button>
+      <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => { if (Date.now() - (window.roarHeldAt || 0) < 800) return; onCinema?.(link.id ? { kind: 'yt', id: link.id, url: link.url, thumb: link.thumb } : { kind: 'embed', src: link.src }) }} aria-label={`Play on ${link.kind}`}><i>{I.play}</i></button>
     </span>
+  )
+}
+
+/* a YouTube link full screen with RoarMe's own controls (Alex, 5 Dec 2026: "none of YouTube's things; a tap brings these",
+   from Telegram's player): YouTube's player with its controls off, talked to through its postMessage API (directly on the
+   web, through roarme.app/app/yt.html in the iPhone app). Nothing over it while it plays; a tap shows the bars: back, who
+   and when, ⋯; 15 s back, play / pause, 15 s on; the title over the line with both times; Share, speed, full screen, the
+   bin. YouTube's own pause and end screens and its start are covered by the video's picture. */
+const YT_Q = 'autoplay=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&modestbranding=1&enablejsapi=1'
+const SKIP_I = (fwd) => (
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={fwd ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M4.6 9.5A8 8 0 1 1 4 12.5" /><path d="M4.2 4.8v4.9h4.9" />
+    <text x="12.2" y="15.6" textAnchor="middle" fontSize="7.4" fontWeight="700" fill="currentColor" stroke="none" fontFamily="system-ui, sans-serif" style={fwd ? { transform: 'scaleX(-1)', transformOrigin: '12.2px 12px' } : undefined}>15</text>
+  </svg>
+)
+const FULL_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
+const LINK_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+export function YtViewer({ item, onClose, onShow, onReply, onDelete }) {
+  const fref = useRef(null)
+  const wrap = useRef(null)
+  const [bars, setBars] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [p, setP] = useState({ t: 0, d: 0, s: -1 }) // YouTube's playerState: -1 not started, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+  const [title, setTitle] = useState('')
+  const [rate, setRate] = useState(1)
+  const [shown, setShown] = useState(false) // the video has really begun: the cover may go
+  const drag = useRef(false)
+  const web = /^https?:$/.test(window.location.protocol)
+  const src = web ? `https://www.youtube-nocookie.com/embed/${item.id}?${YT_Q}&origin=${encodeURIComponent(window.location.origin)}` : `${SITE_URL}app/yt.html?y=${item.id}&c=0`
+  const post = (o) => { try { fref.current?.contentWindow?.postMessage(JSON.stringify({ ...o, id: 1, channel: 'widget' }), '*') } catch { /* gone */ } }
+  const cmd = (func, args = []) => post({ event: 'command', func, args })
+  useEffect(() => {
+    let heard = false
+    const on = (e) => {
+      if (e.source !== fref.current?.contentWindow) return
+      let d = e.data
+      if (typeof d === 'string') { try { d = JSON.parse(d) } catch { return } }
+      if (!d || typeof d !== 'object') return
+      heard = true
+      const info = d.info
+      if (d.event === 'onStateChange' && typeof info === 'number') setP((v) => ({ ...v, s: info }))
+      else if (info && typeof info === 'object') {
+        setP((v) => ({ t: Number.isFinite(info.currentTime) ? info.currentTime : v.t, d: info.duration > 0 ? info.duration : v.d, s: typeof info.playerState === 'number' ? info.playerState : v.s }))
+        if (info.videoData?.title) setTitle(info.videoData.title)
+      }
+    }
+    window.addEventListener('message', on)
+    // the player speaks only once it has been told someone listens; tell it until it answers
+    const ask = setInterval(() => { if (heard) clearInterval(ask); else post({ event: 'listening' }) }, 400)
+    return () => { window.removeEventListener('message', on); clearInterval(ask) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (p.s === 1 && p.t > 0.8) setShown(true) }, [p.s, p.t])
+  useEffect(() => { if (p.s === 2 || p.s === 0) setBars(true) }, [p.s])
+  // a player that did not start by itself (autoplay refused) shows its controls
+  useEffect(() => { const k = setTimeout(() => setP((v) => { if (v.s !== 1 && v.s !== 3) setBars(true); return v }), 2500); return () => clearTimeout(k) }, [])
+  // while it plays the bars go by themselves after a while; paused or ended they stay
+  useEffect(() => {
+    if (!bars || menu || p.s !== 1) return
+    const k = setTimeout(() => setBars(false), 3500)
+    return () => clearTimeout(k)
+  }, [bars, menu, p.s, p.t > 0]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose(); if (e.key === ' ') { e.preventDefault(); toggle() } }
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  const playing = p.s === 1 || p.s === 3
+  const toggle = () => { if (playing) cmd('pauseVideo'); else { if (p.s === 0) cmd('seekTo', [0, true]); cmd('playVideo') } }
+  const seek = (t) => { const x = Math.max(0, Math.min(p.d || t, t)); cmd('seekTo', [x, true]); setP((v) => ({ ...v, t: x })) }
+  const fromLine = (e) => { const r = e.currentTarget.getBoundingClientRect(); if (p.d) seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * p.d) }
+  // a slide down or to the right closes it, as the other full-screen views
+  const touch = useRef(null)
+  const [off, setOff] = useState({ x: 0, y: 0 })
+  const tStart = (e) => { const q = e.touches[0]; touch.current = { x: q.clientX, y: q.clientY } }
+  const tMove = (e) => { if (!touch.current) return; const q = e.touches[0], dx = q.clientX - touch.current.x, dy = q.clientY - touch.current.y; if (dy > 0 && dy > Math.abs(dx)) setOff({ x: 0, y: dy }); else if (dx > 0 && dx > Math.abs(dy)) setOff({ x: dx, y: 0 }); else setOff({ x: 0, y: 0 }) }
+  const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) onClose(); else setOff({ x: 0, y: 0 }) }
+  const far = Math.max(off.x, off.y)
+  const when = item.at ? new Date(item.at) : null
+  const whenText = when ? `${when.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: '2-digit' })} · ${when.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}` : ''
+  const share = async () => {
+    setMenu(false)
+    try { if (navigator.share) { await navigator.share({ url: item.url }); return } } catch { return }
+    try { await navigator.clipboard.writeText(item.url) } catch { /* none */ }
+  }
+  const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+  const full = () => { const el = wrap.current; if (!el) return; if (document.fullscreenElement) document.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el) }
+  const covered = !shown || p.s === 2 || p.s === 0
+  return (
+    <div ref={wrap} className={`viewer v2 ytv${bars ? '' : ' bare'}`} style={far ? { background: `rgba(0,0,0,${Math.max(0.3, 1 - far / 400)})` } : undefined}
+      onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd}>
+      <div className="ytv-box" style={far ? { transform: `translate(calc(-50% + ${off.x}px), calc(-50% + ${off.y}px)) scale(${Math.max(0.8, 1 - far / 1200)})` } : undefined}>
+        <iframe ref={fref} src={src} title={title || 'Video'} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" />
+        <span className={`ytv-cover${covered ? ' on' : ''}`} style={{ backgroundImage: `url(https://i.ytimg.com/vi/${item.id}/hq720.jpg), url(${item.thumb})` }} aria-hidden="true" />
+      </div>
+      {/* every touch lands here, never on YouTube's player, so none of its own things come up */}
+      <div className="ytv-tap" onClick={() => { if (menu) { setMenu(false); return } setBars((b) => !b) }} />
+      {(p.s === 3 || p.s === -1) && <span className="ytv-spin" aria-hidden="true" />}
+      <button type="button" className="ytv-skip back" onClick={() => seek(p.t - 15)} aria-label="Back 15 seconds">{SKIP_I(false)}</button>
+      <button type="button" className="vw-pp" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? I.pause : I.play}</button>
+      <button type="button" className="ytv-skip fwd" onClick={() => seek(p.t + 15)} aria-label="Forward 15 seconds">{SKIP_I(true)}</button>
+      <div className="vw-seek ytv-seek">
+        {title && <b className="ytv-title">{title}</b>}
+        <span className="ytv-row">
+          <small>{mmssOf(p.t)}</small>
+          <span className="vw-line" role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.d)} aria-valuenow={Math.round(p.t)}
+            onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); fromLine(e) }}
+            onPointerMove={(e) => { if (drag.current) fromLine(e) }}
+            onPointerUp={() => { drag.current = false }} onPointerCancel={() => { drag.current = false }}>
+            <i style={{ width: `${p.d ? Math.min(100, (p.t / p.d) * 100) : 0}%` }} />
+          </span>
+          <small>{mmssOf(p.d)}</small>
+        </span>
+      </div>
+      <div className="vw-top">
+        <button type="button" className="round" onClick={onClose} aria-label="Back">{I.left}</button>
+        <div className="vw-title">{item.who && <b>{item.who}</b>}{whenText && <small>{whenText}</small>}</div>
+        <span className="vw-more">
+          <button type="button" className={`round${menu ? ' on' : ''}`} onClick={() => setMenu((m) => !m)} aria-label="More">{I.more}</button>
+          {menu && (
+            <div className="vw-menu">
+              {onShow && item.m && <button type="button" onClick={() => { setMenu(false); onShow(item.m) }}>{SHOW_I}<span>Show in Chat</span></button>}
+              <button type="button" onClick={async () => { setMenu(false); try { await navigator.clipboard.writeText(item.url) } catch { /* none */ } }}>{LINK_I}<span>Copy Link</span></button>
+              <button type="button" onClick={() => { setMenu(false); window.open(item.url, '_blank', 'noopener') }}>{I.forward}<span>Open in YouTube</span></button>
+              {onReply && item.m && <button type="button" onClick={() => { setMenu(false); onReply(item.m) }}>{I.reply}<span>Reply</span></button>}
+              {onDelete && item.m && <button type="button" className="danger" onClick={() => { setMenu(false); onDelete(item.m) }}>{I.trash}<span>Delete</span></button>}
+            </div>
+          )}
+        </span>
+      </div>
+      <div className="vw-foot">
+        <button type="button" className="round" onClick={share} aria-label="Share" title="Share">{I.forward}</button>
+        <span className="vw-vtools">
+          <button type="button" className="vw-rate" onClick={() => { const r = { 1: 1.5, 1.5: 2, 2: 0.5, 0.5: 1 }[rate] || 1; setRate(r); cmd('setPlaybackRate', [r]) }} aria-label={`Speed ${rate}x`} title="Speed">{rate}x</button>
+          {canFull && <button type="button" onClick={full} aria-label="Full Screen" title="Full Screen">{FULL_I}</button>}
+        </span>
+        {onDelete && item.m ? <button type="button" className="round vw-bin" onClick={() => onDelete(item.m)} aria-label="Delete" title="Delete">{I.trash}</button> : <span />}
+      </div>
+    </div>
   )
 }
 

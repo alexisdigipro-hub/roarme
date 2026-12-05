@@ -1,5 +1,10 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Delete this message for you?": "Διαγραφή αυτού του μηνύματος για σένα;",
+  "Back 15 seconds": "Πίσω 15 δευτερόλεπτα",
+  "Forward 15 seconds": "Μπροστά 15 δευτερόλεπτα",
+  "Open in YouTube": "Άνοιγμα στο YouTube",
+  "Full Screen": "Πλήρης οθόνη",
   "Remove Preview": "Αφαίρεση προεπισκόπησης",
   "Show Preview": "Εμφάνιση προεπισκόπησης",
   "Show Saved Messages": "Εμφάνιση Αποθηκευμένων",

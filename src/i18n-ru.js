@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Delete this message for you?": "Удалить это сообщение для вас?",
+  "Back 15 seconds": "Назад на 15 секунд",
+  "Forward 15 seconds": "Вперёд на 15 секунд",
+  "Open in YouTube": "Открыть в YouTube",
+  "Full Screen": "Весь экран",
   "Remove Preview": "Убрать превью",
   "Show Preview": "Показать превью",
   "Show Saved Messages": "Показывать Избранное",

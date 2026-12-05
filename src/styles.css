@@ -9214,3 +9214,8 @@ html:root:root:root:root .bubble .unf-row:active { opacity: .8; }
 html:root:root:root:root .bubble .unf-row,
 html:root:root:root:root .msg.mine .bubble .unf-row { background: none; padding: 0; gap: 10px; margin: 8px 0 2px; border-radius: 0; }
 html:root:root:root:root .bubble .unf-row img { width: 44px; height: 44px; border-radius: 8px; }
+
+/* a link's wide picture stands under its message, joined by the short line, as a YouTube link's video (Alex, 5 Dec 2026) */
+html:root:root:root:root .bubble-col > .unf-out { display: block; margin: 0; width: var(--media-w); max-width: 100%; border-radius: max(10px, var(--bubble-r, 18px)); overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html:root:root:root:root .bubble-col > .unf-out img { display: block; width: 100%; max-height: 300px; object-fit: cover; background: rgba(0, 0, 0, .06); }
+html:root:root:root:root .bubble-col > .unf-pic.unf-sizing { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; margin: 0; }

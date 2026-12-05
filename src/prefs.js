@@ -51,7 +51,7 @@ export const DEFAULTS = {
   folderExtra: {}, // chats added by hand to a ready-made folder: { groups: [room ids], unread: [room ids] }
   sound: true,
   soundKind: 'glass', // one of SOUNDS
-  sentSound: '', // a sound as a message goes ('' none; sounds.js SENT, Alex, 30 Nov)
+  sentSound: 'lift', // a sound as a message goes ('' none; sounds.js SENT, Alex, 30 Nov; Lift to start, Alex 5 Dec)
   urgentSound: 'roar', // mentions and Urgent messages (SOUNDS' roar, or sounds.js URGENT)
   ringSound: 'classic', // the ring while RoarMe is open (sounds.js RINGS)
   badge: true, // the unread count on the Mac/Windows app's icon
@@ -119,6 +119,9 @@ export function getPrefs() {
     // one colour and one wallpaper (Alex, 19 Nov: "one cancels the other, make it minimal"): the accent colours one's own
     // messages too, the app wears the chat wallpaper, and the panel, focus rings, accent opacity, the see-through choice,
     // the message corners and the others' bubble colour are gone. A message colour of one's own becomes the accent once
+    // a small sound as a message goes, for everyone once (Alex, 5 Dec 2026: "a small sound when someone presses Send, phone or desktop");
+    // whoever turns it off in Settings > Notifications and Sounds > Sound When Sending keeps it off
+    if (!p.sentOnce) { if (!p.sentSound) p.sentSound = 'lift'; p.sentOnce = true }
     if (!p.oneColour) {
       if (/^#[0-9a-f]{6}$/i.test(p.myBubble || '') && !p.accent) { p.accent = 'h-custom'; p.accentHex = p.myBubble }
       p.oneColour = true

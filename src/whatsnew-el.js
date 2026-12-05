@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ένας απαλός ήχος όταν στέλνεις μήνυμα (αλλάζει ή κλείνει στις Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος αποστολής).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': "Ο Roary ζωντάνεψε: και τα 20 αυτοκόλλητά του κινούνται στ' αλήθεια, χαιρετούν, γελάνε, αγκαλιάζουν, χορεύουν.",
   "Link previews: a link in a message shows the page's picture under your words.": "Προεπισκόπηση link: ένα link σε μήνυμα δείχνει την εικόνα της σελίδας κάτω από τα λόγια σου.",
   "YouTube links play inside the chat: a tap opens the video full screen with RoarMe's own controls.": "Τα links του YouTube παίζουν μέσα στη συνομιλία: με ένα άγγιγμα το βίντεο ανοίγει σε όλη την οθόνη, με τα χειριστήρια του RoarMe.",

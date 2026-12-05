@@ -24,6 +24,7 @@ export const NEWS = [
         'Remove Preview: take the picture off your own link, from the message\'s menu.',
         'Files in the + sheet: Files, Library or Camera, always sent as they are, in full quality. Up to 50 MB in the chat; bigger goes by RoarTransfer.',
         'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.',
+        'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).',
       ] },
       { title: 'On a phone', items: [
         'A small buzz on every long press, the moment it takes, so you know to let go.',

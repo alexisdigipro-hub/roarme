@@ -9065,3 +9065,11 @@ html:root:root:root:root:root:root .msg.mine .bubble .trx .rt-mark b span { colo
 html:root:root:root:root:root:root .msg.mine .bubble .trx :is(.rt-mark i, .trx-type, .trx-round, .trx-left) { background: color-mix(in srgb, var(--rt-ink, #fff) 18%, transparent) !important; border-color: color-mix(in srgb, var(--rt-ink, #fff) 25%, transparent) !important; }
 html:root:root:root:root:root:root .msg.mine .bubble .trx .trx-time i { background: color-mix(in srgb, var(--rt-ink, #fff) 85%, transparent) !important; }
 html:root:root:root:root:root:root .msg.mine .bubble:has(.trx) :is(.meta, .ticks:not(.seen)) { color: color-mix(in srgb, var(--rt-ink, #fff) 75%, transparent) !important; opacity: 1 !important; }
+
+/* Bold and italic letters the same size as the rest (Alex, 5 Dec: "when I press bold the letters get smaller"): the
+   marks are Unicode's mathematical sans-serif letters (fancy.jsx), which the iPhone drew from a smaller fallback face.
+   Roar Math is Noto Sans Math (SIL OFL) cut down to only those letters (Latin, Greek, digits), a touch larger; any
+   other letter never reaches it (unicode-range), so it goes first in every stack. */
+@font-face { font-family: 'Roar Math'; src: url('./assets/roar-math.woff2') format('woff2'); unicode-range: U+1D5D4-1D63B, U+1D6E2-1D715, U+1D756-1D789, U+1D7EC-1D7F5; size-adjust: 106%; font-display: swap; }
+html:root:root body, html:root:root :is(button, input, textarea, select) { font-family: 'Roar Math', Inter, -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif; }
+html:root:root[data-font] body, html:root:root[data-font] :is(button, input, textarea, select) { font-family: 'Roar Math', var(--font) !important; }

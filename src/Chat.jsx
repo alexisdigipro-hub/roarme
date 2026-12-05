@@ -3717,6 +3717,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const clipNativeRef = useRef(null)
   const [menuUp, setMenuUp] = useState(false)
   const barTap = useRef(false)
+  // Paste with nothing chosen (Alex, 5 Dec: "it does not give me Paste though I copied from elsewhere"): the phone's own menu is off
+  // while the box has the cursor, so a second tap on the box (or a hold on it) brings our Paste, as iOS does on the caret
+  const [pasteUp, setPasteUp] = useState(false)
+  const focusAt = useRef(0)
+  const holdPaste = useRef(0)
   // inside the iPhone app the phone's own Cut / Copy / Paste menu is off while the box has the cursor
   // (mobile/ios-app/RoarMenu.swift), and ours stands over the Formatting Bar (Alex, 29 Nov)
   const clipNative = (m, args = {}) => { const C = window.Capacitor; try { return (C?.Plugins?.RoarMenu?.[m]?.(args) || C?.nativePromise?.('RoarMenu', m, args) || Promise.reject(new Error('no'))) } catch (e) { return Promise.reject(e) } }
@@ -4618,6 +4623,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
+              {ownMenu && pasteUp && !sel && !(text && !sealOn && ((barOn && boxIn) || fmtOpen)) && (
+                <span className="clip-row clip-solo" role="menu" aria-label="Edit" onMouseDown={(e) => e.preventDefault()}>
+                  <button type="button" onClick={() => { setPasteUp(false); clip('paste') }}>Paste</button>
+                </span>
+              )}
               {text && !sealOn && ((barOn && boxIn) || fmtOpen || sel) && (
                 <span className={`fmt-bar fmt-full${sel && menuUp ? " sel-up" : ""}`} role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now(); barTap.current = true; setMenuUp(false); setTimeout(() => { barTap.current = false }, 400) }}>
                   <span className="fmt-g">
@@ -4633,11 +4643,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <button type="button" onClick={() => listBox('ul')} aria-label="Bullets" title="Bullets">{BW_LIST}</button>
                     <button type="button" onClick={() => listBox('ol')} aria-label="Numbers" title="Numbers">{BW_NUM}</button>
                   </span>
-                  {ownMenu && sel && (
+                  {ownMenu && (sel || pasteUp) && (
                     <span className="clip-row" role="menu" aria-label="Edit">
-                      <button type="button" onClick={() => clip('cut')}>Cut</button>
-                      <button type="button" onClick={() => clip('copy')}>Copy</button>
-                      <button type="button" onClick={() => clip('paste')}>Paste</button>
+                      {sel && <button type="button" onClick={() => clip('cut')}>Cut</button>}
+                      {sel && <button type="button" onClick={() => clip('copy')}>Copy</button>}
+                      <button type="button" onClick={() => { setPasteUp(false); clip('paste') }}>Paste</button>
                     </span>
                   )}
                 </span>
@@ -4653,9 +4663,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 </span>
               )}
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
-                onChange={(e) => { typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
-                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
-                onBlur={() => { setSel(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
+                onChange={(e) => { setPasteUp(false); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v) }} onKeyDown={onKey}
+                onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) setPasteUp(true) }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
+                onBlur={() => { setSel(null); setPasteUp(false); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}

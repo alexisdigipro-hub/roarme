@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': 'Roary ожил: все 20 его стикеров теперь по-настоящему двигаются, машут, смеются, обнимают и танцуют.',
   "Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.": "Включи, чтобы видеть золотую папку и делать группы проектами. Пока выключено, твои проекты скрыты от всех участников.",
   "Delete this message for you?": "Удалить это сообщение для вас?",
   "Back 15 seconds": "Назад на 15 секунд",

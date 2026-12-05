@@ -9266,3 +9266,7 @@ html:root:root:root .as-sheet .as-head .as-trmark .rt-pro { display: inline-grid
    their own, which painted over the bar; the picker is one layer under it. */
 html:root:root .as-sheet .mj-pick { position: relative; z-index: 0; isolation: isolate; }
 html:root:root .as-sheet .as-tabs { z-index: 6; }
+
+/* Roary alive (Alex, 5 Dec 2026: "put the new ones, replace the basic ones"): every Roary sticker is a real
+   animation of its own (animated WebP, 256px, 10 fps), so none of our CSS motion is laid over it. */
+.moji.m-live img { animation: none !important; }

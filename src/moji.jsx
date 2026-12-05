@@ -23,27 +23,28 @@ export const MOJI = [
   ['cam-drone', '', 'zoom', 'Drone'], ['cam-shoulder', '', 'jelly', 'Shoulder Rig'], ['cam-tripod', '', 'jelly', 'Tripod'],
   ['cam-crane', '', 'jelly', 'Crane'], ['cam-anamorphic', '', 'blast', 'Anamorphic'], ['cam-dolly', '', 'zoom', 'Dolly'],
   ['cam-steadicam', '', 'jelly', 'Steadicam'],
-  // Roary, RoarMe's own sticker character (Alex, 23 Nov): a plush lion cub puppet in 20 poses
-  ['roary-hello', '', 'wave', 'Hello'],
-  ['roary-haha', '', 'shake', 'Haha'],
-  ['roary-love', '', 'beat', 'Love You'],
-  ['roary-action', '', 'clap', 'Action!'],
-  ['roary-sad', '', 'jelly', 'Sad'],
-  ['roary-roar', '', 'roar', 'Roar!'],
-  ['roary-night', '', 'sleep', 'Good Night'],
-  ['roary-gotit', '', 'boing', 'Got It'],
-  ['roary-thinking', '', 'jelly', 'Thinking'],
-  ['roary-angry', '', 'shake', 'Grumpy'],
-  ['roary-shocked', '', 'blast', 'Shocked'],
-  ['roary-party', '', 'blast', 'Party'],
-  ['roary-coffee', '', 'sleep', 'Coffee'],
-  ['roary-thanks', '', 'boing', 'Thank You'],
-  ['roary-facepalm', '', 'jelly', 'Facepalm'],
-  ['roary-shy', '', 'jelly', 'Shy'],
-  ['roary-dance', '', 'wave', 'Dance'],
-  ['roary-popcorn', '', 'boing', 'Popcorn'],
-  ['roary-camera', '', 'jelly', 'On Camera'],
-  ['roary-cool', '', 'boing', 'Cool'],
+  // Roary, RoarMe's own sticker character (Alex, 23 Nov): a plush lion cub puppet in 20 poses; since 5 Dec each pose
+  // is a real animation (animated WebP), so the motion 'live' adds none of ours on top
+  ['roary-hello', '', 'live', 'Hello'],
+  ['roary-haha', '', 'live', 'Haha'],
+  ['roary-love', '', 'live', 'Love You'],
+  ['roary-action', '', 'live', 'Action!'],
+  ['roary-sad', '', 'live', 'Sad'],
+  ['roary-roar', '', 'live', 'Roar!'],
+  ['roary-night', '', 'live', 'Good Night'],
+  ['roary-gotit', '', 'live', 'Got It'],
+  ['roary-thinking', '', 'live', 'Thinking'],
+  ['roary-angry', '', 'live', 'Grumpy'],
+  ['roary-shocked', '', 'live', 'Shocked'],
+  ['roary-party', '', 'live', 'Party'],
+  ['roary-coffee', '', 'live', 'Coffee'],
+  ['roary-thanks', '', 'live', 'Thank You'],
+  ['roary-facepalm', '', 'live', 'Facepalm'],
+  ['roary-shy', '', 'live', 'Shy'],
+  ['roary-dance', '', 'live', 'Dance'],
+  ['roary-popcorn', '', 'live', 'Popcorn'],
+  ['roary-camera', '', 'live', 'On Camera'],
+  ['roary-cool', '', 'live', 'Cool'],
 ].map(([k, e, a, name]) => ({ k, e: e ? e.split(' ') : [], a, name })).filter((m) => mojiImg(m.k))
 
 const BY_KEY = Object.fromEntries(MOJI.map((m) => [m.k, m]))
@@ -71,7 +72,7 @@ export function Moji({ k, e, still }) {
   const d = ((m.k.length * 7 + (n++ % 9) * 3) % 24) / 10 // not all in step
   return (
     <span className={`moji m-${m.a}${LINES.has(m.a) ? ' ln' : ''}${still ? ' still' : ''}`} style={{ '--md': `-${d}s` }} role="img" aria-label={m.name}>
-      <img src={mojiImg(m.k)} alt="" draggable="false" />
+      <img src={mojiImg(m.k)} alt="" draggable="false" loading="lazy" decoding="async" />
     </span>
   )
 }

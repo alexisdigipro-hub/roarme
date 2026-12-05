@@ -23,6 +23,7 @@ export const NEWS = [
         'YouTube links play inside the chat: a tap opens the video full screen with RoarMe\'s own controls.',
         'Remove Preview: take the picture off your own link, from the message\'s menu.',
         'Files in the + sheet: Files, Library or Camera, always sent as they are, in full quality. Up to 50 MB in the chat; bigger goes by RoarTransfer.',
+        'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.',
       ] },
       { title: 'On a phone', items: [
         'A small buzz on every long press, the moment it takes, so you know to let go.',

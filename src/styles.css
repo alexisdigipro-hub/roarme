@@ -9223,8 +9223,7 @@ html:root:root:root:root .bubble-col > .unf-pic.unf-sizing { position: absolute;
 /* A link's wide preview and its message are one frame (Alex, 5 Dec 2026, A of the one-frame sample): no short line, the
    bubble as wide as the picture, the picture fills the frame's foot edge to edge; the time in the message's own words'
    colour, not faded. */
-html:root:root:root:root .bubble-col:has(> .unf-out) { gap: 0 !important; }
-html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble { width: var(--media-w); max-width: 100%; box-sizing: border-box; margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
-html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble .meta { color: inherit !important; opacity: 1 !important; }
-html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble .meta .ticks { color: inherit !important; opacity: 1 !important; }
-html:root:root:root:root .bubble-col > .bubble + .unf-out { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+html:root:root:root:root .bubble-col:has(> :is(.unf-out, .link-vid)) { gap: 0 !important; }
+html:root:root:root:root .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble { width: var(--media-w); max-width: 100%; box-sizing: border-box; margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble :is(.meta, .ticks) { color: inherit !important; opacity: 1 !important; }
+html:root:root:root:root .bubble-col > .bubble + :is(.unf-out, .link-vid) { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }

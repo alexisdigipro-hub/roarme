@@ -9114,11 +9114,10 @@ html:root:root:root:root .tml-word b { font-weight: 800; }
 html:root:root:root:root a.tml-word { cursor: pointer; }
 
 /* A message that names THEMADLIONS shines now and then, all the time: a soft band of light crossing it every few
-   seconds (Chat.jsx kindCls tml-shine; Alex, 5 Dec). Only background-position moves; off with Power Saving and
-   reduced motion. RoarMe's own reaction to it is a lion's paw in the heart's red (RX_PAW, stored as 🐾). */
+   seconds (Chat.jsx kindCls tml-shine; Alex, 5 Dec; slower and rarer: a 2.6 s sweep every 11 s). Only
+   background-position moves; off with Power Saving and reduced motion. RoarMe's own reaction to it is our fire (RoarMoji 🔥). */
 html:root:root:root:root .bubble.tml-shine { position: relative; isolation: isolate; }
-html:root:root:root:root .bubble.tml-shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, .15) 54%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 160% 0; animation: tml-shine 4.2s cubic-bezier(.45, 0, .25, 1) infinite; }
-@keyframes tml-shine { 0%, 55% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+html:root:root:root:root .bubble.tml-shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, .15) 54%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 160% 0; animation: tml-shine 11s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes tml-shine { 0%, 76% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
 html[data-lite] .bubble.tml-shine::after { animation: none; display: none; }
 @media (prefers-reduced-motion: reduce) { html:root:root:root:root .bubble.tml-shine::after { animation: none; display: none; } }
-html:root:root:root:root .rx .rx-paw { fill: #ff3b30 !important; }

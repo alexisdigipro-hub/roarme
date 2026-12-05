@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://roarme.app/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://roarme.app/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://roarme.app/?lang=el"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://roarme.app/"/>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://roarme.app/og.jpg</image:loc></image:image>
+    <image:image><image:loc>https://roarme.app/screens/phone-chat.webp</image:loc></image:image>
+    <image:image><image:loc>https://roarme.app/screens/phone-group.webp</image:loc></image:image>
+    <image:image><image:loc>https://roarme.app/screens/desk-chat.webp</image:loc></image:image>
+    <image:image><image:loc>https://roarme.app/screens/desk-pro-overview.webp</image:loc></image:image>
   </url>
-  <url><loc>https://roarme.app/app/?legal=privacy</loc></url>
-  <url><loc>https://roarme.app/app/?legal=terms</loc></url>
+  <url><loc>https://roarme.app/app/?legal=privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://roarme.app/app/?legal=terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

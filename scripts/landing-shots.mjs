@@ -84,47 +84,55 @@ const room = (id, kind, title, members, last, body, by, unread = 0, extra = {}) 
   room_id: id, kind, title, avatar_url: '', last_message_at: ago(last), muted: false, archived: false, last_read_at: ago(last + (unread ? 5 : -1)),
   role: 'admin', unread, last_body: body, last_kind: extra.kind || 'text', last_user: by, last_deleted: false, members: [ME, ...members], ...extra,
 })
+// everyday chats for the public page (Alex, 5 Dec 2026: "the site speaks to everybody"); the three project groups only
+// show while a shot asks for PROjects (pro: true), so the plain screens look like anyone's phone
 const rooms = [
   room(PROJ, 'group', 'Mira Vale – Night Drive', [uid(2), uid(3), uid(4), uid(5), uid(9)], 3, 'Call sheet for day 2 is up', uid(2), 3, { project: true, channels: ['pre', 'prod', 'post'] }),
-  room(R(1), 'direct', '', [uid(2)], 6, 'Can’t wait! See you at 8 🎬', uid(2), 2),
-  room(R(2), 'group', 'Film Crew 🎥', [uid(3), uid(4), uid(5), uid(6)], 12, '📊 Shooting day: which date works?', uid(3), 5),
+  room(R(1), 'direct', '', [uid(2)], 6, 'Can’t wait 💛', uid(2), 2),
+  room(R(2), 'group', 'Weekend in Hydra 🏝️', [uid(5), uid(7), uid(2), uid(6)], 12, 'Both. Always both 😂', uid(6), 5),
   room(R(21), 'group', 'Atlas Coffee – Spring Spot', [uid(3), uid(6), uid(10)], 40, 'Casting tapes are in', uid(3), 1, { project: true, channels: ['pre', 'prod', 'post'] }),
-  room(R(3), 'direct', '', [uid(4)], 55, 'Sent you the edit, tell me what you think', uid(4), 1),
-  room(R(4), 'group', 'Weekend in Hydra 🏝️', [uid(5), uid(7), uid(2)], 95, 'Ferry leaves at 9:30, don’t be late!', uid(7)),
+  room(R(10), 'direct', '', [], 30, 'Wi-Fi of the house: blue-door-42', ME),
+  room(R(3), 'direct', '', [uid(4)], 55, 'Sent you the playlist 🎧', uid(4), 1),
+  room(R(7), 'group', 'Family ❤️', [uid(8), uid(5)], 95, 'Sunday lunch at grandma’s? 🍝', uid(8)),
   room(R(22), 'group', 'Blue Hour – Short Film', [uid(5), uid(8)], 60 * 9, 'Grade v3 approved', uid(5), 0, { project: true, channels: ['pre', 'prod', 'post'] }),
   room(R(5), 'direct', '', [uid(6)], 60 * 11, 'Ha, perfect 😂', ME),
   room(R(6), 'direct', '', [uid(7)], 60 * 20, 'Photo', uid(7), 0, { kind: 'image' }),
-  room(R(7), 'group', 'Family ❤️', [uid(8), uid(5)], 60 * 26, 'Sunday lunch at grandma’s?', uid(8)),
+  room(R(4), 'group', 'Book Club 📚', [uid(5), uid(8), uid(10)], 60 * 26, 'Next one: something short please 😅', uid(10)),
   room(R(8), 'direct', '', [uid(8)], 60 * 50, 'Thanks for the call!', uid(8)),
-  room(R(9), 'direct', '', [uid(10)], 60 * 70, 'The drone is booked for Friday', uid(10)),
+  room(R(9), 'direct', '', [uid(10)], 60 * 70, 'Running 5 min late 🏃', uid(10)),
 ]
+let PRO = true
+const shown = () => (PRO ? rooms : rooms.filter((r) => !r.project))
 
 let mid = 0
 const msgs = []
 const M = (r, by, min, body, more = {}) => { const m = { id: `20000000-0000-4000-8000-${String(++mid).padStart(12, '0')}`, room_id: r, user_id: by, kind: 'text', body, file: null, reply_to: null, edited_at: null, deleted_at: null, created_at: ago(min), channel: null, ...more }; msgs.push(m); return m }
 const pic = (r, name, w, h) => ({ name: `${name}.jpg`, path: `${r}/${name}.jpg`, thumb: `${r}/${name}-t.jpg`, size: 1834221, type: 'image/jpeg', w, h })
-// a direct chat
-M(R(1), uid(2), 64, 'Hey! Are we still on for Friday? 🎬')
-M(R(1), ME, 62, 'Yes!! 8 pm at the open-air cinema 🍿')
-const sea = M(R(1), uid(2), 40, '', { kind: 'image', file: pic(R(1), 'sea', 1536, 768) })
-M(R(1), uid(2), 39, 'Found our corridor for scene 4 😍')
-M(R(1), ME, 30, 'That light is unreal. Book it!', { reply_to: sea.id })
-M(R(1), uid(2), 12, 'Done. Friday after the screening we go and look at it together')
-M(R(1), ME, 8, 'Perfect, I’ll bring the blanket 🧺')
-M(R(1), uid(2), 6, 'Can’t wait! See you at 8 🎬')
-// a group with a poll
-M(R(2), uid(5), 70, 'Morning everyone! Location scout photos are in the folder 📁')
-M(R(2), uid(4), 64, 'They look amazing. The salon is perfect for the last scene')
-M(R(2), ME, 50, 'Agreed. We need the chandelier lit by 7 pm')
-const roof = M(R(2), uid(5), 46, '', { kind: 'image', file: pic(R(2), 'roof', 1536, 768) })
-M(R(2), uid(6), 30, 'That’s the one 🔥', { reply_to: roof.id })
-const poll = M(R(2), uid(3), 14, '📊 Shooting day: which date works?', { file: { poll: true } })
-M(R(2), uid(6), 12, 'Saturday works best for the gear rental 👍')
+// a direct chat: plans, a link with its picture, a photo, a reply and Roary
+M(R(1), uid(2), 64, 'Are we still on for Friday? 🎬')
+M(R(1), ME, 62, 'Yes!! Open-air cinema at 8 🍿')
+M(R(1), ME, 61, 'https://summer-cinema.gr/tonight')
+const sea = M(R(1), uid(2), 40, 'Look where we’re going next weekend 😍', { kind: 'image', file: pic(R(1), 'sea', 1536, 864) })
+M(R(1), ME, 30, 'Booked the ferry. 9:30 from Piraeus ⛴️', { reply_to: sea.id })
+M(R(1), uid(2), 12, '🦁', { file: { moji: 'roary-love' } })
+M(R(1), ME, 8, 'See you at 8!')
+M(R(1), uid(2), 6, 'Can’t wait 💛')
+// a group with a photo, a reply and a poll
+M(R(2), uid(5), 70, 'Morning! Ferry tickets are in my inbox, forwarding them now ⛴️')
+M(R(2), uid(7), 64, 'Found a little house by the port, four rooms 🏡')
+M(R(2), ME, 50, 'Perfect, book it!')
+const roof = M(R(2), uid(5), 46, 'This is where we eat on Saturday 🐟', { kind: 'image', file: pic(R(2), 'roof', 1536, 864) })
+M(R(2), uid(6), 30, 'Say no more 🔥', { reply_to: roof.id })
+const poll = M(R(2), uid(7), 14, '📊 Saturday night: what do we do?', { file: { poll: true } })
+M(R(2), uid(6), 12, 'Both. Always both 😂')
+// Saved Messages
+M(R(10), ME, 32, 'Passport and ferry tickets in the Files app')
+M(R(10), ME, 30, 'Wi-Fi of the house: blue-door-42')
 const pollState = {
-  poll: { message_id: poll.id, room_id: R(2), created_by: uid(3), question: 'Shooting day: which date works?', description: '',
-    options: [{ id: 'a', text: 'Friday 27th' }, { id: 'b', text: 'Saturday 28th' }, { id: 'c', text: 'Sunday 29th' }],
+  poll: { message_id: poll.id, room_id: R(2), created_by: uid(3), question: 'Saturday night: what do we do?', description: '',
+    options: [{ id: 'a', text: 'Taverna by the port' }, { id: 'b', text: 'Swim at sunset' }, { id: 'c', text: 'Both, obviously' }],
     show_voters: true, multiple: false, add_options: false, revote: true, shuffle: false, correct: null, closes_at: null, closed_at: null, created_at: ago(14), updated_at: ago(3) },
-  closed: false, counts: { a: 1, b: 3, c: 1 }, voters_total: 5, mine: ['b'], voters: { a: [uid(5)], b: [uid(3), ME, uid(6)], c: [uid(4)] },
+  closed: false, counts: { a: 1, b: 1, c: 3 }, voters_total: 5, mine: ['c'], voters: { a: [uid(5)], b: [uid(2)], c: [uid(7), ME, uid(6)] },
 }
 // the project's three chats
 M(PROJ, uid(9), 60 * 30, 'So happy we’re doing this together. The demo is in Files 🎧', { channel: 'pre' })
@@ -184,7 +192,7 @@ const visits = [ME, uid(2), uid(3), uid(4), uid(5), uid(9)].map((u, i) => ({ use
 
 const TABLES = {
   roar_people: people, roar_profiles: people, roar_messages: msgs, roar_calls: calls, roar_pro_projects: projects,
-  roar_reactions: [{ message_id: sea.id, user_id: ME, emoji: '❤️' }, { message_id: roof.id, user_id: ME, emoji: '❤️' }, { message_id: roof.id, user_id: uid(4), emoji: '🔥' }],
+  roar_reactions: [{ message_id: sea.id, user_id: ME, emoji: '❤️' }, { message_id: roof.id, user_id: ME, emoji: '❤️' }, { message_id: roof.id, user_id: uid(7), emoji: '🔥' }],
   roar_rooms: rooms.map((r) => ({ id: r.room_id, kind: r.kind, title: r.title, pinned_message_id: null, auto_delete_hours: null, avatar_url: '' })),
   roar_members: rooms.flatMap((r) => r.members.map((u) => ({ room_id: r.room_id, user_id: u, role: u === ME || r.kind === 'direct' ? 'admin' : 'member', channels: r.project ? ['pre', 'prod', 'post'] : null, muted: false, archived: false, last_read_at: ago(0), joined_at: ago(9e4) }))),
   roar_contacts: people.filter((p) => p.id !== ME).map((p) => ({ owner: ME, person: p.id, photo_url: '', nickname: '', note: '', updated_at: ago(9e4) })),
@@ -192,7 +200,7 @@ const TABLES = {
 // the address book: Sofia with a picture and her Look as a poster (the tour's contact page)
 const bookRow = (id, person, first, last, more = {}) => ({ id, owner: ME, person, first_name: first, last_name: last, nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, look: {}, updated_at: ago(9e4), ...more })
 TABLES.roar_book = [
-  bookRow('b1', uid(2), 'Sofia', 'Andreou', { job_title: 'Director of Photography', photo_url: '/tour-sofia.jpg', phones: [{ label: 'mobile', value: '+30 690 000 0000' }], emails: [{ label: 'work', value: 'sofia@example.com' }], favourite: true, look: { pic: { kind: 'photo' }, bg: { kind: 'poster' } } }),
+  bookRow('b1', uid(2), 'Sofia', 'Andreou', { job_title: 'Architect', photo_url: '/tour-sofia.jpg', phones: [{ label: 'mobile', value: '+30 690 000 0000' }], emails: [{ label: 'work', value: 'sofia@example.com' }], favourite: true, look: { pic: { kind: 'photo' }, bg: { kind: 'poster' } } }),
   bookRow('b2', uid(3), 'Leo', 'Martin', { look: { pic: { kind: 'moji', moji: 'roary-cool', pair: 4 } } }),
   bookRow('b3', uid(5), 'Elena', 'Petrou', { look: { pic: { kind: 'initials', pair: 1 } } }),
   bookRow('b4', null, 'Yannis', 'Harbour Café', { company: 'Harbour Café', phones: [{ label: 'work', value: '+30 210 000 0000' }] }),
@@ -227,11 +235,13 @@ const user = { id: ME, aud: 'authenticated', role: 'authenticated', email: 'nina
 const session = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', expires_in: 86400 * 30, expires_at: exp, user }
 
 // the pictures in chats and in Location Scout: RoarTransfer's own stills (public/transfer/stills), so nothing is fetched
-const PICS = { sea: 'corridor', roof: 'salon', harbour: 'salon', road: 'corridor', neon: 'silhouette', cafe: 'shoes', car: 'shoes', city: 'silhouette' }
+const PICS = { sea: '@harbour', roof: '@plate', harbour: 'salon', road: 'corridor', neon: 'silhouette', cafe: 'shoes', car: 'shoes', city: 'silhouette' }
 const photos = {}
 const photo = async (name) => {
   if (name in photos) return photos[name]
-  try { photos[name] = await readFile(join(ROOT, 'public/transfer/stills', `${PICS[name] || 'corridor'}.webp`)) } catch { photos[name] = null }
+  const k = PICS[name] || 'corridor'
+  // '@name': a picture of our own for the everyday chats (scripts/landing-pics, Soul 2, nobody real)
+  try { photos[name] = await readFile(k[0] === '@' ? join(ROOT, 'scripts/landing-pics', `${k.slice(1)}.webp`) : join(ROOT, 'public/transfer/stills', `${k}.webp`)) } catch { photos[name] = null }
   return photos[name]
 }
 
@@ -243,6 +253,7 @@ async function answer(route) {
   if (p.startsWith('/auth/v1/user')) return json(user)
   if (p.startsWith('/auth/v1/')) return json({})
   if (p.startsWith('/realtime/')) return route.abort()
+  if (p.endsWith('/roar-unfurl')) return json({ title: 'Summer Cinema · Tonight', site: 'summer-cinema.gr', image: `http://localhost:${PORT}/pics/cinema.webp`, final: 'https://summer-cinema.gr/tonight' })
   if (p.startsWith('/functions/')) return json({})
   if (p.startsWith('/storage/v1/object/sign/')) {
     if (rq.method() === 'POST') {
@@ -257,7 +268,7 @@ async function answer(route) {
     return im ? route.fulfill({ status: 200, contentType: 'image/webp', body: im }) : route.fulfill({ status: 404 })
   }
   if (p.startsWith('/storage/')) return json([])
-  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); return json(fn in RPC ? RPC[fn] : null) }
+  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); if (fn === 'roar_my_rooms') return json(shown()); return json(fn in RPC ? RPC[fn] : null) }
   if (p.startsWith('/rest/v1/')) {
     if (rq.method() !== 'GET' && rq.method() !== 'HEAD') return json([], 201)
     const t = p.split('/').pop()
@@ -271,26 +282,30 @@ async function answer(route) {
 
 // ---------- 3. shots ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jsx': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
-const PHONE = { viewport: { width: 400, height: 868 }, scale: 1.5, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' }
+const PHONE = { viewport: { width: 400, height: 869 }, scale: 1.5, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' }
 const DESK = { viewport: { width: 1440, height: 900 }, scale: 1600 / 1440, desktop: true, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
-const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', background: process.env.LANDING_BG || 'stone', wallStrength: Number(process.env.LANDING_WS || 31), font: 'inter', folderOrder: [], folderTabs: 'top' }
+const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', background: process.env.LANDING_BG || 'stone', wallStrength: Number(process.env.LANDING_WS || 31), font: 'inter', folderOrder: [], folderTabs: 'top', savedChat: true }
 
 let browser
 const NEWS_ID = ((await readFile(join(ROOT, 'src/whatsnew.jsx'), 'utf8')).match(/id: '([^']+)'/) || [])[1] || ''
-async function shot(name, { hash = '', mode = 'light', go, dev = PHONE, store = {} } = {}) {
+async function shot(name, { hash = '', mode = 'light', go, dev = PHONE, store = {}, pro = false } = {}) {
   if (only.length && !only.includes(name)) return
+  PRO = pro
   const ctx = await browser.newContext({ viewport: dev.viewport, deviceScaleFactor: dev.scale, isMobile: !dev.desktop, hasTouch: !dev.desktop, userAgent: dev.ua, serviceWorkers: 'block' })
   await ctx.addInitScript(([s, look, st, phone]) => {
     localStorage.setItem('roarme-auth-2', JSON.stringify(s))
     localStorage.setItem('roarme-prefs', JSON.stringify(look))
-    localStorage.setItem('roarme-pro-on', '1')
+    localStorage.setItem('roarme-pro-on', st.__pro ? '1' : '0'); delete st.__pro
     localStorage.setItem('roarme-news-seen', st.__news); delete st.__news
     for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v)
     if (phone) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }
-  }, [session, { ...LOOK, mode }, { ...store, __news: NEWS_ID }, !dev.desktop])
+  }, [session, { ...LOOK, mode }, { ...store, __news: NEWS_ID, __pro: pro }, !dev.desktop])
   await ctx.route(`${SB}/**`, answer)
   ctx.on('weberror', () => {})
   const page = await ctx.newPage()
+  // an iPhone 18 Pro Max's own top (Dynamic Island) and home line, at this width (62 and 34 points of 440), so the screens
+  // sit in the site's phone frame as on the phone itself (Alex, 5 Dec 2026)
+  if (!dev.desktop) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 56, bottom: 31, left: 0, right: 0 } }).catch(() => {}) }
   page.on('pageerror', (e) => console.log(`  page error (${name}): ${e.message}`))
   if (process.env.LANDING_DEBUG) { page.on('console', (m) => console.log(`  console ${m.type()}: ${m.text().slice(0, 300)}`)); page.on('requestfailed', (r) => console.log(`  failed ${r.url().slice(0, 160)} ${r.failure()?.errorText}`)) }
   await page.goto(`http://localhost:${PORT}/${hash}`)
@@ -317,7 +332,9 @@ const click = (sel, text) => async (page) => {
 const seq = (...fs) => async (page) => { for (const f of fs) await f(page) }
 
 await build()
-execFileSync('convert', [join(ROOT, 'public/transfer/stills/sunflower.webp'), '-crop', '768x768+0+0', '+repage', '-quality', '88', join(BUILD, 'tour-sofia.jpg')])
+execFileSync('convert', [join(ROOT, 'scripts/landing-pics/sofia.webp'), '-resize', '768x768', '-quality', '88', join(BUILD, 'tour-sofia.jpg')])
+await mkdir(join(BUILD, 'pics'), { recursive: true })
+execFileSync('cp', [join(ROOT, 'scripts/landing-pics/cinema.webp'), join(BUILD, 'pics/cinema.webp')])
 await mkdir(OUT, { recursive: true })
 const server = createServer(async (q, s) => {
   let f = decodeURIComponent(new URL(q.url, 'http://x').pathname)
@@ -335,15 +352,15 @@ await shot('phone-chat', { hash: `#c=${R(1)}` })
 await shot('phone-group', { hash: `#c=${R(2)}` })
 await shot('phone-calls', { go: async (page) => { await calls_(page); await page.waitForTimeout(1200) } })
 await shot('phone-dark', { mode: 'dark', hash: `#c=${R(1)}` })
-await shot('phone-pro-list', { go: proFolder })
-await shot('phone-pro-chat', { hash: `#c=${PROJ}`, store: chan('pre') })
-await shot('phone-pro-page', { hash: `#c=${PROJ}`, store: chan('pre'), go: click('.head-sw button, .prw-sw2 button', 'Project') })
+await shot('phone-pro-list', { pro: true, go: proFolder })
+await shot('phone-pro-chat', { pro: true, hash: `#c=${PROJ}`, store: chan('pre') })
+await shot('phone-pro-page', { pro: true, hash: `#c=${PROJ}`, store: chan('pre'), go: click('.head-sw button, .prw-sw2 button', 'Project') })
 await shot('desk-chat', { hash: `#c=${R(1)}`, dev: DESK })
 await shot('desk-dark', { hash: `#c=${R(2)}`, mode: 'dark', dev: DESK })
-await shot('desk-pro-overview', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre') })
-await shot('desk-pro-tasks', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Tasks') })
-await shot('desk-pro-locations', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Locations') })
-await shot('desk-pro-files', { hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Files') })
+await shot('desk-pro-overview', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre') })
+await shot('desk-pro-tasks', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Tasks') })
+await shot('desk-pro-locations', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Locations') })
+await shot('desk-pro-files', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Files') })
 
 // the tour (Alex, 1 Dec: "a full tour of the app with pictures")
 const foot = (cls) => async (page) => { await page.locator(`.foot .${cls}`).first().click().catch(() => {}); await page.waitForTimeout(1200) }
@@ -353,6 +370,7 @@ await shot('tour-contacts', { go: foot('foot-contacts') })
 await shot('tour-contact', { go: seq(foot('foot-contacts'), click('.contacts-list .contact', 'Sofia')) })
 await shot('tour-style', { go: seq(foot('foot-contacts'), click('.contacts-list .contact', 'Sofia'), click('.cc-top .pill-btn', 'Edit'), click('.bk-style'), click('.lk-tabs button', 'Backdrop')) })
 await shot('tour-attach', { hash: `#c=${R(1)}`, go: plusSheet })
+await shot('tour-files', { hash: `#c=${R(1)}`, go: seq(plusSheet, click('.as-tabs button', 'Files')) })
 await shot('tour-moji', { hash: `#c=${R(1)}`, go: seq(plusSheet, click('.as-tabs button', 'More'), click('.menu button', 'RoarMoji')) })
 await shot('tour-format', { hash: `#c=${R(1)}`, store: { 'roarme-prefs': JSON.stringify({ ...LOOK, mode: 'light', fmtBar: true }) }, go: async (page) => {
   const box = page.locator('.compose textarea').first(); await box.click().catch(() => {}); await box.type('Wrap at 6, then 𝗽𝗶𝘇𝘇𝗮 on me 🍕', { delay: 10 }).catch(() => {}); await page.waitForTimeout(900)

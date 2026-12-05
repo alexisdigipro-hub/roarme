@@ -9079,3 +9079,25 @@ html:root:root:root:root:root:root .contacts-favs-row { display: grid; grid-temp
 html:root:root:root:root:root:root .contacts-favs-row .contacts-fav { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 html:root:root:root:root:root:root .contacts-favs-row .contacts-fav .av { width: min(62px, 100%) !important; height: auto !important; aspect-ratio: 1; }
 html:root:root:root:root:root:root .contacts-favs-row .contacts-fav > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* New Call in the app's own look (Alex, 5 Dec): New Group Call and Create Call Link side by side as two glass capsules
+   with the sign in the messages' colour pair; the people as Contacts' rows (34px picture, light words, small round call
+   buttons); no letters at all (Alex: "take the alphabet out completely"), only a hairline where the letter changes
+   ("leave only the lines, dividing alphabetically"), fading in and out at the ends, with no room added above or below; Phone Calls keeps its heading */
+html:root:root:root:root:root:root .nc-starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 10px; }
+html:root:root:root:root:root:root .nc-start { justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 22px; background: var(--lg, rgba(255, 255, 255, .7)); box-shadow: inset 0 0 0 .5px var(--lg-rim, rgba(255, 255, 255, .6)), 0 2px 10px rgba(0, 0, 0, .06); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+html:root:root:root:root:root:root .nc-start > i { width: 26px; height: 26px; color: var(--halo-ink, #fff); background: linear-gradient(170deg, var(--halo-mine-top, var(--halo)), var(--halo-mine, var(--halo))); }
+html:root:root:root:root:root:root .nc-start > i svg { width: 15px; height: 15px; }
+html:root:root:root:root:root:root .nc-wrap { display: block; }
+html:root:root:root:root:root:root .nc-list .person { min-height: 50px; padding: 4px 0; gap: 12px; }
+html:root:root:root:root:root:root .nc-list .person-text b { font-size: 15px; font-weight: 400; }
+html:root:root:root:root:root:root .nc-list .person-text small { font-size: 12px; }
+html:root:root:root:root:root:root .nc-list .person .round { width: 36px; height: 36px; }
+html:root:root:root:root:root:root .nc-list .person .round svg, html:root:root:root:root:root:root .nc-list .person .round .ic-mask { width: 18px; height: 18px; }
+html:root:root:root:root:root:root .nc-list .person-text { min-width: 0; }
+html:root:root:root:root:root:root .nc-list .person-text b, html:root:root:root:root:root:root .nc-list .person-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+html:root:root:root:root:root:root .nc-list .nc-group:not(.nc-phonebook) > .nc-letter { display: none; }
+html:root:root:root:root:root:root .nc-list .nc-phonebook > .nc-letter { padding: 10px 0 2px; }
+html:root:root:root:root:root:root .nc-list .nc-group + .nc-group { position: relative; }
+html:root:root:root:root:root:root .nc-list .nc-group + .nc-group::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 16%, transparent) 70%, transparent); }

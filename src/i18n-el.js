@@ -1,5 +1,7 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Remove Preview": "Αφαίρεση προεπισκόπησης",
+  "Show Preview": "Εμφάνιση προεπισκόπησης",
   "Show Saved Messages": "Εμφάνιση Αποθηκευμένων",
   "Your own chat, first in the list, for notes, links and anything you forward to yourself": "Η δική σου συνομιλία, πρώτη στη λίστα, για σημειώσεις, links και ό,τι προωθείς στον εαυτό σου",
   'Saved Messages': 'Αποθηκευμένα',

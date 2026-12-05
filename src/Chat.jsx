@@ -3655,7 +3655,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // a photo, a link or a button inside it does its own thing.
   const tapTimer = useRef(0)
   const mouse = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
-  const onBubble = (e) => !!e.target.closest?.('.bubble')
+  const onBubble = (e) => !!e.target.closest?.('.bubble, .bubble-col > .link-vid')
   const heldAt = useRef(0) // a long press just opened the menu: the click of the finger lifting does nothing more
   const liftGuard = useRef(0) // until then a click on the menu or its scrim is the finger lifting, not a choice
   const lifting = () => Date.now() < liftGuard.current
@@ -4071,8 +4071,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const start = (e) => {
       drop()
       if (e.touches.length !== 1 || hands.current.picked) return
-      const bubble = e.target.closest?.('.bubble')
-      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
+      const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid')
+      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
       const row = bubble.closest('[id^="m-"]')
       const m = row && hands.current.byId[row.id.slice(2)]
       if (!m || m.deleted_at) return
@@ -4213,7 +4213,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const isVideo = m.kind === 'file' && !isTransfer && !m.file?.asFile && /^video\//.test(m.file?.type || '')
           const ord = !m.deleted_at && ordinoOf(m) // an ordino sent from Pro: a card with View and the link with Copy (Alex, 22 Nov)
           const isGifFile = m.kind === 'file' && !isTransfer && !m.file?.asFile && /gif/.test(m.file?.type || '')
-          const vlink = !m.deleted_at && m.kind === 'text' ? videoLinkOf(m.body) : null
+          const vlink = !m.deleted_at && m.kind === 'text' && !m.no_preview ? videoLinkOf(m.body) : null
           // the link always shows in its bubble, with the video under it (Alex, 5 Dec 2026: "it does not have the link")
           const vOnly = false
           const vSolo = vOnly && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group'))

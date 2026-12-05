@@ -1336,7 +1336,7 @@ export function videoLinkOf(text) {
 export function LinkVideo({ link, onCinema }) {
   return (
     <span className="vid-box link-vid" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => onCinema?.({ kind: 'embed', src: link.src })} aria-label={`Play on ${link.kind}`}><i>{I.play}</i></button>
+      <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => { if (Date.now() - (window.roarHeldAt || 0) < 800) return; onCinema?.({ kind: 'embed', src: link.src }) }} aria-label={`Play on ${link.kind}`}><i>{I.play}</i></button>
     </span>
   )
 }

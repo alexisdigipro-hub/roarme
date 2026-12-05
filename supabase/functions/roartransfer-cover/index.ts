@@ -26,7 +26,15 @@ Deno.serve(async (req) => {
     try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
     const t = String(b.token || '')
     if (!/^[A-Za-z0-9]{6,32}$/.test(t)) return json({ error: 'bad request' }, 400)
-    const { data: bun } = await sb.from('roar_transfer_bundles').select('created_by, password_hash, expires_at').eq('token', t).maybeSingle()
+    // an upload's link, or (5 Dec) a single file's own link; never one with a password, an ended one or one awaiting payment
+    let { data: bun } = await sb.from('roar_transfer_bundles').select('created_by, password_hash, expires_at').eq('token', t).maybeSingle()
+    if (!bun) {
+      const { data: one } = await sb.from('roar_transfer_links').select('created_by, expires_at, stopped_at, pay_lock').eq('token', t).maybeSingle()
+      if (one) {
+        const { data: g } = await sb.from('roar_transfer_bundles').select('token').contains('tokens', [t]).not('password_hash', 'is', null).limit(1)
+        bun = { created_by: one.created_by, password_hash: (g && g[0]) || one.pay_lock ? 'x' : null, expires_at: one.stopped_at || one.expires_at }
+      }
+    }
     if (!bun || bun.created_by !== uid) return json({ error: 'not allowed' }, 403)
     if (bun.password_hash || new Date(bun.expires_at).getTime() < Date.now()) return json({ ok: false })
     const key = `${base}/og/${t}.jpg`

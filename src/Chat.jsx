@@ -5572,7 +5572,6 @@ function NewCall({ me, people, toast, onClose, onCall, phoneBook = [] }) {
   const shown = q.trim() ? people.filter((p) => foldHas(`${nameOf(p)} ${p.username || ''}`, q.trim())) : people
   const groups = []
   for (const p of shown) { const l = letterOf(p); const g = groups[groups.length - 1]; if (g && g.l === l) g.list.push(p); else groups.push({ l, list: [p] }) }
-  const jump = (l) => box.current?.querySelector(`[data-letter="${CSS.escape(l)}"]`)?.scrollIntoView({ block: 'start' })
   // every number of every contact in the address book, for a call through the phone (the carrier)
   const phoneShown = phoneBook.flatMap((e) => (e.phones || []).map((ph) => ({ e, tel: ph.value, label: ph.label })))
     .filter((x) => !q.trim() || foldHas(`${entryName(x.e)} ${x.tel} ${x.e.company || ''}`, q.trim()))
@@ -5632,7 +5631,7 @@ function NewCall({ me, people, toast, onClose, onCall, phoneBook = [] }) {
                   <div className="nc-letter" data-letter={g.l}>{g.l}</div>
                   {g.list.map((p) => (
                     <div key={p.id} className={`person call-row${mode === 'pick' && picked.includes(p.id) ? ' on' : ''}`} onClick={mode === 'pick' ? () => toggle(p) : undefined}>
-                      <Avatar src={p.avatar_url} name={nameOf(p)} size={48} online={dotOf(p)} />
+                      <Avatar src={p.avatar_url} name={nameOf(p)} size={34} online={dotOf(p)} />
                       <span className="person-text"><b>{nameOf(p)}</b><small>@{p.username}</small></span>
                       {mode === 'pick'
                         ? <i className={`nc-tick${picked.includes(p.id) ? ' on' : ''}`}>{picked.includes(p.id) && I.check}</i>
@@ -5651,7 +5650,7 @@ function NewCall({ me, people, toast, onClose, onCall, phoneBook = [] }) {
                   <div className="nc-letter">Phone Calls</div>
                   {phoneShown.map(({ e, tel, label }) => (
                     <a key={`${e.id}${tel}`} className="person call-row" href={telLink(tel)}>
-                      <Avatar src={e.photo_url} name={entryName(e)} size={48} />
+                      <Avatar src={e.photo_url} name={entryName(e)} size={34} />
                       <span className="person-text"><b>{entryName(e)}</b><small>{`${label} · ${tel}`}</small></span>
                       <span className="round nc-tel" aria-label="Phone call">{I.phone}</span>
                     </a>
@@ -5659,7 +5658,6 @@ function NewCall({ me, people, toast, onClose, onCall, phoneBook = [] }) {
                 </div>
               )}
             </div>
-            {!q.trim() && groups.length > 1 && <div className="nc-index">{groups.map((g) => <button key={g.l} type="button" onClick={() => jump(g.l)}>{g.l}</button>)}</div>}
           </div>
           {mode === 'pick' && (
             <div className="nc-pickbar">

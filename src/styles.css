@@ -9229,3 +9229,14 @@ html:root:root:root:root .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble {
 html:root:root:root:root:root:root:root .msg .bubble:not(.pic):not(.note-b):not(.big-emoji):not(.event-b):not(.rt-b):not(:has(.trx)) :is(.meta, .ticks:not(.seen)) { color: inherit !important; opacity: 1 !important; }
 html:root:root:root:root:root:root:root .msg .bubble:not(.pic):not(.note-b):not(.big-emoji):not(.event-b):not(.rt-b):not(:has(.trx)) .ticks.seen { opacity: 1 !important; }
 html:root:root:root:root .bubble-col > .bubble + :is(.unf-out, .link-vid) { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+
+/* A link and its picture (Alex, 5 Dec 2026, every link): the words and the time on one line, the words fading out under the time when
+   they do not fit; the message's own colour runs on over the top of the picture and fades into it, so there is no straight seam. */
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: end; position: relative; z-index: 2; padding-bottom: calc(var(--lk-fade, 34px) + 6px) !important; margin-bottom: calc(var(--lk-fade, 34px) * -1) !important; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--lk-fade, 34px)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--lk-fade, 34px)), transparent); }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > * { grid-column: 1 / -1; }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .text { grid-column: 1; order: 1; display: block !important; min-width: 0; white-space: nowrap; overflow: hidden; }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .text.cut { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .text a.msg-link { max-width: none; -webkit-mask-image: none; mask-image: none; }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .meta { grid-column: 2; order: 2; float: none !important; position: static !important; margin: 0 !important; align-self: end; white-space: nowrap; }
+html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .rx-in { order: 3; float: none !important; margin-top: 6px !important; justify-self: start; }
+html:root:root:root:root:root:root:root .msg.mine .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble > .rx-in { justify-self: end; }

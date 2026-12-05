@@ -19,6 +19,8 @@ export const PRO_PLANS = [{ days: 1, max: 50 * GB, eco: true }, { days: 3, max: 
 export const PRICING = 'https://roartransfer.com/pricing/'
 /* Is this RoarMe account Pro on RoarTransfer (the same account; Alex, 21 Nov: "it should know my account has Pro")?
    Asked of roartransfer-pro once a visit; { pro, until } */
+// what the last answer was, kept on the device so the Transfer tab opens right at once (Alex, 5 Dec 2026: the free choices showed first, then Pro's)
+export const transferProNow = () => { try { return localStorage.getItem('roarme-rt-pro') === '1' } catch { return false } }
 let proAsk = null
 export function transferPro() {
   if (!proAsk) {
@@ -27,6 +29,7 @@ export function transferPro() {
       if (!data.session) return { pro: false }
       const r = await fetch(`${SUPABASE_URL}/functions/v1/roartransfer-pro`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${data.session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'me' }) })
       const d = await r.json().catch(() => ({}))
+      try { localStorage.setItem('roarme-rt-pro', d.pro ? '1' : '0') } catch { /* fine */ }
       return { pro: !!d.pro, until: d.until || null }
     })().catch(() => { proAsk = null; return { pro: false } })
   }

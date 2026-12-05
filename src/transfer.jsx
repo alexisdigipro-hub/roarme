@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, fmtBytes, supabase, withName } from './lib.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
-import { PLANS, PRO_PLANS, PRICING, r2Transfer, transferPro } from './r2upload.js'
+import { PLANS, PRO_PLANS, PRICING, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
 
 /* RoarTransfer (Alex, 16 Oct): its own window, as on WeTransfer. Pick or drop files, see how big they are against
@@ -91,7 +91,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const job = useRef(null)
   const pick = useRef(null)
   // a Pro account gets Pro's choices (up to 50 GB, up to 30 days, no download limit); the server checks it again
-  const [pro, setPro] = useState(false)
+  const [pro, setPro] = useState(transferProNow)
   useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [])
   const plans = pro ? PRO_PLANS : PLANS
   const { max } = plans.find((x) => x.days === days) || plans[0]

@@ -651,7 +651,7 @@ export default function Chat({ me, setMe }) {
     if (error) return
     const list = data || []
     // projects whose admin has PROjects off are left out of the list by the server; their ids keep them quiet in here too
-    supabase.rpc('roar_paused_rooms').then(({ data: pz }) => { pausedRooms.current = new Set(pz || []) }, () => {})
+    supabase.rpc('roar_paused_rooms').then(({ data: pz }) => { pausedRooms.current = new Set(Array.isArray(pz) ? pz : []) }, () => {})
     // the pinned message of each chat, and the unread messages that mention one (the @ in the list)
     if (list.length) {
       const ids = list.map((r) => r.room_id)

@@ -80,7 +80,7 @@ export function ProjectsPage({ toast = () => {}, me }) {
   return (
     <div className="hb-page">
       <label className="set-box hb-on hb-switch">
-        <span className="hb-t"><b><Gold /></b><small>{on ? 'The gold folder and the Workspace of every project are on.' : 'Turn on to see the gold folder and make groups into projects.'}</small></span>
+        <span className="hb-t"><b><Gold /></b><small>{on ? 'The gold folder and the Workspace of every project are on.' : 'Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.'}</small></span>
         <span className="switch"><input type="checkbox" checked={on} onChange={(e) => flip(e.target.checked)} /><span /></span>
       </label>
       {!on && <p className="hb-hint">Off, project groups open as ordinary chats. Nothing is deleted: stages, tasks, locations and the link to the hub stay, and come back when it is on.</p>}

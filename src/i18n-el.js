@@ -1,5 +1,6 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.": "Άνοιξέ το για να δεις τον χρυσό φάκελο και να κάνεις ομάδες projects. Όσο είναι κλειστό, τα projects που διαχειρίζεσαι κρύβονται από όλα τα μέλη τους.",
   "Delete this message for you?": "Διαγραφή αυτού του μηνύματος για σένα;",
   "Back 15 seconds": "Πίσω 15 δευτερόλεπτα",
   "Forward 15 seconds": "Μπροστά 15 δευτερόλεπτα",

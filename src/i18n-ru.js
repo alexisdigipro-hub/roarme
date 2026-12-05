@@ -1,5 +1,7 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Remove Preview": "Убрать превью",
+  "Show Preview": "Показать превью",
   "Show Saved Messages": "Показывать Избранное",
   "Your own chat, first in the list, for notes, links and anything you forward to yourself": "Твой собственный чат, первым в списке, для заметок, ссылок и всего, что пересылаешь себе",
   "Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.": "Избранное: твой чат вверху списка для заметок и ссылок. Включи в Настройках > Чаты.",

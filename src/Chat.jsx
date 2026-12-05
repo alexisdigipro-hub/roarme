@@ -4299,7 +4299,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
                     {!m.deleted_at && m.body && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
-                    {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
+                    {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
                     {vlink && <LinkVideo link={vlink} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
@@ -4760,6 +4760,14 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
               {menu.m.body && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
               {urlIn(menu.m) && <button type="button" onClick={() => { copy(urlIn(menu.m), 'Link copied'); setMenu(null) }}>{I.link}<span>Copy Link</span></button>}
+              {/* Remove Preview (Alex, 5 Dec: "for everyone"): the sender takes the link's picture away for the whole chat */}
+              {menu.m.user_id === me.id && menu.m.kind === 'text' && !menu.m.file && !menu.m.sealed && !menu.m.deleted_at && firstUrl(menu.m.body) && <button type="button" onClick={async () => {
+                const m = menu.m, off = !m.no_preview
+                setMenu(null)
+                setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, no_preview: off } : x)))
+                const { error } = await supabase.from('roar_messages').update({ no_preview: off }).eq('id', m.id)
+                if (error) { setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, no_preview: !off } : x))); setErr(errText(error)) }
+              }}>{I.image}<span>{menu.m.no_preview ? 'Show Preview' : 'Remove Preview'}</span></button>}
               {(menu.m.kind === 'image' || /^video\//.test(menu.m.file?.type || '')) && <button type="button" onClick={async () => { const m = menu.m; setMenu(null); if (m.kind === 'image') openPhoto(m); else { const u = await fileLink(m.file); if (u) setViewer({ items: [{ url: u, type: m.file?.type, name: m.file?.name }], index: 0 }) } }}>{I.download}<span>Save {menu.m.kind === 'image' ? 'Image' : 'Video'}</span></button>}
               {replyCount[menu.m.id] > 0 && <button type="button" onClick={() => { setReplies(menu.m); setMenu(null) }}>{I.reply}<span>View {replyCount[menu.m.id]} {replyCount[menu.m.id] === 1 ? 'Reply' : 'Replies'}</span></button>}
               <hr />

@@ -9204,3 +9204,8 @@ html:root:root:root:root .bubble .unf-row:active { opacity: .8; }
 .ytv .ytv-seek { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; height: auto; min-height: 48px; padding: 8px 18px; }
 .ytv .ytv-title { font-size: 14.5px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ytv .ytv-row { display: flex; align-items: center; gap: 12px; }
+
+/* a long link in a message stays on one line and fades out at its end (Alex, 5 Dec 2026: "not under, it fades, only to the
+   eye"); Chat.jsx fitLink adds .cut only when it is wider than the bubble, so short links keep their ends sharp */
+.bubble .text a.msg-link { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; vertical-align: bottom; }
+.bubble .text a.msg-link.cut { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }

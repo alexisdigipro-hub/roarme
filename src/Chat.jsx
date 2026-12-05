@@ -3925,6 +3925,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // links that open (in the browser, a new tab) and @usernames lit up, inside a message's text
   const markFound = (s) => withMentions(s).flatMap((part, n) => (typeof part !== 'string' || !findRx ? [part]
     : part.split(findRx).map((x, j) => (j % 2 ? <mark key={`f${n}-${j}`} className="find-mark">{x}</mark> : x))))
+  // a long link stays on one line and fades out where it is cut, only to the eye (Alex, 5 Dec 2026); tapped or copied it is whole
+  const fitLink = (el) => { if (el) el.classList.toggle('cut', el.scrollWidth > el.clientWidth + 1) }
   const withMentions = (s) => {
     const parts = String(s).split(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
@@ -3932,7 +3934,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
       const url = tail ? p.slice(0, -tail.length) : p
-      return <span key={i}><a className="msg-link" href={url.startsWith('www.') ? `https://${url}` : url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{url}</a>{tail}</span>
+      return <span key={i}><a className="msg-link" ref={fitLink} href={url.startsWith('www.') ? `https://${url}` : url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{url}</a>{tail}</span>
     })
   }
 

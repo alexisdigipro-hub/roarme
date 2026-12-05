@@ -2047,7 +2047,6 @@ export default function Chat({ me, setMe }) {
             )}
             {!cq.trim() && !bookGroup && cRows.some((x) => x.fav) && (
               <div className="contacts-favs">
-                <span className="contacts-favs-title">Favourites</span>
                 <div className="contacts-favs-row">
                   {cRows.filter((x) => x.fav).slice(0, FAV_MAX).map((x) => (
                     <button key={x.key} type="button" className="contacts-fav" onClick={() => (x.e ? setBookOpen(x.e.id) : setCard(x.p.id))}><Avatar src={x.e?.photo_url || x.p?.avatar_url} name={x.name} online={x.p ? dotOf(x.p) : undefined} size={62} /><span>{x.name.split(' ')[0]}</span></button>

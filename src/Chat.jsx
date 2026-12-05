@@ -3404,7 +3404,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', cancel)
-    h.t = setTimeout(() => { h.on = true; h.t0 = Date.now(); haptic?.(); h.p = Promise.resolve(mode === 'video' ? startVideo(false) : startVoice(false)).then(() => { h.ready = true }) }, 130)
+    h.t = setTimeout(() => { h.on = true; h.t0 = Date.now(); haptic(12); h.p = Promise.resolve(mode === 'video' ? startVideo(false) : startVoice(false)).then(() => { h.ready = true }) }, 130)
   }
 
   // an admin can delete anyone's message for everyone (Alex, 8 Nov: spam, insults); never edit it
@@ -4057,7 +4057,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     // elsewhere it opens at 420 ms with the finger still down, with the buzz
     const ios = isIPhone()
     const show = (x) => {
-      haptic(12)
+      if (!x.felt) haptic(12)
       heldAt.current = Date.now()
       window.roarHeldAt = heldAt.current // a round video under the finger does not also start playing
       clearTimeout(tapTimer.current)
@@ -4085,6 +4085,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         b.classList.remove('pressing'); b.classList.remove('held'); void b.offsetWidth; b.classList.add('held')
         setTimeout(() => b.classList.remove('held'), 450)
         heldAt.current = Date.now()
+        haptic(12); h.felt = true // the buzz says "let go" while the finger is still down, iPhone too (Alex, 5 Dec 2026)
         if (ios) { h.ready = true; return } // the menu and the tick wait for the finger to lift
         liftGuard.current = Infinity
         const x = h; h = null; show(x)
@@ -4672,7 +4673,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { setPasteUp(false); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v) }} onKeyDown={onKey}
-                onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) setPasteUp(true) }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
+                onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) { haptic(12); setPasteUp(true) } }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
                 onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
                 onBlur={() => { setSel(null); setPasteUp(false); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}

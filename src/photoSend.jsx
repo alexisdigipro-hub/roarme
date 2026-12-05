@@ -5,6 +5,7 @@ import { canvasOf, contrastOf, FXPEN, FONTS, turned, makeFx, paint, applySteps }
 import { getGL } from './videoGL.js'
 import { canEditVideo, exportEdited, grabFrame, VIDEO_EDIT_MAX } from './videoEdit.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
+import { haptic } from './lib.js'
 
 const NO_REC = { steps: [], trim: null }
 const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`
@@ -536,7 +537,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
 
   const go = (k) => { if (mode || k < 0 || k >= files.length) return; setIdx(k); tick() }
   // hold on the photo (or the eye) to see it as it was
-  const holdOn = () => { if (!changed && mode !== 'adjust' && mode !== 'looks') return; setPeek(true); tick() }
+  const holdOn = () => { if (!changed && mode !== 'adjust' && mode !== 'looks') return; haptic(12); setPeek(true); tick() }
   const stageDown = (e) => {
     tapGuard.current = false
     if (!mode && files.length > 1) swipe.current = e.clientX

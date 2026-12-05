@@ -10,5 +10,6 @@ class RoarViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(RoarMenuPlugin())
         bridge?.registerPluginInstance(RoarCallPlugin())
         bridge?.registerPluginInstance(RoarAuthPlugin())
+        bridge?.registerPluginInstance(RoarFilesPlugin())
     }
 }

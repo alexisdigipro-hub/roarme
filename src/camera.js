@@ -52,3 +52,20 @@ export async function openCamera(opts = {}) {
   const files = r.paths ? await Promise.all(r.paths.map((p, i) => read(p, i))) : [await read(r.path)]
   return { files, raw: !!r.raw }
 }
+
+// Sound files straight from the Files app inside the iPhone app (Alex, 5 Dec 2026; mobile/ios-app/RoarFiles.swift):
+// File[] when picked, [] when closed, undefined where the plugin is not there (the web, an older build), so the
+// caller falls back to its file input.
+export async function pickAudio() {
+  const C = plug()
+  if (!C) return undefined
+  const r = await C.nativePromise('RoarFiles', 'pick', { kind: 'audio', multiple: true }).catch((e) => (String(e?.message || e).match(/not implemented|unimplemented|not available/i) ? undefined : null))
+  if (r === undefined) return undefined
+  if (!r || r.cancelled || !r.paths) return []
+  return Promise.all(r.paths.map(async (path) => {
+    const src = C.convertFileSrc ? C.convertFileSrc(path) : path
+    const blob = await (await fetch(src)).blob()
+    const name = String(path).split('/').pop().replace(/^[0-9A-F-]{36}-/i, '') || 'sound'
+    return new File([blob], name, { type: blob.type, lastModified: Date.now() })
+  }))
+}

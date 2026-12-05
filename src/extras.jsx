@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
-import { openCamera } from './camera.js'
+import { openCamera, pickAudio } from './camera.js'
 import { createPortal } from 'react-dom'
 import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
@@ -971,7 +971,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           ) : (
             <>
               {tab === 'audio' ? (
-                <div className="as-tiles"><AsTile wide icon={I.play} title="Choose a Sound File" sub="MP3, WAV, M4A, FLAC and the rest" onClick={() => aud.current?.click()} /></div>
+                <div className="as-tiles"><AsTile wide icon={I.play} title="Choose a Sound File" sub="MP3, WAV, M4A, FLAC and the rest" onClick={async () => { const got = await pickAudio(); if (got === undefined) aud.current?.click(); else if (got.length) add(got) }} /></div>
               ) : fileQ !== null ? (
                 <label className="search as-search">{I.search}<input autoFocus value={fileQ} onChange={(e) => setFileQ(e.target.value)} placeholder="Search sent files" /></label>
               ) : (

@@ -9101,3 +9101,8 @@ html:root:root:root:root:root:root .nc-list .nc-group:not(.nc-phonebook) > .nc-l
 html:root:root:root:root:root:root .nc-list .nc-phonebook > .nc-letter { padding: 10px 0 2px; }
 html:root:root:root:root:root:root .nc-list .nc-group + .nc-group { position: relative; }
 html:root:root:root:root:root:root .nc-list .nc-group + .nc-group::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 16%, transparent) 70%, transparent); }
+
+/* The New Call line everywhere a list has lines (Alex, 5 Dec: "this little line in the messages and the contacts too"):
+   a hairline that fades in and out at both ends, dark by Day and light by Night, in the chat list and in Contacts */
+html:root:root:root:root:root:root:root .rooms .room + .room::before { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 16%, transparent) 70%, transparent) !important; }
+html:root:root:root:root:root:root:root[data-contacts='plain'] .contacts-list .room.contact + .room.contact { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 16%, transparent) 70%, transparent) top right / calc(100% - 58px) 1px no-repeat !important; }

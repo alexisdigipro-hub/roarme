@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tmlWord } from './tml.jsx'
+import { LinkCard, firstUrl } from './linkCard.jsx'
 import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow } from './lib.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
@@ -15,6 +16,8 @@ import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, myDevice, openT
 // a part that comes only when opened (Settings, the profile, Tasks) is a file of the version the app started with; once a
 // newer version is out that file is gone, and the part opened to nothing (Alex, 12 Nov: "where did the settings go?").
 // So a part that cannot be fetched starts RoarMe again on the new version, once, instead of leaving a hole
+// Saved Messages (Alex, 5 Dec 2026, "3"): one's chat with oneself, a direct chat whose only member is me (roar_open_saved)
+export const isSavedRoom = (r, meId) => !!r && r.kind === 'direct' && (r.members || []).length === 1 && r.members[0] === meId
 const part = (load) => lazy(() => load().catch((e) => {
   try {
     const last = Number(sessionStorage.getItem('roarme-fresh') || 0)
@@ -638,6 +641,8 @@ export default function Chat({ me, setMe }) {
   rolesRef.current = roles
   const seenRooms = useRef(null)
   const freshRooms = useRef(false) // the list has come from the cloud once (the kept copy does not count)
+  const savedAsked = useRef(false)
+  const loadRoomsRef = useRef(null)
   const loadRooms = useCallback(async () => {
     const { data, error } = await supabase.rpc('roar_my_rooms')
     if (error) return
@@ -661,6 +666,11 @@ export default function Chat({ me, setMe }) {
     const seen = seenRooms.current
     if (seen && list.some((r) => !seen.has(r.room_id))) proKit.reload()
     seenRooms.current = new Set(list.map((r) => r.room_id))
+    // Saved Messages is made once for everyone, the first time the list loads without it
+    if (!savedAsked.current && !list.some((r) => isSavedRoom(r, me.id))) {
+      savedAsked.current = true
+      supabase.rpc('roar_open_saved').then(({ data }) => { if (data) setTimeout(() => loadRoomsRef.current?.(), 50) })
+    }
     // chats that did not change keep the same object, and an unchanged list leaves the screen alone
     setRooms((old) => {
       const was = Object.fromEntries(old.map((r) => [r.room_id, r]))
@@ -685,6 +695,7 @@ export default function Chat({ me, setMe }) {
   const reloadTimer = useRef(0)
   const reloadSoon = useCallback(() => { clearTimeout(reloadTimer.current); reloadTimer.current = setTimeout(loadRooms, 600) }, [loadRooms])
 
+  loadRoomsRef.current = loadRooms
   useEffect(() => { loadRooms() }, [loadRooms])
   // who is writing in which chat, for the list
   const [typingIn, setTypingIn] = useState({})
@@ -907,6 +918,7 @@ export default function Chat({ me, setMe }) {
   const titleOf = useCallback((r) => {
     if (!r) return ''
     if (r.kind === 'group') return r.title
+    if (isSavedRoom(r, me.id)) return tr('Saved Messages')
     const other = (r.members || []).find((id) => id !== me.id)
     return nameOf(people[other])
   }, [people, me.id])
@@ -1090,8 +1102,9 @@ export default function Chat({ me, setMe }) {
   }
   // the pinned chats in the order they were pinned, then the rest
   const pinnedFirst = (list) => {
-    const rest = list
-    return [...rest.filter((r) => pins.includes(r.room_id)).sort((a, b) => pins.indexOf(a.room_id) - pins.indexOf(b.room_id)), ...rest.filter((r) => !pins.includes(r.room_id))]
+    const sv = list.filter((r) => isSavedRoom(r, me.id))
+    const rest = sv.length ? list.filter((r) => !isSavedRoom(r, me.id)) : list
+    return [...sv, ...rest.filter((r) => pins.includes(r.room_id)).sort((a, b) => pins.indexOf(a.room_id) - pins.indexOf(b.room_id)), ...rest.filter((r) => !pins.includes(r.room_id))]
   }
   const shown = useMemo(() => {
     const t = fold(q.trim())
@@ -1808,7 +1821,7 @@ export default function Chat({ me, setMe }) {
     if (ghost) {
       return (
         <div key={r.room_id} className="room" aria-hidden="true">
-          <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
+          <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
           <span className="room-main">
             <span className="room-top"><strong>{tmlWord(titleOf(r))}</strong></span>
             <span className="room-bottom"><span className="room-prev">{preview(r)}</span>{r.unread > 0 && <span className={`badge${r.muted ? ' quiet' : ''}`}>{r.unread}</span>}</span>
@@ -1820,7 +1833,7 @@ export default function Chat({ me, setMe }) {
       <button key={r.room_id} type="button" data-rid={r.room_id} className={`room${r.room_id === activeId && !picking ? ' on' : ''}${isPicked ? ' picked' : ''}${roomMenu?.r.room_id === r.room_id ? ' menu-on' : ''}`} onClick={() => { if (pressed.current) { pressed.current = false; return } if (Date.now() - rowSkip.current < 450) return; if (Date.now() - closedAt.current < 500) return; if (picking) setPicked((l) => (isPicked ? l.filter((x) => x !== r.room_id) : [...l, r.room_id])); else setActiveId(r.room_id) }} onContextMenu={(e) => !picking && openRoomMenu(e, r)}
         onTouchStart={(e) => { if (picking) { pressed.current = false; return } pressStart(e, r) }} onTouchMove={pressMove} onTouchEnd={pressEnd} onTouchCancel={pressEnd}>
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
-        <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
+        <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
         <span className="room-main">
           <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
           <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}</span>
@@ -2010,7 +2023,7 @@ export default function Chat({ me, setMe }) {
                     if (!r) return null
                     return (
                       <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
-                        <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} />
+                        <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
                         <span className="room-main">
                           <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
                           <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
@@ -2101,7 +2114,7 @@ export default function Chat({ me, setMe }) {
         {/* the bar above the rail on Settings, with only THEMADLIONS in it, MAD bold, a link to themadlions.com, so every page has the same two bars (Alex, 12 Nov; shown by Halo only) */}
         {tab === 'settings' && <a className="foot-bar-empty" href="https://www.themadlions.com" target="_blank" rel="noopener noreferrer" aria-label="THEMADLIONS website"><span>THE<b>MAD</b>LIONS</span></a>}
         {tab === 'media' && <LibrarySide data={lib} rooms={visible} titleOf={titleOf} room={libRoom} onRoom={setLibRoom}
-          face={(r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} />} />}
+          face={(r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />} />}
         </div>
         {picking ? (
           <nav className="foot bulk">
@@ -2145,7 +2158,7 @@ export default function Chat({ me, setMe }) {
         {tab === 'settings' ? (
           <Suspense fallback={<div className="set-body" />}><SettingsPage page={setPage || 'general'} chosen={!!setPage} onPage={setSetPage} onBack={() => setSetPage('')} onFolderDone={doneFolder} toast={toast} me={me} setMe={setMe}
             profile={<Settings me={me} setMe={setMe} inline />} folders={allFolders} onFolders={(m) => (m === 'newfolder' ? editFolder('new') : m.startsWith('folder:') ? editFolder(m.slice(7)) : m.startsWith('delete:') ? deleteFolder(allFolders.find((f) => f.id === m.slice(7))) : openFolders())}
-            folderKit={{ folders: myFolders, setFolders: setMyFolders, rooms: visible, titleOf, seed: folderSeed, pickNow: folderPick, face: (r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} />, onDeleted: (id) => { if (folder === id) setFolder('all') } }}
+            folderKit={{ folders: myFolders, setFolders: setMyFolders, rooms: visible, titleOf, seed: folderSeed, pickNow: folderPick, face: (r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />, onDeleted: (id) => { if (folder === id) setFolder('all') } }}
             onFolderMenu={(f, e) => setFolderMenu({ f, x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - 160) })} /></Suspense>
         ) : tab === 'media' ? (
           <Library data={lib} room={libRoom} people={people} me={me} rooms={visible} titleOf={titleOf} onChat={libChat} onBack={() => setTab('settings')} toast={toast} />
@@ -2387,7 +2400,7 @@ export default function Chat({ me, setMe }) {
             <div className="people">
               {visible.map((r) => (
                 <button key={r.room_id} type="button" className="person" onClick={() => flip(r.room_id)}>
-                  <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} />
+                  <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
                   <span className="person-text"><b>{tmlWord(titleOf(r))}</b><small>{r.kind === 'group' ? 'Group' : 'Private chat'}</small></span>
                   <span className={`tick${f.rooms.includes(r.room_id) ? ' on' : ''}`} />
                 </button>
@@ -4277,6 +4290,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
                     {!m.deleted_at && m.body && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
+                    {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
                     {vlink && <LinkVideo link={vlink} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
@@ -4319,7 +4333,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             <button type="button" className="head-card" onClick={onInfo} title="Info">
               {/* the profile picture, large, tilted and faint, behind the name (Alex, 17 Oct) */}
               {(room.kind === 'group' ? room.avatar_url : other?.avatar_url) && <i className="head-bg" aria-hidden="true" style={{ backgroundImage: `url("${room.kind === 'group' ? room.avatar_url : other?.avatar_url}")` }} />}
-              <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} online={dotOf(other)} />
+              <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} online={dotOf(other)} />
               <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
             </button>
             <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>
@@ -4333,7 +4347,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M14.5 5v14" />{wsOpen && <path className="ws-fill" d="M14.5 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3z" />}</>)}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
-              <button type="button" className="head-ava" onClick={() => setCallsOpen(true)} aria-label="Call" title="Call"><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} /></button>
+              <button type="button" className="head-ava" onClick={() => (isSavedRoom(room, me.id) ? onInfo() : setCallsOpen(true))} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
               <span className="head-calls" aria-hidden={!callsOpen}>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(false) }} aria-label="Voice call" title="Voice call" tabIndex={callsOpen ? 0 : -1}>{I.phone}</button>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(true) }} aria-label="Video call" title="Video call" tabIndex={callsOpen ? 0 : -1}>{I.video}</button>
@@ -4965,7 +4979,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
             const on = picked.includes(r.room_id)
             return (
               <button key={r.room_id} type="button" className={`rps-chat${on ? ' on' : ''}`} aria-pressed={on} onClick={() => tick(r.room_id)}>
-                <span className="rps-face"><Avatar src={r.avatar_url} name={titleOf(r)} size={58} group={r.kind === 'group'} />{on && <i className="rps-tick">{RPS_TICK}</i>}</span>
+                <span className="rps-face"><Avatar src={r.avatar_url} name={titleOf(r)} size={58} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />{on && <i className="rps-tick">{RPS_TICK}</i>}</span>
                 <small>{tmlWord(titleOf(r))}</small>
               </button>
             )
@@ -5078,7 +5092,7 @@ function Forward({ msgs, me, rooms, titleOf, fromRoom, onClose, onDone }) {
       <div className="people">
         {list.map((r) => (
           <button key={r.room_id} type="button" className="person" disabled={busy} onClick={() => send(r)}>
-            <Avatar src={r.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} />
+            <Avatar src={r.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
             <span className="person-text"><b>{tmlWord(titleOf(r))}</b><small>{r.room_id === fromRoom ? 'This chat' : r.kind === 'group' ? `${(r.members || []).length} ${(r.members || []).length === 1 ? 'member' : 'members'}` : 'Chat'}</small></span>
           </button>
         ))}

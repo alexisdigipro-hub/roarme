@@ -126,7 +126,10 @@ const inkOf = (name) => { const [a, b] = INIT_PAIRS[[...String(name || '')].redu
    button, only put the groups' sign in it"): the pair of colours of its name with the grain, the people sign in white */
 const AURA_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><circle cx="16.5" cy="9.5" r="2.5" /><path d="M15.5 14.3c2.3 0 4.2 1.4 4.8 4" /></svg>
 
-export function Avatar({ src, name, size = 44, online = false, group = false }) {
+const SAVED_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.2a.5.5 0 0 1-.8.4L12 16.5l-5.7 4.1a.5.5 0 0 1-.8-.4V5A1.5 1.5 0 0 1 7 3.5z" /></svg>
+export function Avatar({ src, name, size = 44, online = false, group = false, saved = false }) {
+  // Saved Messages wears a bookmark on the messages' own colour pair (Alex, 5 Dec 2026)
+  if (saved) return <span className="av av-saved" style={{ width: size, height: size }}><i style={{ width: Math.round(size * 0.5), height: Math.round(size * 0.5) }}>{SAVED_I}</i></span>
   if (group && !src) {
     return (
       <span className="av av-group av-init av-gico" style={{ width: size, height: size, ...inkOf(name) }}>

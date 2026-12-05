@@ -1,5 +1,8 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Link previews: a link in a message shows the page's picture, title and a line under it.": "Превью ссылок: ссылка в сообщении показывает картинку, заголовок и строку со страницы.",
+  "Saved Messages: your own chat at the top of the list, for notes, links and anything you forward to yourself.": "Избранное: твой собственный чат вверху списка для заметок, ссылок и всего, что пересылаешь себе.",
+  'Saved Messages': 'Избранное',
   "At 10?": "В 10?",
   "With lights": "Со светом",
   "Yes 👍": "Да 👍",

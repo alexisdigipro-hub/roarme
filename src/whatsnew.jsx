@@ -14,6 +14,16 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-05',
+    date: '5 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Link previews: a link in a message shows the page's picture, title and a line under it.",
+        'Saved Messages: your own chat at the top of the list, for notes, links and anything you forward to yourself.',
+      ] },
+    ],
+  },
+  {
     id: '2026-12-02',
     date: '2 December 2026',
     sections: [

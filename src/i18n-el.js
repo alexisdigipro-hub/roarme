@@ -1,5 +1,6 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  'Saved Messages': 'Αποθηκευμένα',
   'At 10?': 'Στις 10;',
   'With lights': 'Με φώτα',
   'Yes 👍': 'Ναι 👍',

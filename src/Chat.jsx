@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow } from './lib.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
@@ -1571,7 +1571,7 @@ export default function Chat({ me, setMe }) {
     if (r.last_deleted) return ''
     const who = r.last_user === me.id ? 'You: ' : r.kind === 'group' && people[r.last_user] ? `${nameOf(people[r.last_user]).split(' ')[0]}: ` : ''
     const what = r.last_kind === 'image' ? 'Photo' : r.last_kind === 'voice' ? 'Voice message' : r.last_kind === 'file' ? 'File' : plainText(splitQuote(previewText(r.last_body, r.last_kind)).rest)
-    return who + what
+    return tmlWord(who + what, false)
   }
   // the Unread dot also counts a chat marked as unread (one each), so it lights for those too (Alex, 23 Nov)
   const folderUnread = (f) => visible.filter((r) => inFolder(r, f.id) && !r.muted).reduce((a, r) => a + (r.unread || (f.id === 'unread' && marked.includes(r.room_id) ? 1 : 0)), 0)
@@ -3905,7 +3905,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const withMentions = (s) => {
     const parts = String(s).split(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
-      if (!(i % 2)) return mojify(p) // our own emoji in place of the phone's (RoarMoji)
+      if (!(i % 2)) return tmlWord(p, true, mojify) // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
       const url = tail ? p.slice(0, -tail.length) : p
@@ -5475,6 +5475,17 @@ const FMT_MARKS = [
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
 const SMALL_MAX = 50e6
+// THEMADLIONS however it is written (The Mad Lions, Themadlions, themadlions…) shows as the logo: THE MAD LIONS in
+// capitals, MAD bold; in a message it is a link to themadlions.com (Alex, 5 Dec). rest() renders the text around it.
+const TML_RX = /(the\s*mad\s*lions)/giu
+function tmlWord(text, link, rest = (t) => t) {
+  if (typeof text !== 'string' || !/mad\s*lions/i.test(text)) return rest(text)
+  return text.split(TML_RX).map((t, i) => {
+    if (!(i % 2)) return t ? <Fragment key={i}>{rest(t)}</Fragment> : null
+    const w = <>THE<b>MAD</b>LIONS</>
+    return link ? <a key={i} className="tml-word" href="https://themadlions.com" target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{w}</a> : <span key={i} className="tml-word">{w}</span>
+  })
+}
 const FAV_MAX = 5
 // sound files go into the chat (roar-files, kept) up to 500 MB; anything else past 50 MB goes through RoarTransfer
 const AUDIO_MAX = 500 * 1024 * 1024

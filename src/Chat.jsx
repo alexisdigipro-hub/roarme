@@ -4317,7 +4317,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
                   {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}
-                  {vlink && !vOnly && <><span className="link-line" aria-hidden="true" /><LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} /></>}
+                  {vlink && !vOnly && <><LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} /></>}
                 </div>
               </div>
             </div>

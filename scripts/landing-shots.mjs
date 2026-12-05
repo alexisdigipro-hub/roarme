@@ -283,6 +283,8 @@ async function answer(route) {
 // ---------- 3. shots ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jsx': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
 const PHONE = { viewport: { width: 400, height: 869 }, scale: 1.5, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' }
+// an iMac's screen is 16:9 (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac")
+const IMAC = { viewport: { width: 1600, height: 900 }, scale: 1, desktop: true, out: '1600x900!', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
 const DESK = { viewport: { width: 1440, height: 900 }, scale: 1600 / 1440, desktop: true, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
 const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', background: process.env.LANDING_BG || 'stone', wallStrength: Number(process.env.LANDING_WS || 31), font: 'inter', folderOrder: [], folderTabs: 'top', savedChat: true }
 
@@ -317,7 +319,7 @@ async function shot(name, { hash = '', mode = 'light', go, dev = PHONE, store = 
   await page.screenshot({ path: png })
   // landing/screens holds WebP pictures (2 Dec: half the weight of the JPEGs): phones 600 x 1303, computers 1600 x 1000;
   // the Overview also as a JPEG, the page's link picture (og:image), which some apps do not read as WebP
-  const size = dev.desktop ? '1600x1000!' : '600x1303!'
+  const size = dev.out || (dev.desktop ? '1600x1000!' : '600x1303!')
   execFileSync('convert', [png, '-resize', size, '-quality', '82', '-strip', join(OUT, `${name}.webp`)])
   if (name === 'desk-pro-overview') execFileSync('convert', [png, '-resize', size, '-quality', '86', '-strip', join(OUT, `${name}.jpg`)])
   console.log(`shot ${name}`)
@@ -356,6 +358,7 @@ await shot('phone-pro-list', { pro: true, go: proFolder })
 await shot('phone-pro-chat', { pro: true, hash: `#c=${PROJ}`, store: chan('pre') })
 await shot('phone-pro-page', { pro: true, hash: `#c=${PROJ}`, store: chan('pre'), go: click('.head-sw button, .prw-sw2 button', 'Project') })
 await shot('desk-chat', { hash: `#c=${R(1)}`, dev: DESK })
+await shot('desk-imac', { hash: `#c=${R(1)}`, dev: IMAC })
 await shot('desk-dark', { hash: `#c=${R(2)}`, mode: 'dark', dev: DESK })
 await shot('desk-pro-overview', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre') })
 await shot('desk-pro-tasks', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Tasks') })

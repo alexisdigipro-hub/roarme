@@ -225,13 +225,43 @@ section { position: relative; }
 .round svg { width: 22px; height: 22px; }
 
 /* everywhere */
+/* Apple's computers drawn in CSS, each sized by --w (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac, play with them") */
+.mbp { --w: 640px; position: relative; width: var(--w); }
+.mbp .lid { position: relative; padding: calc(var(--w) * .022) calc(var(--w) * .022) calc(var(--w) * .03); border-radius: calc(var(--w) * .038) calc(var(--w) * .038) calc(var(--w) * .012) calc(var(--w) * .012);
+  background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #bcbab6, 0 0 0 calc(var(--w) * .005) #8e8c88; }
+.mbp .lid img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: calc(var(--w) * .008); background: #222; }
+.mbp .lid::before { content: ''; position: absolute; top: calc(var(--w) * .022); left: 50%; translate: -50% 0; width: calc(var(--w) * .1); height: calc(var(--w) * .019); border-radius: 0 0 calc(var(--w) * .008) calc(var(--w) * .008); background: #0b0b0c; z-index: 1; }
+.mbp .lid::after { content: 'MacBook Pro'; position: absolute; left: 0; right: 0; bottom: calc(var(--w) * .0075); text-align: center; font: 500 calc(var(--w) * .0125)/1 -apple-system, 'Inter', sans-serif; color: #77756f; letter-spacing: .02em; }
+.mbp .base { position: relative; width: 114%; margin-left: -7%; height: calc(var(--w) * .026); border-radius: calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .05) calc(var(--w) * .05) / calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .02) calc(var(--w) * .02);
+  background: linear-gradient(#f4f3f1 0%, #d9d7d3 30%, #b7b4ae 78%, #8d8a84 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .05) calc(var(--w) * -.02) rgba(30, 22, 10, .5); }
+.mbp .base::before { content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 15%; height: 38%; border-radius: 0 0 calc(var(--w) * .012) calc(var(--w) * .012); background: linear-gradient(#a9a6a0, #cfccc7); }
+.imac { --w: 640px; --c1: #b9d6ee; --c2: #86b2d8; --c3: #6d9cc6; position: relative; width: var(--w); }
+.imac .face { border-radius: calc(var(--w) * .026); overflow: hidden; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 0 0 calc(var(--w) * .002) rgba(60, 80, 100, .25), 0 calc(var(--w) * .05) calc(var(--w) * .09) calc(var(--w) * -.04) rgba(30, 40, 60, .45); }
+.imac .bez { background: #f5f5f3; padding: calc(var(--w) * .026); padding-bottom: calc(var(--w) * .028); }
+.imac .bez img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--w) * .004); background: #ddd; }
+.imac .chin { height: calc(var(--w) * .085); background: linear-gradient(var(--c1), var(--c2)); }
+.imac .neck { width: 26%; height: calc(var(--w) * .2); margin: 0 auto; background: linear-gradient(90deg, var(--c3), var(--c1) 30%, var(--c2) 70%, var(--c3)); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
+.imac .ifoot { width: 34%; height: calc(var(--w) * .014); margin: 0 auto; border-radius: calc(var(--w) * .006); background: linear-gradient(var(--c1), var(--c3)); box-shadow: 0 calc(var(--w) * .025) calc(var(--w) * .03) calc(var(--w) * -.015) rgba(30, 40, 60, .55); }
+.macset { position: relative; container-type: inline-size; aspect-ratio: 1 / .6; }
+.macset .imac { position: absolute; left: 50%; translate: -42% 0; top: 0; --w: 64cqw; }
+.macset .mbp { position: absolute; left: 4cqw; bottom: 2.4cqw; --w: 44cqw; }
+.macset .iphone { position: absolute; right: 7cqw; bottom: 0; --w: 11.5cqw; }
+.macset::after { content: ''; position: absolute; left: -2%; right: -2%; bottom: -1.2cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 30, 15, .16), transparent); z-index: -1; }
+.pro .stage { container-type: inline-size; }
+.pro .stage .mbp { --w: min(80cqw, 980px); margin: 0 auto; }
+.pro .stage .mbp .lid { background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #4a4740, 0 0 0 calc(var(--w) * .005) #2c2a25; }
+.pro .stage .mbp .base { background: linear-gradient(#6b6760 0%, #4a4740 35%, #2f2d29 80%, #1d1c19 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .06) calc(var(--w) * -.02) rgba(0, 0, 0, .8); }
+.pro .stage .mbp .base::before { background: linear-gradient(#24221f, #3c3934); }
+.pro .stage .mbp .lid::after { color: #5d5a54; }
 .every { padding: 120px 0; }
-.every .wrap > .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 80px; align-items: center; }
-.every .display { margin-bottom: 22px; }
+.every-head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+.every-head p { font-size: 18.5px; color: var(--ink-2); margin: 22px auto 0; max-width: 46ch; }
+.every .macset { max-width: 1120px; margin: 0 auto; }
 .mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; margin-top: 34px; }
 .mini div { padding: 18px 0; border-top: 1px solid var(--line); }
 .mini b { display: block; font-weight: 600; font-size: 16px; }
 .mini span { font-size: 14.5px; color: var(--soft); line-height: 1.5; display: block; margin-top: 3px; }
+.mini4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 70px; }
 
 /* PROjects: its own place, darker, gold */
 .pro { background: var(--night); color: var(--night-ink); padding: 130px 0 120px; }
@@ -258,7 +288,10 @@ section { position: relative; }
 .pro-cols li b { color: var(--night-ink); font-weight: 600; }
 .pro-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 90px; }
 .pro-shots figure { margin: 0; }
-.pro-shots img { border-radius: 16px; aspect-ratio: 16 / 10; object-fit: cover; box-shadow: 0 0 0 1px #2c2a25; }
+.pro-shots { container-type: inline-size; }
+.pro-shots .imac { --w: min(calc((100cqw - 56px) / 3), 400px); margin: 0 auto; }
+.pro-shots .imac .bez img { object-position: top left; }
+.pro-shots figcaption { text-align: center; }
 .pro-shots figcaption { margin-top: 14px; font-size: 14.5px; color: var(--night-soft); }
 .pro-shots figcaption b { color: var(--night-ink); font-weight: 600; display: block; font-size: 15.5px; }
 .pro .foot { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 90px; padding-top: 34px; border-top: 1px solid var(--night-line); }
@@ -319,9 +352,10 @@ footer .c { margin-left: auto; }
 
 /* smaller screens */
 @media (max-width: 1100px) {
+  .mini4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav nav { display: none; }
   .hero-media .photo { aspect-ratio: 16 / 10; } .hero-media { margin-bottom: 120px; }
-  .hero .wrap, .story .wrap, .story.flip .wrap, .every .wrap > .grid, .pro .top, .privacy .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .hero .wrap, .story .wrap, .story.flip .wrap, .pro .top, .privacy .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .story.flip .media { order: 0; }
   .hero-media .iphone { --w: 170px; bottom: -120px; }
   .media .iphone { right: 16px; --w: 180px; bottom: -40px; }
@@ -329,7 +363,8 @@ footer .c { margin-left: auto; }
   .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
   .facts li:nth-child(odd) { border-left: 0; padding-left: 0; }
   .pro-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pro-shots { grid-template-columns: minmax(0, 1fr); }
+  .pro-shots { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .pro-shots .imac { --w: min(88cqw, 360px); }
   .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pro .stage .iphone { right: 10px; --w: 150px; bottom: -40px; }
   .story, .every, .privacy, .faq { padding: 80px 0; }
@@ -340,7 +375,7 @@ footer .c { margin-left: auto; }
   .nav .wrap { height: 62px; } .nav .end .quiet { display: none; }
   .hero { padding-top: 28px; } .hero .lede { font-size: 18px; }
   .facts li { padding: 0 12px; } .facts b { font-size: 19px; }
-  .pro-cols, .dl-grid, .mini { grid-template-columns: minmax(0, 1fr); }
+  .pro-cols, .dl-grid, .mini, .mini4 { grid-template-columns: minmax(0, 1fr); }
   .sec-head { flex-direction: column; align-items: start; }
   .faq details p { padding-right: 0; }
   footer .c { margin-left: 0; }
@@ -495,20 +530,22 @@ footer .c { margin-left: auto; }
 
   <section class="every" id="everywhere" aria-labelledby="h-every">
     <div class="wrap">
-      <div class="grid">
-        <div class="rv"><div class="display"><img src="screens/desk-chat.webp" width="1600" height="1000" loading="lazy" alt="RoarMe on a computer: the chat list and an open chat side by side"></div></div>
-        <div class="text rv">
-          <div class="kicker">Everywhere</div>
-          <h2 id="h-every">Start on the phone. Finish on the computer.</h2>
-          <p style="font-size:18.5px;color:var(--ink-2);margin-top:22px">The same chats on every screen, in real apps for Mac and Windows or straight in the browser.</p>
-          <div class="mini">
+      <div class="every-head rv">
+        <div class="kicker">Everywhere</div>
+        <h2 id="h-every">Start on the phone. Finish on the computer.</h2>
+        <p>The same chats on every screen, in real apps for Mac and Windows or straight in the browser.</p>
+      </div>
+      <div class="rv"><div class="macset">
+          <figure class="imac" style="margin:0"><div class="face"><div class="bez"><img src="screens/desk-imac.webp" width="1600" height="900" loading="lazy" alt="RoarMe on an iMac: the chat list and an open chat side by side"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></figure>
+          <figure class="mbp" style="margin:0"><div class="lid"><img src="screens/desk-dark.webp" width="1600" height="1000" loading="lazy" alt="RoarMe on a MacBook Pro in dark mode, a group chat open"></div><div class="base"></div></figure>
+          <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list on iPhone"><span class="island"></span></div></figure>
+        </div></div>
+      <div class="mini mini4">
             <div><b>Several accounts</b><span>Keep up to three on one device and switch with a tap.</span></div>
             <div><b>Apple or Google</b><span>Sign in with them, or with an email.</span></div>
             <div><b>Face ID and Touch ID</b><span>Lock RoarMe with a passcode that opens with your face or finger.</span></div>
             <div><b>Keyboard first</b><span>Arrows move through folders and chats on a computer.</span></div>
           </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -524,7 +561,7 @@ footer .c { margin-left: auto; }
         <div class="photo rv"><img src="photos/pro-team.webp" srcset="photos/pro-team-s.webp 900w, photos/pro-team.webp 1800w" sizes="(max-width: 1100px) 100vw, 50vw" width="1800" height="1013" loading="lazy" alt="A small production team working around a table in a studio"></div>
       </div>
       <div class="stage rv">
-        <div class="display"><img src="screens/desk-pro-overview.webp" width="1600" height="1000" loading="lazy" alt="The PROjects Workspace on a computer: the project's chat beside its Overview"></div>
+        <figure class="mbp" style="margin:0 auto"><div class="lid"><img src="screens/desk-pro-overview.webp" width="1600" height="1000" loading="lazy" alt="The PROjects Workspace on a MacBook Pro: the project's chat beside its Overview"></div><div class="base"></div></figure>
         <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-pro-chat.webp" width="600" height="1303" loading="lazy" alt="A project's chat on iPhone with its three chats"><span class="island"></span></div></figure>
       </div>
       <div class="pro-cols">
@@ -555,9 +592,9 @@ footer .c { margin-left: auto; }
         </ul></div>
       </div>
       <div class="pro-shots">
-        <figure class="rv"><img src="screens/desk-pro-tasks.webp" width="1600" height="1000" loading="lazy" alt="Tasks in the PROjects Workspace"><figcaption><b>Tasks</b>Who does what, by when.</figcaption></figure>
-        <figure class="rv"><img src="screens/desk-pro-locations.webp" width="1600" height="1000" loading="lazy" alt="Location Scout in the PROjects Workspace"><figcaption><b>Location Scout</b>Every place you looked at, with its photos.</figcaption></figure>
-        <figure class="rv"><img src="screens/desk-pro-files.webp" width="1600" height="1000" loading="lazy" alt="Files in the PROjects Workspace"><figcaption><b>Files</b>Documents, music and everything else, in order.</figcaption></figure>
+        <figure class="rv"><div class="imac" style="--c1:#c7e7c4;--c2:#93c98f;--c3:#78b374"><div class="face"><div class="bez"><img src="screens/desk-pro-tasks.webp" width="1600" height="1000" loading="lazy" alt="Tasks in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Tasks</b>Who does what, by when.</figcaption></figure>
+        <figure class="rv"><div class="imac" style="--c1:#f6d0a8;--c2:#eda76b;--c3:#d98d4f"><div class="face"><div class="bez"><img src="screens/desk-pro-locations.webp" width="1600" height="1000" loading="lazy" alt="Location Scout in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Location Scout</b>Every place you looked at, with its photos.</figcaption></figure>
+        <figure class="rv"><div class="imac" style="--c1:#e4cdf3;--c2:#bf9be0;--c3:#a67fcc"><div class="face"><div class="bez"><img src="screens/desk-pro-files.webp" width="1600" height="1000" loading="lazy" alt="Files in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Files</b>Documents, music and everything else, in order.</figcaption></figure>
       </div>
       <div class="foot rv">
         <p>PROjects is free for now. Turn it on in Settings, PROjects; turn it off and your projects rest, hidden, until you come back.</p>

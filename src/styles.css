@@ -9219,3 +9219,12 @@ html:root:root:root:root .bubble .unf-row img { width: 44px; height: 44px; borde
 html:root:root:root:root .bubble-col > .unf-out { display: block; margin: 0; width: var(--media-w); max-width: 100%; border-radius: max(10px, var(--bubble-r, 18px)); overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 html:root:root:root:root .bubble-col > .unf-out img { display: block; width: 100%; max-height: 300px; object-fit: cover; background: rgba(0, 0, 0, .06); }
 html:root:root:root:root .bubble-col > .unf-pic.unf-sizing { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; margin: 0; }
+
+/* A link's wide preview and its message are one frame (Alex, 5 Dec 2026, A of the one-frame sample): no short line, the
+   bubble as wide as the picture, the picture fills the frame's foot edge to edge; the time in the message's own words'
+   colour, not faded. */
+html:root:root:root:root .bubble-col:has(> .unf-out) { gap: 0 !important; }
+html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble { width: var(--media-w); max-width: 100%; box-sizing: border-box; margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble .meta { color: inherit !important; opacity: 1 !important; }
+html:root:root:root:root .bubble-col:has(> .unf-out) > .bubble .meta .ticks { color: inherit !important; opacity: 1 !important; }
+html:root:root:root:root .bubble-col > .bubble + .unf-out { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }

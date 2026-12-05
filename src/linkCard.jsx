@@ -53,8 +53,8 @@ const tell = () => subs.forEach((f) => f())
 const shapeOf = (d) => (d?.image && shapes.get(d.image)) || (d?.sq === true ? 'sq' : d?.sq === false ? 'wide' : '')
 
 // part 'in' stands inside the bubble: a square picture as a slim row (Alex, 5 Dec, A: nothing round it).
-// part 'out' stands under the bubble: a wide picture on its own, joined by the short line, as a YouTube link's video
-// (Alex, 5 Dec 2026: "what we did for YouTube links, for the others too"). Only 'out' asks for the preview and reads the
+// part 'out' stands under the bubble: a wide picture that closes the bubble's frame at its foot (Alex, 5 Dec 2026, A of
+// the one-frame sample). Only 'out' asks for the preview and reads the
 // picture's shape; 'in' follows it.
 export function LinkCard({ url, part = 'out' }) {
   load()
@@ -102,9 +102,8 @@ export function LinkCard({ url, part = 'out' }) {
   if (!shape) return <a className="unf-pic unf-sizing" aria-hidden="true" tabIndex={-1}><img src={d.image} alt="" referrerPolicy="no-referrer" onLoad={onLoad} onError={hide} /></a>
   return (
     <>
-      <span className="link-line" aria-hidden="true" />
       <a className="unf-pic unf-out" href={href} target="_blank" rel="noreferrer noopener" onClick={open} aria-label={d.title || 'Open link'}>
-        <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const a = e.currentTarget.closest('a'); a.style.display = 'none'; if (a.previousSibling) a.previousSibling.style.display = 'none' }} />
+        <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.closest('a').style.display = 'none' }} />
       </a>
     </>
   )

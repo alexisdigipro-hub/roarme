@@ -1,0 +1,19 @@
+# RoarMe
+
+> RoarMe is a free messenger by The Mad Lions (Athens) for iPhone, Mac, Windows and the web. People sign up with an email, Apple or Google, pick an @name (no phone number needed) and chat, call and send photos, videos and files in full quality. No ads, nothing sold.
+
+- Chats and groups: folders, polls, replies, reactions, voice and round video messages, link previews, YouTube in the chat, locked messages that open at a time or a place, live location, Saved Messages, formatting (bold, italic, lists, alignment), temporary groups.
+- Calls: voice and video calls that ring on the iPhone's own call screen, group video chats, call links, scheduled calls.
+- Files: up to 50 MB straight into the chat exactly as they are; bigger files with RoarTransfer, built in, up to 3 GB free. Photo and video editor, PDF viewer, music player.
+- Make it yours: Day and Night, 25 colours, wallpapers, Roary the lion cub's animated stickers, RoarMoji, contacts with a poster look.
+- Everywhere: apps for Mac and Windows, the browser, up to three accounts on one device, sign in with a QR code, passcode with Face ID or Touch ID, English, Greek, Russian and German.
+- Privacy: no ads, no tracking across apps, Encrypted Chat for one-to-one chats, report and block, delete the account inside the app.
+- PROjects (optional, for teams): a group becomes a project with three chats (Pre Production, Production, Post Production) and a Workspace with media, files, Location Scout, tasks, calendar, budget, expenses and fees, synced with a Production Hub.
+
+## Links
+
+- [Open RoarMe in the browser](https://roarme.app/app/)
+- [Download for Mac (Apple silicon)](https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Mac-arm64.dmg)
+- [Download for Windows](https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Windows-Setup.exe)
+- [Privacy Policy](https://roarme.app/app/?legal=privacy)
+- [Terms](https://roarme.app/app/?legal=terms)

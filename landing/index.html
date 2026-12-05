@@ -16,806 +16,683 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- RoarMe's page at roarme.app, "Liquid Glass" (Alex, 24 Nov: version B of the sample, in the app's own colours, and a new
-     arrangement): a warm light grey ground with soft pools of light, white frosted glass, Roar Blue (#3AA7E8) for the main
-     buttons and icons. A centred hero with three floating phones; a sticky glass segmented nav (Chats · Calls · Files ·
-     PROjects) whose lens follows the scroll; each of those a large floating screen beside glass cards, sides alternating;
-     a bento of the smaller features; PROjects in its own cream and gold glass panel; privacy, downloads, questions and a
-     last call to action, all glass. EN and GR with the switch in the bar. The screens are made by scripts/landing-shots.mjs.
-     The app is at /app/. -->
-<title>RoarMe · The messenger for crews, with PROjects · by The Mad Lions</title>
+<!-- roarme.app, redone 5 Dec 2026 (Alex: "for everybody, the whole world; only PROjects is the professional part; natural,
+     with photographs, not so graphic, not so AI; mind the desktop; English only; the SEO, we start promoting it"). Real-life
+     photographs (Higgsfield Soul 2, nobody real), the app's own screens (scripts/landing-shots.mjs) in an iPhone 18 Pro Max
+     frame drawn in CSS, PROjects in a section of its own. No Greek version any more. -->
+<title>RoarMe: free messenger for chats, calls and files in full quality</title>
+<meta name="description" content="RoarMe is a free messenger for iPhone, Mac, Windows and the web. Chat, call and send photos, videos and files in full quality with just an @name, no phone number needed. No ads, nothing sold. And PROjects, a workspace for teams who make things together.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://roarme.app/">
-<link rel="alternate" hreflang="en" href="https://roarme.app/">
-<link rel="alternate" hreflang="el" href="https://roarme.app/?lang=el">
-<link rel="alternate" hreflang="x-default" href="https://roarme.app/">
-<meta name="description" content="RoarMe, the messenger for crews by The Mad Lions. Chats, calls and files up to 5 GB with just a username. PROjects turns a group into a whole production: three chats, a Workspace with tasks, locations and files, a link to your Production Hub and payments. Free, for iPhone, Mac, Windows and the browser.">
-<meta name="theme-color" content="#e9e8e6">
-<meta property="og:title" content="RoarMe · by The Mad Lions">
-<meta property="og:description" content="The messenger for crews. Chats, calls, 5 GB files, and PROjects: a whole production in one group.">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="application-name" content="RoarMe">
+<meta name="apple-mobile-web-app-title" content="RoarMe">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoarMe">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://roarme.app/">
-<meta property="og:image" content="https://roarme.app/screens/desk-pro-overview.jpg">
+<meta property="og:title" content="RoarMe: free messenger for chats, calls and files">
+<meta property="og:description" content="Chat, call and send files in full quality with just an @name. Free, no ads, on iPhone, Mac, Windows and the web.">
+<meta property="og:image" content="https://roarme.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two friends laughing over a phone on a sunny balcony, beside RoarMe open on an iPhone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RoarMe: free messenger for chats, calls and files">
+<meta name="twitter:description" content="Chat, call and send files in full quality with just an @name. Free, no ads, on every screen.">
+<meta name="twitter:image" content="https://roarme.app/og.jpg">
 <link rel="icon" href="icon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preload" as="image" href="photos/hero-rooftop.webp" imagesrcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" imagesizes="min(100vw, 1240px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Jost:wght@300;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=Jost:wght@300;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://themadlions.com/#org",
+      "name": "The Mad Lions",
+      "url": "https://themadlions.com/",
+      "logo": "https://roarme.app/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://roarme.app/#site",
+      "url": "https://roarme.app/",
+      "name": "RoarMe",
+      "publisher": { "@id": "https://themadlions.com/#org" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "RoarMe",
+      "url": "https://roarme.app/",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "iOS, macOS, Windows, Web",
+      "description": "A free messenger for chats, voice and video calls and files in full quality, with just an @name and no phone number. With PROjects, a workspace for teams.",
+      "image": "https://roarme.app/og.jpg",
+      "screenshot": ["https://roarme.app/screens/phone-chat.webp", "https://roarme.app/screens/phone-group.webp", "https://roarme.app/screens/desk-chat.webp"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "publisher": { "@id": "https://themadlions.com/#org" },
+      "featureList": "Chats and groups, voice and video calls, group video chats, call links, files in full quality, link previews, polls, locked messages, live location, Saved Messages, animated stickers, themes and wallpapers, address book, encrypted chat, passcode with Face ID and Touch ID, several accounts on one device, PROjects workspace"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is RoarMe free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too." } },
+        { "@type": "Question", "name": "Do I need a phone number?", "acceptedAnswer": { "@type": "Answer", "text": "No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you." } },
+        { "@type": "Question", "name": "Which devices does RoarMe run on?", "acceptedAnswer": { "@type": "Answer", "text": "iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device." } },
+        { "@type": "Question", "name": "How big can files be?", "acceptedAnswer": { "@type": "Answer", "text": "Up to 50 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 3 GB for free." } },
+        { "@type": "Question", "name": "Are my chats private?", "acceptedAnswer": { "@type": "Answer", "text": "RoarMe has no ads and no tracking across apps. A one-to-one chat can be turned into an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID." } },
+        { "@type": "Question", "name": "What is PROjects?", "acceptedAnswer": { "@type": "Answer", "text": "An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings." } }
+      ]
+    }
+  ]
+}
+</script>
 <style>
 :root {
   color-scheme: light;
-  --sky1: #e6e5e3; --sky2: #efeeec; --ink: #1c1c1e; --soft: #6e6e73; --dim: #8e8e93;
-  --glass: rgba(255, 255, 255, .62); --glass-hi: rgba(255, 255, 255, .78); --rim: rgba(255, 255, 255, .95); --line: rgba(28, 28, 30, .08);
-  --b1: #55b4ee; --b2: #3aa1e2; --roar: #3aa7e8;
-  --shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(0, 0, 0, .07);
-  --gold-grad: linear-gradient(120deg, #b8860b, #e8c25a 55%, #b8860b);
-  --gold-ink: #5a4313; --gold-soft: #7a6743;
-  --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --spring: cubic-bezier(.25, 1.45, .45, 1); --ease: cubic-bezier(.16, 1, .3, 1);
-  --side: max(16px, env(safe-area-inset-left, 0px)); --side-r: max(16px, env(safe-area-inset-right, 0px));
-  --blur: blur(22px) saturate(1.3);
+  --bg: #f4f2ee; --bg-2: #ebe8e2; --paper: #ffffff; --ink: #16161a; --ink-2: #3a3a40; --soft: #67666d; --line: rgba(22, 22, 26, .1);
+  --blue: #3aa7e8; --blue-d: #1d8fd4; --blue-ink: #ffffff;
+  --gold: #c99a3b; --gold-l: #e8c77a; --night: #13120f; --night-2: #1d1b17; --night-ink: #f3efe7; --night-soft: #a9a296; --night-line: rgba(243, 239, 231, .12);
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --side: max(24px, env(safe-area-inset-left, 0px)); --side-r: max(24px, env(safe-area-inset-right, 0px));
+  --wrap: 1240px; --r: 28px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
-html { background: var(--sky1); scroll-behavior: smooth; overflow-x: clip; scroll-padding-top: 150px; }
-body {
-  margin: 0; color: var(--ink); font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip;
-  background:
-    radial-gradient(70% 40% at 12% 4%, #f6f5f3 0, transparent 60%),
-    radial-gradient(60% 35% at 92% 18%, #dcdbd8 0, transparent 60%),
-    radial-gradient(60% 30% at 8% 52%, #f4f3f1 0, transparent 60%),
-    radial-gradient(55% 30% at 95% 78%, #dddcd9 0, transparent 60%),
-    linear-gradient(180deg, var(--sky1), var(--sky2) 40%, #f3f2f0 70%, var(--sky1));
-}
-a { color: inherit; text-decoration: none; }
-img { display: block; max-width: 100%; height: auto; }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--roar); outline-offset: 3px; border-radius: 12px; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-left: var(--side); padding-right: var(--side-r); }
-.glass { background: var(--glass); border: 1px solid var(--rim); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--shadow); }
-.logo { font: 300 19px/1 var(--sans); letter-spacing: .08em; white-space: nowrap; } .logo b { font-weight: 800; }
-/* the PROJECTS word (Alex, 23 Nov): PRO gold and bold, JECTS in the words' colour and thin */
-.gold-word { font-family: Jost, var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
-.gold-word b { font-weight: 800; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.gold-word i { font-style: normal; font-weight: 300; color: var(--ink); }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 90px; overflow-x: clip; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; line-height: 1.05; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--side); padding-right: var(--side-r); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* pills, the only buttons */
-.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 26px; border-radius: 999px; font: 700 15px/1 var(--sans); border: 1px solid var(--rim); background: var(--glass); color: var(--ink); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 #fff, 0 8px 24px rgba(0, 0, 0, .08); transition: transform .25s var(--spring), box-shadow .25s; white-space: nowrap; }
-.pill:hover { transform: scale(1.04); } .pill:active { transform: scale(.96); }
-.pill.main { background: linear-gradient(170deg, var(--b1), var(--b2)); color: #fff; border-color: rgba(255, 255, 255, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 24px rgba(58, 161, 226, .3); }
-.pill.gold { background: linear-gradient(160deg, #e3b94c, #b8860b); color: #fff; border-color: rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 24px rgba(184, 134, 11, .28); }
-.pill.sm { min-height: 40px; padding: 0 18px; font-size: 13.5px; }
-.pill svg { width: 18px; height: 18px; flex: none; }
-.ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(170deg, var(--b1), var(--b2)); color: #fff; box-shadow: 0 8px 18px rgba(58, 161, 226, .28); }
-.ic svg { width: 22px; height: 22px; }
+/* buttons: real pills, never a bare word */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; font: 600 16px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: transform .25s var(--ease), background .25s, box-shadow .25s; }
+.btn:active { transform: scale(.97); }
+.btn.main { background: var(--blue); color: var(--blue-ink); box-shadow: 0 8px 22px -10px rgba(29, 143, 212, .7); }
+.btn.main:hover { background: var(--blue-d); }
+.btn.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.quiet:hover { background: #fbfaf8; }
+.btn.sm { height: 42px; padding: 0 18px; font-size: 15px; }
+.btn svg { width: 18px; height: 18px; }
 
-/* the bar at the top */
-.bar { position: fixed; z-index: 60; top: calc(env(safe-area-inset-top, 0px) + 12px); left: var(--side); right: var(--side-r); max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 7px 7px 7px 22px; border-radius: 999px; }
-.bar .logo { margin-right: auto; }
-.lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(28, 28, 30, .06); }
-.lang button { border: 0; background: none; height: 32px; padding: 0 12px; border-radius: 999px; font: 700 12.5px/1 var(--sans); color: var(--soft); transition: background .2s, color .2s; }
-.lang button.on { background: #fff; color: var(--ink); box-shadow: 0 3px 10px rgba(0, 0, 0, .1); }
-.bar .pill .short { display: none; }
+/* the bar */
+.nav { position: sticky; top: 0; z-index: 30; background: rgba(244, 242, 238, .82); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-bottom: 1px solid transparent; transition: border-color .3s; padding-top: env(safe-area-inset-top, 0px); }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+.wm { font-family: 'Jost', var(--sans); font-size: 25px; letter-spacing: .02em; text-decoration: none; color: var(--ink); line-height: 1; }
+.wm b { font-weight: 700; } .wm span { font-weight: 300; }
+.nav nav { display: flex; gap: 6px; margin-left: 12px; }
+.nav nav a { text-decoration: none; font-size: 15px; font-weight: 500; color: var(--ink-2); padding: 9px 14px; border-radius: 999px; transition: background .2s; }
+.nav nav a:hover { background: rgba(22, 22, 26, .06); }
+.nav nav a.nav-pro b { font-weight: 700; color: var(--gold); } .nav nav a.nav-pro i { font-style: normal; }
+.nav .end { margin-left: auto; display: flex; gap: 10px; }
 
-/* sections */
-section { padding: 120px 0 0; }
-.head { text-align: center; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; font: 600 13px/1.2 var(--sans); color: var(--soft); }
-.badge b { color: var(--roar); font-weight: 700; }
-h1, h2, h3 { margin: 0; text-wrap: balance; }
-h1 { font: 800 clamp(40px, 6.4vw, 84px)/1.03 var(--sans); letter-spacing: -.035em; max-width: 15ch; }
-h1 span, h2 span { background: linear-gradient(120deg, #2f97d8, #5cb9f0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-h2 { font: 800 clamp(32px, 4.6vw, 56px)/1.06 var(--sans); letter-spacing: -.03em; }
-.lede { font: 400 clamp(17px, 1.9vw, 19px)/1.6 var(--sans); color: var(--soft); max-width: 50ch; margin: 0; }
-.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+/* hero */
+.hero { padding: 56px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; justify-items: center; text-align: center; }
+.hero .wrap > .rv:first-child { display: flex; flex-direction: column; align-items: center; }
+.eyebrow { justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--soft); margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 4px rgba(52, 199, 89, .16); }
+.hero h1 { font-size: clamp(46px, 6.2vw, 92px); max-width: 13ch; }
+.hero h1 em { font-style: normal; color: var(--blue-d); }
+.hero .lede { font-size: 21px; color: var(--ink-2); margin-top: 26px; max-width: 40ch; }
+.hero .ctas { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; justify-content: center; }
+.hero .note { margin-top: 18px; font-size: 14px; color: var(--soft); }
+.hero-media { position: relative; width: 100%; margin-top: 10px; margin-bottom: 150px; }
+.hero-media .photo { border-radius: 34px; overflow: hidden; aspect-ratio: 21 / 9; background: var(--bg-2); }
+.hero-media .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.hero-media .iphone { position: absolute; left: 86%; translate: -50% 0; bottom: -150px; --w: 230px; }
 
-/* hero: three phones floating */
-.hero { padding-top: calc(env(safe-area-inset-top, 0px) + 140px); }
-.phones { position: relative; height: 640px; width: 100%; max-width: 940px; margin: 36px auto 0; }
-.ph { position: absolute; top: 80px; width: 250px; border-radius: 46px; padding: 9px; background: rgba(255, 255, 255, .5); border: 1px solid var(--rim); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 40px 80px rgba(0, 0, 0, .16); }
-.ph img { border-radius: 37px; width: 100%; }
-.ph.a { left: 50%; top: 0; width: 280px; margin-left: -140px; z-index: 2; }
-.ph.b { left: 6%; rotate: -8deg; } .ph.c { right: 6%; rotate: 8deg; }
-.float { animation: bob 6s ease-in-out infinite; }
-@keyframes bob { 50% { translate: 0 -10px; } }
+/* facts under the hero */
+.facts { padding: 40px 0 30px; }
+.facts ul { list-style: none; margin: 0; padding: 26px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts li { padding: 0 18px; border-left: 1px solid var(--line); }
+.facts li:first-child { border-left: 0; padding-left: 0; }
+.facts b { display: block; font-family: var(--display); font-size: 22px; letter-spacing: -.02em; font-weight: 600; }
+.facts span { font-size: 14.5px; color: var(--soft); }
 
-/* the sticky segmented nav, its lens follows the scroll */
-.segbar { position: sticky; z-index: 50; top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; justify-content: center; margin: 70px 0 0; pointer-events: none; }
-.seg { position: relative; display: flex; padding: 5px; border-radius: 999px; pointer-events: auto; max-width: 100%; }
-.seg a { position: relative; z-index: 1; padding: 11px 20px; border-radius: 999px; font: 700 14px/1 var(--sans); color: var(--soft); transition: color .25s; white-space: nowrap; }
-.seg a.on { color: var(--ink); }
-.seg a .gold-word { font-size: 14px; }
-.lens { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(30, 90, 140, .15), inset 0 0 0 1px rgba(255, 255, 255, .9); transition: transform .45s var(--spring), width .45s var(--spring), opacity .3s; opacity: 0; }
+/* an iPhone 18 Pro Max, drawn: titanium frame, a thin black bezel, the Dynamic Island and the status bar over the app's own screen */
+.iphone { --w: 280px; position: relative; width: var(--w); aspect-ratio: 600 / 1303; padding: calc(var(--w) * .026); box-sizing: content-box;
+  border-radius: calc(var(--w) * .175); background: linear-gradient(#0b0b0c, #0b0b0c) padding-box, linear-gradient(140deg, #f1eee9 0%, #a9a49c 18%, #e6e2dc 38%, #8d8880 62%, #d8d3cc 82%, #9b968e 100%) border-box;
+  border: calc(var(--w) * .011) solid transparent;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 40px 70px -28px rgba(30, 24, 16, .45), 0 18px 30px -18px rgba(30, 24, 16, .35); }
+.iphone::before, .iphone::after { content: ''; position: absolute; width: calc(var(--w) * .012); border-radius: 2px; background: linear-gradient(90deg, #8d8880, #d8d3cc); }
+.iphone::before { left: calc(var(--w) * -.022); top: 21%; height: 9%; box-shadow: 0 calc(var(--w) * .24) 0 #a9a49c; }
+.iphone::after { right: calc(var(--w) * -.022); top: 28%; height: 14%; }
+.iphone .scr { position: relative; width: 100%; height: 100%; border-radius: calc(var(--w) * .145); overflow: hidden; background: #e9e7e3; }
+.iphone .scr > img { width: 100%; height: 100%; object-fit: cover; }
+.iphone .island { position: absolute; top: calc(var(--w) * .03); left: 50%; translate: -50% 0; width: 29%; height: calc(var(--w) * .085); border-radius: 999px; background: #000; z-index: 2; }
+.iphone .sb { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--w) * .145); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--w) * .1) 0 calc(var(--w) * .115); z-index: 1; color: #111; font: 600 calc(var(--w) * .052)/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; letter-spacing: -.01em; }
+.iphone .sb svg { height: calc(var(--w) * .042); width: auto; }
+.iphone .sb .ic { display: flex; gap: calc(var(--w) * .018); align-items: center; }
+.iphone.dark .sb { color: #fff; }
 
-/* a feature: one large floating screen beside glass cards, sides alternating */
-.feat-sec { padding-top: 110px; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 56px; }
-.split.flip .shot { order: 2; }
-.shot { position: relative; display: flex; justify-content: center; }
-.shot::before { content: ''; position: absolute; inset: 8% 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(85, 180, 238, .28), transparent); filter: blur(30px); z-index: 0; }
-.shot .ph { position: relative; top: auto; left: auto; right: auto; width: min(330px, 78%); z-index: 1; }
-.shot .desk { position: relative; z-index: 1; border-radius: 26px; padding: 8px; background: rgba(255, 255, 255, .5); border: 1px solid var(--rim); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 40px 80px rgba(0, 0, 0, .14); }
-.shot .desk img { border-radius: 19px; }
-.cards { display: flex; flex-direction: column; gap: 16px; }
-.card { padding: 24px 26px; border-radius: 30px; display: flex; gap: 18px; align-items: flex-start; }
-.card p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; }
-.card p b { display: block; color: var(--ink); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-.split.wide { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+/* a computer's screen */
+.display { position: relative; border-radius: 22px; padding: 12px; background: #0e0e10; box-shadow: 0 0 0 1px #2a2a2e inset, 0 50px 90px -40px rgba(20, 16, 10, .55), 0 20px 40px -24px rgba(20, 16, 10, .4); }
+.display img { border-radius: 12px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #222; }
+.display::after { content: ''; position: absolute; left: 50%; bottom: -22px; translate: -50% 0; width: 22%; height: 10px; border-radius: 0 0 14px 14px; background: linear-gradient(#c9c5bf, #9c978f); }
 
-/* bento */
-.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(190px, auto); gap: 16px; margin-top: 56px; }
-.tile { border-radius: 32px; padding: 26px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative; }
-.tile h3 { font: 700 18px/1.25 var(--sans); }
-.tile p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.5; }
-.tile p b { display: block; color: var(--ink); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-.tile .ic { width: 40px; height: 40px; } .tile .ic svg { width: 19px; height: 19px; }
-.tile.big { grid-column: span 2; grid-row: span 2; }
-.tile.tall { grid-row: span 2; }
-.tile .crop { margin-top: auto; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .12); border: 1px solid var(--rim); }
-.tile.big .crop { margin: 8px -26px -26px; border-radius: 20px 20px 0 0; border-bottom: 0; }
-.tile.tall .crop { margin: 8px auto -26px; width: 82%; border-radius: 28px 28px 0 0; border-bottom: 0; aspect-ratio: 600 / 760; }
-.tile.tall .crop img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* stories: a photograph with the app laid on it, beside words */
+section { position: relative; }
+.story { padding: 110px 0; }
+.story .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 80px; align-items: center; }
+.story.flip .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.story.flip .media { order: 2; }
+.media { position: relative; }
+.media .photo { border-radius: var(--r); overflow: hidden; background: var(--bg-2); aspect-ratio: 4 / 3; }
+.media .photo img { width: 100%; height: 100%; object-fit: cover; }
+.media .photo.tall { aspect-ratio: 4 / 4.6; }
+.media .iphone { position: absolute; --w: 210px; right: -44px; bottom: -90px; }
+.story.flip .media .iphone { right: auto; left: -40px; }
+.kicker { font-size: 14px; font-weight: 600; color: var(--blue-d); letter-spacing: .01em; margin-bottom: 16px; }
+.story h2, .sec-head h2, .every h2 { font-size: clamp(36px, 3.9vw, 56px); }
+.story .text > p { font-size: 18.5px; color: var(--ink-2); margin-top: 22px; }
+.points { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 0; }
+.points li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink-2); }
+.points li:last-child { border-bottom: 1px solid var(--line); }
+.points b { color: var(--ink); font-weight: 600; }
+.points svg { width: 22px; height: 22px; color: var(--blue-d); margin-top: 2px; }
 
-/* PROjects, its own cream and gold glass panel */
-.pro { margin-top: 120px; border-radius: 44px; padding: 64px clamp(20px, 5vw, 64px); background: linear-gradient(150deg, rgba(255, 248, 232, .86), rgba(255, 255, 255, .6)); border: 1px solid var(--rim); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 #fff, 0 30px 60px rgba(160, 120, 30, .14); }
-.pro .head .gold-word { font-size: clamp(30px, 4vw, 44px); }
-.pro h2 { color: #2a2112; }
-.pro .lede { color: var(--gold-soft); }
-.chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.chip { display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: 999px; font: 700 14px/1 var(--sans); background: rgba(255, 255, 255, .72); border: 1px solid var(--rim); box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(120, 90, 20, .1); }
-.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent); }
-.deskshow { margin-top: 44px; }
-.deskshow .screen { border-radius: 28px; padding: 9px; background: rgba(255, 255, 255, .55); border: 1px solid var(--rim); box-shadow: 0 34px 70px rgba(90, 60, 10, .18); }
-.deskshow .screen img { border-radius: 20px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.pick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
-.pick button { border: 1px solid var(--rim); background: rgba(255, 255, 255, .55); border-radius: 999px; padding: 11px 18px; font: 700 14px/1 var(--sans); color: var(--gold-soft); box-shadow: inset 0 1px 0 #fff; transition: background .2s, color .2s, transform .25s var(--spring); }
-.pick button:active { transform: scale(.96); }
-.pick button.on { background: #fff; color: #2a2112; box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(120, 90, 20, .14); }
-.pcap { text-align: center; max-width: 620px; margin: 16px auto 0; color: var(--gold-soft); font-size: 16px; min-height: 3em; }
-.pphones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
-.pcard { border-radius: 30px; padding: 22px 20px; background: rgba(255, 255, 255, .6); border: 1px solid var(--rim); box-shadow: inset 0 1px 0 #fff, 0 14px 30px rgba(120, 90, 20, .08); display: flex; flex-direction: column; gap: 16px; }
-.pcard .mini { border-radius: 26px; padding: 6px; background: rgba(255, 255, 255, .7); border: 1px solid var(--rim); box-shadow: 0 16px 30px rgba(90, 60, 10, .14); width: 78%; margin: 0 auto; }
-.pcard .mini img { border-radius: 20px; }
-.pcard .dollar { margin: 18px auto; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font: 800 52px/1 Jost, var(--sans); color: #fff; background: linear-gradient(160deg, #e3b94c, #b8860b); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 20px 40px rgba(184, 134, 11, .3); }
-.pcard p { margin: 0; color: var(--gold-soft); font-size: 15px; line-height: 1.5; }
-.pcard p b { display: block; color: #2a2112; font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-.pfeats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-.pf { border-radius: 26px; padding: 22px; background: rgba(255, 255, 255, .55); border: 1px solid var(--rim); box-shadow: inset 0 1px 0 #fff; }
-.pf .gi { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #e3b94c, #b8860b); color: #fff; margin-bottom: 12px; box-shadow: 0 8px 18px rgba(184, 134, 11, .25); }
-.pf .gi svg { width: 20px; height: 20px; }
-.pf h4 { margin: 0 0 6px; font: 700 17px/1.3 var(--sans); color: #2a2112; }
-.pf p { margin: 0; font-size: 15px; color: var(--gold-soft); }
-.free { margin-top: 16px; border-radius: 26px; background: rgba(255, 255, 255, .7); border: 1px solid var(--rim); box-shadow: inset 0 1px 0 #fff; }
-.free summary { list-style: none; display: flex; align-items: center; gap: 16px; padding: 18px 22px; cursor: pointer; font: 600 17px/1.4 var(--sans); color: #2a2112; }
-.free summary::-webkit-details-marker { display: none; }
-.free summary .gi { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #e3b94c, #b8860b); color: #fff; flex: none; }
-.free summary .gi svg { width: 19px; height: 19px; }
-.chev { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .8); border: 1px solid var(--rim); transition: transform .35s var(--spring); }
-.chev svg { width: 16px; height: 16px; }
-details[open] .chev { transform: rotate(180deg); }
-.free .in { padding: 0 22px 22px 78px; color: var(--gold-soft); font-size: 16px; }
+/* the stickers, alive */
+.roary { display: flex; gap: 6px; margin-top: 30px; flex-wrap: wrap; }
+.roary img { width: 86px; height: 86px; }
 
+/* a closer look: screens in a row */
+.closer { padding: 100px 0 120px; background: var(--bg-2); }
+.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 48px; }
+.sec-head p { max-width: 46ch; color: var(--ink-2); font-size: 18px; }
+.rail-wrap { position: relative; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: 236px; gap: 44px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: calc(var(--side) + 12px); padding: 10px var(--side-r) 60px calc(var(--side) + 12px); margin: 0 calc(-1 * var(--side-r)) 0 calc(-1 * var(--side)); scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail figure { margin: 0; scroll-snap-align: start; }
+.rail .iphone { --w: 216px; }
+.rail figcaption { margin-top: 34px; }
+.rail figcaption b { display: block; font-size: 16.5px; font-weight: 600; }
+.rail figcaption span { display: block; color: var(--soft); font-size: 14.5px; margin-top: 4px; line-height: 1.45; }
+.arrows { display: flex; gap: 10px; }
+.round { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: transform .2s var(--ease), background .2s; }
+.round:hover { background: #fbfaf8; } .round:active { transform: scale(.94); }
+.round svg { width: 22px; height: 22px; }
 
-/* the tour (Alex, 1 Dec: "a full tour of the app, with pictures"): fourteen stops, each a phone and three lines.
-   A computer sees them as a grid; a phone slides through them one at a time, with arrows and a count. */
-.tour { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 56px; }
-.tour > .step { flex: 0 1 calc((100% - 36px) / 3); min-width: 0; }
-.step { border-radius: 34px; padding: 18px 18px 24px; display: flex; flex-direction: column; gap: 18px; transition: transform .35s var(--spring), box-shadow .35s; }
-.step:hover { transform: translateY(-4px); }
-.sshot { position: relative; margin: 0 auto; width: 72%; border-radius: 30px; padding: 6px; background: rgba(255, 255, 255, .6); border: 1px solid var(--rim); box-shadow: 0 22px 44px rgba(0, 0, 0, .13); }
-.sshot img { border-radius: 24px; width: 100%; }
-.stxt { display: flex; flex-direction: column; gap: 8px; padding: 0 6px; }
-.shead { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-.snum { font: 800 13px/1 var(--sans); letter-spacing: .08em; color: var(--dim); }
-.shead .ic { width: 38px; height: 38px; margin-left: auto; } .shead .ic svg { width: 18px; height: 18px; }
-.step h3 { font: 800 21px/1.2 var(--sans); letter-spacing: -.01em; }
-.step p { margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.5; }
-.pts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-.pts li { position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
-.pts li::before { content: ''; position: absolute; left: 3px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(170deg, var(--b1), var(--b2)); box-shadow: 0 0 0 3px rgba(58, 161, 226, .16); }
-.step.gold { background: linear-gradient(150deg, rgba(255, 248, 232, .9), rgba(255, 255, 255, .62)); }
-.step.gold .ic, .step.gold .pts li::before { background: linear-gradient(160deg, #e3b94c, #b8860b); box-shadow: 0 0 0 3px rgba(184, 134, 11, .16); }
-.step.gold h3 { color: #2a2112; } .step.gold p { color: var(--gold-soft); }
-.tour-nav { display: none; }
-@media (max-width: 1020px) { .tour > .step { flex-basis: calc((100% - 18px) / 2); } }
-@media (max-width: 760px) {
-  .tour { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 40px calc(-1 * var(--side-r)) 0 calc(-1 * var(--side)); padding: 6px var(--side-r) 18px var(--side); scroll-padding: 0 var(--side); -webkit-overflow-scrolling: touch; }
-  .tour::-webkit-scrollbar { display: none; }
-  .tour > .step { flex: 0 0 82%; scroll-snap-align: center; text-align: center; }
-  .step:hover { transform: none; }
-  .sshot { width: 74%; }
-  .shead { justify-content: center; } .shead .ic { margin-left: 0; }
-  .pts { align-items: center; } .pts li { text-align: left; }
-  .tour-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px; }
-  .tnav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rim); padding: 0; }
-  .tnav svg { width: 18px; height: 18px; }
-  .tcount { font: 700 14px/1 var(--sans); color: var(--soft); min-width: 54px; text-align: center; }
-}
+/* everywhere */
+/* Apple's computers drawn in CSS, each sized by --w (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac, play with them") */
+.mbp { --w: 640px; position: relative; width: var(--w); }
+.mbp .lid { position: relative; padding: calc(var(--w) * .022) calc(var(--w) * .022) calc(var(--w) * .03); border-radius: calc(var(--w) * .038) calc(var(--w) * .038) calc(var(--w) * .012) calc(var(--w) * .012);
+  background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #bcbab6, 0 0 0 calc(var(--w) * .005) #8e8c88; }
+.mbp .lid img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: calc(var(--w) * .008); background: #222; }
+.mbp .lid::before { content: ''; position: absolute; top: calc(var(--w) * .022); left: 50%; translate: -50% 0; width: calc(var(--w) * .1); height: calc(var(--w) * .019); border-radius: 0 0 calc(var(--w) * .008) calc(var(--w) * .008); background: #0b0b0c; z-index: 1; }
+.mbp .lid::after { content: 'MacBook Pro'; position: absolute; left: 0; right: 0; bottom: calc(var(--w) * .0075); text-align: center; font: 500 calc(var(--w) * .0125)/1 -apple-system, 'Inter', sans-serif; color: #77756f; letter-spacing: .02em; }
+.mbp .base { position: relative; width: 114%; margin-left: -7%; height: calc(var(--w) * .026); border-radius: calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .05) calc(var(--w) * .05) / calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .02) calc(var(--w) * .02);
+  background: linear-gradient(#f4f3f1 0%, #d9d7d3 30%, #b7b4ae 78%, #8d8a84 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .05) calc(var(--w) * -.02) rgba(30, 22, 10, .5); }
+.mbp .base::before { content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 15%; height: 38%; border-radius: 0 0 calc(var(--w) * .012) calc(var(--w) * .012); background: linear-gradient(#a9a6a0, #cfccc7); }
+.imac { --w: 640px; --c1: #b9d6ee; --c2: #86b2d8; --c3: #6d9cc6; position: relative; width: var(--w); }
+.imac .face { border-radius: calc(var(--w) * .026); overflow: hidden; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 0 0 calc(var(--w) * .002) rgba(60, 80, 100, .25), 0 calc(var(--w) * .05) calc(var(--w) * .09) calc(var(--w) * -.04) rgba(30, 40, 60, .45); }
+.imac .bez { background: #f5f5f3; padding: calc(var(--w) * .026); padding-bottom: calc(var(--w) * .028); }
+.imac .bez img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--w) * .004); background: #ddd; }
+.imac .chin { height: calc(var(--w) * .085); background: linear-gradient(var(--c1), var(--c2)); }
+.imac .neck { width: 26%; height: calc(var(--w) * .2); margin: 0 auto; background: linear-gradient(90deg, var(--c3), var(--c1) 30%, var(--c2) 70%, var(--c3)); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
+.imac .ifoot { width: 34%; height: calc(var(--w) * .014); margin: 0 auto; border-radius: calc(var(--w) * .006); background: linear-gradient(var(--c1), var(--c3)); box-shadow: 0 calc(var(--w) * .025) calc(var(--w) * .03) calc(var(--w) * -.015) rgba(30, 40, 60, .55); }
+.macset { position: relative; container-type: inline-size; aspect-ratio: 1 / .6; }
+.macset .imac { position: absolute; left: 50%; translate: -42% 0; top: 0; --w: 64cqw; }
+.macset .mbp { position: absolute; left: 4cqw; bottom: 2.4cqw; --w: 44cqw; }
+.macset .iphone { position: absolute; right: 7cqw; bottom: 0; --w: 11.5cqw; }
+.macset::after { content: ''; position: absolute; left: -2%; right: -2%; bottom: -1.2cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 30, 15, .16), transparent); z-index: -1; }
+.pro .stage { container-type: inline-size; }
+.pro .stage .mbp { --w: min(80cqw, 980px); margin: 0 auto; }
+.pro .stage .mbp .lid { background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #4a4740, 0 0 0 calc(var(--w) * .005) #2c2a25; }
+.pro .stage .mbp .base { background: linear-gradient(#6b6760 0%, #4a4740 35%, #2f2d29 80%, #1d1c19 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .06) calc(var(--w) * -.02) rgba(0, 0, 0, .8); }
+.pro .stage .mbp .base::before { background: linear-gradient(#24221f, #3c3934); }
+.pro .stage .mbp .lid::after { color: #5d5a54; }
+.every { padding: 120px 0; }
+.every-head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+.every-head p { font-size: 18.5px; color: var(--ink-2); margin: 22px auto 0; max-width: 46ch; }
+.every .macset { max-width: 1120px; margin: 0 auto; }
+.mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; margin-top: 34px; }
+.mini div { padding: 18px 0; border-top: 1px solid var(--line); }
+.mini b { display: block; font-weight: 600; font-size: 16px; }
+.mini span { font-size: 14.5px; color: var(--soft); line-height: 1.5; display: block; margin-top: 3px; }
+.mini4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 70px; }
+
+/* PROjects: its own place, darker, gold */
+.pro { background: var(--night); color: var(--night-ink); padding: 130px 0 120px; }
+.pro .kicker { color: var(--gold-l); }
+.pro-word { font-family: 'Jost', var(--sans); letter-spacing: .06em; }
+.pro-word b { font-weight: 700; background: linear-gradient(120deg, #b8862b, #f0cf7f 55%, #b8862b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pro-word i { font-style: normal; font-weight: 300; }
+.pro h2 { font-size: clamp(40px, 4.6vw, 66px); }
+.pro .top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 70px; align-items: end; }
+.pro .top p { color: var(--night-soft); font-size: 18.5px; margin-top: 22px; }
+.pro .top .photo { border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 10; }
+.pro .top .photo img { width: 100%; height: 100%; object-fit: cover; }
+.pro .stage { margin-top: 80px; position: relative; }
+.pro .stage .display { box-shadow: 0 0 0 1px #2c2a25 inset, 0 60px 100px -40px rgba(0, 0, 0, .8); }
+.pro .stage .display::after { background: linear-gradient(#4a463f, #2c2a25); }
+.pro .stage .iphone { position: absolute; right: -30px; bottom: -70px; --w: 214px; }
+.tabs3 { display: flex; gap: 8px; margin-top: 40px; flex-wrap: wrap; }
+.tabs3 span { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(243, 239, 231, .07); box-shadow: inset 0 0 0 1px var(--night-line); font-size: 14.5px; font-weight: 500; }
+.tabs3 i { width: 8px; height: 8px; border-radius: 50%; }
+.pro-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px; margin-top: 130px; }
+.pro-cols h3 { font-size: 20px; font-family: var(--display); letter-spacing: -.01em; padding-bottom: 14px; border-bottom: 1px solid var(--night-line); }
+.pro-cols ul { list-style: none; padding: 0; margin: 14px 0 0; }
+.pro-cols li { padding: 9px 0; font-size: 15px; color: var(--night-soft); line-height: 1.5; }
+.pro-cols li b { color: var(--night-ink); font-weight: 600; }
+.pro-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 90px; }
+.pro-shots figure { margin: 0; }
+.pro-shots { container-type: inline-size; }
+.pro-shots .imac { --w: min(calc((100cqw - 56px) / 3), 400px); margin: 0 auto; }
+.pro-shots .imac .bez img { object-position: top left; }
+.pro-shots figcaption { text-align: center; }
+.pro-shots figcaption { margin-top: 14px; font-size: 14.5px; color: var(--night-soft); }
+.pro-shots figcaption b { color: var(--night-ink); font-weight: 600; display: block; font-size: 15.5px; }
+.pro .foot { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 90px; padding-top: 34px; border-top: 1px solid var(--night-line); }
+.pro .foot p { color: var(--night-soft); max-width: 60ch; }
+.btn.gold { background: linear-gradient(120deg, #c4923a, #e9c675); color: #2a1f0b; }
 
 /* privacy */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 52px; }
-.trio .tile { min-height: 0; }
+.privacy { padding: 120px 0; }
+.privacy .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: center; }
+.privacy .photo { border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 5; }
+.privacy .photo img { width: 100%; height: 100%; object-fit: cover; }
 
-/* downloads, as glass platform cards */
-.dls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 52px; }
-.dl { border-radius: 32px; padding: 28px 22px 22px; display: flex; flex-direction: column; gap: 8px; }
-.dl .pi { width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; background: #fff; border: 1px solid var(--rim); box-shadow: 0 10px 24px rgba(0, 0, 0, .08); margin-bottom: 8px; }
-.dl .pi svg { width: 28px; height: 28px; }
-.dl h3 { font: 800 22px/1.2 var(--sans); }
-.dl small { color: var(--soft); font-size: 14.5px; min-height: 44px; display: block; }
-.dl .pill { margin-top: auto; width: 100%; }
-.dl .pill + .pill { margin-top: 8px; }
+/* download */
+.dl { padding: 110px 0; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dl .sec-head { margin-bottom: 40px; }
+.dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.dl-card { border-radius: 22px; padding: 28px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; min-height: 250px; }
+.dl-card svg.os { width: 34px; height: 34px; color: var(--ink); }
+.dl-card h3 { font-size: 23px; margin-top: 12px; }
+.dl-card p { color: var(--soft); font-size: 15px; flex: 1; }
+.dl-card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.soon { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
 
-/* questions, a glass accordion */
-.qa { max-width: 840px; margin: 48px auto 0; display: flex; flex-direction: column; gap: 10px; }
-.qa details { border-radius: 26px; }
-.qa summary { list-style: none; display: flex; align-items: center; gap: 16px; padding: 18px 18px 18px 26px; cursor: pointer; font: 700 17px/1.4 var(--sans); }
-.qa summary::-webkit-details-marker { display: none; }
-.qa p { margin: 0; padding: 0 26px 22px; color: var(--soft); font-size: 16px; }
+/* questions */
+.faq { padding: 110px 0; }
+.faq .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 60px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 600; font-family: var(--display); letter-spacing: -.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .round { width: 40px; height: 40px; flex: none; transition: transform .3s var(--ease); }
+.faq summary .round svg { width: 18px; height: 18px; }
+.faq details[open] summary .round { transform: rotate(45deg); }
+.faq details p { padding: 0 60px 26px 0; color: var(--ink-2); font-size: 16.5px; }
 
-/* the last call */
-.cta { margin-top: 120px; border-radius: 44px; padding: 64px clamp(20px, 5vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; position: relative; overflow: hidden; }
-.cta::before { content: ''; position: absolute; inset: -40% 20% auto; height: 120%; background: radial-gradient(closest-side, rgba(85, 180, 238, .22), transparent); z-index: -1; }
-.cta img.mark { width: 76px; height: 76px; border-radius: 22px; box-shadow: 0 14px 34px rgba(0, 0, 0, .18); }
+/* the last word */
+.last { padding: 0 0 110px; }
+.last .card { position: relative; border-radius: 34px; overflow: hidden; min-height: 520px; display: grid; place-items: center; text-align: center; color: #fff; }
+.last .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.last .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .62)); }
+.last .in { position: relative; z-index: 1; padding: 60px var(--side); }
+.last h2 { font-size: clamp(42px, 5vw, 72px); }
+.last p { font-size: 19px; margin-top: 18px; opacity: .9; }
+.last .ctas { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+.last .btn.quiet { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); backdrop-filter: blur(10px); }
 
-footer { margin-top: 90px; padding: 0 0 calc(30px + env(safe-area-inset-bottom, 0px)); }
-footer .in { border-radius: 32px; padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--soft); }
-footer nav { display: flex; gap: 8px; flex-wrap: wrap; }
-footer nav a { padding: 9px 15px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1px solid var(--rim); box-shadow: inset 0 1px 0 #fff; font-weight: 600; color: var(--ink); }
-footer img { width: 128px; opacity: .72; }
+footer { padding: 50px 0 60px; padding-bottom: max(60px, env(safe-area-inset-bottom, 0px)); color: var(--soft); font-size: 14.5px; }
+footer .wrap { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+footer img { height: 22px; width: auto; }
+footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+footer nav a { text-decoration: none; } footer nav a:hover { color: var(--ink); }
+footer .c { margin-left: auto; }
 
-/* coming in */
-.rv { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
-.rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .float { animation: none; } html { scroll-behavior: auto; } .lens { transition: none; } }
+/* coming in, quietly */
+.rv { opacity: 0; translate: 0 18px; transition: opacity .8s var(--ease), translate .8s var(--ease); }
+.rv.in { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; translate: none; transition: none; } html { scroll-behavior: auto; } }
 
-@media (max-width: 1020px) {
-  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pphones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pfeats, .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .phones { height: 560px; } .ph { width: 210px; } .ph.a { width: 240px; margin-left: -120px; } .ph.b { left: 2%; } .ph.c { right: 2%; }
+/* smaller screens */
+@media (max-width: 1100px) {
+  .mini4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav nav { display: none; }
+  .hero-media .photo { aspect-ratio: 16 / 10; } .hero-media { margin-bottom: 120px; }
+  .hero .wrap, .story .wrap, .story.flip .wrap, .pro .top, .privacy .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .story.flip .media { order: 0; }
+  .hero-media .iphone { --w: 150px; bottom: -120px; left: 80%; }
+  .media .iphone { right: 16px; --w: 180px; bottom: -40px; }
+  .story.flip .media .iphone { left: 16px; }
+  .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
+  .facts li:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .pro-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pro-shots { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .pro-shots .imac { --w: min(88cqw, 360px); }
+  .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pro .stage .iphone { right: 10px; --w: 150px; bottom: -40px; }
+  .story, .every, .privacy, .faq { padding: 80px 0; }
 }
-/* a phone: one column, everything centred (Alex, 23 Nov), nothing spilling sideways */
-@media (max-width: 760px) {
-  html { scroll-padding-top: 130px; }
-  section, .feat-sec { padding-top: 84px; }
-  .bar { padding: 6px 6px 6px 18px; gap: 8px; }
-  .bar .logo { font-size: 17px; }
-  .bar .pill .long { display: none; } .bar .pill .short { display: inline; }
-  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); }
-  .phones { height: 430px; overflow: hidden; margin-top: 24px; border-radius: 0 0 40px 40px; }
-  .ph { width: 158px; top: 56px; border-radius: 32px; padding: 6px; } .ph img { border-radius: 26px; }
-  .ph.a { width: 186px; margin-left: -93px; } .ph.b { left: -4%; } .ph.c { right: -4%; }
-  .segbar { margin-top: 40px; top: calc(env(safe-area-inset-top, 0px) + 74px); }
-  .seg a { padding: 10px 12px; font-size: 13px; } .seg a .gold-word { font-size: 13px; }
-  .split, .split.wide { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 36px; }
-  .split.flip .shot { order: 0; }
-  .card { flex-direction: column; align-items: center; text-align: center; padding: 22px; }
-  .bento, .pphones, .pfeats, .trio, .dls { grid-template-columns: minmax(0, 1fr); }
-  .tile.big, .tile.tall { grid-column: auto; grid-row: auto; }
-  .tile, .pcard, .pf, .dl { align-items: center; text-align: center; }
-  .tile.big .crop { margin: 8px -26px -26px; }
-  .tile.tall .crop { width: 70%; }
-  .pro, .cta { border-radius: 34px; padding: 44px 18px; margin-top: 84px; }
-  .pf .gi { margin-left: auto; margin-right: auto; }
-  .free summary { flex-direction: column; text-align: center; gap: 10px; }
-  .free summary .chev { margin: 0 auto; }
-  .free .in { padding: 0 20px 20px; text-align: center; }
-  .qa summary { flex-direction: column; text-align: center; gap: 10px; padding: 18px 18px 16px; }
-  .qa summary .chev { margin: 0 auto; }
-  .qa p { text-align: center; padding: 0 20px 20px; }
-  .deskshow .screen { border-radius: 20px; padding: 6px; } .deskshow .screen img { border-radius: 15px; }
-  footer .in { flex-direction: column; justify-content: center; text-align: center; }
-  footer nav { justify-content: center; }
+@media (max-width: 640px) {
+  .hero-media { margin-bottom: 300px; } .hero-media .iphone { --w: 150px; left: 50%; top: calc(100% - 44px); bottom: auto; }
+  :root { --side: max(16px, env(safe-area-inset-left, 0px)); --side-r: max(16px, env(safe-area-inset-right, 0px)); }
+  body { font-size: 16px; }
+  .nav .wrap { height: 62px; } .nav .end .quiet { display: none; }
+  .hero { padding-top: 28px; } .hero .lede { font-size: 18px; }
+  .facts li { padding: 0 12px; } .facts b { font-size: 19px; }
+  .pro-cols, .dl-grid, .mini, .mini4 { grid-template-columns: minmax(0, 1fr); }
+  .sec-head { flex-direction: column; align-items: start; }
+  .faq details p { padding-right: 0; }
+  footer .c { margin-left: 0; }
+  .rail { grid-auto-columns: 200px; gap: 28px; } .rail .iphone { --w: 184px; }
 }
-@media (max-width: 380px) { .seg a { padding: 10px 9px; font-size: 12.5px; } .lang button { padding: 0 9px; } }
 </style>
 </head>
 <body>
-
-<header class="bar glass">
-  <a href="#top" class="logo" aria-label="RoarMe">ROAR<b>ME</b></a>
-  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="el">GR</button></div>
-  <a class="pill sm main" href="/app/"><span class="long" data-t="cta.open">Open RoarMe</span><span class="short" data-t="cta.go">Open</span></a>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="wm" href="/" aria-label="RoarMe home"><span>ROAR</span><b>ME</b></a>
+    <nav aria-label="Sections">
+      <a href="#chats">Chats</a><a href="#calls">Calls</a><a href="#files">Files</a><a href="#everywhere">Everywhere</a><a class="nav-pro" href="#projects"><b>PRO</b><i>jects</i></a><a href="#privacy">Privacy</a>
+    </nav>
+    <div class="end"><a class="btn sm quiet" href="#download">Download</a><a class="btn sm main" href="/app/">Open RoarMe</a></div>
+  </div>
 </header>
 
-<main id="top">
-  <section class="hero">
+<main>
+  <section class="hero" aria-labelledby="h1">
     <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="h.kick" data-html><b>RoarMe</b> · the messenger for crews</span>
-        <h1 data-t="h.title" data-html>Everything a crew says, <span>in one place.</span></h1>
-        <p class="lede" data-t="h.lead">Chats, calls and files up to 5 GB with just a username. And PROjects, where a group becomes a whole production.</p>
-        <div class="row">
-          <a class="pill main" href="/app/" data-t="cta.open">Open RoarMe</a>
-          <a class="pill" href="#download" data-t="cta.dl">Download</a>
+      <div class="rv">
+        <div class="eyebrow">Free on iPhone, Mac, Windows and the web</div>
+        <h1 id="h1">Talk, call and share. <em>Just as it is.</em></h1>
+        <p class="lede">RoarMe is a messenger for the people in your life. Pick an @name, no phone number needed, and send your photos, videos and files in full quality.</p>
+        <div class="ctas"><a class="btn main" href="/app/">Open RoarMe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn quiet" href="#download">Download the app</a></div>
+        <p class="note">No ads. Nothing about you is sold.</p>
+      </div>
+      <div class="hero-media rv">
+        <div class="photo"><img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="min(100vw, 1240px)" width="1800" height="1013" alt="A couple laughing over a phone on a sunny rooftop by the sea" fetchpriority="high"></div>
+        <figure class="iphone" style="margin:0"><div class="scr"><img src="screens/phone-chat.webp" width="600" height="1303" alt="A chat in RoarMe with a link preview, a photo, a reply and an animated Roary sticker"><span class="island"></span><div class="sb"><span>9:41</span><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0zM3.5 6.8a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1.3 4.6a9.5 9.5 0 0 1 13.4 0l-1.4 1.4a7.5 7.5 0 0 0-10.6 0z" fill="currentColor"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg></span></div></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="RoarMe at a glance">
+    <div class="wrap rv">
+      <ul>
+        <li><b>Free</b><span>No ads, no fees, nothing sold</span></li>
+        <li><b>@name</b><span>No phone number needed</span></li>
+        <li><b>Full quality</b><span>Files go exactly as they are</span></li>
+        <li><b>Every screen</b><span>iPhone, Mac, Windows, web</span></li>
+        <li><b>4 languages</b><span>English, Ελληνικά, Русский, Deutsch</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="story" id="chats" aria-labelledby="h-chats">
+    <div class="wrap">
+      <div class="media rv">
+        <div class="photo"><img src="photos/friends-taverna.webp" srcset="photos/friends-taverna-s.webp 900w, photos/friends-taverna.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one shows a phone"></div>
+        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-group.webp" width="600" height="1303" loading="lazy" alt="A group chat in RoarMe with a photo, a reply and a poll"><span class="island"></span></div></figure>
+      </div>
+      <div class="text rv">
+        <div class="kicker">Chats and groups</div>
+        <h2 id="h-chats">Like being at the same table.</h2>
+        <p>Plan the weekend, settle the dinner with a poll, send the photo of the view. Groups stay calm with folders, and everything you send looks the way you meant it.</p>
+        <ul class="points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><b>Links show their picture.</b> A YouTube link plays right in the chat.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Polls, replies and reactions</b>, voice and round video messages.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Locked messages</b> that open at a time you choose, or only at a place.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Live location</b> for 15 minutes, an hour or until you stop it.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><b>Saved Messages</b>, your own chat for notes, links and tickets.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="story flip" id="calls" aria-labelledby="h-calls">
+    <div class="wrap">
+      <div class="media rv">
+        <div class="photo"><img src="photos/calls-dad.webp" srcset="photos/calls-dad-s.webp 900w, photos/calls-dad.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1800" height="1013" loading="lazy" alt="A father and his little daughter waving on a video call on a tablet"></div>
+        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-calls.webp" width="600" height="1303" loading="lazy" alt="Recent calls in RoarMe"><span class="island"></span></div></figure>
+      </div>
+      <div class="text rv">
+        <div class="kicker">Voice and video calls</div>
+        <h2 id="h-calls">It rings like a real call.</h2>
+        <p>On iPhone a RoarMe call comes in on the phone's own call screen, even when it is locked. Call one person, or the whole family at once.</p>
+        <ul class="points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><span><b>Group video chats</b> in any group, with screen sharing on a computer.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><b>Call links</b> anyone can join, and calls you schedule ahead.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span><b>Your own ringtone and sounds</b>, chosen for each chat.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="files" aria-labelledby="h-files">
+    <div class="wrap">
+      <div class="media rv">
+        <div class="photo tall"><img src="photos/files-ferry.webp" srcset="photos/files-ferry-s.webp 900w, photos/files-ferry.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1350" height="1800" loading="lazy" alt="A young woman on the deck of a Greek island ferry with her phone and laptop"></div>
+        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/tour-files.webp" width="600" height="1303" loading="lazy" alt="The Files tab in RoarMe: files, library and camera, sent in full quality"><span class="island"></span></div></figure>
+      </div>
+      <div class="text rv">
+        <div class="kicker">Photos, videos and files</div>
+        <h2 id="h-files">Send the original. Not a blurry copy.</h2>
+        <p>Pick from Files, your photo library or the camera and it goes exactly as it is. Up to 50 MB straight into the chat; bigger ones go with RoarTransfer, built in, up to 3 GB for free.</p>
+        <ul class="points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span><b>A photo and video editor</b> before you send: crop, draw, looks, trim.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><b>PDFs open inside the app.</b> Songs play on with the phone locked.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><span><b>Pictures are kept on your phone</b>, so chats open at once.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="story flip" id="yours" aria-labelledby="h-yours">
+    <div class="wrap">
+      <div class="media rv">
+        <div class="photo tall"><img src="photos/tram.webp" srcset="photos/tram-s.webp 900w, photos/tram.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1350" height="1800" loading="lazy" alt="A young man on a city tram smiling at his phone"></div>
+        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/tour-moji.webp" width="600" height="1303" loading="lazy" alt="RoarMe's own stickers and emoji"><span class="island"></span></div></figure>
+      </div>
+      <div class="text rv">
+        <div class="kicker">Make it yours</div>
+        <h2 id="h-yours">Meet Roary.</h2>
+        <p>RoarMe's lion cub waves, laughs, hugs and dances in twenty stickers of his own, next to our own 3D emoji. Then dress the app the way you like it.</p>
+        <div class="roary" aria-label="Some of Roary's animated stickers">
+          <img src="moji/roary-hello.webp" width="86" height="86" loading="lazy" alt="Roary waving hello">
+          <img src="moji/roary-haha.webp" width="86" height="86" loading="lazy" alt="Roary laughing">
+          <img src="moji/roary-love.webp" width="86" height="86" loading="lazy" alt="Roary hugging a heart">
+          <img src="moji/roary-dance.webp" width="86" height="86" loading="lazy" alt="Roary dancing">
+          <img src="moji/roary-party.webp" width="86" height="86" loading="lazy" alt="Roary at a party">
+        </div>
+        <ul class="points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span><b>Day and Night</b>, 25 colours or any colour, wallpapers and your own photo.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Contacts with a look of their own</b>: a poster photo, a colour, a sticker.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"/></svg><span><b>Bold, italic, lists and alignment</b> while you write.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="h-closer">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><div class="kicker">A closer look</div><h2 id="h-closer">The little things.</h2></div>
+        <div class="arrows"><button class="round" type="button" data-rail="-1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" type="button" data-rail="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="rail-wrap">
+        <div class="rail" id="rail">
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list with folders"><span class="island"></span></div></div><figcaption><b>Folders that keep order</b><span>Your own folders, Unread a slide away, Archived at the end.</span></figcaption></figure>
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-contact.webp" width="600" height="1303" loading="lazy" alt="A contact's page with a poster photo"><span class="island"></span></div></div><figcaption><b>Contacts as posters</b><span>A full address book, in the cloud, merged with your phone's.</span></figcaption></figure>
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-format.webp" width="600" height="1303" loading="lazy" alt="The formatting bar over the writing box"><span class="island"></span></div></div><figcaption><b>Write with style</b><span>Bold, italic, lists, quotes and spoilers, as you type.</span></figcaption></figure>
+          <figure><div class="iphone dark" data-sb><div class="scr"><img src="screens/phone-dark.webp" width="600" height="1303" loading="lazy" alt="A chat by Night"><span class="island"></span></div></div><figcaption><b>Day and Night</b><span>A deep, calm dark that never turns blue.</span></figcaption></figure>
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-appearance.webp" width="600" height="1303" loading="lazy" alt="Appearance settings"><span class="island"></span></div></div><figcaption><b>Your colours</b><span>One page for colour, text size, corners and wallpaper.</span></figcaption></figure>
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-newgroup.webp" width="600" height="1303" loading="lazy" alt="Making a new group"><span class="island"></span></div></div><figcaption><b>Groups that end</b><span>Make a group last a weekend; it goes away by itself.</span></figcaption></figure>
+          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-devices.webp" width="600" height="1303" loading="lazy" alt="Your devices and sign-in with a QR code"><span class="island"></span></div></div><figcaption><b>Sign in with a QR code</b><span>Point your phone at the computer and you are in.</span></figcaption></figure>
         </div>
       </div>
-      <div class="phones rv" aria-hidden="true">
-        <div class="ph b float" style="animation-delay:-2s"><img src="screens/phone-chats.webp" alt="" width="600" height="1303"></div>
-        <div class="ph a float"><img src="screens/phone-chat.webp" alt="" width="600" height="1303" fetchpriority="high"></div>
-        <div class="ph c float" style="animation-delay:-4s"><img src="screens/phone-pro-chat.webp" alt="" width="600" height="1303"></div>
+    </div>
+  </section>
+
+  <section class="every" id="everywhere" aria-labelledby="h-every">
+    <div class="wrap">
+      <div class="every-head rv">
+        <div class="kicker">Everywhere</div>
+        <h2 id="h-every">Start on the phone. Finish on the computer.</h2>
+        <p>The same chats on every screen, in real apps for Mac and Windows or straight in the browser.</p>
+      </div>
+      <div class="rv"><div class="macset">
+          <figure class="imac" style="margin:0"><div class="face"><div class="bez"><img src="screens/desk-imac.webp" width="1600" height="900" loading="lazy" alt="RoarMe on an iMac: the chat list and an open chat side by side"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></figure>
+          <figure class="mbp" style="margin:0"><div class="lid"><img src="screens/desk-dark.webp" width="1600" height="1000" loading="lazy" alt="RoarMe on a MacBook Pro in dark mode, a group chat open"></div><div class="base"></div></figure>
+          <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list on iPhone"><span class="island"></span></div></figure>
+        </div></div>
+      <div class="mini mini4">
+            <div><b>Several accounts</b><span>Keep up to three on one device and switch with a tap.</span></div>
+            <div><b>Apple or Google</b><span>Sign in with them, or with an email.</span></div>
+            <div><b>Face ID and Touch ID</b><span>Lock RoarMe with a passcode that opens with your face or finger.</span></div>
+            <div><b>Keyboard first</b><span>Arrows move through folders and chats on a computer.</span></div>
+          </div>
+    </div>
+  </section>
+
+  <section class="pro" id="projects" aria-labelledby="h-pro">
+    <div class="wrap">
+      <div class="top">
+        <div class="rv">
+          <div class="kicker">For teams who make things together</div>
+          <h2 id="h-pro"><span class="pro-word"><b>PRO</b><i>JECTS</i></span><br>A whole production in one group.</h2>
+          <p>Turn it on in Settings and any group becomes a project: three chats for the stages of the work, each seen by the right people, and a Workspace beside the chat with everything the job needs. Made by a film studio, for anyone who works in teams.</p>
+          <div class="tabs3"><span><i style="background:#d48806"></i>Pre Production</span><span><i style="background:#e5483f"></i>Production</span><span><i style="background:#7b4dff"></i>Post Production</span></div>
+        </div>
+        <div class="photo rv"><img src="photos/pro-team.webp" srcset="photos/pro-team-s.webp 900w, photos/pro-team.webp 1800w" sizes="(max-width: 1100px) 100vw, 50vw" width="1800" height="1013" loading="lazy" alt="A small production team working around a table in a studio"></div>
+      </div>
+      <div class="stage rv">
+        <figure class="mbp" style="margin:0 auto"><div class="lid"><img src="screens/desk-pro-overview.webp" width="1600" height="1000" loading="lazy" alt="The PROjects Workspace on a MacBook Pro: the project's chat beside its Overview"></div><div class="base"></div></figure>
+        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-pro-chat.webp" width="600" height="1303" loading="lazy" alt="A project's chat on iPhone with its three chats"><span class="island"></span></div></figure>
+      </div>
+      <div class="pro-cols">
+        <div class="rv"><h3>The chats</h3><ul>
+          <li><b>Three chats per project</b>, Pre Production, Production and Post Production; each person sees only theirs.</li>
+          <li><b>The talk stays clean</b>: photos, files, places and polls go to the Workspace.</li>
+          <li><b>Show Earlier Messages</b> or not, for each person who joins.</li>
+          <li><b>Notices</b> when a task is yours, done or due tomorrow.</li>
+        </ul></div>
+        <div class="rv"><h3>The Workspace</h3><ul>
+          <li><b>Overview</b> with the shoot day, the song, the call sheet, open tasks and the team.</li>
+          <li><b>Media and Files</b>: documents open inside, music with its real waveform.</li>
+          <li><b>Location Scout</b> with photos, status, permits and maps.</li>
+          <li><b>Tasks</b> with status, dates, priority, subtasks and @people.</li>
+          <li><b>Calendar, links, places and calls</b> in one place.</li>
+        </ul></div>
+        <div class="rv"><h3>The money and the people</h3><ul>
+          <li><b>Admin</b>: budget, expenses, fees paid and unpaid, who worked.</li>
+          <li><b>The $ button</b> logs your fee or an expense with its receipt.</li>
+          <li><b>Team statistics</b>: visits and time spent on the project.</li>
+          <li><b>Hub Members and Add All Team</b> fill a new project in one tap.</li>
+        </ul></div>
+        <div class="rv"><h3>Connected</h3><ul>
+          <li><b>Production Hub</b> sync both ways: projects, stages, shoot day, tasks, locations, songs and call sheets.</li>
+          <li><b>Call sheets</b> made, viewed and sent from the project.</li>
+          <li><b>The Workspace in its own window</b> on a computer, snapped beside the chat.</li>
+          <li><b>Mark as Delivered</b> and the project moves to Archived Projects.</li>
+        </ul></div>
+      </div>
+      <div class="pro-shots">
+        <figure class="rv"><div class="imac" style="--c1:#c7e7c4;--c2:#93c98f;--c3:#78b374"><div class="face"><div class="bez"><img src="screens/desk-pro-tasks.webp" width="1600" height="1000" loading="lazy" alt="Tasks in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Tasks</b>Who does what, by when.</figcaption></figure>
+        <figure class="rv"><div class="imac" style="--c1:#f6d0a8;--c2:#eda76b;--c3:#d98d4f"><div class="face"><div class="bez"><img src="screens/desk-pro-locations.webp" width="1600" height="1000" loading="lazy" alt="Location Scout in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Location Scout</b>Every place you looked at, with its photos.</figcaption></figure>
+        <figure class="rv"><div class="imac" style="--c1:#e4cdf3;--c2:#bf9be0;--c3:#a67fcc"><div class="face"><div class="bez"><img src="screens/desk-pro-files.webp" width="1600" height="1000" loading="lazy" alt="Files in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Files</b>Documents, music and everything else, in order.</figcaption></figure>
+      </div>
+      <div class="foot rv">
+        <p>PROjects is free for now. Turn it on in Settings, PROjects; turn it off and your projects rest, hidden, until you come back.</p>
+        <a class="btn gold" href="/app/">Try PROjects</a>
       </div>
     </div>
   </section>
 
-  <div class="segbar">
-    <nav class="seg glass" id="seg" aria-label="Sections">
-      <span class="lens" id="lens"></span>
-      <a href="#chats" data-t="nav.chats">Chats</a>
-      <a href="#calls" data-t="nav.calls">Calls</a>
-      <a href="#files" data-t="nav.files">Files</a>
-      <a href="#tour" data-t="nav.tour">Tour</a>
-      <a href="#projects"><span class="gold-word"><b>PRO</b><i>JECTS</i></span></a>
-    </nav>
-  </div>
-
-  <section class="feat-sec" id="chats">
+  <section class="privacy" id="privacy" aria-labelledby="h-privacy">
     <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="c.kick">Chat</span>
-        <h2 data-t="c.title">Talk, call, share. No phone number.</h2>
-        <p class="lede" data-t="c.lead">Sign up with an email and pick your @name. Friends find you by it, and your number stays yours.</p>
+      <div class="photo rv"><img src="photos/privacy-sofa.webp" srcset="photos/privacy-sofa-s.webp 900w, photos/privacy-sofa.webp 1800w" sizes="(max-width: 1100px) 100vw, 42vw" width="1350" height="1800" loading="lazy" alt="A woman on a sofa at night smiling at her phone under a warm lamp"></div>
+      <div class="text rv">
+        <div class="kicker">Privacy</div>
+        <h2 style="font-size:clamp(36px,3.9vw,56px)" id="h-privacy">Quiet by design.</h2>
+        <p style="font-size:18.5px;color:var(--ink-2);margin-top:22px">RoarMe makes no money from you. There are no ads, no tracking across apps, and your number is never needed.</p>
+        <ul class="points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Encrypted Chat</b> with the small lock in the writing box.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><b>Find friends privately</b>: only coded fingerprints of your contacts leave the phone.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><b>Report and block</b> in two taps; reports are looked at within 24 hours.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg><span><b>Delete your account</b> inside the app, any time.</span></li>
+        </ul>
       </div>
-      <div class="split">
-        <div class="shot rv"><div class="ph float"><img src="screens/phone-group.webp" alt="A group chat in RoarMe with a poll" loading="lazy" width="600" height="1303"></div></div>
-        <div class="cards">
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><p data-t="c.t1" data-html><b>Folders that keep order.</b> Your own folders, Unread at one end, Archived at the other.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span><p data-t="c.t2" data-html><b>Groups for every shoot.</b> Polls, places, replies and reactions, all in one thread.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></span><p data-t="c.t5" data-html><b>Stickers of our own.</b> Roary the lion cub and RoarMoji, RoarMe's own 3D emoji, each with a little motion.</p></div>
+    </div>
+  </section>
+
+  <section class="dl" id="download" aria-labelledby="h-dl">
+    <div class="wrap">
+      <div class="sec-head rv"><div><div class="kicker">Download</div><h2 id="h-dl">Get RoarMe. It is free.</h2></div><p>Make an account once and use it everywhere. The computer apps update themselves.</p></div>
+      <div class="dl-grid">
+        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg><h3>Mac</h3><p>For Macs with Apple silicon or Intel.</p><div class="row"><a class="btn sm main" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Mac-arm64.dmg">Apple silicon</a><a class="btn sm quiet" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Mac-x64.dmg">Intel</a></div></div>
+        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3><p>Windows 10 and 11.</p><div class="row"><a class="btn sm main" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Windows-Setup.exe">Download</a></div></div>
+        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 5h2"/></svg><h3>iPhone</h3><p>Coming soon to the App Store. Until then, open it in Safari and add it to your Home Screen.</p><div class="row"><span class="soon">Coming soon</span><a class="btn sm quiet" href="/app/">Open in Safari</a></div></div>
+        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><h3>Browser</h3><p>Chrome, Safari, Edge, Firefox. Nothing to install.</p><div class="row"><a class="btn sm main" href="/app/">Open RoarMe</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="h-faq">
+    <div class="wrap">
+      <div class="rv"><div class="kicker">Questions</div><h2 id="h-faq" style="font-size:clamp(36px,3.9vw,56px)">Good to know.</h2></div>
+      <div class="rv">
+        <details><summary>Is RoarMe free?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too.</p></details>
+        <details><summary>Do I need a phone number?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you.</p></details>
+        <details><summary>Which devices does it run on?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device.</p></details>
+        <details><summary>How big can files be?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Up to 50 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 3 GB for free.</p></details>
+        <details><summary>Are my chats private?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>RoarMe has no ads and no tracking across apps. A one-to-one chat can become an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID.</p></details>
+        <details><summary>What is PROjects?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="last" aria-labelledby="h-last">
+    <div class="wrap">
+      <div class="card rv">
+        <img src="photos/calls-grandma.webp" srcset="photos/calls-grandma-s.webp 900w, photos/calls-grandma.webp 1800w" sizes="100vw" width="1350" height="1800" loading="lazy" alt="A smiling grandmother waving at a tablet in her kitchen" style="object-position:50% 14%">
+        <div class="in">
+          <h2 id="h-last">Someone is waiting to hear from you.</h2>
+          <p>Free on every screen. Open it in your browser now, or download the app.</p>
+          <div class="ctas"><a class="btn main" href="/app/">Open RoarMe</a><a class="btn quiet" href="#download">Download</a></div>
         </div>
       </div>
     </div>
   </section>
-
-  <section class="feat-sec" id="calls">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="ca.kick">Calls</span>
-        <h2 data-t="ca.title" data-html>Call one person, <span>or the whole crew.</span></h2>
-        <p class="lede" data-t="ca.lead">Voice and video in the same app as your chats, with a log of every call and a link for anyone who is not on RoarMe yet.</p>
-      </div>
-      <div class="split flip">
-        <div class="shot rv"><div class="ph float" style="animation-delay:-3s"><img src="screens/phone-calls.webp" alt="Recent calls in RoarMe" loading="lazy" width="600" height="1303"></div></div>
-        <div class="cards">
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg></span><p data-t="c.t3" data-html><b>Voice and video calls.</b> One to one or the whole group, with a link anyone can join.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><p data-t="ca.c2" data-html><b>Video chats for the group.</b> Start one from the group and everyone joins with a tap, cameras off until they turn them on.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><p data-t="m5.c" data-html><b>Your status.</b> Online, Away, Do Not Disturb or Invisible, with a line of your own.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat-sec" id="files">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="fi.kick">Files</span>
-        <h2 data-t="fi.title" data-html>Send the master, <span>not a squashed copy.</span></h2>
-        <p class="lede" data-t="fi.lead">Photos go light and sharp, files go exactly as they are, and the big ones travel as one short link.</p>
-      </div>
-      <div class="split wide">
-        <div class="shot rv"><div class="desk"><img src="screens/desk-chat.webp" alt="RoarMe on a computer: the chat list and a chat" loading="lazy" width="1600" height="1000"></div></div>
-        <div class="cards">
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><p data-t="m1.c" data-html><b>Files up to 5 GB.</b> One short link anyone can open, kept 1, 3 or 7 days.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><p data-t="m6.c" data-html><b>The photo editor.</b> Crop, draw, looks and colour on photos and videos before they go.</p></div>
-          <div class="card glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><p data-t="fi.c3" data-html><b>PDFs open inside.</b> Scripts and call sheets open in RoarMe, page by page, with Save and Share.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feat-sec" id="tour">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="tr.kick">The tour</span>
-        <h2 data-t="tr.title" data-html>A walk through RoarMe, <span>screen by screen.</span></h2>
-        <p class="lede" data-t="tr.lead">Fourteen stops, from your chat list to a whole production. Every picture is the app itself.</p>
-      </div>
-      <div class="tour" id="tourTrack">
-        <article class="step glass" id="tour-1">
-          <div class="sshot"><img src="screens/phone-chats.webp" alt="Your chats" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">01</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span></div><h3 data-t="tr1.t">Your chats</h3><p data-t="tr1.p">Everything you talk about, sorted the way you want.</p><ul class="pts"><li data-t="tr1.l1">Folders of your own, in any colour</li><li data-t="tr1.l2">Unread one slide away</li><li data-t="tr1.l3">See who is typing, right in the list</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-2">
-          <div class="sshot"><img src="screens/tour-format.webp" alt="Write it your way" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">02</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h7a4 4 0 0 1 0 8H6zM6 12h8a4 4 0 0 1 0 8H6z"/></svg></span></div><h3 data-t="tr2.t">Write it your way</h3><p data-t="tr2.p">The Formatting Bar rises over the box while you type.</p><ul class="pts"><li data-t="tr2.l1">Bold, italic, underline, strike, spoiler</li><li data-t="tr2.l2">Lists, quotes, alignment, undo</li><li data-t="tr2.l3">Reply, react, voice and round video</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-3">
-          <div class="sshot"><img src="screens/tour-attach.webp" alt="The + sheet" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">03</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span></div><h3 data-t="tr3.t">The + sheet</h3><p data-t="tr3.p">One tap for anything you want to send.</p><ul class="pts"><li data-t="tr3.l1">Camera and photo library, with an editor</li><li data-t="tr3.l2">Files exactly as they are, up to 5 GB</li><li data-t="tr3.l3">Location, live location, polls, contacts</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-4">
-          <div class="sshot"><img src="screens/tour-moji.webp" alt="Roary and RoarMoji" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">04</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg></span></div><h3 data-t="tr4.t">Roary and RoarMoji</h3><p data-t="tr4.p">Stickers and emoji that are only ours.</p><ul class="pts"><li data-t="tr4.l1">Roary the lion cub in 20 moods</li><li data-t="tr4.l2">RoarMoji, our own 3D emoji, each with a motion</li><li data-t="tr4.l3">Send one alone and it goes big</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-5">
-          <div class="sshot"><img src="screens/phone-calls.webp" alt="Calls that ring" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">05</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg></span></div><h3 data-t="tr5.t">Calls that ring</h3><p data-t="tr5.p">Voice and video, one to one or the whole crew.</p><ul class="pts"><li data-t="tr5.l1">Rings even with the phone locked</li><li data-t="tr5.l2">Group video chats and call links</li><li data-t="tr5.l3">Hold a call for Message or Contact</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-6">
-          <div class="sshot"><img src="screens/tour-contacts.webp" alt="A real address book" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">06</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17a4 4 0 0 1 8 0"/></svg></span></div><h3 data-t="tr6.t">A real address book</h3><p data-t="tr6.p">Everyone in one list, on RoarMe or not.</p><ul class="pts"><li data-t="tr6.l1">Favourites on top, every detail kept</li><li data-t="tr6.l2">Import and export as vCard</li><li data-t="tr6.l3">Merge with your iPhone contact</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-7">
-          <div class="sshot"><img src="screens/tour-contact.webp" alt="A page for each contact" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">07</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8 17h8"/></svg></span></div><h3 data-t="tr7.t">A page for each contact</h3><p data-t="tr7.p">Their photo becomes the page, in its own colours.</p><ul class="pts"><li data-t="tr7.l1">A colour taken from their photo</li><li data-t="tr7.l2">Or the photo whole, as a poster</li><li data-t="tr7.l3">Call, video, mail and link in one row</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-8">
-          <div class="sshot"><img src="screens/tour-style.webp" alt="Style" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">08</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/></svg></span></div><h3 data-t="tr8.t">Style</h3><p data-t="tr8.p">Choose how each contact looks to you.</p><ul class="pts"><li data-t="tr8.l1">Picture: photo, initials in colour, RoarMoji or Roary</li><li data-t="tr8.l2">Backdrop: Auto, Poster, a photo or a colour</li><li data-t="tr8.l3">Only you see it</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-9">
-          <div class="sshot"><img src="screens/tour-newgroup.webp" alt="Groups, made in one page" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">09</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span></div><h3 data-t="tr9.t">Groups, made in one page</h3><p data-t="tr9.p">Name it, add people, and decide how long it lives.</p><ul class="pts"><li data-t="tr9.l1">Auto-delete messages after a day, week or month</li><li data-t="tr9.l2">Temporary groups that end on a date</li><li data-t="tr9.l3">Choose who sees the earlier messages</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-10">
-          <div class="sshot"><img src="screens/tour-appearance.webp" alt="Make it yours" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">10</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.4-1.3-1.6-1.3-2.9 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></span></div><h3 data-t="tr10.t">Make it yours</h3><p data-t="tr10.p">Colours, wallpapers and type, all on one page.</p><ul class="pts"><li data-t="tr10.l1">25 colours and any colour you pick</li><li data-t="tr10.l2">Wallpapers, text size, message corners</li><li data-t="tr10.l3">Day, night or automatic</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-11">
-          <div class="sshot"><img src="screens/tour-devices.webp" alt="Sign in with a QR code" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">11</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></svg></span></div><h3 data-t="tr11.t">Sign in with a QR code</h3><p data-t="tr11.p">Your chats on every screen, without typing a password.</p><ul class="pts"><li data-t="tr11.l1">Scan the code on your computer with your phone</li><li data-t="tr11.l2">Face ID or Touch ID lock</li><li data-t="tr11.l3">See and sign out every device</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-12">
-          <div class="sshot"><img src="screens/tour-settings.webp" alt="Settings, simple" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">12</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></span></div><h3 data-t="tr12.t">Settings, simple</h3><p data-t="tr12.p">Every page has its own row, nothing hidden.</p><ul class="pts"><li data-t="tr12.l1">Up to three accounts on one phone</li><li data-t="tr12.l2">Online, Away, Do Not Disturb, Invisible</li><li data-t="tr12.l3">Sounds of our own for messages and calls</li></ul></div>
-        </article>
-        <article class="step glass gold" id="tour-13">
-          <div class="sshot"><img src="screens/phone-pro-page.webp" alt="PROjects" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">13</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5h6v2M3 13h18"/></svg></span></div><h3 data-t="tr13.t">PROjects</h3><p data-t="tr13.p">A group becomes a whole production.</p><ul class="pts"><li data-t="tr13.l1">Pre, Production and Post chats</li><li data-t="tr13.l2">Overview, Tasks, Locations, Files, Calendar</li><li data-t="tr13.l3">Linked to your Production Hub</li></ul></div>
-        </article>
-        <article class="step glass" id="tour-14">
-          <div class="sshot"><img src="screens/phone-dark.webp" alt="Night, too" loading="lazy" width="600" height="1303"></div>
-          <div class="stxt"><div class="shead"><span class="snum">14</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span></div><h3 data-t="tr14.t">Night, too</h3><p data-t="tr14.p">Every screen made for the dark.</p><ul class="pts"><li data-t="tr14.l1">Deep greys, never blue</li><li data-t="tr14.l2">Your colour carries over</li><li data-t="tr14.l3">Follows your phone, or set it yourself</li></ul></div>
-        </article>
-      </div>
-      <div class="tour-nav"><button type="button" class="tnav glass" data-d="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tcount" id="tourCount">1 / 14</span><button type="button" class="tnav glass" data-d="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="m.kick">And all a crew needs</span>
-        <h2 data-t="m.title">The rest, briefly.</h2>
-      </div>
-      <div class="bento">
-        <div class="tile big glass rv"><p data-t="c.wide" data-html><b>Files up to 5 GB</b> with one short link, encrypted chats when it matters, and the same account on every screen.</p><div class="crop"><img src="screens/desk-dark.webp" alt="RoarMe on a computer at night" loading="lazy" width="1600" height="1000"></div></div>
-        <div class="tile tall glass rv"><p data-t="c.t4" data-html><b>Day and Night, your colour.</b> Pick a colour, a wallpaper and the corners of your messages.</p><div class="crop"><img src="screens/phone-dark.webp" alt="RoarMe on a phone at night" loading="lazy" width="600" height="1303"></div></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><h3 data-t="m2.t">Voice, places, polls</h3><p data-t="m2.p">Voice messages, live location and polls with a right answer.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><h3 data-t="m3.t">Locked messages</h3><p data-t="m3.p">A message that opens at a time, or only at a place.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg></span><h3 data-t="m4.t">Send Without Sound</h3><p data-t="m4.p">Hold Send to send quietly, schedule it, or mark it urgent.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17a4 4 0 0 1 8 0"/></svg></span><h3 data-t="m7.t">An address book</h3><p data-t="m7.p">Contacts with every detail, imported and exported as vCards.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg></span><h3 data-t="m8.t">Import from Telegram</h3><p data-t="m8.p">Bring a chat over with its photos, files and dates.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.8 3.5 3 6 6 7.5M10.5 5c-.8 3.5-3 6-6 7.5M13 21l4-10 4 10M14.5 17.5h5"/></svg></span><h3 data-t="m9.t">English and Greek</h3><p data-t="m9.p">The whole app in either language; your words are never touched.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <div class="pro" id="projects">
-      <div class="head rv">
-        <span class="gold-word"><b>PRO</b><i>JECTS</i></span>
-        <h2 data-t="p.title">A whole production in one group.</h2>
-        <p class="lede" data-t="p.lead">Turn any group into a project. It gets three chats, Pre Production, Production and Post Production, and a Workspace beside the chat where everything the crew sends lands in order.</p>
-        <div class="chips" aria-label="The three chats">
-          <span class="chip" style="--c:#d48806"><i></i>Pre Production</span>
-          <span class="chip" style="--c:#e5483f"><i></i>Production</span>
-          <span class="chip" style="--c:#7b4dff"><i></i>Post Production</span>
-        </div>
-        <div class="row"><a class="pill gold" href="/app/" data-t="p.try">Try PROjects</a><a class="pill" href="#pfeats" data-t="p.how">How it works</a></div>
-      </div>
-      <div class="deskshow rv">
-        <div class="screen"><img id="pshot" src="screens/desk-pro-overview.webp" alt="The Workspace of a project in RoarMe" loading="lazy" width="1600" height="1000"></div>
-        <div class="pick" role="tablist" aria-label="Workspace">
-          <button type="button" class="on" data-shot="desk-pro-overview" data-cap="p.c1p" data-t="p.c1t">The Overview</button>
-          <button type="button" data-shot="desk-pro-tasks" data-cap="p.c2p" data-t="p.c2t">Tasks</button>
-          <button type="button" data-shot="desk-pro-locations" data-cap="p.c3p" data-t="p.c3t">Location Scout</button>
-          <button type="button" data-shot="desk-pro-files" data-cap="p.c4p" data-t="p.c4t">Files and music</button>
-        </div>
-        <p class="pcap" id="pcap"></p>
-        <div hidden>
-          <span data-t="p.c1p">The song, the call sheet, the open tasks and the team, with who came in and for how long.</span>
-          <span data-t="p.c2p">Status, due date, priority and who it is for. Type @ to give it to someone, and they get a notice in the chat.</span>
-          <span data-t="p.c3p">Every place with photos, contact, permit and status: option, confirmed or rejected. One tap to the map.</span>
-          <span data-t="p.c4p">Scripts, call sheets and songs leave the chat for the Workspace. PDFs open inside RoarMe, songs play with their waveform.</span>
-        </div>
-      </div>
-      <div class="pphones">
-        <div class="pcard rv"><div class="mini"><img src="screens/phone-pro-chat.webp" alt="" loading="lazy" width="600" height="1303"></div><p data-t="p.t1" data-html><b>Three chats, the right people.</b> Admins choose who sees Pre Production, Production and Post Production.</p></div>
-        <div class="pcard rv"><div class="mini"><img src="screens/phone-pro-page.webp" alt="" loading="lazy" width="600" height="1303"></div><p data-t="p.t2" data-html><b>The project in your pocket.</b> On a phone the Workspace is a page of its own, a slide away from the chat.</p></div>
-        <div class="pcard rv"><div class="mini"><img src="screens/phone-pro-list.webp" alt="" loading="lazy" width="600" height="1303"></div><p data-t="p.t3" data-html><b>A gold folder for your work.</b> Every project in one place, its stage beside its name, delivered ones folded away.</p></div>
-        <div class="pcard rv"><div class="dollar" aria-hidden="true">$</div><p data-t="p.t4" data-html><b>Fees and receipts, in a tap.</b> The $ in a project's chat sends your fee or an expense with its receipt straight to the hub.</p></div>
-      </div>
-      <div class="pfeats" id="pfeats">
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h4 data-t="f1.t">Three chats</h4><p data-t="f1.p">Pre Production, Production, Post Production. Everyone sees only theirs; admins see all.</p></div>
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></span><h4 data-t="f2.t">The Workspace</h4><p data-t="f2.p">Media, files, locations, tasks, links, calls and the budget beside the chat, with your own background.</p></div>
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h4 data-t="f3.t">Production Hub</h4><p data-t="f3.p">Link your hub with one key: stage, shoot day, tasks, locations, cover and songs stay the same on both sides.</p></div>
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></span><h4 data-t="f4.t">Notices for you alone</h4><p data-t="f4.p">A task given to you, a task of yours done, one due tomorrow: a slim line in the chat only you see.</p></div>
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span><h4 data-t="f5.t">Your team, everywhere</h4><p data-t="f5.p">Mark the people you work with as Hub Members with their department, and they join every new project in the right chat.</p></div>
-        <div class="pf rv"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3S9.5 10.4 12 11s4.5 1.6 4.5 3.5-2 3-4.5 3-4.5-1.3-4.5-3"/></svg></span><h4 data-t="f6.t">The $</h4><p data-t="f6.p">Your fee into your finances and the project's budget, or an expense with a photo of the receipt. RoarMe moves no money.</p></div>
-      </div>
-      <details class="free rv">
-        <summary><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span data-t="p.free">PROjects is free for now. Turn it on in Settings, PROjects.</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-        <div class="in" data-t="p.freein">It starts off, so RoarMe stays a plain messenger for anyone who does not need it. Turn it on and a gold PROjects folder shows; make any group a project from its long-press menu. Nothing is locked while it is in beta.</div>
-      </details>
-    </div>
-  </div>
-
-  <section id="privacy">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="pv.kick">Privacy</span>
-        <h2 data-t="pv.title">Quiet by design.</h2>
-        <p class="lede" data-t="pv.lead">We keep what a chat needs to work and nothing to sell. No ads, no tracking, no phone book.</p>
-        <div class="row"><a class="pill sm" href="/app/?legal=privacy" data-t="pv.policy">Privacy Policy</a><a class="pill sm" href="/app/?legal=terms" data-t="pv.terms">Terms</a></div>
-      </div>
-      <div class="trio">
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><h3 data-t="pv1.t">Encrypted when you want it</h3><p data-t="pv1.p">Turn on Encrypted Chat with the lock in the writing box: only the devices in that chat can read it.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h3 data-t="pv2.t">You decide who reaches you</h3><p data-t="pv2.p">Who may add you, call you and see you online, set in Settings. Block and report from any chat.</p></div>
-        <div class="tile glass rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><h3 data-t="pv3.t">Leave any time</h3><p data-t="pv3.p">Delete your account inside the app and what is yours goes with it. Deleted means deleted.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="download">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="badge glass" data-t="d.kick">Download</span>
-        <h2 data-t="d.title">Get RoarMe. It is free.</h2>
-        <p class="lede" data-t="d.lead">Make an account once and use it everywhere. The computer apps update themselves.</p>
-      </div>
-      <div class="dls">
-        <div class="dl glass rv"><span class="pi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg></span><h3>Mac</h3><small data-t="d.mac">For Macs with Apple chips (M1 and newer).</small><a class="pill sm main" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Mac-arm64.dmg" data-t="cta.dl">Download</a><a class="pill sm" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Mac-x64.dmg" data-t="d.intel">Intel Mac</a></div>
-        <div class="dl glass rv"><span class="pi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></span><h3>Windows</h3><small data-t="d.win">Windows 10 and 11.</small><a class="pill sm main" href="https://github.com/alexisdigipro-hub/roarme/releases/latest/download/RoarMe-Windows-Setup.exe" data-t="cta.dl">Download</a></div>
-        <div class="dl glass rv"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg></span><h3 data-t="d.webt">Browser</h3><small data-t="d.web">Chrome, Safari, Edge, Firefox. Nothing to install.</small><a class="pill sm main" href="/app/" data-t="cta.open">Open RoarMe</a></div>
-        <div class="dl glass rv"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><h3>iPhone</h3><small data-t="d.ios">Coming to the App Store. Until then, open it in Safari and add it to your Home Screen.</small><a class="pill sm" href="/app/" data-t="cta.open">Open RoarMe</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap">
-      <div class="head rv"><span class="badge glass" data-t="q.kick">Questions</span><h2 data-t="q.title">Questions.</h2></div>
-      <div class="qa">
-        <details class="glass rv"><summary><span data-t="q1.q">Is RoarMe free?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q1.a">Yes. RoarMe and PROjects are free while in beta. There are no ads and nothing is sold.</p></details>
-        <details class="glass rv"><summary><span data-t="q2.q">Do I need a phone number?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q2.a">No. You sign up with an email and pick an @name. A number is optional, only to find friends from your contacts.</p></details>
-        <details class="glass rv"><summary><span data-t="q3.q">What is PROjects?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q3.a">A way to run a production inside a group: three chats with the right people in each, and a Workspace with media, files, locations, tasks, links, calls and the budget. Turn it on in Settings, PROjects.</p></details>
-        <details class="glass rv"><summary><span data-t="q4.q">What is the Production Hub?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q4.a">The production manager of The Mad Lions. Link it with one key and a project stays the same on both sides; a project made in one makes its twin in the other.</p></details>
-        <details class="glass rv"><summary><span data-t="q5.q">Does the $ send money?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q5.a">No. It records your fee or an expense, with its receipt, in the hub's finances and the project's budget. RoarMe moves no money.</p></details>
-        <details class="glass rv"><summary><span data-t="q6.q">Can I use it on several devices?</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><p data-t="q6.a">Yes. Your chats live in the cloud: sign in on a phone, a computer and the browser and everything is there.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <div class="cta glass rv">
-      <img class="mark" src="icon.png" alt="" width="76" height="76">
-      <h2 data-t="z.title" data-html>Your crew is <span>waiting.</span></h2>
-      <p class="lede" data-t="z.lead">Free on every screen. Open it in the browser now, or download it for your computer.</p>
-      <div class="row"><a class="pill main" href="/app/" data-t="cta.open">Open RoarMe</a><a class="pill" href="#download" data-t="cta.dl">Download</a></div>
-    </div>
-  </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="in glass">
-      <a href="https://themadlions.com/" aria-label="The Mad Lions"><img src="wordmark.png" alt="The Mad Lions"></a>
-      <nav><a href="https://themadlions.com/lab/">The Mad Lions Lab</a><a href="https://roardino.com/">Roardino</a><a href="/app/?legal=privacy" data-t="pv.policy">Privacy Policy</a><a href="/app/?legal=terms" data-t="pv.terms">Terms</a></nav>
-      <span>© 2026 The Mad Lions · RoarMe</span>
-    </div>
+    <a href="https://themadlions.com/" aria-label="The Mad Lions"><img src="wordmark.png" alt="The Mad Lions" width="180" height="22"></a>
+    <nav aria-label="More"><a href="/app/?legal=privacy">Privacy Policy</a><a href="/app/?legal=terms">Terms</a><a href="https://themadlions.com/lab/">The Mad Lions Lab</a><a href="https://roartransfer.com/">RoarTransfer</a></nav>
+    <span class="c">© 2026 The Mad Lions · RoarMe</span>
   </div>
 </footer>
 
 <script>
+// the status bar on every phone that asks for it (data-sb), the same one as the hero's
+;(() => {
+  const one = document.querySelector('.hero .sb')
+  if (!one) return
+  document.querySelectorAll('[data-sb] .scr').forEach((s) => s.appendChild(one.cloneNode(true)))
+})()
+// the bar gets its hairline once the page moves
+;(() => {
+  const nav = document.getElementById('nav')
+  const on = () => nav.classList.toggle('scrolled', scrollY > 8)
+  addEventListener('scroll', on, { passive: true }); on()
+})()
 // coming in as they reach the screen
-(() => {
+;(() => {
   const els = document.querySelectorAll('.rv')
   if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return }
-  const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -8% 0px' })
+  const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -6% 0px' })
   els.forEach((e) => io.observe(e))
 })()
-// the segmented nav: its lens sits under the section in view
+// the row of screens
 ;(() => {
-  const seg = document.getElementById('seg'), lens = document.getElementById('lens')
-  const links = [...seg.querySelectorAll('a')]
-  const secs = links.map((a) => document.querySelector(a.getAttribute('href')))
-  let cur = -1
-  const place = () => {
-    const a = links[cur]
-    if (!a) { lens.style.opacity = '0'; links.forEach((l) => l.classList.remove('on')); return }
-    lens.style.opacity = '1'; lens.style.width = `${a.offsetWidth}px`; lens.style.transform = `translateX(${a.offsetLeft}px)`
-    links.forEach((l, i) => l.classList.toggle('on', i === cur))
-  }
-  const pick = () => {
-    const mid = innerHeight * 0.4
-    let n = -1
-    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= mid) n = i })
-    const last = secs[secs.length - 1]
-    if (n === secs.length - 1 && last.getBoundingClientRect().bottom < mid) n = -1
-    if (n !== cur) { cur = n; place() }
-  }
-  addEventListener('scroll', pick, { passive: true }); addEventListener('resize', () => { place(); pick() })
-  window.__segPlace = place
-  pick()
-})()
-// the Workspace: four screens on one glass stage, a pill picks each
-;(() => {
-  const img = document.getElementById('pshot'), cap = document.getElementById('pcap')
-  const btns = [...document.querySelectorAll('.pick button')]
-  const capOf = (b) => document.querySelector(`[hidden] [data-t="${b.dataset.cap}"]`).innerHTML
-  const show = (b) => { btns.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b) }); const u = `screens/${b.dataset.shot}.webp`; if (!img.src.endsWith(u)) img.src = u; cap.innerHTML = capOf(b) }
-  btns.forEach((b) => { b.setAttribute('role', 'tab'); b.onclick = () => show(b) })
-  window.__proCap = () => show(btns.find((b) => b.classList.contains('on')) || btns[0])
-  window.__proCap()
-  // the other three screens come only when the Workspace is near, not with the page (2 Dec: 600 KB less at the start)
-  const warm = () => btns.forEach((b) => { const i = new Image(); i.src = `screens/${b.dataset.shot}.webp` })
-  if ('IntersectionObserver' in window) { const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); warm() } }, { rootMargin: '600px' }); o.observe(img) } else warm()
-})()
-// the tour's arrows and count on a phone
-;(() => {
-  const t = document.getElementById('tourTrack'), c = document.getElementById('tourCount')
-  if (!t) return
-  const steps = [...t.children]
-  const at = () => { const mid = t.scrollLeft + t.clientWidth / 2; let best = 0, d = 1e9; steps.forEach((s, i) => { const x = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (x < d) { d = x; best = i } }); return best }
-  t.addEventListener('scroll', () => { c.textContent = `${at() + 1} / ${steps.length}` }, { passive: true })
-  document.querySelectorAll('.tnav').forEach((b) => { b.onclick = () => { const i = Math.max(0, Math.min(steps.length - 1, at() + Number(b.dataset.d))); const s = steps[i]; t.scrollTo({ left: s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2, behavior: 'smooth' }) } })
-})()
-// English and Greek
-;(() => {
-  const EL = {
-    'tr1.t': 'Οι συζητήσεις σου',
-    'tr1.p': 'Ό,τι συζητάς, ταξινομημένο όπως το θες.',
-    'tr1.l1': 'Δικοί σου φάκελοι, σε όποιο χρώμα',
-    'tr1.l2': 'Τα αδιάβαστα ένα slide μακριά',
-    'tr1.l3': 'Βλέπεις ποιος γράφει, μέσα στη λίστα',
-    'tr2.t': 'Γράψε όπως θες',
-    'tr2.p': 'Η μπάρα μορφοποίησης ανεβαίνει πάνω από το κουτί καθώς γράφεις.',
-    'tr2.l1': 'Έντονα, πλάγια, υπογράμμιση, spoiler',
-    'tr2.l2': 'Λίστες, παράθεση, στοίχιση, αναίρεση',
-    'tr2.l3': 'Απάντηση, αντίδραση, φωνητικό και στρογγυλό βίντεο',
-    'tr3.t': 'Το φύλλο +',
-    'tr3.p': 'Ένα πάτημα για ό,τι θες να στείλεις.',
-    'tr3.l1': 'Κάμερα και φωτογραφίες, με επεξεργασία',
-    'tr3.l2': 'Αρχεία ακριβώς όπως είναι, έως 5 GB',
-    'tr3.l3': 'Τοποθεσία, ζωντανή τοποθεσία, ψηφοφορίες, επαφές',
-    'tr4.t': 'Roary και RoarMoji',
-    'tr4.p': 'Αυτοκόλλητα και emoji μόνο δικά μας.',
-    'tr4.l1': 'Ο Roary το λιονταράκι σε 20 διαθέσεις',
-    'tr4.l2': 'Τα RoarMoji, δικά μας 3D emoji, με κίνηση',
-    'tr4.l3': 'Στείλε ένα μόνο του και βγαίνει μεγάλο',
-    'tr5.t': 'Κλήσεις που χτυπάνε',
-    'tr5.p': 'Φωνή και εικόνα, ένας με έναν ή όλο το συνεργείο.',
-    'tr5.l1': 'Χτυπάει ακόμα και με κλειδωμένο κινητό',
-    'tr5.l2': 'Ομαδικές βιντεοκλήσεις και links κλήσης',
-    'tr5.l3': 'Κράτα μια κλήση για Μήνυμα ή Επαφή',
-    'tr6.t': 'Ένας κανονικός τηλεφωνικός κατάλογος',
-    'tr6.p': 'Όλοι σε μία λίστα, στο RoarMe ή όχι.',
-    'tr6.l1': 'Αγαπημένοι πάνω, κάθε στοιχείο κρατιέται',
-    'tr6.l2': 'Εισαγωγή και εξαγωγή σε vCard',
-    'tr6.l3': 'Ένωση με την επαφή του iPhone σου',
-    'tr7.t': 'Μια σελίδα για κάθε επαφή',
-    'tr7.p': 'Η φωτογραφία τους γίνεται η σελίδα, στα δικά της χρώματα.',
-    'tr7.l1': 'Ένα χρώμα από τη φωτογραφία τους',
-    'tr7.l2': 'Ή η φωτογραφία ολόκληρη, σαν poster',
-    'tr7.l3': 'Κλήση, βίντεο, mail και link σε μία σειρά',
-    'tr8.t': 'Style',
-    'tr8.p': 'Διάλεξε πώς φαίνεται κάθε επαφή σε σένα.',
-    'tr8.l1': 'Εικόνα: φωτογραφία, αρχικά σε χρώμα, RoarMoji ή Roary',
-    'tr8.l2': 'Φόντο: Auto, Poster, φωτογραφία ή χρώμα',
-    'tr8.l3': 'Το βλέπεις μόνο εσύ',
-    'tr9.t': 'Ομάδες σε μία σελίδα',
-    'tr9.p': 'Δώσε όνομα, πρόσθεσε κόσμο και διάλεξε πόσο θα ζήσει.',
-    'tr9.l1': 'Τα μηνύματα σβήνουν μετά από μέρα, εβδομάδα ή μήνα',
-    'tr9.l2': 'Προσωρινές ομάδες που λήγουν σε μια ημερομηνία',
-    'tr9.l3': 'Διαλέγεις ποιος βλέπει τα παλιότερα μηνύματα',
-    'tr10.t': 'Κάν’ το δικό σου',
-    'tr10.p': 'Χρώματα, ταπετσαρίες και γράμματα, σε μία σελίδα.',
-    'tr10.l1': '25 χρώματα και όποιο χρώμα διαλέξεις',
-    'tr10.l2': 'Ταπετσαρίες, μέγεθος γραμμάτων, γωνίες μηνυμάτων',
-    'tr10.l3': 'Μέρα, νύχτα ή αυτόματα',
-    'tr11.t': 'Σύνδεση με QR code',
-    'tr11.p': 'Οι συζητήσεις σου σε κάθε οθόνη, χωρίς κωδικό.',
-    'tr11.l1': 'Σκανάρεις τον κωδικό του υπολογιστή με το κινητό',
-    'tr11.l2': 'Κλείδωμα με Face ID ή Touch ID',
-    'tr11.l3': 'Βλέπεις και αποσυνδέεις κάθε συσκευή',
-    'tr12.t': 'Ρυθμίσεις, απλές',
-    'tr12.p': 'Κάθε σελίδα έχει τη δική της σειρά, τίποτα κρυμμένο.',
-    'tr12.l1': 'Έως τρεις λογαριασμοί σε ένα κινητό',
-    'tr12.l2': 'Online, Away, Do Not Disturb, Invisible',
-    'tr12.l3': 'Δικοί μας ήχοι για μηνύματα και κλήσεις',
-    'tr13.t': 'PROjects',
-    'tr13.p': 'Μια ομάδα γίνεται ολόκληρη παραγωγή.',
-    'tr13.l1': 'Chat για Pre, Production και Post',
-    'tr13.l2': 'Overview, Tasks, Locations, Files, Ημερολόγιο',
-    'tr13.l3': 'Συνδεδεμένο με το Production Hub σου',
-    'tr14.t': 'Και νύχτα',
-    'tr14.p': 'Κάθε οθόνη φτιαγμένη για το σκοτάδι.',
-    'tr14.l1': 'Βαθιά γκρι, ποτέ μπλε',
-    'tr14.l2': 'Το χρώμα σου σε ακολουθεί',
-    'tr14.l3': 'Ακολουθεί το κινητό σου, ή το ορίζεις εσύ',
-    'tr.kick': 'Η ξενάγηση',
-    'tr.title': 'Μια βόλτα στο RoarMe, <span>οθόνη την οθόνη.</span>',
-    'tr.lead': 'Δεκατέσσερις στάσεις, από τη λίστα των συζητήσεων ως μια ολόκληρη παραγωγή. Κάθε εικόνα είναι η ίδια η εφαρμογή.',
-    'nav.tour': 'Ξενάγηση',
-    'nav.chats': 'Chat', 'nav.calls': 'Κλήσεις', 'nav.files': 'Αρχεία',
-    'cta.open': 'Άνοιξε το RoarMe', 'cta.go': 'Άνοιξε', 'cta.dl': 'Λήψη',
-    'h.kick': '<b>RoarMe</b> · το chat για συνεργεία', 'h.title': 'Ό,τι λέει ένα συνεργείο, <span>σε ένα μέρος.</span>',
-    'h.lead': 'Συζητήσεις, κλήσεις και αρχεία έως 5 GB μόνο με ένα username. Και τα PROjects, όπου μια ομάδα γίνεται ολόκληρη παραγωγή.',
-    'c.kick': 'Chat', 'c.title': 'Μίλα, κάλεσε, στείλε. Χωρίς αριθμό τηλεφώνου.',
-    'c.lead': 'Κάνεις λογαριασμό με email και διαλέγεις το @όνομά σου. Οι φίλοι σε βρίσκουν από αυτό, και ο αριθμός σου μένει δικός σου.',
-    'c.t1': '<b>Φάκελοι που κρατάνε τάξη.</b> Οι δικοί σου φάκελοι, τα αδιάβαστα στη μία άκρη, το αρχείο στην άλλη.',
-    'c.t2': '<b>Ομάδες για κάθε γύρισμα.</b> Ψηφοφορίες, τοποθεσίες, απαντήσεις και αντιδράσεις, όλα σε μία συζήτηση.',
-    'c.t3': '<b>Φωνητικές και βιντεοκλήσεις.</b> Ένας με έναν ή όλη η ομάδα, με ένα link που μπαίνει όποιος θέλει.',
-    'c.t4': '<b>Μέρα και νύχτα, στο χρώμα σου.</b> Διάλεξε χρώμα, ταπετσαρία και γωνίες για τα μηνύματά σου.',
-    'c.t5': '<b>Δικά μας αυτοκόλλητα.</b> Ο Roary το λιονταράκι και τα RoarMoji, τα δικά μας 3D emoji, το καθένα με μια μικρή κίνηση.',
-    'c.wide': '<b>Αρχεία έως 5 GB</b> με ένα σύντομο link, κρυπτογραφημένα chat όταν μετράει, και ο ίδιος λογαριασμός σε κάθε οθόνη.',
-    'ca.kick': 'Κλήσεις', 'ca.title': 'Κάλεσε έναν άνθρωπο, <span>ή όλο το συνεργείο.</span>',
-    'ca.lead': 'Φωνή και εικόνα στην ίδια εφαρμογή με τις συζητήσεις σου, με ιστορικό κάθε κλήσης και ένα link για όποιον δεν είναι ακόμα στο RoarMe.',
-    'ca.c2': '<b>Βιντεοσυζητήσεις για την ομάδα.</b> Ξεκίνα μία από την ομάδα και μπαίνουν όλοι με ένα πάτημα, με την κάμερα κλειστή ώσπου να την ανοίξουν.',
-    'm5.c': '<b>Η κατάστασή σου.</b> Online, Away, Do Not Disturb ή Invisible, με μια δική σου γραμμή.',
-    'fi.kick': 'Αρχεία', 'fi.title': 'Στείλε το master, <span>όχι ένα συμπιεσμένο αντίγραφο.</span>',
-    'fi.lead': 'Οι φωτογραφίες φεύγουν ελαφριές και καθαρές, τα αρχεία ακριβώς όπως είναι, και τα μεγάλα ταξιδεύουν ως ένα σύντομο link.',
-    'm1.c': '<b>Αρχεία έως 5 GB.</b> Ένα σύντομο link που ανοίγει ο καθένας, για 1, 3 ή 7 μέρες.',
-    'm6.c': '<b>Επεξεργασία φωτογραφίας.</b> Περικοπή, ζωγραφική, looks και χρώμα σε φωτογραφίες και βίντεο πριν φύγουν.',
-    'fi.c3': '<b>Τα PDF ανοίγουν μέσα.</b> Σενάρια και ορντίνα ανοίγουν στο RoarMe, σελίδα σελίδα, με Αποθήκευση και Κοινοποίηση.',
-    'p.title': 'Ολόκληρη η παραγωγή σε μία ομάδα.',
-    'p.lead': 'Κάνε οποιαδήποτε ομάδα project. Παίρνει τρία chat, Pre Production, Production και Post Production, και ένα Workspace δίπλα στη συζήτηση όπου ό,τι στέλνει το συνεργείο μπαίνει σε τάξη.',
-    'p.try': 'Δοκίμασε τα PROjects', 'p.how': 'Πώς δουλεύει',
-    'p.c1t': 'Η Επισκόπηση', 'p.c1p': 'Το τραγούδι, το ορντίνο, οι ανοιχτές εργασίες και η ομάδα, με το ποιος μπήκε και για πόση ώρα.',
-    'p.c2t': 'Εργασίες', 'p.c2p': 'Κατάσταση, προθεσμία, προτεραιότητα και για ποιον είναι. Γράψε @ για να τη δώσεις σε κάποιον, και του έρχεται ειδοποίηση στο chat.',
-    'p.c3t': 'Location Scout', 'p.c3p': 'Κάθε μέρος με φωτογραφίες, επαφή, άδεια και κατάσταση: option, confirmed ή rejected. Ένα πάτημα για τον χάρτη.',
-    'p.c4t': 'Αρχεία και μουσική', 'p.c4p': 'Σενάρια, ορντίνα και τραγούδια φεύγουν από τη συζήτηση για το Workspace. Τα PDF ανοίγουν μέσα στο RoarMe, τα τραγούδια παίζουν με την κυματομορφή τους.',
-    'p.t1': '<b>Τρία chat, οι σωστοί άνθρωποι.</b> Οι διαχειριστές διαλέγουν ποιος βλέπει Pre Production, Production και Post Production.',
-    'p.t2': '<b>Το project στην τσέπη σου.</b> Στο κινητό το Workspace είναι δική του σελίδα, ένα slide μακριά από τη συζήτηση.',
-    'p.t3': '<b>Ένας χρυσός φάκελος για τη δουλειά σου.</b> Όλα τα projects μαζί, η φάση δίπλα στο όνομα, όσα παραδόθηκαν μαζεμένα.',
-    'p.t4': '<b>Αμοιβές και αποδείξεις, με ένα πάτημα.</b> Το $ στο chat του project στέλνει την αμοιβή σου ή ένα έξοδο με την απόδειξη κατευθείαν στο hub.',
-    'f1.t': 'Τρία chat', 'f1.p': 'Pre Production, Production, Post Production. Ο καθένας βλέπει τα δικά του, οι διαχειριστές όλα.',
-    'f2.t': 'Το Workspace', 'f2.p': 'Μέσα, αρχεία, τοποθεσίες, εργασίες, links, κλήσεις και ο προϋπολογισμός δίπλα στο chat, με δικό σου φόντο.',
-    'f3.t': 'Production Hub', 'f3.p': 'Σύνδεσε το hub σου με ένα κλειδί: φάση, μέρα γυρίσματος, εργασίες, τοποθεσίες, εξώφυλλο και τραγούδια ίδια και στις δύο μεριές.',
-    'f4.t': 'Ειδοποιήσεις μόνο για σένα', 'f4.p': 'Μια εργασία που σου δόθηκε, μια δική σου που έκλεισε, μία που λήγει αύριο: μια λεπτή γραμμή στο chat που βλέπεις μόνο εσύ.',
-    'f5.t': 'Η ομάδα σου, παντού', 'f5.p': 'Όρισε τους συνεργάτες σου ως Hub Members με το τμήμα τους, και μπαίνουν σε κάθε νέο project στο σωστό chat.',
-    'f6.t': 'Το $', 'f6.p': 'Η αμοιβή σου στα οικονομικά σου και στον προϋπολογισμό του project, ή ένα έξοδο με φωτογραφία της απόδειξης. Το RoarMe δεν μετακινεί χρήματα.',
-    'p.free': 'Τα PROjects είναι δωρεάν προς το παρόν. Άνοιξέ τα στις Ρυθμίσεις, PROjects.',
-    'p.freein': 'Ξεκινάνε κλειστά, ώστε το RoarMe να μένει απλό chat για όποιον δεν τα χρειάζεται. Άνοιξέ τα και εμφανίζεται ο χρυσός φάκελος PROjects· κάνε οποιαδήποτε ομάδα project από το μενού παρατεταμένου πατήματος. Τίποτα δεν είναι κλειδωμένο όσο είναι σε beta.',
-    'pv.kick': 'Απόρρητο', 'pv.title': 'Ήσυχο από τη φύση του.', 'pv.lead': 'Κρατάμε ό,τι χρειάζεται ένα chat για να δουλέψει και τίποτα για να πουλήσουμε. Χωρίς διαφημίσεις, χωρίς παρακολούθηση, χωρίς τηλεφωνικό κατάλογο.',
-    'pv.policy': 'Πολιτική Απορρήτου', 'pv.terms': 'Όροι',
-    'pv1.t': 'Κρυπτογραφημένο όταν το θέλεις', 'pv1.p': 'Άνοιξε το Encrypted Chat με το λουκέτο στο κουτί γραφής: μόνο οι συσκευές της συζήτησης μπορούν να το διαβάσουν.',
-    'pv2.t': 'Εσύ αποφασίζεις ποιος σε βρίσκει', 'pv2.p': 'Ποιος σε προσθέτει, σε καλεί και σε βλέπει online, από τις Ρυθμίσεις. Μπλοκάρισμα και αναφορά από κάθε chat.',
-    'pv3.t': 'Φεύγεις όποτε θες', 'pv3.p': 'Διέγραψε τον λογαριασμό σου μέσα από την εφαρμογή και ό,τι είναι δικό σου φεύγει μαζί. Διαγραφή σημαίνει διαγραφή.',
-    'm.kick': 'Και ό,τι χρειάζεται ένα συνεργείο', 'm.title': 'Τα υπόλοιπα, εν συντομία.',
-    'm2.t': 'Φωνή, τοποθεσίες, ψηφοφορίες', 'm2.p': 'Φωνητικά μηνύματα, ζωντανή τοποθεσία και ψηφοφορίες με σωστή απάντηση.',
-    'm3.t': 'Κλειδωμένα μηνύματα', 'm3.p': 'Ένα μήνυμα που ανοίγει σε μια ώρα, ή μόνο σε ένα μέρος.',
-    'm4.t': 'Αποστολή χωρίς ήχο', 'm4.p': 'Κράτα το Send για αθόρυβη αποστολή, προγραμματισμό ή επείγον.',
-    'm7.t': 'Ατζέντα επαφών', 'm7.p': 'Επαφές με κάθε στοιχείο, με εισαγωγή και εξαγωγή σε vCard.',
-    'm8.t': 'Εισαγωγή από Telegram', 'm8.p': 'Φέρε μια συζήτηση με τις φωτογραφίες, τα αρχεία και τις ημερομηνίες της.',
-    'm9.t': 'Αγγλικά και Ελληνικά', 'm9.p': 'Όλη η εφαρμογή σε όποια γλώσσα θες· τα λόγια σου δεν αλλάζουν ποτέ.',
-    'd.kick': 'Λήψη', 'd.title': 'Πάρε το RoarMe. Είναι δωρεάν.', 'd.lead': 'Κάνε λογαριασμό μία φορά και χρησιμοποίησέ τον παντού. Οι εφαρμογές υπολογιστή ενημερώνονται μόνες τους.',
-    'd.mac': 'Για Mac με Apple chip (M1 και νεότερα).', 'd.intel': 'Mac με Intel', 'd.win': 'Windows 10 και 11.', 'd.webt': 'Browser', 'd.web': 'Chrome, Safari, Edge, Firefox. Χωρίς εγκατάσταση.',
-    'd.ios': 'Έρχεται στο App Store. Ως τότε, άνοιξέ το στο Safari και πρόσθεσέ το στην αρχική οθόνη.',
-    'q.kick': 'Ερωτήσεις', 'q.title': 'Ερωτήσεις.',
-    'q1.q': 'Είναι δωρεάν το RoarMe;', 'q1.a': 'Ναι. Το RoarMe και τα PROjects είναι δωρεάν όσο είναι σε beta. Χωρίς διαφημίσεις, τίποτα δεν πουλιέται.',
-    'q2.q': 'Χρειάζομαι αριθμό τηλεφώνου;', 'q2.a': 'Όχι. Κάνεις λογαριασμό με email και διαλέγεις @όνομα. Ο αριθμός είναι προαιρετικός, μόνο για να βρεις φίλους από τις επαφές σου.',
-    'q3.q': 'Τι είναι τα PROjects;', 'q3.a': 'Ένας τρόπος να τρέχεις μια παραγωγή μέσα σε μια ομάδα: τρία chat με τους σωστούς ανθρώπους στο καθένα, και ένα Workspace με μέσα, αρχεία, τοποθεσίες, εργασίες, links, κλήσεις και τον προϋπολογισμό. Άνοιξέ τα στις Ρυθμίσεις, PROjects.',
-    'q4.q': 'Τι είναι το Production Hub;', 'q4.a': 'Το εργαλείο διαχείρισης παραγωγών του The Mad Lions. Σύνδεσέ το με ένα κλειδί και ένα project μένει ίδιο και στις δύο μεριές· ένα project που φτιάχνεται στη μία φτιάχνει το δίδυμό του στην άλλη.',
-    'q5.q': 'Στέλνει χρήματα το $;', 'q5.a': 'Όχι. Καταγράφει την αμοιβή σου ή ένα έξοδο, με την απόδειξη, στα οικονομικά του hub και στον προϋπολογισμό του project. Το RoarMe δεν μετακινεί χρήματα.',
-    'q6.q': 'Μπορώ να το έχω σε πολλές συσκευές;', 'q6.a': 'Ναι. Οι συζητήσεις σου ζουν στο cloud: μπαίνεις σε κινητό, υπολογιστή και browser και είναι όλα εκεί.',
-    'z.title': 'Το συνεργείο σου <span>περιμένει.</span>', 'z.lead': 'Δωρεάν σε κάθε οθόνη. Άνοιξέ το τώρα στον browser, ή κατέβασέ το για τον υπολογιστή σου.',
-  }
-  const nodes = [...document.querySelectorAll('[data-t]')]
-  const EN = new Map(nodes.map((n) => [n, n.innerHTML]))
-  const set = (lang) => {
-    document.documentElement.lang = lang
-    nodes.forEach((n) => { const k = n.dataset.t; n.innerHTML = lang === 'el' && EL[k] ? EL[k] : EN.get(n) })
-    document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang))
-    try { localStorage.setItem('roarme-site-lang', lang) } catch (e) {}
-    window.__proCap && window.__proCap()
-    window.__segPlace && window.__segPlace()
-  }
-  document.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => set(b.dataset.lang) })
-  let start = 'en'
-  try { start = localStorage.getItem('roarme-site-lang') || (/^el/i.test(navigator.language || '') ? 'el' : 'en') } catch (e) {}
-  if (/[?&]lang=el/.test(location.search)) start = 'el'
-  if (start === 'el') set('el')
+  const rail = document.getElementById('rail')
+  document.querySelectorAll('[data-rail]').forEach((b) => b.addEventListener('click', () => rail.scrollBy({ left: Number(b.dataset.rail) * 560, behavior: 'smooth' })))
 })()
 // visits, counted as the company site counts them (anonymous; nothing with ?nostats=)
 ;(() => {
@@ -829,7 +706,7 @@ footer img { width: 128px; opacity: .72; }
   const key = 'sb_publishable_o1OB_ohozPq1Xr2jg2ZSHA_3GsusXFL'
   fetch('https://naibamqexcqnqhbbqafa.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ kind: 'view', path: location.pathname.slice(0, 200), referrer: referrer.slice(0, 200), device, lang: (document.documentElement.lang || '').slice(0, 10), visitor }) }).catch(() => {})
+    body: JSON.stringify({ kind: 'view', path: location.pathname.slice(0, 200), referrer: referrer.slice(0, 200), device, lang: 'en', visitor }) }).catch(() => {})
 })()
 </script>
 </body>

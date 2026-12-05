@@ -61,18 +61,12 @@ export function LinkCard({ url }) {
     io.observe(el)
     return () => { gone = true; io.disconnect() }
   }, [url, d])
-  if (d?.none || (d && !d.title && !d.image)) return null
+  // only the page's picture, rounded, straight in the message: no box, no site, title or line (Alex, 5 Dec: "C, only the image")
+  if (d?.none || (d && !d.image)) return null
   if (!d) return <span ref={ref} className="unf-wait" aria-hidden="true" />
-  let host = d.site
-  try { if (!host) host = new URL(d.final || url).hostname.replace(/^www\./, '') } catch { /* keep */ }
   return (
-    <a className={`unf-card${d.image ? ' has-img' : ''}`} href={d.final || url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>
-      {d.image && <img className="unf-img" src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
-      <span className="unf-txt">
-        {host && <small className="unf-site">{host}</small>}
-        {d.title && <b className="unf-title">{d.title}</b>}
-        {d.desc && <span className="unf-desc">{d.desc}</span>}
-      </span>
+    <a className="unf-pic" href={d.final || url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
+      <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.parentElement.style.display = 'none' }} />
     </a>
   )
 }

@@ -18,7 +18,7 @@ export const NEWS = [
     date: '5 December 2026',
     sections: [
       { title: 'Everywhere', items: [
-        "Link previews: a link in a message shows the page's picture, title and a line under it.",
+        "Link previews: a link in a message shows the page's picture under your words.",
         'Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.',
       ] },
     ],

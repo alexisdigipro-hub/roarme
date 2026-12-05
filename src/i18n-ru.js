@@ -2802,6 +2802,13 @@ export const EL = {
   "This export is in HTML. In Telegram Desktop export it again and, under Format, choose \"Machine-readable JSON\".": "Этот экспорт в HTML. Экспортируй снова в Telegram Desktop и в Format выбери «Machine-readable JSON».",
   "There is no result.json in this folder. Choose the folder Telegram Desktop made (it is usually called ChatExport and a date).": "В этой папке нет result.json. Выбери папку, созданную Telegram Desktop (обычно ChatExport и дата).",
   "No messages were found in this export.": "В этом экспорте нет сообщений.",
+  "Sent as they are, full quality": "Отправляются как есть, без сжатия",
+  "Any file": "Любой файл",
+  "Library": "Медиатека",
+  "Photos, videos": "Фото, видео",
+  "Photo or video": "Фото или видео",
+  "Up to 50 MB in the chat": "До 50 МБ в чате",
+  "Bigger? RoarTransfer sends up to 3 GB.": "Больше? RoarTransfer отправит до 3 ГБ.",
 }
 
 export const PAT = [

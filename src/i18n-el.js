@@ -2706,4 +2706,11 @@ export const EL = {
   "This export is in HTML. In Telegram Desktop export it again and, under Format, choose \"Machine-readable JSON\".": "Αυτή η εξαγωγή είναι σε HTML. Στο Telegram Desktop κάνε ξανά εξαγωγή και, στο Format, διάλεξε «Machine-readable JSON».",
   "There is no result.json in this folder. Choose the folder Telegram Desktop made (it is usually called ChatExport and a date).": "Δεν υπάρχει result.json σε αυτόν τον φάκελο. Διάλεξε τον φάκελο που έφτιαξε το Telegram Desktop (συνήθως λέγεται ChatExport με μια ημερομηνία).",
   "No messages were found in this export.": "Δεν βρέθηκαν μηνύματα σε αυτή την εξαγωγή.",
+  "Sent as they are, full quality": "Στέλνονται όπως είναι, πλήρης ποιότητα",
+  "Any file": "Κάθε αρχείο",
+  "Library": "Βιβλιοθήκη",
+  "Photos, videos": "Φωτό, βίντεο",
+  "Photo or video": "Φωτό ή βίντεο",
+  "Up to 50 MB in the chat": "Έως 50 MB στη συνομιλία",
+  "Bigger? RoarTransfer sends up to 3 GB.": "Μεγαλύτερο; Το RoarTransfer στέλνει έως 3 GB.",
 }

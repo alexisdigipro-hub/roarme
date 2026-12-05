@@ -617,7 +617,7 @@ function FilesPane({ list, sel, setSel, children }) {
           {kinds.map((k) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}><i style={{ background: KIND_TINT[k] }} />{label(k)}</button>)}
         </div>
       )}
-      <div className="as-card as-ways">{children}</div>
+      {children}
       <div className="asf-bar">
         <small className="as-label">Sent Files{list ? ` · ${shown.length}` : ''}</small>
         <span className="asf-tools">
@@ -806,6 +806,14 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     if (r?.tab) { goTab(r.tab); return }
     if (r?.files?.length) add(r.files, asScan || r.raw)
   }
+  // the Files tab's Camera (Alex, 5 Dec 2026): a photo or a video, sent exactly as taken
+  const cameraRaw = async () => {
+    const r = await openCamera({})
+    if (r === undefined) { camRaw.current?.click(); return }
+    if (r === 'gallery') { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click(); return }
+    if (r?.tab) { goTab(r.tab); return }
+    if (r?.files?.length) add(r.files, true)
+  }
   // the chat's + opens the camera first (Alex, 21 Nov): the sheet waits unseen behind it; the camera's library picture
   // brings the Gallery, its X the whole sheet, a photo or video goes on to the editor as any picked one
   const [camFirst, setCamFirst] = useState(false) // the + opens the sheet on Media now, the camera its first square (Alex, 24 Nov)
@@ -821,6 +829,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   }, [])
   const doc = useRef(null)
   const galRaw = useRef(null)
+  const camRaw = useRef(null) // the Files tab's Camera where RoarMe's own is not there
   const scan = useRef(null) // Scan Document: the camera, the picture sent as a file, untouched
   const aud = useRef(null)
   const touchOnly = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches
@@ -964,9 +973,14 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
             </>
           ) : tab === 'file' ? (
             <FilesPane list={recent?.mine} sel={fsel} setSel={setFsel}>
-              <button type="button" className="as-row as-way" onClick={() => doc.current?.click()}>{FT_I.files}<span>{touchOnly ? 'From iPhone Files' : 'From This Computer'}</span></button>
-              <button type="button" className="as-row as-way" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}>{FT_I.gallery}<span>Photos as Files, Full Quality</span></button>
-              {touchOnly && <button type="button" className="as-row as-way" onClick={() => camera(true)}>{FT_I.scan}<span>Scan Document</span></button>}
+              {/* everything here goes exactly as it is (Alex, 5 Dec 2026, B: "only files, raw, organised"): three ways in and the limit */}
+              <p className="asf-raw"><i />Sent as they are, full quality</p>
+              <div className="asf-tiles">
+                <button type="button" className="asf-tile" onClick={() => doc.current?.click()}><span className="asf-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><b>Files</b><small>Any file</small></button>
+                <button type="button" className="asf-tile" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}><span className="asf-ic">{FT_I.gallery}</span><b>Library</b><small>Photos, videos</small></button>
+                {touchOnly && <button type="button" className="asf-tile" onClick={cameraRaw}><span className="asf-ic">{I.camera}</span><b>Camera</b><small>Photo or video</small></button>}
+              </div>
+              <div className="asf-limit"><span><b>Up to 50 MB in the chat</b><small>Bigger? RoarTransfer sends up to 3 GB.</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>
@@ -1031,6 +1045,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           </>
         )}
         <input ref={gal} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
+        <input ref={camRaw} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])], true); e.target.value = '' }} />
         <input ref={cam} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
         <input ref={doc} type="file" multiple hidden onChange={(e) => { add([...(e.target.files || [])], tab === 'file' || asFile); e.target.value = '' }} />
         <input ref={scan} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])], true); e.target.value = '' }} />

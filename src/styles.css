@@ -9209,3 +9209,8 @@ html:root:root:root:root .bubble .unf-row:active { opacity: .8; }
    eye"); Chat.jsx fitLink adds .cut only when it is wider than the bubble, so short links keep their ends sharp */
 .bubble .text a.msg-link { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; vertical-align: bottom; }
 .bubble .text a.msg-link.cut { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+/* a square link picture with nothing round it (Alex, 5 Dec 2026, A of https://claude.ai/artifact/JryAA4SNejjv2f49D9GeAw):
+   no box, no tint; the small picture, the title and the site straight in the message */
+html:root:root:root:root .bubble .unf-row,
+html:root:root:root:root .msg.mine .bubble .unf-row { background: none; padding: 0; gap: 10px; margin: 8px 0 2px; border-radius: 0; }
+html:root:root:root:root .bubble .unf-row img { width: 44px; height: 44px; border-radius: 8px; }

@@ -1429,6 +1429,7 @@ export const EL = {
   "Mail": "Mail",
   "Add Account": "Νέος λογαριασμός",
   "Removed from Favourites": "Αφαιρέθηκε από τα αγαπημένα",
+  "Up to 5 favourites. Remove one first.": "Μέχρι 5 αγαπημένοι. Βγάλε πρώτα έναν.",
   "Added to Favourites": "Προστέθηκε στα αγαπημένα",
   "Contact deleted": "Η επαφή διαγράφηκε",
   "Contact saved": "Η επαφή αποθηκεύτηκε",

@@ -1406,6 +1406,7 @@ export const EL = {
   "Mail": "Mail",
   "Add Account": "Account hinzufügen",
   "Removed from Favourites": "Aus Favoriten entfernt",
+  "Up to 5 favourites. Remove one first.": "Höchstens 5 Favoriten. Entferne zuerst einen.",
   "Added to Favourites": "Zu Favoriten hinzugefügt",
   "Contact deleted": "Kontakt gelöscht",
   "Contact saved": "Kontakt gespeichert",

@@ -816,6 +816,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   }
   // the chat's + opens the camera first (Alex, 21 Nov): the sheet waits unseen behind it; the camera's library picture
   // brings the Gallery, its X the whole sheet, a photo or video goes on to the editor as any picked one
+  useEffect(() => { import('./r2upload.js').then((m) => m.transferPro()).catch(() => {}) }, []) // asked as the sheet opens, so Transfer knows before it is tapped
   const [camFirst, setCamFirst] = useState(false) // the + opens the sheet on Media now, the camera its first square (Alex, 24 Nov)
   useEffect(() => {
     if (!camFirst) return

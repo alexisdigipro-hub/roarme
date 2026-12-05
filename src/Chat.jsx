@@ -3655,7 +3655,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // a photo, a link or a button inside it does its own thing.
   const tapTimer = useRef(0)
   const mouse = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
-  const onBubble = (e) => !!e.target.closest?.('.bubble, .bubble-col > .link-vid')
+  const onBubble = (e) => !!e.target.closest?.('.bubble, .bubble-col > .link-vid, .bubble-col > .unf-out')
   const heldAt = useRef(0) // a long press just opened the menu: the click of the finger lifting does nothing more
   const liftGuard = useRef(0) // until then a click on the menu or its scrim is the finger lifting, not a choice
   const lifting = () => Date.now() < liftGuard.current
@@ -4073,8 +4073,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const start = (e) => {
       drop()
       if (e.touches.length !== 1 || hands.current.picked) return
-      const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid')
-      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
+      const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid, .bubble-col > .unf-out')
+      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
       const row = bubble.closest('[id^="m-"]')
       const m = row && hands.current.byId[row.id.slice(2)]
       if (!m || m.deleted_at) return
@@ -4304,7 +4304,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
                     {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
-                    {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
+                    {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
@@ -4316,6 +4316,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
+                  {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}
                   {vlink && !vOnly && <><span className="link-line" aria-hidden="true" /><LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} /></>}
                 </div>
               </div>

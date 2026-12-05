@@ -47,53 +47,65 @@ export function firstUrl(s) {
   return /^www\./i.test(u) ? `https://${u}` : u
 }
 
-export function LinkCard({ url }) {
+// what each preview looks like, told to every card of the same link (the one in the bubble and the one under it)
+const subs = new Set()
+const tell = () => subs.forEach((f) => f())
+const shapeOf = (d) => (d?.image && shapes.get(d.image)) || (d?.sq === true ? 'sq' : d?.sq === false ? 'wide' : '')
+
+// part 'in' stands inside the bubble: a square picture as a slim row (Alex, 5 Dec, A: nothing round it).
+// part 'out' stands under the bubble: a wide picture on its own, joined by the short line, as a YouTube link's video
+// (Alex, 5 Dec 2026: "what we did for YouTube links, for the others too"). Only 'out' asks for the preview and reads the
+// picture's shape; 'in' follows it.
+export function LinkCard({ url, part = 'out' }) {
   load()
-  const [d, setD] = useState(() => mem.get(url) || null)
+  const [, bump] = useState(0)
+  useEffect(() => { const f = () => bump((n) => n + 1); subs.add(f); return () => { subs.delete(f) } }, [])
+  const d = mem.get(url) || null
   const ref = useRef(null)
   useEffect(() => {
-    if (d || !url) return
+    if (part !== 'out' || d || !url) return
     const el = ref.current
     if (!el) return
     let gone = false
-    const go = () => unfurl(url).then((x) => { if (!gone && x) setD(x) })
+    const go = () => unfurl(url).then((x) => { if (!gone && x) tell() })
     if (!('IntersectionObserver' in window)) { go(); return () => { gone = true } }
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go() } }, { rootMargin: '300px' })
     io.observe(el)
     return () => { gone = true; io.disconnect() }
-  }, [url, d])
-  // only the page's picture, rounded, straight in the message: no box, no site, title or line (Alex, 5 Dec: "C, only the image")
-  // a square picture (a song's cover, a logo) is a slim row instead: a small square, the title and the site
-  // in one soft box (Alex, 5 Dec, sample "B · Slim row")
-  const [shape, setShape] = useState(() => (d?.image && shapes.get(d.image)) || (d?.sq === true ? 'sq' : d?.sq === false ? 'wide' : ''))
+  }, [url, d, part])
   if (d?.none || (d && !d.image)) return null
-  if (!d) return <span ref={ref} className="unf-wait" aria-hidden="true" />
+  if (!d) return part === 'out' ? <span ref={ref} className="unf-wait" aria-hidden="true" /> : null
+  const shape = shapeOf(d)
   const href = d.final || url
-  const onLoad = (e) => {
-    const { naturalWidth: w, naturalHeight: h } = e.currentTarget
-    if (!w || !h) return
-    const s = w / h < 1.3 ? 'sq' : 'wide'
-    shapes.set(d.image, s)
-    if (d.sq === undefined) keep(url, { ...d, sq: s === 'sq' })
-    if (s !== shape) setShape(s)
-  }
+  const open = (e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) e.preventDefault() }
   const hide = (e) => { e.currentTarget.closest('a').style.display = 'none' }
-  if (shape === 'sq') {
+  if (part === 'in') {
+    if (shape !== 'sq') return null
     let site = d.site
     if (!site) { try { site = new URL(href).hostname.replace(/^www\./, '') } catch { site = '' } }
     return (
-      <a className="unf-row" href={href} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
+      <a className="unf-row" href={href} target="_blank" rel="noreferrer noopener" onClick={open} aria-label={d.title || 'Open link'}>
         <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hide} />
-        <span className="unf-rt">
-          <b>{d.title || site}</b>
-          {site && <small>{site}</small>}
-        </span>
+        <span className="unf-rt"><b>{d.title || site}</b>{site && <small>{site}</small>}</span>
       </a>
     )
   }
+  if (shape === 'sq') return null
+  const onLoad = (e) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+    if (!w || !h) return
+    const sh = w / h < 1.3 ? 'sq' : 'wide'
+    shapes.set(d.image, sh)
+    if (d.sq === undefined) keep(url, { ...d, sq: sh === 'sq' })
+    tell()
+  }
+  if (!shape) return <a className="unf-pic unf-sizing" aria-hidden="true" tabIndex={-1}><img src={d.image} alt="" referrerPolicy="no-referrer" onLoad={onLoad} onError={hide} /></a>
   return (
-    <a className={`unf-pic${shape ? '' : ' unf-sizing'}`} href={href} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
-      <img src={d.image} alt="" referrerPolicy="no-referrer" onLoad={onLoad} onError={hide} />
-    </a>
+    <>
+      <span className="link-line" aria-hidden="true" />
+      <a className="unf-pic unf-out" href={href} target="_blank" rel="noreferrer noopener" onClick={open} aria-label={d.title || 'Open link'}>
+        <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const a = e.currentTarget.closest('a'); a.style.display = 'none'; if (a.previousSibling) a.previousSibling.style.display = 'none' }} />
+      </a>
+    </>
   )
 }

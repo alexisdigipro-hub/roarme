@@ -9181,3 +9181,26 @@ html:root:root:root:root .bubble .unf-row .unf-rt { display: flex; flex-directio
 html:root:root:root:root .bubble .unf-row b { font-size: calc(var(--fs, 15px) * .92); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html:root:root:root:root .bubble .unf-row small { font-size: calc(var(--fs, 15px) * .78); opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html:root:root:root:root .bubble .unf-row:active { opacity: .8; }
+
+/* a YouTube link full screen with RoarMe's own controls (Alex, 5 Dec 2026, from Telegram's player): the player in a
+   16:9 box in the middle, every touch on a clear layer over it (YouTube's own things never come up), its picture over
+   the player before it starts, while paused and at the end; the bars as the video viewer's, 15 s back and on beside play */
+.viewer.ytv { background: #000; }
+.ytv .ytv-box { position: absolute; left: 50%; top: 50%; z-index: 1; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; transform: translate(-50%, -50%); overflow: hidden; }
+.ytv .ytv-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.ytv .ytv-cover { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+.ytv .ytv-cover.on { opacity: 1; }
+.ytv .ytv-tap { position: absolute; inset: 0; z-index: 2; -webkit-tap-highlight-color: transparent; }
+.ytv .ytv-spin { position: absolute; left: 50%; top: 50%; z-index: 3; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: ytv-spin .8s linear infinite; pointer-events: none; }
+.viewer.ytv:not(.bare) .ytv-spin { display: none; }
+@keyframes ytv-spin { to { transform: rotate(360deg); } }
+.ytv .vw-top, .ytv .vw-foot { z-index: 5; }
+.ytv .ytv-skip { position: absolute; top: 50%; z-index: 4; width: 64px; height: 64px; margin-top: -32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer;
+  background: rgba(40, 40, 44, .42); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); transition: opacity .2s ease, transform .2s ease; }
+.ytv .ytv-skip.back { left: calc(50% - 42px - 22px - 64px); }
+.ytv .ytv-skip.fwd { left: calc(50% + 42px + 22px); }
+.ytv .ytv-skip:active { transform: scale(.92); }
+.viewer.ytv.bare .ytv-skip { opacity: 0; pointer-events: none; }
+.ytv .ytv-seek { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; height: auto; min-height: 48px; padding: 8px 18px; }
+.ytv .ytv-title { font-size: 14.5px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ytv .ytv-row { display: flex; align-items: center; gap: 12px; }

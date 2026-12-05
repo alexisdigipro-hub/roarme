@@ -8,7 +8,11 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search), y = q.get('y') || '', v = q.get('v') || '', src = ''
-  if (/^[\w-]{11}$/.test(y)) src = 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0&playsinline=1&origin=' + encodeURIComponent(location.origin)
+  // c=0: RoarMe draws its own controls (Alex, 5 Dec 2026: "none of YouTube's things full screen"); the player takes
+  // its commands through this page, which passes messages between RoarMe and the player both ways
+  var own = q.get('c') === '0'
+  var yq = own ? 'autoplay=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&modestbranding=1&enablejsapi=1' : 'autoplay=1&rel=0&playsinline=1'
+  if (/^[\w-]{11}$/.test(y)) src = 'https://www.youtube-nocookie.com/embed/' + y + '?' + yq + '&origin=' + encodeURIComponent(location.origin)
   else if (/^\d{1,12}$/.test(v)) src = 'https://player.vimeo.com/video/' + v + '?autoplay=1&playsinline=1'
   if (!src) return
   var f = document.createElement('iframe')
@@ -18,6 +22,11 @@
   f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'
   f.allowFullscreen = true
   document.body.appendChild(f)
+  if (!own) return
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent && typeof e.data === 'string') f.contentWindow && f.contentWindow.postMessage(e.data, 'https://www.youtube-nocookie.com')
+    else if (e.source === f.contentWindow && e.origin === 'https://www.youtube-nocookie.com') window.parent.postMessage(e.data, '*')
+  })
 })()
 </script>
 </body></html>

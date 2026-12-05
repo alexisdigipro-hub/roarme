@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Delete this message for you?": "Diese Nachricht für dich löschen?",
+  "Back 15 seconds": "15 Sekunden zurück",
+  "Forward 15 seconds": "15 Sekunden vor",
+  "Open in YouTube": "In YouTube öffnen",
+  "Full Screen": "Vollbild",
   "Remove Preview": "Vorschau entfernen",
   "Show Preview": "Vorschau zeigen",
   "Show Saved Messages": "Gespeichert anzeigen",

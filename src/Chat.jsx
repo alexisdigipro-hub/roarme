@@ -4214,8 +4214,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const ord = !m.deleted_at && ordinoOf(m) // an ordino sent from Pro: a card with View and the link with Copy (Alex, 22 Nov)
           const isGifFile = m.kind === 'file' && !isTransfer && !m.file?.asFile && /gif/.test(m.file?.type || '')
           const vlink = !m.deleted_at && m.kind === 'text' ? videoLinkOf(m.body) : null
-          // a message that is only a YouTube / Vimeo link shows only the video's picture, with no frame, as a photo (Alex, 5 Dec 2026)
-          const vOnly = !!vlink && !m.sealed && /^\s*https?:\/\/\S+\s*$/.test(m.body || '')
+          // the link always shows in its bubble, with the video under it (Alex, 5 Dec 2026: "it does not have the link")
+          const vOnly = false
           const vSolo = vOnly && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group'))
           const wide = wideIds.has(m.id)
           const hit = find && found.includes(m.id)

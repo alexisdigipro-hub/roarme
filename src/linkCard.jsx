@@ -7,6 +7,7 @@ const KEY = 'roarme-unfurl'
 const MAX = 300
 const mem = new Map()
 const flying = new Map()
+const shapes = new Map()
 let loaded = false
 
 function load() {
@@ -62,11 +63,37 @@ export function LinkCard({ url }) {
     return () => { gone = true; io.disconnect() }
   }, [url, d])
   // only the page's picture, rounded, straight in the message: no box, no site, title or line (Alex, 5 Dec: "C, only the image")
+  // a square picture (a song's cover, a logo) is a slim row instead: a small square, the title and the site
+  // in one soft box (Alex, 5 Dec, sample "B · Slim row")
+  const [shape, setShape] = useState(() => (d?.image && shapes.get(d.image)) || (d?.sq === true ? 'sq' : d?.sq === false ? 'wide' : ''))
   if (d?.none || (d && !d.image)) return null
   if (!d) return <span ref={ref} className="unf-wait" aria-hidden="true" />
+  const href = d.final || url
+  const onLoad = (e) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+    if (!w || !h) return
+    const s = w / h < 1.3 ? 'sq' : 'wide'
+    shapes.set(d.image, s)
+    if (d.sq === undefined) keep(url, { ...d, sq: s === 'sq' })
+    if (s !== shape) setShape(s)
+  }
+  const hide = (e) => { e.currentTarget.closest('a').style.display = 'none' }
+  if (shape === 'sq') {
+    let site = d.site
+    if (!site) { try { site = new URL(href).hostname.replace(/^www\./, '') } catch { site = '' } }
+    return (
+      <a className="unf-row" href={href} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
+        <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hide} />
+        <span className="unf-rt">
+          <b>{d.title || site}</b>
+          {site && <small>{site}</small>}
+        </span>
+      </a>
+    )
+  }
   return (
-    <a className="unf-pic" href={d.final || url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
-      <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.parentElement.style.display = 'none' }} />
+    <a className={`unf-pic${shape ? '' : ' unf-sizing'}`} href={href} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()} aria-label={d.title || 'Open link'}>
+      <img src={d.image} alt="" referrerPolicy="no-referrer" onLoad={onLoad} onError={hide} />
     </a>
   )
 }

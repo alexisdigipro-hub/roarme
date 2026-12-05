@@ -133,7 +133,7 @@ export default function Chat({ me, setMe }) {
   // workspace wherever it is opened; every other chat stays the normal chat
   // PROjects is off unless turned on in Settings > PROjects (Alex, 22 Nov: "off for users; whoever wants turns it on")
   const [proSwitch, setProSwitch] = useState(proSwitchNow)
-  useEffect(() => { proSwitchLoad(me.id).catch(() => {}); const f = (e) => setProSwitch(!!e.detail); window.addEventListener('roarme-pro-switch', f); return () => window.removeEventListener('roarme-pro-switch', f) }, [me.id])
+  useEffect(() => { proSwitchLoad(me.id).catch(() => {}); const f = (e) => { setProSwitch(!!e.detail); setTimeout(() => loadRoomsRef.current?.(), 400) }; window.addEventListener('roarme-pro-switch', f); return () => window.removeEventListener('roarme-pro-switch', f) }, [me.id])
   const proOn = proOk() && proSwitch
   // RoarMail inside RoarMe (Alex, 24 Nov): a hidden switch only he sees (Settings > RoarMail), kept on the device; on, the gold ROARMAIL folder
   const [mailSwitch, setMailSwitch] = useState(mailSwitchNow)
@@ -158,6 +158,8 @@ export default function Chat({ me, setMe }) {
   }, [])
   // the chat list and the people kept on the device show at once; the cloud's copy follows (cache.js, Alex, 19 Nov)
   const [rooms, setRooms] = useState(() => lsGet(`rooms-${me.id}`) || [])
+  // the gold folder shows only while there is a project to show (Alex, 5 Dec 2026: none when the admin turned PROjects off)
+  const proFold = proOn && rooms.some((r) => r.project || proKit.map[r.room_id])
   const [people, setPeople] = useState(() => { const p = lsGet(`people-${me.id}`) || {}; Object.values(p).forEach((x) => x?.id && setNameColor(x.id, x.name_color)); return p }) // id -> profile
   useEffect(() => { if (Object.keys(people).length) lsSet(`people-${me.id}`, people, 1500) }, [people, me.id])
   const [blocks, setBlocks] = useState(() => new Set()) // the people I blocked
@@ -643,10 +645,13 @@ export default function Chat({ me, setMe }) {
   const freshRooms = useRef(false) // the list has come from the cloud once (the kept copy does not count)
   const savedAsked = useRef(false)
   const loadRoomsRef = useRef(null)
+  const pausedRooms = useRef(new Set())
   const loadRooms = useCallback(async () => {
     const { data, error } = await supabase.rpc('roar_my_rooms')
     if (error) return
     const list = data || []
+    // projects whose admin has PROjects off are left out of the list by the server; their ids keep them quiet in here too
+    supabase.rpc('roar_paused_rooms').then(({ data: pz }) => { pausedRooms.current = new Set(Array.isArray(pz) ? pz : []) }, () => {})
     // the pinned message of each chat, and the unread messages that mention one (the @ in the list)
     if (list.length) {
       const ids = list.map((r) => r.room_id)
@@ -769,6 +774,7 @@ export default function Chat({ me, setMe }) {
   const notifyRef = useRef(null)
   notifyRef.current = (m) => {
     if (POP_ROOM) return // the Workspace's own window stays quiet: the main window tells
+    if (pausedRooms.current.has(m.room_id)) return // a project whose admin turned PROjects off
     const room = roomsRef.current.find((r) => r.room_id === m.room_id)
     const atMe = mentionsMe(m.body, me, rolesRef.current.filter((g) => g.room_id === m.room_id))
     // a muted chat stays quiet, unless the message mentions you (@you, @all, @here or a role of yours)
@@ -967,7 +973,7 @@ export default function Chat({ me, setMe }) {
   const fRank = (id) => { if (id === 'archived') return 1e9; if (id === 'unread') return -1; const i = fOrder.indexOf(id); return i < 0 ? 1e3 : i }
   // the ready-made folders can be renamed and, except All, deleted (Alex, 16 Oct)
   const hiddenF = prefs.hiddenFolders || []
-  const allFolders = [...BUILTIN.filter(([id]) => id === 'all' || id === 'unread' || !hiddenF.includes(id)).map(([id, name]) => ({ id, name: prefs.folderNames?.[id] || name })), ...myFolders.map((f) => ({ ...f, custom: true })), ...(proOn ? [{ id: 'projects', name: 'PROjects', fixed: true }] : [])]  // ROARMAIL lives in the bar at the foot, right of Messages (Alex, 25 Nov), not among the folders
+  const allFolders = [...BUILTIN.filter(([id]) => id === 'all' || id === 'unread' || !hiddenF.includes(id)).map(([id, name]) => ({ id, name: prefs.folderNames?.[id] || name })), ...myFolders.map((f) => ({ ...f, custom: true })), ...(proFold ? [{ id: 'projects', name: 'PROjects', fixed: true }] : [])]  // ROARMAIL lives in the bar at the foot, right of Messages (Alex, 25 Nov), not among the folders
     .map((f, i) => ({ f, i })).sort((a, b) => fRank(a.f.id) - fRank(b.f.id) || a.i - b.i).map(({ f }) => f)
   const tabsShown = tabDrag?.order ? tabDrag.order.map((id) => allFolders.find((f) => f.id === id)).filter(Boolean) : allFolders
   const editTabs = tabsEdit || picking
@@ -1062,7 +1068,7 @@ export default function Chat({ me, setMe }) {
     window.addEventListener('pointercancel', up)
   }
   useEffect(() => { const f = () => setFolder('mail'); window.addEventListener('roarme-mail-open', f); return () => window.removeEventListener('roarme-mail-open', f) }, [])
-  useEffect(() => { if (folder !== 'all' && (hiddenF.includes(folder) || (!proOn && (folder === 'projects' || folder === 'direct')) || (!mailOn && folder === 'mail'))) setFolder('all') }, [hiddenF.join(), folder, proOn, mailOn])
+  useEffect(() => { if (folder !== 'all' && (hiddenF.includes(folder) || (!proFold && (folder === 'projects' || folder === 'direct')) || (!mailOn && folder === 'mail'))) setFolder('all') }, [hiddenF.join(), folder, proFold, mailOn])
   const fits = (r, f) => {
     if (f === 'archived') return r.archived
     if (r.archived) return false

@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.": "Einschalten, um den goldenen Ordner zu sehen und Gruppen zu Projekten zu machen. Solange es aus ist, sind deine Projekte für alle Mitglieder verborgen.",
   "Delete this message for you?": "Diese Nachricht für dich löschen?",
   "Back 15 seconds": "15 Sekunden zurück",
   "Forward 15 seconds": "15 Sekunden vor",

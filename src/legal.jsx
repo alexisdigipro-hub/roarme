@@ -3,14 +3,14 @@ import { locale } from './i18n.js'
 import { Wordmark } from './ui.jsx'
 import { appUrl } from './lib.js'
 
-/* Privacy Policy and Terms of Service (17 Oct 2026; 4 Dec: Roar for Claude; 23 Nov: PROjects, the Production Hub and the $; brought up to date 15 Nov for the App Store: phone number and SMS,
+/* Privacy Policy and Terms of Service (17 Oct 2026; 5 Dec: Apple and Google sign-in, QR, CallKit, link previews, call limits; 4 Dec: Roar for Claude; 23 Nov: PROjects, the Production Hub and the $; brought up to date 15 Nov for the App Store: phone number and SMS,
    contacts as hashes, location and live location, camera / microphone / photos, Apple push, group calls, reports,
    deletion inside the app; before that 25 Oct: emails, notifications, LiveKit calls,
    RoarTransfer on Cloudflare R2, folders synced, the other apps on the same account). Written to match what RoarMe really does: it keeps only what the
    chat needs, has no ads, no trackers and no analytics, and sells nothing. Greek when the app is in Greek.
    Shown in Settings > Privacy and Security, and as public pages: ?legal=privacy and ?legal=terms. */
 
-const UPDATED = { en: '4 December 2026', el: '4 Δεκεμβρίου 2026' }
+const UPDATED = { en: '5 December 2026', el: '5 Δεκεμβρίου 2026' }
 const CONTACT = 'info@themadlions.com'
 
 const DOCS = {
@@ -21,6 +21,7 @@ const DOCS = {
       sections: [
         ['What we keep, and why', [
           'Your account: email address, a password (stored only as a secure hash by our database provider), your @username and display name and, if you add them, a profile photo, an "about" line and a name colour. We need these so you can sign in and people can find you.',
+          'Signing in with Apple or Google, if you choose it: Apple or Google tells us your email address and, if you allow it, your name; we never receive your Apple or Google password. Signing in on a computer with a QR code uses a one-time code that lasts two minutes and is deleted after use.',
           'Your phone number, only if you choose to add it. It is checked with a one-time code sent by SMS and is used so that friends who have your number can find you. You can remove it, and turn off Let People Find Me, in Settings > Privacy and Security.',
           'What you send: messages, photos, videos, voice and video messages and files, and what you share in a chat (a place, a live location, a contact card, an event, a call), with reactions, pins, reminders, scheduled messages and the time each chat was last read. We keep them so they reach the people in the chat and stay in your history.',
           'Your "last seen" time, if your privacy settings allow it to be shown, and the list of people you have blocked.',
@@ -57,6 +58,7 @@ const DOCS = {
         ]],
         ['Calls', [
           'Voice and video calls, group video chats and call links connect through LiveKit, our call service, or directly between the devices (WebRTC), helped by connection servers of Google and Cloudflare. They are encrypted in transit and we never record or store them. These services see the devices\' IP addresses for the length of the call. We keep the call log (who called whom, when, and how long).',
+          'In the iPhone app an incoming call rings on the iPhone\'s own call screen (CallKit). For that your iPhone gives us a separate call token (Apple VoIP push), used only to ring you and deleted when you sign out.',
         ]],
         ['RoarTransfer', [
           'Large files you send with RoarTransfer are stored with Cloudflare R2. You choose how long their link lasts (1, 3 or 7 days); when it ends the file is deleted within the hour. Each file can be downloaded a limited number of times.',
@@ -65,9 +67,10 @@ const DOCS = {
         ['When you use other services', [
           'The map in Location is OpenStreetMap\'s, and place names and search come from OpenStreetMap\'s Nominatim service. It receives the area of the map being shown (and what you search for) with your IP address, never your name or account.',
           'A video link (YouTube, Vimeo) plays in that service\'s own player, which then receives your IP address under its own policy.',
+          'Link previews: when a message has a web address, our server fetches that page once to show its picture and title, so the site sees our server and not you. The preview is kept for 7 days, and the sender can remove it from the message.',
         ]],
         ['Where your data is, and who sees it', [
-          'Accounts, messages and files are stored with Supabase, our database and storage provider, in London, United Kingdom; RoarTransfer files with Cloudflare R2. The website is served from GitHub Pages. These providers, and Resend, Twilio, LiveKit and Apple for the parts named above, act on our behalf and keep short technical logs (such as IP address and device type) for security and to keep the service running.',
+          'Accounts, messages and files are stored with Supabase, our database and storage provider, in London, United Kingdom; RoarTransfer files with Cloudflare R2. The website is served from GitHub Pages. These providers, and Resend, Twilio, LiveKit, Apple and Google for the parts named above, act on our behalf and keep short technical logs (such as IP address and device type) for security and to keep the service running.',
           'To run RoarMe and keep it safe, its administrator at The Mad Lions can see the list of accounts (name, @username, email, when they joined and were last seen), the details of files sent (name, size, type, when, by whom, how often downloaded) and the reports people send. Never what other messages or files say.',
           'Data is encrypted in transit (HTTPS) and at rest by our providers. Messages are not end-to-end encrypted, except text written while Encrypted Chat is on in a chat: that is encrypted on the device and only the devices of the people in that chat can read it, not RoarMe. Photos, files and voice messages are never end-to-end encrypted.',
           'Your RoarMe account also signs you in to RoarWriter, Roardino and RoarTransfer. Each of them has its own policy for what it keeps.',
@@ -99,6 +102,7 @@ const DOCS = {
       sections: [
         ['Τι κρατάμε και γιατί', [
           'Τον λογαριασμό σου: email, κωδικό (αποθηκεύεται μόνο κρυπτογραφημένος από τον πάροχο της βάσης), το @username και το όνομά σου και, αν τα προσθέσεις, φωτογραφία προφίλ, ένα «σχετικά» και ένα χρώμα ονόματος. Τα χρειαζόμαστε για να συνδέεσαι και να σε βρίσκουν.',
+          'Σύνδεση με Apple ή Google, αν τη διαλέξεις: η Apple ή η Google μάς δίνει το email σου και, αν το επιτρέψεις, το όνομά σου· τον κωδικό σου στην Apple ή στη Google δεν τον λαμβάνουμε ποτέ. Η σύνδεση σε υπολογιστή με κωδικό QR χρησιμοποιεί κωδικό μιας χρήσης που ισχύει δύο λεπτά και σβήνεται μόλις χρησιμοποιηθεί.',
           'Τον αριθμό του κινητού σου, μόνο αν διαλέξεις να τον προσθέσεις. Επιβεβαιώνεται με κωδικό μιας χρήσης μέσω SMS και χρησιμοποιείται για να σε βρίσκουν φίλοι που έχουν τον αριθμό σου. Μπορείς να τον αφαιρέσεις, και να κλείσεις το «Να με βρίσκουν», από Ρυθμίσεις > Απόρρητο και ασφάλεια.',
           'Ό,τι στέλνεις: μηνύματα, φωτογραφίες, βίντεο, φωνητικά και βιντεομηνύματα και αρχεία, και ό,τι μοιράζεσαι σε μια συζήτηση (μια τοποθεσία, μια ζωντανή τοποθεσία, μια επαφή, ένα γεγονός, μια κλήση), μαζί με αντιδράσεις, καρφιτσώματα, υπενθυμίσεις, προγραμματισμένα μηνύματα και πότε διαβάστηκε κάθε συζήτηση. Τα κρατάμε για να φτάνουν σε όσους είναι στη συζήτηση και να μένουν στο ιστορικό σου.',
           'Πότε ήσουν τελευταία φορά συνδεδεμένος, αν το επιτρέπουν οι ρυθμίσεις απορρήτου σου, και τη λίστα με όσους έχεις μπλοκάρει.',
@@ -135,6 +139,7 @@ const DOCS = {
         ]],
         ['Κλήσεις', [
           'Οι φωνητικές κλήσεις, οι βιντεοκλήσεις, οι ομαδικές βιντεοσυνομιλίες και τα links κλήσεων συνδέονται μέσω της LiveKit, της υπηρεσίας κλήσεων που χρησιμοποιούμε, ή απευθείας ανάμεσα στις συσκευές (WebRTC), με τη βοήθεια διακομιστών σύνδεσης της Google και της Cloudflare. Κρυπτογραφούνται κατά τη μεταφορά και δεν τις ηχογραφούμε ούτε τις αποθηκεύουμε ποτέ. Οι υπηρεσίες αυτές βλέπουν τις διευθύνσεις IP των συσκευών όσο κρατάει η κλήση. Κρατάμε το ιστορικό κλήσεων (ποιος κάλεσε ποιον, πότε και για πόσο).',
+          'Στην εφαρμογή του iPhone μια εισερχόμενη κλήση χτυπά στη δική του οθόνη κλήσεων του iPhone (CallKit). Γι\' αυτό το iPhone σου μάς δίνει ένα ξεχωριστό token κλήσεων (Apple VoIP push), που χρησιμοποιείται μόνο για να σε καλέσει και σβήνεται όταν αποσυνδεθείς.',
         ]],
         ['RoarTransfer', [
           'Τα μεγάλα αρχεία που στέλνεις με RoarTransfer φυλάσσονται στο Cloudflare R2. Διαλέγεις πόσο κρατάει το link τους (1, 3 ή 7 μέρες)· όταν λήξει, το αρχείο σβήνεται μέσα στην ώρα. Κάθε αρχείο κατεβαίνει περιορισμένο αριθμό φορών.',
@@ -143,9 +148,10 @@ const DOCS = {
         ['Όταν χρησιμοποιείς άλλες υπηρεσίες', [
           'Ο χάρτης στην Τοποθεσία είναι του OpenStreetMap, και τα ονόματα και η αναζήτηση τόπων έρχονται από την υπηρεσία Nominatim του OpenStreetMap. Λαμβάνει την περιοχή του χάρτη που βλέπεις (και ό,τι ψάχνεις) μαζί με τη διεύθυνση IP σου, ποτέ το όνομα ή τον λογαριασμό σου.',
           'Ένα link βίντεο (YouTube, Vimeo) παίζει στο δικό τους player, που τότε λαμβάνει τη διεύθυνση IP σου σύμφωνα με τη δική του πολιτική.',
+          'Προεπισκόπηση links: όταν ένα μήνυμα έχει διεύθυνση ιστοσελίδας, ο server μας τη διαβάζει μία φορά για να δείξει την εικόνα και τον τίτλο της, έτσι η σελίδα βλέπει τον server μας και όχι εσένα. Η προεπισκόπηση φυλάγεται 7 ημέρες και ο αποστολέας μπορεί να τη βγάλει από το μήνυμα.',
         ]],
         ['Πού βρίσκονται τα δεδομένα σου και ποιος τα βλέπει', [
-          'Οι λογαριασμοί, τα μηνύματα και τα αρχεία φυλάσσονται στη Supabase, τον πάροχο βάσης δεδομένων και αποθήκευσης, στο Λονδίνο, Ηνωμένο Βασίλειο· τα αρχεία του RoarTransfer στο Cloudflare R2. Η ιστοσελίδα σερβίρεται από το GitHub Pages. Οι πάροχοι αυτοί, και οι Resend, Twilio, LiveKit και Apple για όσα αναφέρονται πιο πάνω, λειτουργούν για λογαριασμό μας και κρατούν σύντομα τεχνικά αρχεία (όπως διεύθυνση IP και τύπο συσκευής) για ασφάλεια και για τη λειτουργία της υπηρεσίας.',
+          'Οι λογαριασμοί, τα μηνύματα και τα αρχεία φυλάσσονται στη Supabase, τον πάροχο βάσης δεδομένων και αποθήκευσης, στο Λονδίνο, Ηνωμένο Βασίλειο· τα αρχεία του RoarTransfer στο Cloudflare R2. Η ιστοσελίδα σερβίρεται από το GitHub Pages. Οι πάροχοι αυτοί, και οι Resend, Twilio, LiveKit, Apple και Google για όσα αναφέρονται πιο πάνω, λειτουργούν για λογαριασμό μας και κρατούν σύντομα τεχνικά αρχεία (όπως διεύθυνση IP και τύπο συσκευής) για ασφάλεια και για τη λειτουργία της υπηρεσίας.',
           'Για να λειτουργεί το RoarMe και να μένει ασφαλές, ο διαχειριστής του στη The Mad Lions βλέπει τη λίστα των λογαριασμών (όνομα, @username, email, πότε γράφτηκαν και πότε εμφανίστηκαν τελευταία), τα στοιχεία των αρχείων που στέλνονται (όνομα, μέγεθος, τύπος, πότε, από ποιον, πόσες φορές κατέβηκαν) και τις αναφορές που στέλνονται. Ποτέ τι λένε τα άλλα μηνύματα ή τα αρχεία.',
           'Τα δεδομένα κρυπτογραφούνται κατά τη μεταφορά (HTTPS) και κατά την αποθήκευση από τους παρόχους. Τα μηνύματα δεν έχουν κρυπτογράφηση από άκρο σε άκρο, εκτός από το κείμενο που γράφεται όσο είναι ανοιχτή η Κρυπτογραφημένη συνομιλία: αυτό κρυπτογραφείται στη συσκευή και μόνο οι συσκευές όσων είναι στη συζήτηση μπορούν να το διαβάσουν, όχι το RoarMe. Οι φωτογραφίες, τα αρχεία και τα φωνητικά δεν έχουν ποτέ κρυπτογράφηση από άκρο σε άκρο.',
           'Ο λογαριασμός σου στο RoarMe σε συνδέει και στα RoarWriter, Roardino και RoarTransfer. Το καθένα έχει τη δική του πολιτική για το τι κρατάει.',
@@ -179,6 +185,7 @@ const DOCS = {
       sections: [
         ['Your account', [
           'You must be 15 or older. Give a real email address, keep your password and devices safe, and tell us if you think someone else is using your account.',
+          'You can also sign in with Apple or Google; then their terms apply to that sign-in as well.',
         ]],
         ['Your content', [
           'What you send stays yours. You allow us only to store it and deliver it to the people you send it to, so the app can work. We do not use it for anything else.',
@@ -193,6 +200,7 @@ const DOCS = {
         ['What is not allowed', [
           'Anything illegal; harassment, threats or hate; spam; malware or attempts to break into accounts or the service; content you have no right to share; and any content that sexualises minors, which we report to the authorities.',
           'We may remove content or close accounts that break these rules.',
+          'To keep calls safe from abuse, RoarMe limits how many calls one account can start to the same person in a short time.',
           'There is no tolerance for objectionable content or abusive people. Anyone can report a message or a person (hold a message > Report, or a contact > Report) and block a person. We look at every report within 24 hours, remove what breaks these rules and close the account of whoever sent it.',
         ]],
         ['The service', [
@@ -219,6 +227,7 @@ const DOCS = {
       sections: [
         ['Ο λογαριασμός σου', [
           'Πρέπει να είσαι 15 ετών και άνω. Δώσε πραγματικό email, φύλαγε τον κωδικό και τις συσκευές σου, και πες μας αν πιστεύεις ότι κάποιος άλλος χρησιμοποιεί τον λογαριασμό σου.',
+          'Μπορείς επίσης να συνδεθείς με Apple ή Google· τότε για εκείνη τη σύνδεση ισχύουν και οι δικοί τους όροι.',
         ]],
         ['Το περιεχόμενό σου', [
           'Ό,τι στέλνεις μένει δικό σου. Μας επιτρέπεις μόνο να το αποθηκεύουμε και να το παραδίδουμε σε όσους το στέλνεις, για να λειτουργεί η εφαρμογή. Δεν το χρησιμοποιούμε για τίποτε άλλο.',
@@ -232,6 +241,7 @@ const DOCS = {
         ]],
         ['Τι δεν επιτρέπεται', [
           'Οτιδήποτε παράνομο· παρενόχληση, απειλές ή μίσος· spam· κακόβουλο λογισμικό ή απόπειρες παραβίασης λογαριασμών ή της υπηρεσίας· περιεχόμενο που δεν έχεις δικαίωμα να μοιραστείς· και κάθε περιεχόμενο που σεξουαλικοποιεί ανηλίκους, το οποίο αναφέρουμε στις αρχές.',
+          'Για να μένουν οι κλήσεις ασφαλείς από κατάχρηση, το RoarMe περιορίζει πόσες κλήσεις μπορεί να κάνει ένας λογαριασμός στο ίδιο άτομο σε λίγο χρόνο.',
           'Μπορούμε να αφαιρέσουμε περιεχόμενο ή να κλείσουμε λογαριασμούς που παραβιάζουν αυτούς τους κανόνες.',
           'Δεν υπάρχει καμία ανοχή σε απαράδεκτο περιεχόμενο ή σε καταχρηστική συμπεριφορά. Όποιος θέλει μπορεί να αναφέρει ένα μήνυμα ή ένα άτομο (κράτα πατημένο ένα μήνυμα > Report, ή σε μια επαφή > Report) και να μπλοκάρει ένα άτομο. Εξετάζουμε κάθε αναφορά μέσα σε 24 ώρες, αφαιρούμε ό,τι παραβιάζει τους κανόνες και κλείνουμε τον λογαριασμό όποιου το έστειλε.',
         ]],

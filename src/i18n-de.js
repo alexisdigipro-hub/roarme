@@ -3,7 +3,7 @@ export const EL = {
   "Show Saved Messages": "Gespeichert anzeigen",
   "Your own chat, first in the list, for notes, links and anything you forward to yourself": "Dein eigener Chat, oben in der Liste, für Notizen, Links und alles, was du dir selbst weiterleitest",
   "Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.": "Gespeichert: dein eigener Chat oben in der Liste, für Notizen und Links. Einschalten unter Einstellungen > Chats.",
-  "Link previews: a link in a message shows the page's picture, title and a line under it.": "Link-Vorschau: Ein Link in einer Nachricht zeigt Bild, Titel und eine Zeile der Seite.",
+  "Link previews: a link in a message shows the page's picture under your words.": "Link-Vorschau: Ein Link in einer Nachricht zeigt das Bild der Seite unter deinen Worten.",
   'Saved Messages': 'Gespeichert',
   "At 10?": "Um 10?",
   "With lights": "Mit Licht",

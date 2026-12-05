@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
 import { openCamera } from './camera.js'
 import { createPortal } from 'react-dom'
-import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink } from './lib.js'
+import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
@@ -1324,24 +1324,22 @@ export function NoteTile({ file }) {
 export function videoLinkOf(text) {
   const m = (text || '').match(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?\S*?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})|https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d+)/)
   if (!m) return null
+  // YouTube refuses a page that has no web address of its own (Error 153); the iPhone app's page is capacitor://localhost,
+  // so there the player is framed through roarme.app/app/yt.html, which YouTube accepts (Alex, 5 Dec 2026: "as Telegram")
+  const web = /^https?:$/.test(window.location.protocol)
+  const relay = (q) => `${SITE_URL}app/yt.html?${q}`
   return m[1]
-    ? { kind: 'YouTube', thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(embedOrigin())}`, watch: `https://www.youtube.com/watch?v=${m[1]}` }
-    : { kind: 'Vimeo', thumb: '', src: `https://player.vimeo.com/video/${m[2]}?autoplay=1`, watch: `https://vimeo.com/${m[2]}` }
+    ? { kind: 'YouTube', thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src: web ? `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}` : relay(`y=${m[1]}`) }
+    : { kind: 'Vimeo', thumb: '', src: web ? `https://player.vimeo.com/video/${m[2]}?autoplay=1` : relay(`v=${m[2]}`) }
 }
-// YouTube refuses to play inside a page that sends no web address of its own (Error 153): the iPhone app's page is
-// capacitor://localhost, so there the video opens in YouTube itself (Alex, 5 Dec 2026); on the web the frame says who it is
-function embedOrigin() { return /^https?:$/.test(window.location.protocol) ? window.location.origin : 'https://roarme.app' }
-function embedHere() { return /^https?:$/.test(window.location.protocol) }
 export function LinkVideo({ link, wide, onWide, onCinema }) {
   const [on, setOn] = useState(false)
-  const here = embedHere()
-  const play = () => { if (here) setOn(true); else window.open(link.watch, '_blank', 'noopener') }
   return (
     <span className="vid-box link-vid" onClick={(e) => e.stopPropagation()}>
       {on
         ? <iframe src={link.src} title={link.kind} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-        : <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={play} aria-label={`Play on ${link.kind}`}><i>{I.play}</i><small>{link.kind}</small></button>}
-      {here && <VideoTools wide={wide} onWide={onWide} onCinema={onCinema && (() => { setOn(false); onCinema({ kind: 'embed', src: link.src }) })} />}
+        : <button type="button" className="vid-poster" style={link.thumb ? { backgroundImage: `url(${link.thumb})` } : undefined} onClick={() => setOn(true)} aria-label={`Play on ${link.kind}`}><i>{I.play}</i><small>{link.kind}</small></button>}
+      <VideoTools wide={wide} onWide={onWide} onCinema={onCinema && (() => { setOn(false); onCinema({ kind: 'embed', src: link.src }) })} />
     </span>
   )
 }

@@ -78,9 +78,7 @@ Deno.serve(async (req) => {
   if (kept && Date.now() - new Date(kept.at).getTime() < 7 * 864e5) return json(kept.data)
   try {
     const card = await read(url)
-    // RoarTransfer's general card (no picture of the file made yet) is asked again after 10 minutes, not 7 days (Alex, 5 Dec)
-    const plain = /^https:\/\/roartransfer\.com\/og\.jpg/.test(card?.image || '')
-    await sb.from('roar_link_cache').upsert({ url, data: card, at: new Date(plain ? Date.now() - 7 * 864e5 + 6e5 : Date.now()).toISOString() })
+    await sb.from('roar_link_cache').upsert({ url, data: card, at: new Date().toISOString() })
     return json(card)
   } catch (e) {
     const empty = { url, title: '', desc: '', image: '', site: '', none: true }

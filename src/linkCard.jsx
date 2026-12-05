@@ -23,14 +23,12 @@ function keep(u, d) {
 
 export function unfurl(url) {
   load()
-  // RoarTransfer's general card waits for the file's own picture: asked again after 10 minutes (Alex, 5 Dec)
-  const had = mem.get(url)
-  if (had && !(/^https:\/\/roartransfer\.com\/og\.jpg/.test(had.image || '') && Date.now() - (had.at || 0) > 6e5)) return Promise.resolve(had)
+  if (mem.has(url)) return Promise.resolve(mem.get(url))
   if (flying.has(url)) return flying.get(url)
   const p = supabase.functions.invoke('roar-unfurl', { body: { url } })
     .then(({ data, error }) => {
       if (error || !data) return null
-      const d = data.none ? { none: true } : { title: data.title || '', desc: data.desc || '', image: data.image || '', site: data.site || '', final: data.final || url, at: Date.now() }
+      const d = data.none ? { none: true } : { title: data.title || '', desc: data.desc || '', image: data.image || '', site: data.site || '', final: data.final || url }
       keep(url, d)
       return d
     })

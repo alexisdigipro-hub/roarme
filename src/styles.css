@@ -9262,3 +9262,7 @@ html[data-mode='dark'] .as-sheet :is(.asf-tile, .asf-limit) { background: rgba(2
 html:root:root:root .as-sheet.as-tr .as-transfer .rt .rt-top { display: none !important; }
 html:root:root:root .as-sheet .as-head .as-trmark { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; scale: .86; }
 html:root:root:root .as-sheet .as-head .as-trmark .rt-pro { display: inline-grid; place-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: linear-gradient(170deg, #ffcf5a, #f5a524); color: #3a2a00; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+/* RoarMoji in the attach sheet never rides over the tab bar (Alex, 5 Dec 2026): the moving stickers each made a layer of
+   their own, which painted over the bar; the picker is one layer under it. */
+html:root:root .as-sheet .mj-pick { position: relative; z-index: 0; isolation: isolate; }
+html:root:root .as-sheet .as-tabs { z-index: 6; }

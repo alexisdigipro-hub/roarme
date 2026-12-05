@@ -253,11 +253,7 @@ async function preview(sb: any, t: string) {
     const { data: lp } = link.created_by ? await sb.from('roar_profiles').select('display_name, username').eq('id', link.created_by).maybeSingle() : { data: null }
     const lb = await brandOf(sb, link.created_by)
     if (await pwGuard(sb, [t])) return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: true, cover: false, gone }
-    // a file's own link shows its picture too (Alex, 5 Dec: "why no picture from the video"), made by the page into
-    // og/<token>.jpg (roartransfer-cover); none while it waits for payment
-    const paid1 = !(await payLocked(sb, 'roar_transfer_links', [t])).size
-    const h1 = paid1 && !gone ? await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null) : null
-    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: !!h1?.ok, gone }
+    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: false, gone }
   }
   const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, password_hash, created_by').eq('token', t).maybeSingle()
   if (!bundle) return { gone: true, cover: false }

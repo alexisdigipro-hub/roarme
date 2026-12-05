@@ -4214,6 +4214,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const ord = !m.deleted_at && ordinoOf(m) // an ordino sent from Pro: a card with View and the link with Copy (Alex, 22 Nov)
           const isGifFile = m.kind === 'file' && !isTransfer && !m.file?.asFile && /gif/.test(m.file?.type || '')
           const vlink = !m.deleted_at && m.kind === 'text' ? videoLinkOf(m.body) : null
+          // a message that is only a YouTube / Vimeo link shows only the video's picture, with no frame, as a photo (Alex, 5 Dec 2026)
+          const vOnly = !!vlink && !m.sealed && /^\s*https?:\/\/\S+\s*$/.test(m.body || '')
+          const vSolo = vOnly && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group'))
           const wide = wideIds.has(m.id)
           const hit = find && found.includes(m.id)
           // what went to the project's panel (Pro)
@@ -4274,7 +4277,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile) && !m.deleted_at ? ' pic' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}`}>
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className="who" role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}>{nameOf(who)}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
@@ -4297,10 +4300,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} />}
-                    {vlink && <LinkVideo link={vlink} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} />}
+                    {vOnly && <LinkVideo link={vlink} onCinema={hands.current.setCinema} />}
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
                       <span className="rx rx-in">
@@ -4310,6 +4313,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     )}
                     <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
+                  {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
+                  {vlink && !vOnly && <><span className="link-line" aria-hidden="true" /><LinkVideo link={vlink} onCinema={hands.current.setCinema} /></>}
                 </div>
               </div>
             </div>

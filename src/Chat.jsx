@@ -1611,6 +1611,9 @@ export default function Chat({ me, setMe }) {
   useEffect(() => { const f = (e) => { if (e.detail) { setTab('chats'); setActiveId(e.detail) } }; window.addEventListener('roarme-goroom', f); return () => window.removeEventListener('roarme-goroom', f) }, [])
   useEffect(() => { const f = () => setModal((m) => (m ? m : 'info')); window.addEventListener('roarme-profile', f); return () => window.removeEventListener('roarme-profile', f) }, [])
   const [favs, setFavs] = useLocal('roarme-fav', [])
+  // at most five favourites, all in sight in one row (Alex, 5 Dec: "up to 5, fixed, no scrolling sideways")
+  const favCountRef = useRef(0)
+  const favFull = () => { if (favCountRef.current < FAV_MAX) return false; toast('Up to 5 favourites. Remove one first.'); return true }
   const [contactSort, setContactSort] = useLocal('roarme-contacts-sort', 'seen') // Contacts: 'seen' (last seen first) or 'name'
   // the address book (book.jsx): kept on the device, fresh from the cloud whenever Contacts is opened
   const [book, setBook] = useState(() => keptBook(me.id))
@@ -1643,6 +1646,7 @@ export default function Chat({ me, setMe }) {
     const abc = (x, y) => x.sort.localeCompare(y.sort, 'el', { sensitivity: 'base' })
     return all.sort((x, y) => (y.fav - x.fav) || (contactSort === 'name' ? abc(x, y) : (y.seen - x.seen) || abc(x, y)))
   }, [book, bookGroup, bookPeople, contacts, people, favs, cq, contactSort])
+  favCountRef.current = book.filter((e) => e.favourite || (e.person && favs.includes(e.person))).length + contacts.filter((p) => !bookPeople.has(p.id) && favs.includes(p.id)).length
   const [contactsMenu, setContactsMenu] = useState('') // Contacts' ⋯ ('sort') or + ('add') menu open
   // a long press on a contact: the calls' capsule of round buttons over the row (Alex, 27 Nov)
   const [cHold, setCHold] = useState(null) // { key, at, out }
@@ -2045,7 +2049,7 @@ export default function Chat({ me, setMe }) {
               <div className="contacts-favs">
                 <span className="contacts-favs-title">Favourites</span>
                 <div className="contacts-favs-row">
-                  {cRows.filter((x) => x.fav).map((x) => (
+                  {cRows.filter((x) => x.fav).slice(0, FAV_MAX).map((x) => (
                     <button key={x.key} type="button" className="contacts-fav" onClick={() => (x.e ? setBookOpen(x.e.id) : setCard(x.p.id))}><Avatar src={x.e?.photo_url || x.p?.avatar_url} name={x.name} online={x.p ? dotOf(x.p) : undefined} size={62} /><span>{x.name.split(' ')[0]}</span></button>
                   ))}
                 </div>
@@ -2214,8 +2218,8 @@ export default function Chat({ me, setMe }) {
             onAddBook={() => { setCard(''); setBookEdit({ first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
             onEdit={(o) => { setBookMerge(!!o?.merge); setCard(''); setBookEdit(had || { first_name: e.first_name, last_name: e.last_name, person: p.id, notes: e.notes, photo_url: e.photo_url }) }}
             onFav={had
-              ? async () => { try { putBook(await saveEntry(me.id, { ...had, favourite: !had.favourite })); toast(had.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }
-              : () => { const on = favs.includes(p.id); setFavs(on ? favs.filter((x) => x !== p.id) : [...favs, p.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
+              ? async () => { if (!had.favourite && favFull()) return; try { putBook(await saveEntry(me.id, { ...had, favourite: !had.favourite })); toast(had.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }
+              : () => { const on = favs.includes(p.id); if (!on && favFull()) return; setFavs(on ? favs.filter((x) => x !== p.id) : [...favs, p.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
             onDelete={had ? async () => { if (!window.confirm(`Delete ${entryName(had)} from your contacts?`)) return; try { await deleteEntry(me.id, had.id); setBook((l) => l.filter((x) => x.id !== had.id)); setCard(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null} />
         )
       })()}
@@ -2234,7 +2238,7 @@ export default function Chat({ me, setMe }) {
             onEdit={(o) => { setBookMerge(!!o?.merge); setBookOpen(''); setBookEdit(e) }}
             onMessage={() => { setBookOpen(''); if (p) chatWith(p) }} onCall={(v) => { setBookOpen(''); if (p) startCall(p, directWith(p), v) }}
             onInvite={() => { setBookOpen(''); setModal('invite') }}
-            onFav={async () => { try { putBook(await saveEntry(me.id, { ...e, favourite: !e.favourite })); toast(e.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }}
+            onFav={async () => { if (!e.favourite && favFull()) return; try { putBook(await saveEntry(me.id, { ...e, favourite: !e.favourite })); toast(e.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }}
             onDelete={async () => { if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } }} />
         )
       })()}
@@ -5472,6 +5476,7 @@ const FMT_MARKS = [
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
 const SMALL_MAX = 50e6
+const FAV_MAX = 5
 // sound files go into the chat (roar-files, kept) up to 500 MB; anything else past 50 MB goes through RoarTransfer
 const AUDIO_MAX = 500 * 1024 * 1024
 const isBig = (f, viaTransfer) => viaTransfer || (f.size > SMALL_MAX && !(isAudioFile({ name: f.name, type: f.type }) && f.size <= AUDIO_MAX))

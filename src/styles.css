@@ -9073,3 +9073,9 @@ html:root:root:root:root:root:root .msg.mine .bubble:has(.trx) :is(.meta, .ticks
 @font-face { font-family: 'Roar Math'; src: url('./assets/roar-math.woff2') format('woff2'); unicode-range: U+1D5D4-1D63B, U+1D6E2-1D715, U+1D756-1D789, U+1D7EC-1D7F5; size-adjust: 106%; font-display: swap; }
 html:root:root body, html:root:root :is(button, input, textarea, select) { font-family: 'Roar Math', Inter, -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif; }
 html:root:root[data-font] body, html:root:root[data-font] :is(button, input, textarea, select) { font-family: 'Roar Math', var(--font) !important; }
+
+/* Favourites: at most five, all in sight, one fixed row of five equal places with no sideways scrolling (Alex, 5 Dec) */
+html:root:root:root:root:root:root .contacts-favs-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 2px 0 8px; }
+html:root:root:root:root:root:root .contacts-favs-row .contacts-fav { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+html:root:root:root:root:root:root .contacts-favs-row .contacts-fav .av { width: min(62px, 100%) !important; height: auto !important; aspect-ratio: 1; }
+html:root:root:root:root:root:root .contacts-favs-row .contacts-fav > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

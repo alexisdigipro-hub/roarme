@@ -9141,3 +9141,25 @@ html:root:root:root:root .av.av-saved svg { width: 100%; height: 100%; display: 
 html:root:root:root:root .bubble .unf-pic { display: block; margin: 7px 0 2px; border-radius: max(8px, calc(var(--bubble-r, 18px) - 6px)); overflow: hidden; max-width: min(320px, 100%); -webkit-tap-highlight-color: transparent; }
 html:root:root:root:root .bubble .unf-pic img { display: block; width: 100%; max-height: 220px; object-fit: cover; background: color-mix(in srgb, currentColor 6%, transparent); }
 html:root:root:root:root .bubble .unf-pic:active { opacity: .85; }
+
+/* Paste on its own over the writing box, when nothing is chosen (Alex, 5 Dec 2026); the Formatting Bar's clip row look */
+.compose-box { position: relative; }
+html:root:root:root .compose-box > .clip-solo { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; z-index: 6; display: flex; align-items: center;
+  padding: 3px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 24px rgba(20, 30, 50, .16);
+  animation: clip-in .3s cubic-bezier(.25, 1.35, .45, 1) both; transform-origin: 50% 100%; }
+html[data-mode='dark']:root:root .compose-box > .clip-solo { background: #2c2c31; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgba(0, 0, 0, .5); }
+html:root:root:root .compose-box > .clip-solo button { width: auto; max-width: none; height: 30px; padding: 0 16px; border-radius: 999px; border: 0; background: none;
+  color: var(--text); font: 500 14px/1 inherit; flex: none; letter-spacing: .01em; box-shadow: none; }
+.compose-box > .clip-solo button:active { background: rgba(127, 127, 140, .14); }
+@media (prefers-reduced-motion: reduce) { .compose-box > .clip-solo { animation: none; } }
+html[data-lite] .compose-box > .clip-solo { animation: none; }
+
+/* The keyboard in the iPhone app (Alex, 5 Dec 2026: the writing box stayed under the keyboard for a moment): the page's
+   height changes at once as the keyboard starts to rise, and the writing box rides from its old place to its new one on
+   the keyboard's curve, by translate only, so nothing is laid out again mid-way (main.jsx ride). */
+html.in-shell:root:root #root { transition: none; }
+@keyframes kb-rise-go { from { translate: 0 var(--kbride, 0px); } to { translate: 0 0; } }
+@keyframes kb-fall-go { from { translate: 0 calc(0px - var(--kbride, 0px)); } to { translate: 0 0; } }
+html.in-shell.kb-rise .compose { animation: kb-rise-go .3s cubic-bezier(.2, .8, .2, 1) both; }
+html.in-shell.kb-fall .compose { animation: kb-fall-go .28s cubic-bezier(.2, .8, .2, 1) both; }
+html.in-shell.kb-rise #root, html.in-shell.kb-fall #root { overflow: clip; }

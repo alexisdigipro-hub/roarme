@@ -103,14 +103,29 @@ if (window.matchMedia?.('(pointer: coarse)').matches) {
     // to rise, iOS says how tall it will be, and the app takes that much off its own height (#root, --kbh) on the
     // keyboard's own curve, so both move together and the page's colour stays under the keyboard's corners
     const root = document.documentElement
+    // the page takes the keyboard's height at once (a height that moved with the keyboard re-laid the whole chat every
+    // frame and came up late: Alex, 5 Dec, the box stayed under the keyboard for a moment); the writing box alone then
+    // rides from where it was to its place on the keyboard's curve, by translate only (styles.css kb-rise / kb-fall)
+    let rideT = 0
+    const ride = (cls, h) => {
+      root.style.setProperty('--kbride', `${h}px`)
+      root.classList.remove('kb-rise', 'kb-fall')
+      void root.offsetWidth
+      root.classList.add(cls)
+      clearTimeout(rideT)
+      rideT = setTimeout(() => root.classList.remove(cls), 340)
+    }
+    let lastH = 0
     const kbOn = (info) => {
       const h = Math.round(info?.keyboardHeight || 0)
       if (!h) return
       window.dispatchEvent(new Event('roarme-kb-move')) // the open chat keeps its last message in sight (Chat.jsx)
+      lastH = h
       root.style.setProperty('--kbh', `${h}px`)
       root.style.setProperty('--vvh', `${window.innerHeight - h}px`)
       root.style.setProperty('--vvt', '0px')
       root.classList.add('kb', 'kb-native')
+      ride('kb-rise', h)
       if (window.scrollY) window.scrollTo(0, 0)
     }
     const kbOff = () => {
@@ -118,6 +133,8 @@ if (window.matchMedia?.('(pointer: coarse)').matches) {
       root.style.setProperty('--kbh', '0px')
       root.style.setProperty('--vvh', `${window.innerHeight}px`)
       root.classList.remove('kb-native')
+      if (lastH) ride('kb-fall', lastH)
+      lastH = 0
       setTimeout(down, 60)
     }
     const listen = (ev, fn) => { try { if (K?.addListener) K.addListener(ev, fn); else C.addListener?.('Keyboard', ev, fn) } catch { /* an older shell */ } }

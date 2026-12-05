@@ -933,7 +933,8 @@ export default function Chat({ me, setMe }) {
   const otherOf = (r) => (r?.kind === 'direct' ? people[(r.members || []).find((id) => id !== me.id)] : null)
 
   // a chat deleted from one's list stays away until something new is written in it
-  const visible = rooms.filter((r) => (!hidden[r.room_id] || r.last_message_at > hidden[r.room_id]) && (prefs.savedChat || !isSavedRoom(r, me.id)))
+  // Saved Messages shows while its switch is on, even if it was deleted from the list once (Alex, 5 Dec 2026)
+  const visible = rooms.filter((r) => (isSavedRoom(r, me.id) ? prefs.savedChat : (!hidden[r.room_id] || r.last_message_at > hidden[r.room_id])))
   const unreadAll = visible.filter((r) => !r.archived && !r.muted && !(proOn && isDelivered(proKit.map[r.room_id]))).reduce((a, r) => a + (r.unread || 0), 0)
   useEffect(() => {
     document.title = unreadAll ? `(${unreadAll}) RoarMe` : 'RoarMe'
@@ -1568,6 +1569,8 @@ export default function Chat({ me, setMe }) {
       mine({ cleared_at: at }).then(() => {})
     }
     if (what === 'delete') {
+      // Saved Messages leaves the list by its switch (Settings > Chats), its notes stay
+      if (isSavedRoom(r, me.id)) { setPrefs({ savedChat: false }); if (activeId === r.room_id) setActiveId(''); return }
       if (r.kind === 'group') {
         if (!window.confirm(`Delete ${titleOf(r)} and leave the group?`)) return
         const { error } = await supabase.rpc('roar_leave', { r: r.room_id })

@@ -449,7 +449,7 @@ const labelOf = (list, k) => (list.find(([x]) => x === k) || [])[1] || ''
 const SOUND_KINDS = {
   msg: { title: 'Message Sound', key: 'soundKind', start: 'glass', list: () => SOUNDS, note: 'For new messages, here and in notifications. "iPhone" is the iPhone\'s own notification sound.' },
   urgent: { title: 'Mentions and Urgent', key: 'urgentSound', start: 'roar', list: () => URGENT_ALL, note: 'When someone mentions you, or sends an Urgent message.' },
-  sent: { title: 'Sound When Sending', key: 'sentSound', start: '', list: () => SENT_ALL, note: 'As your message goes.' },
+  sent: { title: 'Sound When Sending', key: 'sentSound', start: 'lift', list: () => SENT_ALL, note: 'As your message goes.' },
   ring: { title: 'Ringtone', key: 'ringSound', start: 'classic', list: () => RINGS, note: 'When someone calls you while RoarMe is open. In the iPhone app, with the phone locked, your iPhone\'s own ringtone plays.' },
 }
 function SoundPick({ kind, p, onClose }) {

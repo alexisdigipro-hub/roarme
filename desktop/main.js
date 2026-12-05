@@ -313,6 +313,39 @@ ipcMain.handle('roar:set', (_e, key, value) => {
   return { ...settings, openAtLogin: app.getLoginItemSettings().openAtLogin, platform: process.platform }
 })
 
+// The right click (Alex, 5 Dec 2026: "I chose the words and the right click shows nothing, no Copy, no Paste"):
+// Electron gives no menu of its own, so every window gets one: spelling suggestions, Cut, Copy, Paste and
+// Select All in a field; Copy for chosen words; Copy Link and Open Link for a link.
+app.on('web-contents-created', (_e, wc) => {
+  wc.on('context-menu', (_ev, p) => {
+    const t = []
+    const ed = p.isEditable
+    if (ed && p.misspelledWord) {
+      for (const w of (p.dictionarySuggestions || []).slice(0, 5)) t.push({ label: w, click: () => wc.replaceMisspelling(w) })
+      t.push({ label: 'Add to Dictionary', click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) })
+      t.push({ type: 'separator' })
+    }
+    if (p.linkURL && /^https?:/i.test(p.linkURL)) {
+      t.push({ label: 'Open Link', click: () => shell.openExternal(p.linkURL) })
+      t.push({ label: 'Copy Link', click: () => require('electron').clipboard.writeText(p.linkURL) })
+      t.push({ type: 'separator' })
+    }
+    const f = p.editFlags || {}
+    if (ed) {
+      t.push({ label: 'Cut', role: 'cut', enabled: !!f.canCut })
+      t.push({ label: 'Copy', role: 'copy', enabled: !!f.canCopy })
+      t.push({ label: 'Paste', role: 'paste', enabled: !!f.canPaste })
+      t.push({ type: 'separator' })
+      t.push({ label: 'Select All', role: 'selectAll' })
+    } else if (p.selectionText && p.selectionText.trim()) {
+      t.push({ label: 'Copy', role: 'copy' })
+    }
+    while (t.length && t[t.length - 1].type === 'separator') t.pop()
+    if (!t.length) return
+    Menu.buildFromTemplate(t).popup({ window: BrowserWindow.fromWebContents(wc) || undefined })
+  })
+})
+
 app.whenReady().then(async () => {
   if (MAS) serveSite()
   loadSettings()

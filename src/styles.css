@@ -9225,5 +9225,7 @@ html:root:root:root:root .bubble-col > .unf-pic.unf-sizing { position: absolute;
    colour, not faded. */
 html:root:root:root:root .bubble-col:has(> :is(.unf-out, .link-vid)) { gap: 0 !important; }
 html:root:root:root:root .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble { width: var(--media-w); max-width: 100%; box-sizing: border-box; margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
-html:root:root:root:root:root:root:root .msg .bubble-col:has(> :is(.unf-out, .link-vid)) > .bubble :is(.meta, .ticks) { color: inherit !important; opacity: 1 !important; }
+/* The time and ticks in every message take the message's own words' colour (Alex, 5 Dec 2026: "in all the messages"); pictures keep their dark chip. */
+html:root:root:root:root:root:root:root .msg .bubble:not(.pic):not(.note-b):not(.big-emoji):not(.event-b):not(.rt-b):not(:has(.trx)) :is(.meta, .ticks:not(.seen)) { color: inherit !important; opacity: 1 !important; }
+html:root:root:root:root:root:root:root .msg .bubble:not(.pic):not(.note-b):not(.big-emoji):not(.event-b):not(.rt-b):not(:has(.trx)) .ticks.seen { opacity: 1 !important; }
 html:root:root:root:root .bubble-col > .bubble + :is(.unf-out, .link-vid) { margin-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }

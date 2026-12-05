@@ -1,7 +1,9 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Show Saved Messages": "Gespeichert anzeigen",
+  "Your own chat, first in the list, for notes, links and anything you forward to yourself": "Dein eigener Chat, oben in der Liste, für Notizen, Links und alles, was du dir selbst weiterleitest",
+  "Saved Messages: your own chat at the top of the list, for notes and links. Turn it on in Settings > Chats.": "Gespeichert: dein eigener Chat oben in der Liste, für Notizen und Links. Einschalten unter Einstellungen > Chats.",
   "Link previews: a link in a message shows the page's picture, title and a line under it.": "Link-Vorschau: Ein Link in einer Nachricht zeigt Bild, Titel und eine Zeile der Seite.",
-  "Saved Messages: your own chat at the top of the list, for notes, links and anything you forward to yourself.": "Gespeichert: dein eigener Chat oben in der Liste, für Notizen, Links und alles, was du dir selbst weiterleitest.",
   'Saved Messages': 'Gespeichert',
   "At 10?": "Um 10?",
   "With lights": "Mit Licht",

@@ -792,3 +792,4 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - Edit Contact shows Job title under the name and Company under it (Alex, 6 Dec 2026: what he had typed as the job stood in Company); his two entries with a company and no job title were moved to job_title in roar_book.
 - A RoarMe person not yet in the address book has Save Contact on their card (Alex, 6 Dec 2026: "Add to Contacts" confused him, since they already show in Contacts through a chat); Αποθήκευση επαφής / Сохранить контакт / Kontakt speichern.
 - The contact Look's Backdrop has no Theme choice (Alex, 6 Dec 2026: "Auto is enough"): Auto, Poster, Photo and the colours; an entry saved with kind 'none' still shows the app's own page.
+- The contact Look's backdrop colours stand in one row of ten (.lk-row.lk-dots, a grid, each dot up to 34px; Alex, 6 Dec 2026).

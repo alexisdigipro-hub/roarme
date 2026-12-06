@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { sure } from './sure.jsx'
 import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { pickPhoto } from './photoPick.jsx'
@@ -1526,9 +1527,9 @@ export default function Chat({ me, setMe }) {
     onTouchEnd: (e) => { const h = tabHold.current; if (!h) return; clearTimeout(h.timer); if (h.fired) setFolderMenu((m) => (m ? { ...m, at: Date.now() } : m)); if (h.fired && isIPhone()) haptic(12); if (h.fired && e.cancelable) e.preventDefault() },
     onTouchCancel: () => clearTimeout(tabHold.current?.timer),
   })
-  const deleteFolder = (f) => {
+  const deleteFolder = async (f) => {
     if (!f || f.id === 'all') return
-    if (!window.confirm(`Delete the folder ${f.name}? The chats in it stay.`)) return
+    if (!(await sure(`Delete the folder ${f.name}? The chats in it stay.`))) return
     if (f.custom) setMyFolders((list) => list.filter((x) => x.id !== f.id))
     else setPrefs({ hiddenFolders: [...new Set([...(prefs.hiddenFolders || []), f.id])] })
     if (folder === f.id) setFolder('all')
@@ -1590,7 +1591,7 @@ export default function Chat({ me, setMe }) {
       setPrefs({ folderExtra: extra })
     }
     if (what === 'clear') {
-      if (!window.confirm(`Clear the history of ${titleOf(r)}? It goes for you only. Once everyone in the chat has cleared it, it leaves RoarMe's servers too.`)) return
+      if (!(await sure(`Clear the history of ${titleOf(r)}? It goes for you only. Once everyone in the chat has cleared it, it leaves RoarMe's servers too.`))) return
       const at = new Date().toISOString()
       setCleared((c) => ({ ...c, [r.room_id]: at })); toast('History cleared')
       // the server knows too, so what everyone has cleared is deleted for good (supabase/cleanup.sql)
@@ -1600,11 +1601,11 @@ export default function Chat({ me, setMe }) {
       // Saved Messages leaves the list by its switch (Settings > Chats), its notes stay
       if (isSavedRoom(r, me.id)) { setPrefs({ savedChat: false }); if (activeId === r.room_id) setActiveId(''); return }
       if (r.kind === 'group') {
-        if (!window.confirm(`Delete ${titleOf(r)} and leave the group?`)) return
+        if (!(await sure(`Delete ${titleOf(r)} and leave the group?`))) return
         const { error } = await supabase.rpc('roar_leave', { r: r.room_id })
         if (error) { toast(errText(error)); return }
       } else {
-        if (!window.confirm(`Delete the chat with ${titleOf(r)} from your list? A new message brings it back.`)) return
+        if (!(await sure(`Delete the chat with ${titleOf(r)} from your list? A new message brings it back.`))) return
         const at = new Date().toISOString()
         setHidden((h) => ({ ...h, [r.room_id]: at })); setCleared((c) => ({ ...c, [r.room_id]: at }))
         mine({ cleared_at: at }).then(() => {})
@@ -1641,8 +1642,8 @@ export default function Chat({ me, setMe }) {
   const bulkRead = async () => { await setMine(picked, { last_read_at: new Date().toISOString() }); endPick(); loadRooms() }
   const allArchived = pickedRooms.length > 0 && pickedRooms.every((r) => r.archived)
   const bulkArchive = async () => { await setMine(picked, { archived: !allArchived }); toast(allArchived ? 'Unarchived' : 'Archived'); endPick(); loadRooms() }
-  const bulkDelete = () => {
-    if (!window.confirm(`Delete ${picked.length === 1 ? 'this chat' : `${picked.length} chats`} from your list? A new message brings it back.`)) return
+  const bulkDelete = async () => {
+    if (!(await sure(`Delete ${picked.length === 1 ? 'this chat' : `${picked.length} chats`} from your list? A new message brings it back.`))) return
     const at = new Date().toISOString()
     setHidden((h) => ({ ...h, ...Object.fromEntries(picked.map((id) => [id, at])) }))
     if (picked.includes(activeId)) setActiveId('')
@@ -2270,7 +2271,7 @@ export default function Chat({ me, setMe }) {
             blocked={isBlocked}
             onBlock={async () => {
               if (isBlocked) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
-              if (!window.confirm(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`)) return
+              if (!(await sure(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`))) return
               const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
               if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} blocked`) }
             }}
@@ -2280,7 +2281,7 @@ export default function Chat({ me, setMe }) {
             onFav={had
               ? async () => { if (!had.favourite && favFull()) return; try { putBook(await saveEntry(me.id, { ...had, favourite: !had.favourite })); toast(had.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }
               : () => { const on = favs.includes(p.id); if (!on && favFull()) return; setFavs(on ? favs.filter((x) => x !== p.id) : [...favs, p.id]); toast(on ? 'Removed from Favourites' : 'Added to Favourites') }}
-            onDelete={had ? async () => { if (!window.confirm(`Delete ${entryName(had)} from your contacts?`)) return; try { await deleteEntry(me.id, had.id); setBook((l) => l.filter((x) => x.id !== had.id)); setCard(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null} />
+            onDelete={had ? async () => { if (!(await sure(`Delete ${entryName(had)} from your contacts?`))) return; try { await deleteEntry(me.id, had.id); setBook((l) => l.filter((x) => x.id !== had.id)); setCard(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null} />
         )
       })()}
       {bookOpen && book.find((e) => e.id === bookOpen) && (() => {
@@ -2291,7 +2292,7 @@ export default function Chat({ me, setMe }) {
             blocked={p ? blocks.has(p.id) : false}
             onBlock={p ? async () => {
               if (blocks.has(p.id)) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
-              if (!window.confirm(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`)) return
+              if (!(await sure(`Block ${nameOf(p)}? They will not be able to message or call you, or add you to groups.`))) return
               const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
               if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} blocked`) }
             } : null}
@@ -2299,12 +2300,12 @@ export default function Chat({ me, setMe }) {
             onMessage={() => { setBookOpen(''); if (p) chatWith(p) }} onCall={(v) => { setBookOpen(''); if (p) startCall(p, directWith(p), v) }}
             onInvite={() => { setBookOpen(''); setModal('invite') }}
             onFav={async () => { if (!e.favourite && favFull()) return; try { putBook(await saveEntry(me.id, { ...e, favourite: !e.favourite })); toast(e.favourite ? 'Removed from Favourites' : 'Added to Favourites') } catch (x) { toast(errText(x)) } }}
-            onDelete={async () => { if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } }} />
+            onDelete={async () => { if (!(await sure(`Delete ${entryName(e)} from your contacts?`))) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } }} />
         )
       })()}
       {bookEdit && <BookEdit me={me} autoMerge={bookMerge} entry={bookEdit.id || bookEdit.person || bookEdit.first_name ? bookEdit : null} allGroups={bookGroups} findPerson={findPerson} onClose={() => { setBookEdit(null); setBookMerge(false) }}
         toneRoom={bookEdit.person ? directWith({ id: bookEdit.person }) : null}
-        onDelete={bookEdit.id ? async () => { const e = bookEdit; if (!window.confirm(`Delete ${entryName(e)} from your contacts?`)) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookEdit(null); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null}
+        onDelete={bookEdit.id ? async () => { const e = bookEdit; if (!(await sure(`Delete ${entryName(e)} from your contacts?`))) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookEdit(null); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null}
         onSaved={async (saved) => {
           putBook(saved); setBookEdit(null); setBookOpen(saved.id); toast('Contact saved')
           // a contact who is on RoarMe: the name, photo and notes I gave them also go to my side of RoarMe (roar_contacts), so
@@ -2403,10 +2404,10 @@ export default function Chat({ me, setMe }) {
                 <button type="button" onClick={() => { setFolderChats(folderMenu.f.id); setFolderMenu(null) }}>{I.plus}<span>Add Chats</span></button>
                 {folderMute}
                 <hr />
-                <button type="button" className="danger" onClick={() => {
+                <button type="button" className="danger" onClick={async () => {
                   const f = folderMenu.f
                   setFolderMenu(null)
-                  if (!window.confirm(`Delete the folder ${f.name}? The chats in it stay.`)) return
+                  if (!(await sure(`Delete the folder ${f.name}? The chats in it stay.`))) return
                   setMyFolders((list) => list.filter((x) => x.id !== f.id))
                   if (folder === f.id) setFolder('all')
                   toast('Folder deleted')
@@ -2421,10 +2422,10 @@ export default function Chat({ me, setMe }) {
                 {folderMenu.f.id !== 'all' && folderMenu.f.id !== 'unread' && (
                   <>
                     <hr />
-                    <button type="button" className="danger" onClick={() => {
+                    <button type="button" className="danger" onClick={async () => {
                       const f = folderMenu.f
                       setFolderMenu(null)
-                      if (!window.confirm(`Delete the folder ${f.name}? The chats in it stay.`)) return
+                      if (!(await sure(`Delete the folder ${f.name}? The chats in it stay.`))) return
                       setPrefs({ hiddenFolders: [...new Set([...(prefs.hiddenFolders || []), f.id])] })
                       if (folder === f.id) setFolder('all')
                       toast('Folder deleted')
@@ -3472,7 +3473,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   useEffect(() => { amAdmin().then(setAdmin) }, [])
   const adminRemove = async (m) => {
     setMenu(null)
-    if (!window.confirm('Delete this message for everyone, as admin?')) return
+    if (!(await sure('Delete this message for everyone, as admin?'))) return
     const { error } = await supabase.rpc('roar_admin_delete_message', { m: m.id })
     if (error) { setErr(errText(error)); return }
     await vanish([m.id]).done
@@ -4878,7 +4879,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               <hr />
               {menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => { report({ message: menu.m }); setMenu(null) }}>{I.flag}<span>Report</span></button>}
               <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>Delete for Me</span></button>
-              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={() => { if (window.confirm('Delete this message for everyone?')) remove([menu.m]); setMenu(null) }}>{I.trash}<span>Delete for Everyone</span></button>}
+              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>Delete for Everyone</span></button>}
               {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>Delete for Everyone</span></button>}
               {menu.m.user_id && menu.m.user_id !== me.id && (askedByMe.has(menu.m.id)
                 ? <button type="button" disabled>{I.timer}<span>Waiting for {nameOf(people[menu.m.user_id])}</span></button>
@@ -4982,12 +4983,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {viewer && <OnTop><MediaViewer items={viewer.items} index={viewer.index} onClose={() => setViewer(null)}
         onShow={(m) => { setViewer(null); setTimeout(() => hands.current.goTo(m.id), 60) }}
         onReply={(m) => { setViewer(null); setReplyTo(m); requestAnimationFrame(() => inputRef.current?.focus()) }}
-        onDelete={(it) => {
+        onDelete={async (it) => {
           // the bin in the photo viewer (Alex, 12 Nov): one's own photo goes for everyone, someone else's only for oneself
           const m = it.m
           if (!m) return
           const mine = m.user_id === me.id
-          if (!window.confirm(mine ? 'Delete this photo for everyone?' : 'Delete this photo for you?')) return
+          if (!(await sure(mine ? 'Delete this photo for everyone?' : 'Delete this photo for you?'))) return
           setViewer(null)
           if (mine) remove([m]); else hideForMe(m)
         }} /></OnTop>}
@@ -4995,7 +4996,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         ? <YtViewer item={cinema} onClose={() => setCinema(null)}
           onShow={(m) => { setCinema(null); setTimeout(() => hands.current.goTo(m.id), 60) }}
           onReply={(m) => { setCinema(null); setReplyTo(m); requestAnimationFrame(() => inputRef.current?.focus()) }}
-          onDelete={(m) => { const mine = m.user_id === me.id; if (!window.confirm(mine ? 'Delete this message for everyone?' : 'Delete this message for you?')) return; setCinema(null); if (mine) remove([m]); else hideForMe(m) }} />
+          onDelete={async (m) => { const mine = m.user_id === me.id; if (!(await sure(mine ? 'Delete this message for everyone?' : 'Delete this message for you?'))) return; setCinema(null); if (mine) remove([m]); else hideForMe(m) }} />
         : <Cinema item={cinema} onClose={() => setCinema(null)} />}</OnTop>}
     </div>
   )
@@ -5959,7 +5960,7 @@ function Settings({ me, setMe, onClose, inline = false }) {
         <button type="button" className="pic-pick" onClick={() => pickPhoto(picRef)} title="Change your picture"><Avatar src={me.avatar_url} name={nameOf(me)} size={96} /><span>Change</span></button>
         <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
         {cropFile && <CropModal file={cropFile} title="Your photo" onDone={pickPic} onClose={() => setCropFile(null)} />}
-        {me.avatar_url && <button type="button" className="link danger-link pic-remove" onClick={() => { if (window.confirm('Remove your profile photo?')) save({ avatar_url: '' }) }}>Remove photo</button>}
+        {me.avatar_url && <button type="button" className="link danger-link pic-remove" onClick={async () => { if ((await sure('Remove your profile photo?'))) save({ avatar_url: '' }) }}>Remove photo</button>}
       </div>
       <label className="field"><span>Name</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on your messages" /></label>
       <label className="field"><span>Username</span><div className="input-at"><i>@</i><input className="input" value={username} onChange={(e) => setUsername(cleanUsername(e.target.value))} /></div></label>

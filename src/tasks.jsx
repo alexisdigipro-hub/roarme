@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { Avatar, I, Lens, Modal } from './ui.jsx'
 import { errText, foldHas, nameOf, supabase } from './lib.js'
 import { usePrefs } from './prefs.js'
@@ -256,7 +257,7 @@ export function TasksPanel({ me, people, contacts, kit, onClose, onEdge, toast, 
       {shown && <TaskView t={shown} me={me} person={person} onClose={() => setView(null)} patch={patch} toast={toast}
         onEdit={() => { setEdit(shown); setView(null) }}
         onDelete={async () => {
-          if (!window.confirm(tr('Delete this task?'))) return
+          if (!(await sure(tr('Delete this task?')))) return
           const { error } = await supabase.from('roar_tasks').delete().eq('id', shown.id)
           if (error) { toast(errText(error)); return }
           setTasks((list) => list.filter((x) => x.id !== shown.id)); setView(null); toast('Deleted')

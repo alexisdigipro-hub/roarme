@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
 import { PRESENCE, PresenceDot, StatusSheet } from './status.jsx'
@@ -200,7 +201,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
         <button type="button" className={`set-row set-pick set-nav${page === 'news' ? ' on' : ''}`} onClick={() => onPage('news')}><span className="nav-ico" style={{ '--c': '#3aa7e8' }}>{svg(<><path d="M12 3l2.2 4.8L19 9l-3.6 3.3.9 5L12 15l-4.3 2.3.9-5L5 9l4.8-1.2z" /></>, 16)}</span><span className="set-text">What's New<small>Every update, what it brought</small></span><i className="set-chev">{I.right}</i></button>
       </div>
       <div className="set-box">
-        <button type="button" className="set-row set-pick set-nav danger" onClick={() => { if (window.confirm(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?')) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
+        <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
       <p className="set-version"><Wordmark by /><span>{`RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
     </div>
@@ -604,7 +605,7 @@ function TwoStep({ toast }) {
     setCode(''); toast('Two-step verification is on'); load()
   }
   const turnOff = async () => {
-    if (!window.confirm('Turn off two-step verification? Signing in will need only your password.')) return
+    if (!(await sure('Turn off two-step verification? Signing in will need only your password.'))) return
     const { error } = await supabase.auth.mfa.unenroll({ factorId: state.factorId })
     if (error) { toast(errText(error)); return }
     await supabase.auth.refreshSession()
@@ -942,12 +943,12 @@ function Sessions({ me, setMe, toast }) {
   const others = (list || []).filter((x) => !x.current)
   const endOne = async (x) => {
     const d = deviceOf(x.user_agent)
-    if (!window.confirm(`Sign out ${d.os} · ${d.br}?`)) return
+    if (!(await sure(`Sign out ${d.os} · ${d.br}?`))) return
     const { error } = await supabase.rpc('roar_end_session', { sid: x.id })
     if (error) toast(errText(error)); else { toast('Signed out there'); load() }
   }
   const endOthers = async () => {
-    if (!window.confirm('Sign out on every other device? This one stays signed in.')) return
+    if (!(await sure('Sign out on every other device? This one stays signed in.'))) return
     const { error } = await supabase.auth.signOut({ scope: 'others' })
     toast(error ? errText(error) : 'All other devices are signed out')
     load()
@@ -1106,8 +1107,8 @@ function Appearance({ p, toast, me, setMe }) {
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
             <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
             {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
-            <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={() => {
-              if (!window.confirm('Reset the look of RoarMe on this device?')) return
+            <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={async () => {
+              if (!(await sure('Reset the look of RoarMe on this device?'))) return
               setPrefs(Object.fromEntries(LOOK_KEYS.map((k) => [k, DEFAULTS[k]])))
               try { localStorage.removeItem('roarme-walls') } catch { /* private window */ }
               toast('The look is back to how RoarMe starts')
@@ -1124,8 +1125,8 @@ function Appearance({ p, toast, me, setMe }) {
 // moves of old settings, and everything that is not a setting (chats, contacts, accounts, mail accounts, the passcode).
 const RESET_KEEP = ['lang', 'folderOrder', 'folderNames', 'hiddenFolders', 'folderExtra', 'folderTags', 'pro']
 function ResetAll({ toast }) {
-  const go = () => {
-    if (!window.confirm('Reset all settings? The look, notifications and sounds, chats, data and mail settings go back to how RoarMe starts. Your chats, contacts, folders and accounts stay.')) return
+  const go = async () => {
+    if (!(await sure('Reset all settings? The look, notifications and sounds, chats, data and mail settings go back to how RoarMe starts. Your chats, contacts, folders and accounts stay.'))) return
     let raw = {}; try { raw = JSON.parse(localStorage.getItem('roarme-prefs') || '{}') || {} } catch { /* private window */ }
     const next = { ...DEFAULTS }
     for (const [k, v] of Object.entries(raw)) if (RESET_KEEP.includes(k) || !(k in DEFAULTS)) next[k] = v
@@ -1169,8 +1170,8 @@ function ReadyFolderEdit({ id, p, onDone, toast }) {
     if (v.trim() && v.trim() !== READY_FOLDERS[id][0]) names[id] = v.trim(); else delete names[id]
     setPrefs({ folderNames: names })
   }
-  const remove = () => {
-    if (!window.confirm(`Delete the folder ${name.trim() || READY_FOLDERS[id][0]}? The chats in it stay.`)) return
+  const remove = async () => {
+    if (!(await sure(`Delete the folder ${name.trim() || READY_FOLDERS[id][0]}? The chats in it stay.`))) return
     setPrefs({ hiddenFolders: [...new Set([...(p.hiddenFolders || []), id])] })
     toast?.('Folder deleted')
     onDone()
@@ -1217,9 +1218,9 @@ function FolderEdit({ id, kit, onDone, toast }) {
     if (side === 'in') set({ rooms: inn ? draft.rooms.filter((x) => x !== rid) : [...draft.rooms, rid], exclude: draft.exclude.filter((x) => x !== rid) })
     else set({ exclude: out ? draft.exclude.filter((x) => x !== rid) : [...draft.exclude, rid], rooms: draft.rooms.filter((x) => x !== rid) })
   }
-  const remove = () => {
+  const remove = async () => {
     if (!saved && !draft.name.trim()) { onDone(); return }
-    if (!window.confirm(`Delete the folder ${draft.name.trim() || ''}? The chats in it stay.`)) return
+    if (!(await sure(`Delete the folder ${draft.name.trim() || ''}? The chats in it stay.`))) return
     kit.setFolders((list) => list.filter((f) => f.id !== fid))
     kit.onDeleted?.(fid)
     toast?.('Folder deleted')

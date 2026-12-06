@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { Avatar, I, Modal } from './ui.jsx'
 import { errText, listTime, nameOf, supabase, timeOf } from './lib.js'
 import { formatText } from './format.jsx'
@@ -60,7 +61,7 @@ export function RoarMeInbox({ onClose }) {
   }
   // any message in a RoarMe chat can be deleted for everyone (spam, insults)
   const drop = async (m) => {
-    if (!window.confirm('Delete this message for everyone?')) return
+    if (!(await sure('Delete this message for everyone?'))) return
     const { error } = await supabase.rpc('roar_admin_delete_message', { m: m.id })
     if (error) { setErr(errText(error)); return }
     if (editId === m.id) { setEditId(''); setText('') }

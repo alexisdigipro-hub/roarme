@@ -6,6 +6,7 @@
 // RoarMail on the computer keeps); the mail itself is read through RoarMe's Edge Function roarmail-cloud, for the
 // accounts sent there with RoarMail's Send to RoarMe (their passwords locked in Supabase Vault).
 import { stayGet, staySet } from './stay.js'
+import { sure } from './sure.jsx'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { SUPABASE_KEY, SUPABASE_URL, haptic, supabase } from './lib.js'
@@ -1191,13 +1192,13 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
         const to = folderOf(m, 'archive'); if (!to) throw new Error('This account has no Archive folder.')
         away([m], 'move', { to }, 'Archived')
       } else if (k === 'trash') {
-        if (prefs.askDelete && !window.confirm('Delete this mail?')) return
+        if (prefs.askDelete && !(await sure('Delete this mail?'))) return
         const tr = folderOf(m, 'trash')
         away([m], 'delete', trashOf, tr && tr !== m.path ? 'Moved to Trash' : 'Deleted')
       } else if (k === 'block') {
         const name = who(m.from).name || m.from?.address
         if (!m.from?.address) return
-        if (prefs.askBlock && !window.confirm(`Block ${name}? Their mail goes to Junk, here and in RoarMail on your computers.`)) return
+        if (prefs.askBlock && !(await sure(`Block ${name}? Their mail goes to Junk, here and in RoarMail on your computers.`))) return
         noteBlock('email', m.from.address, true)
         cloud({ action: 'block', email: m.from.address, name: m.from.name || '' }).catch(() => {})
         // this mail and every other of theirs in the list go to Junk at once, as RoarMail on the computer sweeps them
@@ -1213,7 +1214,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
         if (m.from?.address && isBlocked(m.from, setup)) { noteBlock('email', m.from.address, false); cloud({ action: 'unblock', kind: 'email', value: m.from.address }).catch(() => {}) }
       } else if (k === 'domain') {
         const d = domainOf(m.from); if (!d) return
-        if (!window.confirm(`Block everyone at @${d}? Their mail goes to Junk, here and in RoarMail on your computers.`)) return
+        if (!(await sure(`Block everyone at @${d}? Their mail goes to Junk, here and in RoarMail on your computers.`))) return
         noteBlock('domain', d, true)
         cloud({ action: 'blockDomain', domain: d }).catch((e) => say(e.message || 'Not blocked'))
         const at = (rows || []).filter((r) => sameM(r, m) || String(r.from?.address || '').toLowerCase().endsWith(`@${d}`))
@@ -1230,7 +1231,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     if (k === 'move') {
       setMoving({ ...list[0], _bulk: list }); return
     }
-    if (k === 'trash' && prefs.askDelete && !window.confirm(`Delete ${list.length} mail${list.length === 1 ? '' : 's'}?`)) return
+    if (k === 'trash' && prefs.askDelete && !(await sure(`Delete ${list.length} mail${list.length === 1 ? '' : 's'}?`))) return
     const unread = list.some((m) => !m.seen), unstar = list.every((m) => m.flagged)
     setSel(null)
     const n = list.length
@@ -1280,7 +1281,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
   }, [rows, prefs.autoJunk, role, setup]) // eslint-disable-line react-hooks/exhaustive-deps
   const emptyable = role === 'trash' || role === 'spam'
   const emptyAll = async () => {
-    if (!window.confirm(`Delete every mail in ${role === 'trash' ? 'Trash' : 'Junk'} for good?`)) return
+    if (!(await sure(`Delete every mail in ${role === 'trash' ? 'Trash' : 'Junk'} for good?`))) return
     // empty at once on the screen; the server deletes in rounds of about half a minute until nothing is left
     setRows([]); setFound(null); keepList(ck, { rows: [] }); setEmptying(ck, true)
     say(role === 'trash' ? 'Trash is empty' : 'Junk is empty')
@@ -2008,7 +2009,7 @@ function Compose({ init, accounts, on, setup, who, abook, onClose }) {
     } catch (e) { setErr(e.message || 'Not sent') }
     setBusy(false)
   }
-  const close = () => { if (typed.current && !window.confirm('Discard this mail?')) return; onClose() }
+  const close = async () => { if (typed.current && !(await sure('Discard this mail?'))) return; onClose() }
   const title = init.mode === 'forward' ? 'Forward' : init.mode === 'reply' || init.mode === 'replyAll' ? 'Reply' : 'New Mail'
   const t = (set) => (e) => { typed.current = true; set(e.target.value) }
   const ready = !busy && usable.length && (to.trim() || cc.trim() || bcc.trim())
@@ -2107,7 +2108,7 @@ export function MailPage() {
   }, [on])
   // an account added in RoarMe itself goes out of RoarMe again (its password out of the vault)
   const removeOwn = async (a) => {
-    if (!window.confirm(`Remove ${a.email} from RoarMe? Its mail stays on the mail server.`)) return
+    if (!(await sure(`Remove ${a.email} from RoarMe? Its mail stays on the mail server.`))) return
     try {
       await cloud({ action: 'disconnect', account_id: a.id })
       const x = await loadSetup(); setSetup(x); lsSet('mail-setup', x); tell('roarme-mail-setup', x)

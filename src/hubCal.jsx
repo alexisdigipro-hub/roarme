@@ -6,6 +6,7 @@
 // their own days off, the hub's calendar feeds (Google calendars). Someone who is not in the hub sees only this project's
 // events and cannot change them. The month, holidays and feeds are drawn by the hub's own code (hubCalLib.js).
 import { useEffect, useMemo, useState } from 'react'
+import { sure } from './sure.jsx'
 import { Modal } from './ui.jsx'
 import { hubCall, hubState } from './hub.jsx'
 import { keepKv, keptKv, readKv } from './cache.js'
@@ -126,7 +127,7 @@ function Cal({ room }) {
     setBusy(false)
   }
   const remove = async () => {
-    if (!window.confirm('Delete this event?')) return
+    if (!(await sure('Delete this event?'))) return
     setBusy(true); setErr('')
     try {
       const j = await hubCall({ action: 'cal.delete', room, id: draft.id })

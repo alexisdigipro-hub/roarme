@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sure } from './sure.jsx'
 import { Avatar, I, Modal } from './ui.jsx'
 import { errText, nameOf, supabase } from './lib.js'
 
@@ -43,7 +44,7 @@ export function RolesWindow({ room, roles, people, me, onClose, toast }) {
     setEdit(null)
   }
   const remove = async (g) => {
-    if (!window.confirm(`Delete the role @${g.name}?`)) return
+    if (!(await sure(`Delete the role @${g.name}?`))) return
     const { error } = await supabase.from('roar_roles').delete().eq('id', g.id)
     if (error) toast(errText(error)); else toast('Deleted')
   }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { I, Modal } from './ui.jsx'
 import { errText, supabase } from './lib.js'
 import { locale } from './i18n.js'
@@ -209,7 +210,7 @@ export function ScheduledList({ sched, onEdit, onClose, toast }) {
             <div className="smsg-acts">
               <button type="button" className="round" onClick={() => act(() => sched.sendNow(s), 'Sent')} aria-label="Send Now" title="Send Now">{I.send}</button>
               <button type="button" className="round" onClick={() => onEdit(s)} aria-label="Edit" title="Edit">{I.edit}</button>
-              <button type="button" className="round danger" onClick={() => { if (window.confirm('Delete this scheduled message?')) act(() => sched.remove(s.id), 'Deleted') }} aria-label="Delete" title="Delete">{I.trash}</button>
+              <button type="button" className="round danger" onClick={async () => { if ((await sure('Delete this scheduled message?'))) act(() => sched.remove(s.id), 'Deleted') }} aria-label="Delete" title="Delete">{I.trash}</button>
             </div>
           </div>
         ))}

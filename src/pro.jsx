@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { POP_ROOM, wsCan, wsDock, wsOpen } from './wsPop.js'
 import { createPortal } from 'react-dom'
@@ -611,7 +612,7 @@ function Scout({ project, save, room, toast, onView, share }) {
   const status = (x) => { const [, label, c] = scoutSt(x.st); return <button type="button" className="prj-chip prw-st" style={{ '--pc': c }} onClick={() => step(x)} title="Change status">{label}</button> }
   const mapBtn = (x) => (mapOf(x) ? <a className="round prw-ibtn" href={mapOf(x)} target="_blank" rel="noopener noreferrer" title="Open in Google Maps" aria-label="Open in Google Maps">{I.place}</a> : null)
   const editBtn = (x) => <button type="button" className="round prw-ibtn" onClick={() => setEdit(x)} title="Edit" aria-label="Edit">{I.edit}</button>
-  const dropBtn = (x) => <Trash className="prw-ibtn" onClick={() => { if (window.confirm(`Delete ${x.name || 'this location'} from Location Scout?`) && window.confirm('Are you sure? Its photos and notes go too.')) put(list.filter((y) => y.id !== x.id)) }} />
+  const dropBtn = (x) => <Trash className="prw-ibtn" onClick={async () => { if ((await sure(`Delete ${x.name || 'this location'} from Location Scout?`)) && (await sure('Are you sure? Its photos and notes go too.'))) put(list.filter((y) => y.id !== x.id)) }} />
   return (
     <>
       <div className="prw-scouthead">
@@ -658,7 +659,7 @@ function Scout({ project, save, room, toast, onView, share }) {
         </div>
       )}
       {edit && <ScoutEdit item={edit} roomId={room.room_id} toast={toast} onClose={() => setEdit(null)}
-        onDelete={list.some((y) => y.id === edit.id) ? () => { if (window.confirm(`Delete ${edit.name || 'this location'}?`)) { put(list.filter((y) => y.id !== edit.id)); setEdit(null) } } : null}
+        onDelete={list.some((y) => y.id === edit.id) ? async () => { if ((await sure(`Delete ${edit.name || 'this location'}?`))) { put(list.filter((y) => y.id !== edit.id)); setEdit(null) } } : null}
         onSave={(x) => { put(list.some((y) => y.id === x.id) ? list.map((y) => (y.id === x.id ? x : y)) : [...list, x]); setEdit(null) }} />}
     </>
   )
@@ -1148,7 +1149,7 @@ function Hero({ room, me, project, dateName, fields, onCover, toast, banner = tr
                     <button type="button" onClick={() => { setMenu(false); pickPhoto(pick) }}>{I.image}<span>{bg ? 'Change Photo' : 'Add a Photo'}</span></button>
                     {bg && <button type="button" onClick={() => { setMenu(false); setMoving({ ...(project.cover_pos || { x: 50, y: 50 }) }) }}>{MOVE_I}<span>Reposition</span></button>}
                     {bg && <button type="button" onClick={recrop}>{CROP_I}<span>Crop</span></button>}
-                    {bg && <><hr /><button type="button" className="danger" onClick={() => { setMenu(false); if (window.confirm('Remove the cover? The banner goes back to its colour.')) onCover({ cover: project.hub_cover ? 'none' : null, cover_pos: null }) }}>{I.trash}<span>Remove</span></button></>}
+                    {bg && <><hr /><button type="button" className="danger" onClick={async () => { setMenu(false); if ((await sure('Remove the cover? The banner goes back to its colour.'))) onCover({ cover: project.hub_cover ? 'none' : null, cover_pos: null }) }}>{I.trash}<span>Remove</span></button></>}
                     {!bg && project.cover === 'none' && project.hub_cover && <button type="button" onClick={() => { setMenu(false); onCover({ cover: null, cover_pos: null }) }}>{I.image}<span>Use the Hub's Picture</span></button>}
                   </div>
                 </>, document.body
@@ -1501,7 +1502,7 @@ function Admin({ room, people, me, project, toast }) {
               <div key={x.id} className="pra-row">
                 <span className="pra-what"><b>{x.what}</b><small>{[x.cat, x.date && new Date(x.date).toLocaleDateString([], { day: 'numeric', month: 'short' }), x.by].filter(Boolean).join(' · ')}</small></span>
                 <b className="pra-amt">{money(x.amount)}</b>
-                <Trash onClick={() => { if (window.confirm(`Delete ${x.what}?`)) save({ expenses: expenses.filter((y) => y.id !== x.id) }) }} />
+                <Trash onClick={async () => { if ((await sure(`Delete ${x.what}?`))) save({ expenses: expenses.filter((y) => y.id !== x.id) }) }} />
               </div>
             ))}
             {!expenses.length && <p className="prj-quiet">No expenses yet.</p>}
@@ -1521,7 +1522,7 @@ function Admin({ room, people, me, project, toast }) {
                 <span className="pra-what"><b>{x.name}</b><small>{x.role || '—'}</small></span>
                 <b className="pra-amt">{money(x.fee)}</b>
                 <button type="button" className={`pra-paid${x.paid ? ' on' : ''}`} onClick={() => save({ crew: crew.map((y) => (y.id === x.id ? { ...y, paid: !y.paid } : y)) })}>{x.paid ? <>{I.check}Paid</> : 'Unpaid'}</button>
-                <Trash onClick={() => { if (window.confirm(`Delete ${x.name}?`)) save({ crew: crew.filter((y) => y.id !== x.id) }) }} />
+                <Trash onClick={async () => { if ((await sure(`Delete ${x.name}?`))) save({ crew: crew.filter((y) => y.id !== x.id) }) }} />
               </div>
             ))}
             {!crew.length && <p className="prj-quiet">No one added yet.</p>}
@@ -1786,7 +1787,7 @@ function ProSettings({ start = 'home', roomId, room = {}, me = {}, people = {}, 
                 <div className="prs2-hubacts">
                   <button type="button" className="pill-btn" disabled={hubBusy} onClick={() => hubDo({ action: 'sync' }, 'Up to date')}>{hubBusy ? 'Working\u2026' : 'Sync Now'}</button>
                   {/* Unlink (Alex, 22 Nov): the group and the hub's project both stay, they stop following each other */}
-                  {boss && <button type="button" className="pill-btn prs2-unlink" disabled={hubBusy} onClick={() => { if (window.confirm(`Unlink this project from ${hub.hub}? The group here and the project in the hub both stay; they just stop following each other.`)) hubDo({ action: 'unlink' }, 'Unlinked') }}>Unlink</button>}
+                  {boss && <button type="button" className="pill-btn prs2-unlink" disabled={hubBusy} onClick={async () => { if ((await sure(`Unlink this project from ${hub.hub}? The group here and the project in the hub both stay; they just stop following each other.`))) hubDo({ action: 'unlink' }, 'Unlinked') }}>Unlink</button>}
                 </div>
               </>
             ) : hub === null && (
@@ -1816,7 +1817,7 @@ function ProSettings({ start = 'home', roomId, room = {}, me = {}, people = {}, 
             </div>
             <span className="prs2-pair">
               {list.length < 10 && <button type="button" className="pill-btn prs2-add" onClick={() => keepStages([...list, { id: uid().slice(0, 8), name: 'New Stage', c: STAGE_COLOURS[list.length % STAGE_COLOURS.length] }])}>{I.plus}<span>Add Stage</span></button>}
-              <button type="button" className="pill-btn prs2-add" onClick={() => { if (window.confirm('Back to the five stages RoarMe starts with?')) keepStages(DEFAULT_STAGES.map((x) => ({ ...x }))) }}><span>Reset</span></button>
+              <button type="button" className="pill-btn prs2-add" onClick={async () => { if ((await sure('Back to the five stages RoarMe starts with?'))) keepStages(DEFAULT_STAGES.map((x) => ({ ...x }))) }}><span>Reset</span></button>
             </span>
           </>
         )}
@@ -1938,8 +1939,8 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
   const drop = async (m, what = 'this') => {
     const mine = m.user_id === me.id
     const all = mine || isAdmin
-    if (!window.confirm(all ? `Delete ${what} for everyone? It leaves the chat too.` : `Remove ${what} for you? The others still see it.`)) return
-    if (!window.confirm('Are you sure? This cannot be undone.')) return
+    if (!(await sure(all ? `Delete ${what} for everyone? It leaves the chat too.` : `Remove ${what} for you? The others still see it.`))) return
+    if (!(await sure('Are you sure? This cannot be undone.'))) return
     const { error } = mine ? await supabase.from('roar_messages').update({ deleted_at: new Date().toISOString(), body: '' }).eq('id', m.id)
       : isAdmin ? await supabase.rpc('roar_admin_delete_message', { m: m.id })
       : await supabase.from('roar_msg_hides').upsert({ user_id: me.id, message_id: m.id, room_id: room.room_id })
@@ -2075,7 +2076,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
                     <button type="button" className="pill-btn" onClick={onShare({ ordino: o })}>{FWD_I}<span>Send to…</span></button>
                     {o.hub ? null : <>
                       {!o.linked && <button type="button" className="round prw-ibtn" onClick={() => setOrdinoOpen(true)} title="Edit in Roardino" aria-label="Edit in Roardino">{I.edit}</button>}
-                      <Trash className="prw-ibtn" onClick={() => { if (window.confirm('Take this ordino out of the project?') && window.confirm('Are you sure? The call sheet itself stays where it was made.')) save({ ordinos: ownOrdinos.filter((x) => x !== o) }) }} />
+                      <Trash className="prw-ibtn" onClick={async () => { if ((await sure('Take this ordino out of the project?')) && (await sure('Are you sure? The call sheet itself stays where it was made.'))) save({ ordinos: ownOrdinos.filter((x) => x !== o) }) }} />
                     </>}
                   </span>
                 </div>
@@ -2166,7 +2167,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
       </div>
       {stagesOpen && <Stages project={project} save={save} onClose={() => setStagesOpen(false)} />}
       {setOpen && <ProSettings key={String(setOpen)} start={setOpen === true ? 'home' : setOpen} roomId={room.room_id} room={room} me={me} people={people} boss={room.role === 'admin'} toast={toast} project={project} save={save} fields={fields} setField={setField} hidden={hidden} flipTab={flipTab} adminIn={adminIn} notesOn={notesOn} bannerOn={bannerOn} dateName={dateName} onClose={() => setSetOpen(false)}
-        onStop={() => { if (window.confirm('Stop this group being a project? Its stage, brief, fields, tasks and locations are deleted; the chat stays.')) { setSetOpen(false); kit.remove(room.room_id).catch((e) => toast(errText(e))) } }} />}
+        onStop={async () => { if ((await sure('Stop this group being a project? Its stage, brief, fields, tasks and locations are deleted; the chat stays.'))) { setSetOpen(false); kit.remove(room.room_id).catch((e) => toast(errText(e))) } }} />}
       {doc && <DocView m={doc} onClose={() => setDoc(null)} />}
       {ordView && <OrdinoView o={ordView} onClose={() => setOrdView(null)} onSend={() => { setSharePick({ ordino: ordView }); setOrdView(null) }} />}
       {share && <ShareMenu at={share.r} chans={myChans} onClose={() => setShare(null)} onChan={async (c) => { const x = share.x; setShare(null); await sendAny(x, [room.room_id], c) }} onOther={() => { setSharePick(share.x); setShare(null) }} />}

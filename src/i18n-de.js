@@ -1621,6 +1621,7 @@ export const EL = {
   "groups": "Gruppen",
   "notes": "Notizen",
   "Add to Contacts": "Zu Kontakten",
+  "Save Contact": "Kontakt speichern",
   "Merge with iPhone Contact": "Mit iPhone-Kontakt zusammenführen",
   "Remove from Favourites": "Aus Favoriten",
   "Add to Favourites": "Zu Favoriten",

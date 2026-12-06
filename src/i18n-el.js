@@ -1634,6 +1634,7 @@ export const EL = {
   "groups": "ομάδες",
   "notes": "σημειώσεις",
   "Add to Contacts": "Στις επαφές",
+  "Save Contact": "Αποθήκευση επαφής",
   "Merge with iPhone Contact": "Ένωση με επαφή iPhone",
   "Remove from Favourites": "Αφαίρεση από αγαπημένα",
   "Add to Favourites": "Στα αγαπημένα",

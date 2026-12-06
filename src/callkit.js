@@ -68,6 +68,21 @@ export function callKitEnd(callId) {
   call('end', { callId }).catch(() => {})
 }
 
+// Recents in the Phone app (Alex, 6 Dec 2026): a call answered in RoarMe's own screen is marked answered on CallKit
+// (an older build without it lets CallKit's ring go, as before); a call made from RoarMe goes through CallKit as outgoing
+export function callKitAnswered(callId) {
+  if (!callId || !hasCallKit()) return
+  call('answered', { callId }).then((r) => { if (!r?.ok) callKitEnd(callId) }, () => callKitEnd(callId))
+}
+export function callKitOut(callId, name, video) {
+  if (!callId || !hasCallKit()) return
+  call('outgoing', { callId, name: name || 'RoarMe', video: !!video }).catch(() => {})
+}
+export function callKitConnected(callId) {
+  if (!callId || !hasCallKit()) return
+  call('connected', { callId }).catch(() => {})
+}
+
 // this account leaves this phone (Sign Out): its calls stop ringing here
 export async function callKitForget(me) {
   if (!hasCallKit() || !me) return

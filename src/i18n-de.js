@@ -13,6 +13,7 @@ export const EL = {
   'Looking through your contacts…': 'Durchsuche deine Kontakte…',
   'None of your contacts is on RoarMe yet': 'Noch keiner deiner Kontakte ist bei RoarMe',
   "Calls look like the iPhone's: round buttons, red End, green Answer, a banner at the top for an incoming call, and Speaker, Video and Flip during a call.": "Anrufe wie auf dem iPhone: runde Tasten, rotes Beenden, grünes Annehmen, ein Banner oben bei einem eingehenden Anruf, und im Anruf Lautsprecher, Video und Kamerawechsel.",
+  "iPhone app: RoarMe calls, voice and video, show in the Phone app's Recents.": "iPhone-App: RoarMe-Anrufe, Sprache und Video, stehen in den Anrufen der Telefon-App.",
   'Your settings are the same on every device: change them on the web or the phone and the other follows.': 'Deine Einstellungen sind auf jedem Gerät gleich: Ändere sie im Web oder auf dem Handy, das andere folgt.',
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ein leiser Ton beim Senden einer Nachricht (ändern oder ausschalten unter Einstellungen > Mitteilungen und Töne > Sendeton).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': 'Roary lebt: Alle 20 seiner Sticker bewegen sich jetzt wirklich, winken, lachen, umarmen und tanzen.',

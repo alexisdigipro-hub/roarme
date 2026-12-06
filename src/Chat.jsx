@@ -45,7 +45,7 @@ import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge } f
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
-import { BookCard, BookEdit, BookIO, deleteEntry, entryName, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
+import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
 import { PhoneContactsTail, PhoneFriends, contactsAvailable } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
@@ -945,6 +945,8 @@ export default function Chat({ me, setMe }) {
   const listen = useCallback((fn) => { listeners.current.add(fn); return () => listeners.current.delete(fn) }, [])
 
   const [songShare, setSongShare] = useState(null) // the song being shared from the big player: { file, roomId, pre }
+  const [contactShare, setContactShare] = useState(null) // a contact being shared from its card: { entry, person, pre }
+  const contactHold = useRef(null)
   const songHold = useRef(null) // that song, kept while New Group is open, so the sheet comes back with the new group ticked
   const titleOf = useCallback((r) => {
     if (!r) return ''
@@ -2241,7 +2243,10 @@ export default function Chat({ me, setMe }) {
       {modal === 'newchat' && <NewChat me={me} onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'phonefriends' && <PhoneFriends onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'newcall' && <NewCall me={me} people={calls} phoneBook={book} toast={toast} onClose={() => setModal('')} onCall={(p, v) => { setModal(''); startCall(p, directWith(p), v) }} />}
-      {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else openRoom(id) }} />}
+      {contactShare && <ShareSong pre={contactShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setContactShare(null)}
+        onNewGroup={() => { contactHold.current = contactShare; setContactShare(null); setGroupWith(null); setModal('newgroup') }}
+        sendOne={(id) => sendContactTo(contactShare, id, me.id)} onOut={() => shareVcf([contactShare.entry], `${entryName(contactShare.entry)}.vcf`)} />}
+      {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } if (contactHold.current) { setContactShare(contactHold.current); contactHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; const c = contactHold.current; contactHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else if (c) { setModal(''); loadRooms(); setContactShare({ ...c, pre: [id] }) } else openRoom(id) }} />}
       {modal === 'info' && active && <Suspense fallback={null}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}
@@ -2255,7 +2260,7 @@ export default function Chat({ me, setMe }) {
         const e = had || { first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '', phones: [], emails: [], websites: [], socials: [], addresses: [], groups: [], favourite: favs.includes(p.id) }
         const isBlocked = blocks.has(p.id)
         return (
-          <BookCard me={me} entry={e} person={p} toast={toast} inBook={!!had} onClose={() => setCard('')}
+          <BookCard me={me} entry={e} person={p} toast={toast} inBook={!!had} onClose={() => setCard('')} onShare={() => setContactShare({ entry: e, person: p })}
             blocked={isBlocked}
             onBlock={async () => {
               if (isBlocked) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
@@ -2276,7 +2281,7 @@ export default function Chat({ me, setMe }) {
         const e = book.find((x) => x.id === bookOpen)
         const p = e.person ? people[e.person] || null : null
         return (
-          <BookCard me={me} entry={e} person={p} toast={toast} onClose={() => setBookOpen('')}
+          <BookCard me={me} entry={e} person={p} toast={toast} onClose={() => setBookOpen('')} onShare={() => setContactShare({ entry: e, person: p })}
             blocked={p ? blocks.has(p.id) : false}
             onBlock={p ? async () => {
               if (blocks.has(p.id)) { const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', p.id); if (error) toast(errText(error)); else { loadBlocks(); toast(`${nameOf(p)} unblocked`) } return }
@@ -4993,6 +4998,15 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
 /* Forward: pick a chat, the messages go there as copies (a photo or file is copied into that chat) */
 // a sent message copied into another chat (or the same one): its file is copied in storage under that chat, a transfer
 // gets a new 3 days, a photo's small copy goes along. Used by Forward and by the attach sheet's recent files (Alex, 12 Nov)
+/* a contact from its card into a chat (Alex, 6 Dec 2026): someone on RoarMe goes as the contact card (file.contact, as
+   the attach sheet's Contact tab sends it); anyone else as a short text with the name, numbers and emails */
+async function sendContactTo({ entry: e, person: p }, roomId, meId) {
+  const name = entryName(e)
+  if (p) return supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: 'text', body: name, file: { contact: { id: p.id, username: p.username || '', name, avatar: p.avatar_url || '' } } })
+  const lines = [`👤 ${name}`, ...[e.job_title, e.company].filter(Boolean), ...(e.phones || []).map((x) => x.value), ...(e.emails || []).map((x) => x.value)].filter(Boolean)
+  return supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: 'text', body: lines.join('\n') })
+}
+
 async function copyMessageTo(m, roomId, meId) {
   let file = m.file || null
   if (file?.path) {
@@ -5016,7 +5030,7 @@ async function copyMessageTo(m, roomId, meId) {
 const RPS_OUT = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-.5" /></svg>
 const RPS_CHAT = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.4V16A2.5 2.5 0 0 1 5 13.5z" /></svg>
 const RPS_TICK = <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat }) {
+function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(pre || [])
   const [busy, setBusy] = useState('') // 'send' | 'out'
@@ -5033,7 +5047,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
     setBusy('send'); setErr('')
     let n = 0
     for (const id of picked) {
-      const { error } = await copyMessageTo({ kind: 'file', body: '', file }, id, me.id)
+      const { error } = sendOne ? await sendOne(id) : await copyMessageTo({ kind: 'file', body: '', file }, id, me.id)
       if (error) setErr(errText(error)); else n += 1
     }
     setBusy('')
@@ -5043,6 +5057,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
   const out = async () => {
     if (busy) return
     setBusy('out'); setErr('')
+    if (onOut) { try { await onOut() } catch (e) { if (e?.name !== 'AbortError') setErr("Couldn't share it. Try again.") } setBusy(''); return }
     try {
       const url = await fileLink(file)
       const blob = await (await fetch(url)).blob()
@@ -5063,11 +5078,14 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
           <span className="rps-title"><b>Share with</b><small>{picked.length ? `${picked.length} selected` : 'Select chats'}</small></span>
           <button type="button" className={`round${busy === 'out' ? ' rps-wait' : ''}`} onClick={out} disabled={!!busy} aria-label="Share to Another App" title="Share to Another App">{RPS_OUT}</button>
         </div>
-        <label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>
-        <div className="rps-acts">
+        {onShowChat === undefined
+          ? <div className="rps-srow"><label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>
+            <button type="button" className="round rps-ng" onClick={onNewGroup} disabled={!!busy} aria-label="New Group" title="New Group">{I.people}</button></div>
+          : <label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>}
+        {onShowChat !== undefined && <div className="rps-acts">
           <button type="button" className="rps-act" onClick={onNewGroup} disabled={!!busy}>{I.people}<span>New Group</span></button>
           <button type="button" className="rps-act" onClick={onShowChat} disabled={!onShowChat || !!busy}>{RPS_CHAT}<span>Show in Chat</span></button>
-        </div>
+        </div>}
         {err && <p className="auth-err">{err}</p>}
         <div className="rps-grid">
           {list.map((r) => {

@@ -306,7 +306,7 @@ function Row({ icon, label, children, href, onCopy }) {
    filled shows"): an address-book entry, a RoarMe person in it, or a RoarMe person not yet in it (inBook false: an
    entry made from them, Add to Contacts in place of Delete). A RoarMe person adds the last seen line, the link
    button, @username, Block and Report. */
-export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onCall, onInvite, onFav, onDelete, toast, inBook = true, onAddBook, blocked, onBlock }) {
+export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMessage, onCall, onInvite, onFav, onDelete, toast, inBook = true, onAddBook, blocked, onBlock }) {
   const name = entryName(e)
   const sub = [e.job_title, e.company].filter(Boolean).join(' · ')
   const copy = async (v, what) => { try { await navigator.clipboard.writeText(v); toast?.(`${what} copied`) } catch { toast?.(v) } }
@@ -376,7 +376,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         {person?.id && <HubMemberBox me={me} personId={person.id} toast={toast} />}
         <div className="bk-box bk-links">
           {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Save Contact</span></button>}
-          <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
+          <button type="button" onClick={() => (onShare ? onShare() : shareVcf([e], `${name}.vcf`))}>{B.share}<span>Share Contact</span></button>
           {phoneBookOn() && !(e.look?.merged || (e.person && e.phones?.length)) && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>

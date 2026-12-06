@@ -9274,3 +9274,8 @@ html:root:root .as-sheet .as-tabs { z-index: 6; }
 /* The contact Look's backdrop colours in one row (Alex, 6 Dec 2026) */
 .lk .lk-row.lk-dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; justify-items: center; padding: 0 4px; }
 .lk .lk-row.lk-dots > .lk-dot { width: 100%; max-width: 34px; height: auto; aspect-ratio: 1; }
+
+/* Share with for a contact (Alex, 6 Dec 2026, from Telegram's): the search and a round New Group button on one row */
+.rps .rps-srow { display: flex; align-items: center; gap: 10px; }
+html:root:root:root:root:root:root:root:root:root .rps .rps-srow > .rps-search { flex: 1 1 auto; min-width: 0; margin: 0; }
+.rps .rps-srow > .rps-ng { flex: none; width: 44px; height: 44px; }

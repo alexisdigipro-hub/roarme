@@ -22,8 +22,8 @@ export const appUrl = () => (window.Capacitor?.isNativePlatform?.() || !/^https?
 // scope (Alex, 23 Nov), so the registration and its notifications are the same one as before the move
 export const swAt = () => (/^\/app\//.test(window.location.pathname) && /^https?:$/.test(window.location.protocol) ? ['/sw.js', { scope: '/' }] : ['./sw.js', { scope: './' }])
 
-export const USERNAME_RE = /^[a-z0-9_]{3,24}$/
-export const cleanUsername = (v) => String(v || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 24)
+export const USERNAME_RE = /^[a-z0-9_]{3,32}$/
+export const cleanUsername = (v) => String(v || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 32)
 
 export const nameOf = (p) => (p ? p.display_name || `@${p.username}` : 'Someone')
 // a name written with RoarMe's bold / italic letters (fancy.jsx) or under / strike lines gives its plain first letters,

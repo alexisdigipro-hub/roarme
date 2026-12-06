@@ -9,7 +9,7 @@
   // hands the name on to RoarMe as ?u=username (signs up if needed, then their chat opens). Anything else goes home.
   (function () {
     var seg = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
-    var to = /^[a-z0-9_]{3,24}$/.test(seg) ? '/?u=' + seg : '/'
+    var to = /^[a-z0-9_]{3,32}$/.test(seg) ? '/?u=' + seg : '/'
     location.replace(to + location.hash)
   })()
 </script>

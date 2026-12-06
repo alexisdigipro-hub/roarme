@@ -8,7 +8,7 @@ import { appUrl, nameOf } from './lib.js'
    in the app (qr.js), so the link never goes to an outside service. */
 
 const KEY = 'roarme-invite'
-const NAME = /^[a-z0-9_]{3,24}$/
+const NAME = /^[a-z0-9_]{3,32}$/
 
 // the website's own address, also inside the iPhone app, whose page lives at capacitor://localhost and opened nothing
 // in Safari (Alex, 19 Nov: "I paste it in Safari and it goes nowhere")

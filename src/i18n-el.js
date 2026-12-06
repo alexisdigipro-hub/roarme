@@ -3,6 +3,7 @@ export const EL = {
   'RoarMe Audio': 'Κλήση RoarMe',
   'RoarMe Video': 'Βίντεο RoarMe',
   'Speaker': 'Μεγάφωνο',
+  "Couldn't find this person on RoarMe": "Δεν βρέθηκε αυτός ο άνθρωπος στο RoarMe",
   'Flip': 'Αλλαγή',
   'This device has no other camera': 'Αυτή η συσκευή δεν έχει άλλη κάμερα',
   'Video needs both of you on the newest RoarMe': 'Για βίντεο χρειάζεστε και οι δύο το νεότερο RoarMe',

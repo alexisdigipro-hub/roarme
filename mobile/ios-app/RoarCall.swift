@@ -9,6 +9,7 @@
 import UIKit
 import PushKit
 import CallKit
+import Intents
 import AVFoundation
 import Capacitor
 
@@ -157,6 +158,16 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
     func connected(_ id: String) {
         guard let uuid = UUID(uuidString: id), shown[uuid] != nil else { return }
         provider.reportOutgoingCall(with: uuid, connectedAt: Date())
+    }
+
+    // a tap on a RoarMe call in the Phone app's Recents opens RoarMe with an INStartCallIntent (Alex, 6 Dec 2026: "I tap
+    // it and it does not call back"): the call's handle (the name it was shown under) goes to the page, which finds the
+    // person and calls them, voice or video as the row was
+    func redial(_ activity: NSUserActivity) -> Bool {
+        guard let i = activity.interaction?.intent as? INStartCallIntent,
+              let h = i.contacts?.first?.personHandle?.value, !h.isEmpty else { return false }
+        send("redial", ["handle": h, "video": i.callCapability == .videoCall])
+        return true
     }
 
     // ---- CallKit ----

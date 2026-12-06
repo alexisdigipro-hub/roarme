@@ -29,6 +29,7 @@ export const NEWS = [
       ] },
       { title: 'On a phone', items: [
         "iPhone app: RoarMe calls, voice and video, show in the Phone app's Recents.",
+        "iPhone app: tap a RoarMe call in the Phone app's Recents and it calls that person back.",
         "iPhone app: RoarMe's own camera wherever you pick a photo.",
       ] },
     ],

@@ -9,6 +9,7 @@
 import UIKit
 import PushKit
 import CallKit
+import AVFoundation
 import Capacitor
 
 final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
@@ -41,6 +42,20 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         r.delegate = self
         r.desiredPushTypes = [.voIP]
         registry = r
+        RoarCallCenter.soundOnSilent()
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            RoarCallCenter.soundOnSilent()
+        }
+    }
+
+    // RoarMe's sounds (Send, a message arriving, the ring in the app) play even with the silent switch on (Alex, 6 Dec):
+    // playback mixed with others, so music playing elsewhere goes on. A call's own session (WebRTC, CallKit) takes over
+    // while it lasts; this is set again whenever RoarMe comes to the front and when a call's audio ends.
+    static func soundOnSilent() {
+        let s = AVAudioSession.sharedInstance()
+        if s.category == .playAndRecord { return }
+        try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? s.setActive(true, options: [])
     }
 
     func send(_ name: String, _ data: [String: Any]) {
@@ -113,6 +128,9 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
 
     // ---- CallKit ----
     func providerDidReset(_ provider: CXProvider) { shown.removeAll() }
+    func provider(_ provider: CXProvider, didDeactivate audioSession: AVAudioSession) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { RoarCallCenter.soundOnSilent() }
+    }
 
     func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
         shown[action.callUUID] = true

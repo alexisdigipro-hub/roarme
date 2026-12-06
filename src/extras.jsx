@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
+import { pickPhoto } from './photoPick.jsx'
 import { openCamera, pickAudio, shrinkNative } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
@@ -1680,7 +1681,7 @@ export function WallTiles({ value, onPick, toast, strength: own, onStrength }) {
           {!color && <span className="wall-own-ico">{I.brush}</span>}
           <small>Colour</small>
         </button>
-        <button type="button" className={`wall-tile wall-own${photo ? ' on img' : ''}`} style={photo ? { backgroundImage: `url("${photo.url}")` } : undefined} onClick={() => fileRef.current?.click()} disabled={busy}>
+        <button type="button" className={`wall-tile wall-own${photo ? ' on img' : ''}`} style={photo ? { backgroundImage: `url("${photo.url}")` } : undefined} onClick={() => pickPhoto(fileRef)} disabled={busy}>
           {!photo && <span className="wall-own-ico">{busy ? '…' : I.image}</span>}
           <small>{busy ? 'Uploading…' : photo ? 'Change Photo' : 'Your Photo'}</small>
         </button>

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { pickPhoto } from './photoPick.jsx'
 import { POP_ROOM, wsCan, wsDock, wsOpen } from './wsPop.js'
 import { createPortal } from 'react-dom'
 import { Avatar, CropModal, I, Lens, Modal } from './ui.jsx'
@@ -587,7 +588,7 @@ function ScoutEdit({ item, onSave, onDelete, onClose, roomId, toast }) {
             {(x.photos || []).map((p, n) => (
               <span key={p.path} className="prw-sgrid-it"><ScoutPhoto p={p} /><button type="button" className="round prw-del" onClick={() => set({ photos: x.photos.filter((_, k) => k !== n) })} aria-label="Remove photo">{I.x}</button></span>
             ))}
-            <button type="button" className="prw-sadd" disabled={busy} onClick={() => pick.current?.click()}>{busy ? '…' : I.plus}</button>
+            <button type="button" className="prw-sadd" disabled={busy} onClick={() => pickPhoto(pick, { video: true })}>{busy ? '…' : I.plus}</button>
             <input ref={pick} type="file" accept="image/*,video/*" multiple hidden onChange={async (e) => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; setBusy(true); try { const got = await putPhotos(roomId, fs); setX((v) => ({ ...v, photos: [...(v.photos || []), ...got].slice(0, 40) })) } catch (er) { toast(errText(er)) } setBusy(false) }} />
           </div>
         </div>
@@ -1144,7 +1145,7 @@ function Hero({ room, me, project, dateName, fields, onCover, toast, banner = tr
                 <>
                   <span className="prw-hero-veil" onClick={() => setMenu(false)} />
                   <div className="menu prw-hero-menu" style={{ top: menu.top, right: menu.right }}>
-                    <button type="button" onClick={() => { setMenu(false); pick.current?.click() }}>{I.image}<span>{bg ? 'Change Photo' : 'Add a Photo'}</span></button>
+                    <button type="button" onClick={() => { setMenu(false); pickPhoto(pick) }}>{I.image}<span>{bg ? 'Change Photo' : 'Add a Photo'}</span></button>
                     {bg && <button type="button" onClick={() => { setMenu(false); setMoving({ ...(project.cover_pos || { x: 50, y: 50 }) }) }}>{MOVE_I}<span>Reposition</span></button>}
                     {bg && <button type="button" onClick={recrop}>{CROP_I}<span>Crop</span></button>}
                     {bg && <><hr /><button type="button" className="danger" onClick={() => { setMenu(false); if (window.confirm('Remove the cover? The banner goes back to its colour.')) onCover({ cover: project.hub_cover ? 'none' : null, cover_pos: null }) }}>{I.trash}<span>Remove</span></button></>}
@@ -1650,7 +1651,7 @@ function WsBackground({ room = {}, me = {}, project = {}, save, toast }) {
   const strength = (v) => { setOp(v); clearTimeout(t.current); t.current = setTimeout(() => save({ ws_bg_op: v }), 350) }
   const allStrength = (v) => { setAop(v); clearTimeout(t.current); t.current = setTimeout(() => wsAllSet(me.id, { url: all.url, op: v }).catch((e) => toast?.(errText(e))), 350) }
   const setAll = async (v, msg) => { setBusy('all'); try { await wsAllSet(me.id, v); if (msg) toast?.(msg) } catch (e) { toast?.(errText(e)) } setBusy('') }
-  const open = (to) => { pickTo.current = to; pick.current?.click() }
+  const open = (to) => { pickTo.current = to; pickPhoto(pick) }
   return (
     <div className="prs2-wsbg">
       <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCrop({ file: f, to: pickTo.current }) }} />

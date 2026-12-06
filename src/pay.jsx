@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { takePhoto } from './photoPick.jsx'
 import { createPortal } from 'react-dom'
 import { errText, shrinkImage, supabase } from './lib.js'
 import { Lens, Modal } from './ui.jsx'
@@ -154,7 +155,7 @@ function ExpenseWindow({ room, meta, reload, toast, onClose }) {
           </div>
         ) : (
           <div className="pay-shots">
-            <button type="button" className="pay-shot" onClick={() => cam.current?.click()}>{CAM_I}<span>Take a photo of the receipt</span></button>
+            <button type="button" className="pay-shot" onClick={() => takePhoto(cam)}>{CAM_I}<span>Take a photo of the receipt</span></button>
             <button type="button" className="pill-btn" onClick={() => pick.current?.click()}>{FILE_I}<span>Choose a photo or PDF</span></button>
           </div>
         )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { pickPhoto } from './photoPick.jsx'
 import { errText, fold, initialsOf, lastSeenText, nameOf, shrinkImage, statusOf, supabase } from './lib.js'
 import { batteryText } from './battery.js'
 import { inviteLink } from './invite.jsx'
@@ -580,7 +581,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       </div>
       <input ref={picRef} type="file" accept="image/*" hidden onChange={(ev) => { setCrop(ev.target.files?.[0] || null); ev.target.value = '' }} />
       {crop && <CropModal file={crop} title="Contact photo" onDone={pickPic} onClose={() => setCrop(null)} />}
-      {lookOpen && <LookSheet me={me} look={e.look} photo={photo} name={shown || '?'} tint={tint} onPhoto={() => picRef.current?.click()} onDone={(look) => { set({ look: e.look?.merged ? { ...look, merged: true } : look }); setLookOpen(false) }} onClose={() => setLookOpen(false)} />}
+      {lookOpen && <LookSheet me={me} look={e.look} photo={photo} name={shown || '?'} tint={tint} onPhoto={() => pickPhoto(picRef)} onDone={(look) => { set({ look: e.look?.merged ? { ...look, merged: true } : look }); setLookOpen(false) }} onClose={() => setLookOpen(false)} />}
       {mp?.match && (
         <Modal title="Merge with iPhone Contact" onClose={() => setMp(null)}>
           <div className="bk bk-mfound">
@@ -690,9 +691,9 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
             <div className="lk-row lk-wrap">
               <button type="button" className={`lk-sw${l.bg.kind === 'auto' ? ' on' : ''}`} onClick={() => bg({ kind: 'auto' })} style={autoBd ? { background: autoBd.bg } : undefined}><span>{LK.auto}</span><small>Auto</small></button>
               {photo && <button type="button" className={`lk-sw lk-sw-poster${l.bg.kind === 'poster' ? ' on' : ''}`} onClick={() => bg({ kind: 'poster' })} style={{ backgroundImage: `url("${photo}")` }}><small>Poster</small></button>}
-              <button type="button" className={`lk-sw lk-sw-photo${l.bg.kind === 'photo' ? ' on' : ''}`} disabled={busy} onClick={() => (l.bg.img && l.bg.kind !== 'photo' ? bg({ kind: 'photo' }) : bgRef.current?.click())} style={l.bg.img ? { backgroundImage: `url("${l.bg.img}")` } : undefined}><span>{LK.photo}</span><small>{busy ? 'Adding…' : 'Photo'}</small></button>
+              <button type="button" className={`lk-sw lk-sw-photo${l.bg.kind === 'photo' ? ' on' : ''}`} disabled={busy} onClick={() => (l.bg.img && l.bg.kind !== 'photo' ? bg({ kind: 'photo' }) : pickPhoto(bgRef))} style={l.bg.img ? { backgroundImage: `url("${l.bg.img}")` } : undefined}><span>{LK.photo}</span><small>{busy ? 'Adding…' : 'Photo'}</small></button>
             </div>
-            {l.bg.img && l.bg.kind === 'photo' && <button type="button" className="pill-btn lk-change" onClick={() => bgRef.current?.click()}>Change Photo</button>}
+            {l.bg.img && l.bg.kind === 'photo' && <button type="button" className="pill-btn lk-change" onClick={() => pickPhoto(bgRef)}>Change Photo</button>}
             <p className="lk-cap">Colour</p>
             <div className="lk-row lk-dots">
               {BG_COLOURS.map((c) => <button key={c} type="button" className={`lk-dot${l.bg.kind === 'color' && l.bg.color === c ? ' on' : ''}`} style={{ background: c }} onClick={() => bg({ kind: 'color', color: c })} aria-label={c} />)}

@@ -2,8 +2,11 @@
    and the link never goes to an outside service. After the public QR specification (ISO/IEC 18004); the layout of
    the steps follows Project Nayuki's reference code. Returns a square array of booleans (true = dark). */
 
-const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26] // level M, by version
-const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5]
+// error correction by level and version: M mends about 15% of the code, H about 30% (H leaves room for a picture in
+// the middle: the person's QR, Alex 6 Dec 2026)
+const ECC = { M: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], H: [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28] }
+const BLK = { M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5], H: [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8] }
+const LEVEL_BITS = { M: 0, H: 2 }
 const ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]]
 
 const rawModules = (v) => {
@@ -11,7 +14,7 @@ const rawModules = (v) => {
   if (v >= 2) { const a = Math.floor(v / 7) + 2; n -= (25 * a - 10) * a - 55; if (v >= 7) n -= 36 }
   return n
 }
-const dataCodewords = (v) => Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * BLOCKS[v]
+const dataCodewords = (v, lv = 'M') => Math.floor(rawModules(v) / 8) - ECC[lv][v] * BLK[lv][v]
 
 // Reed-Solomon over GF(256), polynomial 0x11D
 const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x } return z & 0xff }
@@ -30,23 +33,23 @@ function remainder(data, div) {
   return r
 }
 
-export function qrMatrix(text) {
+export function qrMatrix(text, lv = 'M') {
   const bytes = Array.from(new TextEncoder().encode(text))
   let v = 1
-  while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > dataCodewords(v) * 8) v++
+  while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > dataCodewords(v, lv) * 8) v++
   if (v > 10) throw new Error('Too long for a QR code')
   // the data bits: mode, length, bytes, terminator, padding
   const bits = []
   const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1) }
   put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach((b) => put(b, 8))
-  const cap = dataCodewords(v) * 8
+  const cap = dataCodewords(v, lv) * 8
   put(0, Math.min(4, cap - bits.length))
   put(0, (8 - (bits.length % 8)) % 8)
   for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8)
   const data = []
   for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0))
   // split into blocks, add error correction, interleave
-  const nb = BLOCKS[v]; const ecl = ECC_PER_BLOCK[v]; const raw = Math.floor(rawModules(v) / 8)
+  const nb = BLK[lv][v]; const ecl = ECC[lv][v]; const raw = Math.floor(rawModules(v) / 8)
   const shortLen = Math.floor(raw / nb); const nShort = nb - (raw % nb)
   const div = divisor(ecl)
   const blocks = []
@@ -78,7 +81,7 @@ export function qrMatrix(text) {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)
   }))
   const format = (mask) => {
-    const d = (0 << 3) | mask // level M is 00
+    const d = (LEVEL_BITS[lv] << 3) | mask
     let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537)
     const b = ((d << 10) | r) ^ 0x5412
     const bit = (i) => ((b >>> i) & 1) !== 0

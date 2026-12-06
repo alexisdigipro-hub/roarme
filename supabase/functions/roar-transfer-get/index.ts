@@ -204,12 +204,12 @@ Deno.serve(async (req) => {
     return json({ ...info, ...one })
   }
   // one link for a whole upload (roartransfer.com, Alex 21 Oct): every file still alive, each with its own address
-  const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, message, password_hash, created_by').eq('token', t).maybeSingle()
+  const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, message, password_hash, created_by, folder').eq('token', t).maybeSingle()
   if (!bundle) return json({ error: 'not_found' }, 404)
   // who sent it, the title and the message (roartransfer.com, Alex 21 Oct); with a password, nothing else until it is right
   const { data: p } = bundle.created_by ? await sb.from('roar_profiles').select('display_name, username').eq('id', bundle.created_by).maybeSingle() : { data: null }
   const bb = await brandOf(sb, bundle.created_by)
-  const head = { bundle: true, title: bundle.title || '', from: bb?.name || p?.display_name || (p?.username ? '@' + p.username : ''), brand: bb }
+  const head = { bundle: true, folder: !!bundle.folder, title: bundle.title || '', from: bb?.name || p?.display_name || (p?.username ? '@' + p.username : ''), brand: bb }
   // its own password, or the password of the first upload of these files (a resend carries it on)
   const guard = bundle.password_hash ? { token: t, password_hash: bundle.password_hash } : await pwGuard(sb, bundle.tokens || [])
   if (guard && !admin && !(me && me.id === bundle.created_by)) {
@@ -226,6 +226,14 @@ Deno.serve(async (req) => {
       files: live.map((r: any) => ({ token: r.token, name: r.name, size: r.size, type: r.type, expires: r.expires_at })) }, 423)
   }
   Object.assign(head, { message: bundle.message || '' })
+  // a folder's link (Alex, 6 Dec: "it must show me the folder, whatever is in it"): always the folder, never an ended
+  // transfer; what is in it now, and an empty folder when nothing in it is alive
+  // its ended files stay in it, greyed, with no address
+  // deno-lint-ignore no-explicit-any
+  const ended = bundle.folder ? (rows || []).filter((r: any) => !r.stopped_at && new Date(r.expires_at).getTime() <= Date.now())
+    .sort((a: any, b: any) => bundle.tokens.indexOf(a.token) - bundle.tokens.indexOf(b.token))
+    .map((r: any) => ({ token: r.token, name: r.name, size: r.size, type: r.type, expires: r.expires_at, url: '', view: '', ended: true })) : []
+  if (bundle.folder && !live.length) return json({ ...head, expires: null, files: ended })
   if (!live.length) {
     // ended: one last download for someone signed in, within GRACE, if the sender has an account
     const last = await lastOnes(sb, (rows || []).sort((a: any, b: any) => bundle.tokens.indexOf(a.token) - bundle.tokens.indexOf(b.token)), me)
@@ -238,8 +246,9 @@ Deno.serve(async (req) => {
     const one = await addresses(sb, r, admin)
     if (one) files.push({ token: r.token, name: r.name, size: r.size, type: r.type, expires: r.expires_at, ...one })
   }
+  if (!files.length && bundle.folder) return json({ ...head, expires: null, files: ended })
   if (!files.length) return json({ ...head, expires: bundle.expires_at, error: 'expired' }, 410)
-  return json({ ...head, expires: files.reduce((a, f) => (f.expires > a ? f.expires : a), files[0].expires), files })
+  return json({ ...head, expires: files.reduce((a, f) => (f.expires > a ? f.expires : a), files[0].expires), files: files.concat(ended) })
 })
 
 // who sent it, what and until when, for a link's preview; a password-protected transfer shows only who sent it
@@ -253,9 +262,13 @@ async function preview(sb: any, t: string) {
     const { data: lp } = link.created_by ? await sb.from('roar_profiles').select('display_name, username').eq('id', link.created_by).maybeSingle() : { data: null }
     const lb = await brandOf(sb, link.created_by)
     if (await pwGuard(sb, [t])) return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: true, cover: false, gone }
-    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: false, gone }
+    // a file's own link shows its picture too (Alex, 5 Dec: "why no picture from the video"), made by the page into
+    // og/<token>.jpg (roartransfer-cover); none while it waits for payment
+    const paid1 = !(await payLocked(sb, 'roar_transfer_links', [t])).size
+    const h1 = paid1 && !gone ? await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null) : null
+    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: !!h1?.ok, gone }
   }
-  const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, password_hash, created_by').eq('token', t).maybeSingle()
+  const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, password_hash, created_by, folder').eq('token', t).maybeSingle()
   if (!bundle) return { gone: true, cover: false }
   const { data: p } = bundle.created_by ? await sb.from('roar_profiles').select('display_name, username').eq('id', bundle.created_by).maybeSingle() : { data: null }
   const brand = await brandOf(sb, bundle.created_by)
@@ -270,7 +283,7 @@ async function preview(sb: any, t: string) {
   const own = !locked && paid && !head?.ok && brand?.bgs?.length ? brand.bgs[0] : ''
   return {
     brand: brand?.name || '', coverUrl: own,
-    title: locked ? '' : bundle.title || '', from, locked, gone: !live.length,
+    title: locked ? '' : bundle.title || '', from, locked, gone: !live.length && !bundle.folder, folder: !!bundle.folder,
     names: locked ? [] : live.slice(0, 3).map((r: any) => r.name || 'file'), count: live.length,
     size: live.reduce((a: number, r: any) => a + Number(r.size || 0), 0), kind: kind(live.map((r: any) => r.type || '')),
     expires: bundle.expires_at, cover: !locked && paid && (!!head?.ok || !!own),

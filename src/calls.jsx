@@ -6,6 +6,7 @@ import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
 import { callAudio, callKitAnswered, callKitEnd, callKitLog, callKitOn, callSpeaker, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
 import { useTint } from './look.jsx'
+import { addReminder, remindQuick } from './reminders.jsx'
 import { locale, tr } from './i18n.js'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
@@ -446,7 +447,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
   }), [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = call && (
-    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} onFlip={flipCam} onVideoOn={videoOn} onSpeaker={toggleSpeaker} speakerOk={hasSpeaker()} />
+    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} onFlip={flipCam} onVideoOn={videoOn} onSpeaker={toggleSpeaker} speakerOk={hasSpeaker()} meId={me.id} />
   )
   return { startCall, screen, inCall: !!call }
 }
@@ -472,6 +473,7 @@ const CX = {
   msg: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4c5 0 9 3.2 9 7.3s-4 7.2-9 7.2c-1 0-2-.1-2.9-.4L5 20l1-3.6C4.2 15.1 3 13.3 3 11.3 3 7.2 7 4 12 4z" /></svg>,
   smaller: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" /></svg>,
   bigger: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></svg>,
+  alarm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9.5V13l2.5 1.8M4.5 5.5 7 3.5M19.5 5.5 17 3.5" /></svg>,
   flip: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6M14.6 10.5v1.6H13M9.4 16.5v-1.6H11" /></svg>,
 }
 function CxBtn({ icon, label, cls = '', onClick, hang }) {
@@ -483,8 +485,64 @@ function CxBtn({ icon, label, cls = '', onClick, hang }) {
   )
 }
 
-function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam, onFlip, onVideoOn, onSpeaker, speakerOk }) {
+/* An incoming call, as the iPhone's (Alex, 6 Dec 2026): Message declines it and sends one of the ready replies into the
+   chat with them (Custom opens that chat to write); Remind Me declines it and RoarMe reminds me to call back (a note in
+   that chat only I see, with a reminder on it: supabase/reminders.sql and notices.sql, so the reminder comes as a
+   notification even with RoarMe closed). */
+const QUICK_REPLIES = ["Sorry, I can't talk right now.", "I'll call you back.", 'Can I call you later?']
+function IncomingPick({ kind, peer, roomId, meId, onDecline, onClose, onCustom }) {
+  const [busy, setBusy] = useState(false)
+  const room = async () => {
+    if (roomId) return roomId
+    const { data } = await supabase.rpc('roar_open_direct', { other: peer.id })
+    return data || null
+  }
+  const reply = async (text) => {
+    if (busy) return
+    setBusy(true)
+    onDecline()
+    try {
+      const r = await room()
+      if (r) await supabase.from('roar_messages').insert({ room_id: r, user_id: meId, kind: 'text', body: tr(text) })
+    } catch { /* offline: the call is declined all the same */ }
+  }
+  const remind = async (at) => {
+    if (busy) return
+    setBusy(true)
+    onDecline()
+    try {
+      const r = await room()
+      if (!r) return
+      const body = `📞 ${tr('Call back')} ${nameOf(peer)}`
+      const { data: m } = await supabase.from('roar_messages').insert({ room_id: r, user_id: meId, kind: 'text', body, only_for: meId }).select('id').single()
+      if (m?.id) await addReminder(r, m.id, at)
+    } catch { /* offline */ }
+  }
+  const quick = remindQuick()
+  const times = [quick[1], quick[2], quick[3]]
+  return (
+    <div className="cx-pick-back" onClick={onClose}>
+      <div className="cx-pick" onClick={(e) => e.stopPropagation()}>
+        {kind === 'msg' ? (
+          <>
+            {QUICK_REPLIES.map((t) => <button key={t} type="button" disabled={busy} onClick={() => reply(t)}>{tr(t)}</button>)}
+            <button type="button" disabled={busy} onClick={onCustom}>{tr('Custom…')}</button>
+          </>
+        ) : (
+          <>
+            <div className="cx-pick-h">{tr('Remind me to call back')}</div>
+            {times.map(([label, at]) => <button key={label} type="button" disabled={busy} onClick={() => remind(at)}>{tr(label)}</button>)}
+          </>
+        )}
+        <button type="button" className="cx-pick-x" onClick={onClose}>{tr('Cancel')}</button>
+      </div>
+    </div>
+  )
+}
+
+function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam, onFlip, onVideoOn, onSpeaker, speakerOk, meId }) {
   const [small, setSmall] = useState(false)
+  const [pick, setPick] = useState('') // '' | 'msg' | 'remind': the choices over an incoming call (Alex, 6 Dec 2026)
   const ringingIn = call.dir === 'in' && call.stage === 'ringing'
   // an incoming call comes as a banner at the top, as the iPhone's; a tap on it opens the full screen
   const [banner, setBanner] = useState(ringingIn)
@@ -553,8 +611,12 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
         {call.video && local && (call.stage !== 'ringing' || call.dir === 'out') && <Video stream={local} muted className={`cx-local${call.camOff ? ' off' : ''}${call.stage === 'ringing' ? ' full' : ''}`} />}
         {ringingIn ? (
           <>
-            <div className="cx-small"><CxBtn icon={CX.msg} label="Message" onClick={message} /></div>
+            <div className="cx-pair">
+              <CxBtn icon={CX.msg} label="Message" onClick={() => setPick('msg')} />
+              <CxBtn icon={CX.alarm} label="Remind Me" onClick={() => setPick('remind')} />
+            </div>
             <div className="cx-two">{answerBtns}</div>
+            {pick && <IncomingPick kind={pick} peer={peer} roomId={call.roomId} meId={meId} onDecline={onDecline} onClose={() => setPick('')} onCustom={() => { setPick(''); onDecline(); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }} />}
           </>
         ) : videoMode ? (
           <div className="cx-vbar">

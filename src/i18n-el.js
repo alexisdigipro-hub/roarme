@@ -1,5 +1,10 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Custom…": "Άλλο…",
+  "Remind me to call back": "Θύμισέ μου να καλέσω",
+  "Sorry, I can't talk right now.": "Συγγνώμη, δεν μπορώ να μιλήσω τώρα.",
+  "I'll call you back.": "Θα σε πάρω πίσω.",
+  "Can I call you later?": "Μπορώ να σε πάρω αργότερα;",
   'RoarMe Audio': 'Κλήση RoarMe',
   'RoarMe Video': 'Βίντεο RoarMe',
   'Speaker': 'Μεγάφωνο',

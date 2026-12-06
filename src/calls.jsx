@@ -108,9 +108,11 @@ export function useCalls({ me, people, loadPeople, toast }) {
 
   const log = (id, patch) => supabase.from('roar_calls').update(patch).eq('id', id).then(() => {})
 
+  const lastCall = useRef(null) // the call that just ended: a 'move' that arrives a moment after still takes me along
   const finish = useCallback((note) => {
     const c = callRef.current
     if (c) {
+      lastCall.current = { id: c.id, at: Date.now() }
       callKitEnd(c.id) // the iPhone's own call screen goes with it (callkit.js)
       // a call I made goes into the Phone app's Recents only now that it is over, so CallKit never holds the sound while
       // it lasts (Alex, 6 Dec 2026: "the sound is not heard")
@@ -342,9 +344,11 @@ export function useCalls({ me, people, loadPeople, toast }) {
       const c = callRef.current
       const { gid, video } = e.detail || {}
       if (!c || !gid) return
-      signal(c.peer.id, 'move', { callId: c.id, from: me.id, gid, video: !!video }).catch(() => {})
-      finish()
-      window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { id: gid, video: !!video, title: tr('Group call') } }))
+      // the other person is told first, so they move before this side leaves the 1:1 call
+      signal(c.peer.id, 'move', { callId: c.id, from: me.id, gid, video: !!video }).catch(() => {}).finally(() => {
+        finish()
+        window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { id: gid, video: !!video, title: tr('Group call') } }))
+      })
     }
     window.addEventListener('roarme-call-move', f)
     return () => window.removeEventListener('roarme-call-move', f)
@@ -390,13 +394,16 @@ export function useCalls({ me, people, loadPeople, toast }) {
           ringTimer.current = setTimeout(() => { if (callRef.current?.id === payload.callId && callRef.current.stage === 'ringing') finish(`Missed call from ${nameOf(peer)}`) }, RING_FOR + 5000)
           return
         }
-        if (!cur || cur.id !== payload.callId) return
-        // the other person added people: this call becomes a group call, and both go into it (Alex, 6 Dec 2026)
+        // the other person added people: this call becomes a group call, and both go into it (Alex, 6 Dec 2026). The
+        // other side may have left the 1:1 call a moment before this arrives, so the call that just ended counts too.
         if (event === 'move' && payload.gid) {
-          finish()
+          const just = lastCall.current
+          if (cur?.id === payload.callId) finish()
+          else if (!(just?.id === payload.callId && Date.now() - just.at < 20000)) return
           window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { id: payload.gid, video: !!payload.video, title: tr('Group call') } }))
           return
         }
+        if (!cur || cur.id !== payload.callId) return
         if (event === 'answer' && cur.lk) {
           stopRing.current(); stopRing.current = () => {}
           clearTimeout(ringTimer.current)

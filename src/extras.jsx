@@ -47,7 +47,8 @@ export function EmojiPicker({ onPick, onClose }) {
 const SHOW_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h-.5A2.5 2.5 0 0 1 4 13.5z" /><path d="M9 10h6M12.5 7.5 15 10l-2.5 2.5" /></svg>
 export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }) {
   const [i, setI] = useState(index)
-  const [bars, setBars] = useState(true)
+  // a video opens with nothing over it; a tap brings the bars (Alex, 6 Dec 2026)
+  const [bars, setBars] = useState(() => !/^video\//.test(items[index]?.type || ''))
   const [menu, setMenu] = useState(false)
   const [t, setT] = useState({ s: 1, x: 0, y: 0 }) // zoom and pan
   const [d, setD] = useState({ x: 0, y: 0 }) // a slide while not zoomed
@@ -80,10 +81,10 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
   const clampS = (s) => Math.min(5, Math.max(1, s))
   const mid = () => { const [a, b] = [...pts.current.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } }
   const down = (e) => {
-    if (isVid) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     setLive(true)
+    if (isVid) { if (pts.current.size === 1) g.current = { mode: 'slide', sx: e.clientX, sy: e.clientY, x0: 0, y0: 0, moved: false, axis: '' }; return }
     if (pts.current.size === 2) { const m = mid(); g.current = { mode: 'pinch', d0: m.d || 1, s0: t.s, x0: t.x, y0: t.y, mx: m.x, my: m.y }; setD({ x: 0, y: 0 }) }
     else if (pts.current.size === 1) g.current = { mode: t.s > 1.01 ? 'pan' : 'slide', sx: e.clientX, sy: e.clientY, x0: t.x, y0: t.y, moved: false, axis: '' }
   }
@@ -121,6 +122,8 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
       return
     }
     if (G.moved) return
+    // a video: one tap shows or hides the bars, at once
+    if (isVid) { setBars((b) => !b); setMenu(false); return }
     // a tap: a second one soon after zooms in or out where it fell, a single one hides or shows the bars
     const now = Date.now()
     if (now - tap.current.at < 300) {
@@ -159,9 +162,10 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
   }
   return (
     <div className={`viewer v2${bars ? '' : ' bare'}`} style={{ '--vw-fade': fade }}>
-      <div className="vw-stage" onClick={isVid ? () => setBars((b) => !b) : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
+      <div className="vw-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
         {isVid
           ? <video ref={vref} key={it.url} className="vw-video" src={it.url} autoPlay playsInline
+            style={{ transform: `translate(${d.x}px, ${d.y}px) scale(${d.y ? 1 - d.y / 1600 : 1})`, transition: live ? 'none' : undefined }}
             onLoadedMetadata={(e) => { const v = e.currentTarget; setVd(Number.isFinite(v.duration) ? v.duration : 0); setVt(0); v.playbackRate = rate }}
             onTimeUpdate={(e) => setVt(e.currentTarget.currentTime)} onPlay={() => setVOn(true)} onPause={() => setVOn(false)} onEnded={() => { setVOn(false); setBars(true) }} />
           : <img key={it.url} src={it.url} alt="" draggable={false} className={t.s > 1.01 ? 'zoomed' : ''}

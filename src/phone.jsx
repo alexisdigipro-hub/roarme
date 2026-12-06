@@ -191,6 +191,12 @@ const INVITE_TEXT = 'Join me on RoarMe: https://roarme.app/'
    size with rows waiting in it, the answer is kept for ten minutes so it opens at once the next time, and the invite
    list draws 40 rows at a time as it is scrolled */
 let lastFriends = null // { at, r }
+// Find People (Alex, 6 Dec): the contacts of the phone already on RoarMe, kept ten minutes as PhoneFriends keeps them
+export function phoneFriendsKept() { return lastFriends && Date.now() - lastFriends.at < 600000 ? lastFriends.r : null }
+export async function phoneFriendsFound() {
+  const k = phoneFriendsKept(); if (k) return k
+  const r = await friendsFromContacts(); lastFriends = { at: Date.now(), r }; return r
+}
 export function PhoneFriends({ onClose, onOpen }) {
   const kept = lastFriends && Date.now() - lastFriends.at < 10 * 60e3 ? lastFriends.r : null
   const [state, setState] = useState(kept ? { busy: false, err: '', ...kept } : { busy: true, err: '', found: [], invite: [] })

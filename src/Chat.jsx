@@ -50,7 +50,7 @@ import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
-import { PhoneContactsTail, PhoneFriends, contactsAvailable } from './phone.jsx'
+import { PhoneContactsTail, PhoneFriends, contactsAvailable, phoneFriendsKept, phoneFriendsFound } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
 // Archived as three binders (Alex, 23 Nov, from a picture of three ring binders)
@@ -1950,12 +1950,11 @@ export default function Chat({ me, setMe }) {
                   <button type="button" className="scrim" aria-label="Close" onClick={() => setContactsMenu('')} />
                   <div className="menu">
                     <button type="button" onClick={() => { setContactsMenu(''); setBookEdit({}) }}>{I.addPerson}<span>New Contact</span></button>
-                    <button type="button" onClick={() => { setContactsMenu(''); setModal('newchat') }}>{I.search}<span>Find on RoarMe</span></button>
+                    <button type="button" onClick={() => { setContactsMenu(''); setModal('findpeople') }}>{I.search}<span>Find People</span></button>
                     <button type="button" onClick={() => { setContactsMenu(''); setModal('invite') }}>{I.link}<span>Invite Friends</span></button>
                     {/* someone's RoarMe QR, read with the camera, opens the chat with them (Alex, 6 Dec 2026) */}
                     <button type="button" onClick={() => { setContactsMenu(''); setModal('scanqr') }}>{QR_I}<span>Scan QR Code</span></button>
                     {/* inside the iPhone app: who of the phone's contacts is on RoarMe (Alex, 14 Nov: on the +, not a bar in the list) */}
-                    {contactsAvailable() && <button type="button" onClick={() => { setContactsMenu(''); setModal('phonefriends') }}>{I.addPerson}<span>Find Friends From Contacts</span></button>}
                   </div>
                 </>
               )}
@@ -2247,6 +2246,7 @@ export default function Chat({ me, setMe }) {
       {modal === 'invite' && <InviteModal me={me} toast={toast} onClose={() => setModal('')} />}
       {inboxOpen && <RoarMeInbox onClose={() => setInboxOpen(false)} />}
       {modal === 'newchat' && <NewChat me={me} onClose={() => setModal('')} onOpen={openRoom} />}
+      {modal === 'findpeople' && <NewChat find me={me} onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'scanqr' && <QrScan any toast={toast} onClose={() => setModal('')} />}
       {modal === 'phonefriends' && <PhoneFriends onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'newcall' && <NewCall me={me} people={calls} phoneBook={book} toast={toast} onClose={() => setModal('')} onCall={(p, v) => { setModal(''); startCall(p, directWith(p), v) }} />}
@@ -5670,22 +5670,44 @@ function PersonRow({ p, right, onClick }) {
   )
 }
 
-function NewChat({ me, onClose, onOpen }) {
+function NewChat({ me, onClose, onOpen, find = false }) {
   const [q, setQ, hits] = usePeopleSearch(me.id)
   const [err, setErr] = useState('')
+  // Find People (Alex, 6 Dec: Find on RoarMe and Find Friends From Contacts made one): under the search, inside the iPhone
+  // app, the phone's contacts who are already on RoarMe
+  const fromPhone = find && contactsAvailable()
+  const [pf, setPf] = useState(() => (fromPhone ? (phoneFriendsKept() ? { busy: false, list: phoneFriendsKept().found } : { busy: true, list: [] }) : null))
+  useEffect(() => {
+    if (!fromPhone || !pf?.busy) return
+    phoneFriendsFound().then((r) => setPf({ busy: false, list: r.found || [] })).catch((e) => setPf({ busy: false, list: [], err: errText(e) }))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const t = q.trim()
+  const hitIds = new Set(hits.map((p) => p.id))
+  const phoneList = (pf?.list || []).filter((p) => !hitIds.has(p.id) && (!t || foldHas(`${p.contactName || ''} ${nameOf(p)} ${p.username || ''}`, t)))
   const open = async (p) => {
     const { data, error } = await supabase.rpc('roar_open_direct', { other: p.id })
     if (error) setErr(errText(error))
     else onOpen(data)
   }
   return (
-    <Modal title="New chat" onClose={onClose}>
-      <label className="search">{I.search}<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find people by @username or name" /></label>
+    <Modal title={find ? 'Find People' : 'New chat'} onClose={onClose}>
+      <label className="search">{I.search}<input autoFocus={!fromPhone} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find people by @username or name" /></label>
       {err && <p className="auth-err">{err}</p>}
       <div className="people">
-        {q.trim().length >= 2 && !hits.length && <p className="muted">No one found.</p>}
+        {t.length >= 2 && !hits.length && !phoneList.length && <p className="muted">No one found.</p>}
         {hits.map((p) => <PersonRow key={p.id} p={p} onClick={() => open(p)} />)}
       </div>
+      {fromPhone && (
+        <>
+          <p className="phone-sec">From Your Contacts</p>
+          {pf.busy && <p className="muted">Looking through your contacts…</p>}
+          {pf.err && <p className="auth-err">{pf.err}</p>}
+          {!pf.busy && !pf.err && !pf.list.length && <p className="muted">None of your contacts is on RoarMe yet</p>}
+          <div className="people">
+            {phoneList.map((p) => <PersonRow key={p.id} p={{ ...p, display_name: p.contactName || p.display_name }} onClick={() => open(p)} />)}
+          </div>
+        </>
+      )}
     </Modal>
   )
 }

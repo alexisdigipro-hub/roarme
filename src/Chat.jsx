@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { pickPhoto } from './photoPick.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl } from './linkCard.jsx'
@@ -5866,7 +5867,7 @@ function NewGroup({ me, start, people = [], onClose, onOpen }) {
           <button type="button" className={`ng2-go${title.trim() ? ' ready' : ''}`} onClick={create} disabled={busy}>{busy ? '…' : 'Create'}</button>
         </div>
         <div className="ng2-card ng-top">
-          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={() => picRef.current?.click()} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
+          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={() => pickPhoto(picRef)} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
             {pic ? <img src={picUrl} alt="" /> : I.camera}
           </button>
           <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f) }} />
@@ -5950,7 +5951,7 @@ function Settings({ me, setMe, onClose, inline = false }) {
   const fields = (
     <>
       <div className="info-top">
-        <button type="button" className="pic-pick" onClick={() => picRef.current?.click()} title="Change your picture"><Avatar src={me.avatar_url} name={nameOf(me)} size={96} /><span>Change</span></button>
+        <button type="button" className="pic-pick" onClick={() => pickPhoto(picRef)} title="Change your picture"><Avatar src={me.avatar_url} name={nameOf(me)} size={96} /><span>Change</span></button>
         <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
         {cropFile && <CropModal file={cropFile} title="Your photo" onDone={pickPic} onClose={() => setCropFile(null)} />}
         {me.avatar_url && <button type="button" className="link danger-link pic-remove" onClick={() => { if (window.confirm('Remove your profile photo?')) save({ avatar_url: '' }) }}>Remove photo</button>}

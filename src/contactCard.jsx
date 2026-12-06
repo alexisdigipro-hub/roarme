@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { pickPhoto } from './photoPick.jsx'
 import { batteryText } from './battery.js'
 import { errText, lastSeenText, nameOf, onlineNow, dotOf, statusOf, supabase } from './lib.js'
 import { Avatar, CropModal, I, Modal } from './ui.jsx'
@@ -98,7 +99,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
             : <button type="button" className="pill-btn" onClick={onEdit || startEdit}>Edit</button>}
         </div>
         {editing ? (
-          <button type="button" className="cc-pic" onClick={() => picRef.current?.click()} title="Set a photo for them, only you see it">
+          <button type="button" className="cc-pic" onClick={() => pickPhoto(picRef)} title="Set a photo for them, only you see it">
             <Avatar src={p.avatar_url} name={nick.trim() || name} size={96} />
             <span className="pf-pic-cam">{I.camera}</span>
           </button>

@@ -11,7 +11,7 @@ create table if not exists public.roar_profiles (
   avatar_url text not null default '',
   last_seen timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  constraint roar_username_ok check (username ~ '^[a-z0-9_]{3,24}$')
+  constraint roar_username_ok check (username ~ '^[a-z0-9_]{3,32}$')
 );
 create unique index if not exists roar_profiles_username on public.roar_profiles (username);
 

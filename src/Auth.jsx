@@ -319,7 +319,7 @@ export function Onboarding({ user, onDone }) {
   const next = (e) => {
     e.preventDefault()
     setErr('')
-    if (!okShape) { setErr('3 to 24 characters: small letters, numbers and _.'); return }
+    if (!okShape) { setErr('3 to 32 characters: small letters, numbers and _.'); return }
     if (free === false) { setErr('That username is taken. Try another.'); return }
     setStep('name')
   }
@@ -362,7 +362,7 @@ export function Onboarding({ user, onDone }) {
             <input value={username} onChange={(e) => setUsername(cleanUsername(e.target.value))} placeholder="username" autoFocus autoCapitalize="none" autoCorrect="off" spellCheck="false" aria-label="Username" />
             <button type="submit" className={`ob-go${okShape && free !== false ? ' on' : ''}`} aria-label="Continue">{GO}</button>
           </div>
-          <p className={`ob-hint${free === false || err ? ' bad' : free ? ' good' : ''}`}>{err || (free === false ? 'That username is taken. Try another.' : free && okShape ? 'Free ✓' : '3 to 24 characters. a to z, 0 to 9 and _ only.')}</p>
+          <p className={`ob-hint${free === false || err ? ' bad' : free ? ' good' : ''}`}>{err || (free === false ? 'That username is taken. Try another.' : free && okShape ? 'Free ✓' : '3 to 32 characters. a to z, 0 to 9 and _ only.')}</p>
           <div className="ob-links"><button type="button" className="btn btn-sm" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
         </form>
       ) : step === 'phone' ? (

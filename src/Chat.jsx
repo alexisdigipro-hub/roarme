@@ -5964,7 +5964,7 @@ function Settings({ me, setMe, onClose, inline = false }) {
     return true
   }
   const saveAll = async () => {
-    if (!USERNAME_RE.test(username)) { setErr('Username: 3 to 24 characters, small letters, numbers and _.'); return }
+    if (!USERNAME_RE.test(username)) { setErr('Username: 3 to 32 characters, small letters, numbers and _.'); return }
     setBusy(true)
     const y = Number(bd.y) || null
     if (y && (y < 1900 || y > new Date().getFullYear())) { setErr('Birthday: the year looks wrong.'); setBusy(false); return }

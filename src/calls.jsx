@@ -4,7 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from '.
 import { Avatar, I, OnTop } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
-import { callKitAnswered, callKitConnected, callKitEnd, callKitOn, callKitOut, callSpeaker, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
+import { callAudio, callKitAnswered, callKitEnd, callKitLog, callKitOn, callSpeaker, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
 import { useTint } from './look.jsx'
 import { locale, tr } from './i18n.js'
 
@@ -109,7 +109,14 @@ export function useCalls({ me, people, loadPeople, toast }) {
 
   const finish = useCallback((note) => {
     const c = callRef.current
-    if (c) { callKitEnd(c.id); haptic(10) } // the iPhone's own call screen goes with it (callkit.js); a tap as the call ends
+    if (c) {
+      callKitEnd(c.id) // the iPhone's own call screen goes with it (callkit.js)
+      // a call I made goes into the Phone app's Recents only now that it is over, so CallKit never holds the sound while
+      // it lasts (Alex, 6 Dec 2026: "the sound is not heard")
+      if (c.dir === 'out') callKitLog(c.id, nameOf(c.peer), c.video, c.startedAt, c.liveAt)
+      haptic(10) // a tap as the call ends
+      callAudio(false)
+    }
     kitCall.current = ''
     cleanup()
     setCall(null)
@@ -187,9 +194,9 @@ export function useCalls({ me, people, loadPeople, toast }) {
     try {
       const { data: row, error } = await supabase.from('roar_calls').insert({ caller: me.id, callee: person.id, room_id: roomId, video }).select('id').single()
       if (error) throw new Error(/row-level security/i.test(error.message) ? `${nameOf(person)} does not take calls from you.` : errText(error))
-      c = { id: row.id, peer: person, roomId, video, dir: 'out', stage: 'ringing', muted: false, camOff: false }
+      c = { id: row.id, peer: person, roomId, video, dir: 'out', stage: 'ringing', muted: false, camOff: false, startedAt: Date.now() }
       setCall(c)
-      callKitOut(c.id, nameOf(person), video) // in the Phone app's Recents as an outgoing call
+      await callAudio(true)
       const s = await getMedia(video)
       const pass = await livekitPass(c.id)
       if (pass) {
@@ -229,6 +236,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
     if (kitCall.current !== c.id) callKitAnswered(c.id) // kept as an answered call in the Phone app's Recents
     setCall({ ...c, stage: 'connecting', video: withVideo })
     try {
+      await callAudio(true)
       const s = await getMedia(withVideo)
       if (c.lk) {
         await joinRoom(await livekitPass(c.id), s)
@@ -322,7 +330,6 @@ export function useCalls({ me, people, loadPeople, toast }) {
     callSpeaker(on).then(() => setCall((x) => (x ? { ...x, speaker: on } : x)), () => toast('The speaker could not be changed'))
   }
   // an outgoing call that connects is marked connected on CallKit, so Recents keeps how long it lasted
-  useEffect(() => { if (call?.stage === 'live' && call.dir === 'out') callKitConnected(call.id) }, [call?.stage, call?.dir, call?.id])
   // a video call goes to the loudspeaker as it connects, as FaceTime does
   useEffect(() => {
     if (call?.stage === 'live' && call.video && !call.speakerSet && hasSpeaker()) {

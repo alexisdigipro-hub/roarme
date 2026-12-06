@@ -54,7 +54,9 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
     // RoarMe's sounds (Send, a message arriving, the ring in the app) play even with the silent switch on (Alex, 6 Dec):
     // playback mixed with others, so music playing elsewhere goes on. A call's own session (WebRTC, CallKit) takes over
     // while it lasts; this is set again whenever RoarMe comes to the front and when a call's audio ends.
+    static var callAudio = false // a call is on: its session is left alone
     static func soundOnSilent() {
+        if callAudio { return }
         let s = AVAudioSession.sharedInstance()
         if s.category == .playAndRecord { return }
         try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -129,35 +131,36 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         shown[uuid] = nil
     }
 
-    // answered in RoarMe's own screen: CallKit marks it answered, so Recents keeps it as a call that was taken
+    // answered in RoarMe's own screen: CallKit's ring goes as answered elsewhere, so CallKit never holds the iPhone's
+    // sound while the page's call goes on (Alex, 6 Dec 2026: "the sound is not heard")
     func answered(_ id: String) -> Bool {
         guard let uuid = UUID(uuidString: id), shown[uuid] == false else { return false }
-        controller.request(CXTransaction(action: CXAnswerCallAction(call: uuid))) { _ in }
+        provider.reportCall(with: uuid, endedAt: nil, reason: .answeredElsewhere)
+        shown[uuid] = nil
         return true
     }
 
-    // a call made from RoarMe goes through CallKit too, so it is in Recents as an outgoing call
-    func outgoing(_ id: String, name: String, video: Bool) {
-        guard let uuid = UUID(uuidString: id), shown[uuid] == nil else { return }
+    // a call made from RoarMe is written into the Phone app's Recents once it is over, with when it started and when
+    // it connected: started, connected and ended in one moment, so CallKit holds nothing while the call goes on
+    private var logs: [UUID: (start: Date, connected: Date?)] = [:]
+    func log(_ id: String, name: String, video: Bool, started: Date, connected: Date?) {
+        guard let uuid = UUID(uuidString: id), shown[uuid] == nil, logs[uuid] == nil else { return }
+        logs[uuid] = (started, connected)
         let a = CXStartCallAction(call: uuid, handle: CXHandle(type: .generic, value: name))
         a.isVideo = video
-        shown[uuid] = true
         controller.request(CXTransaction(action: a)) { err in
-            if err != nil { DispatchQueue.main.async { self.shown[uuid] = nil }; return }
-            let u = CXCallUpdate()
-            u.remoteHandle = CXHandle(type: .generic, value: name)
-            u.localizedCallerName = name
-            u.hasVideo = video
-            u.supportsHolding = false
-            u.supportsGrouping = false
-            u.supportsUngrouping = false
-            u.supportsDTMF = false
-            self.provider.reportCall(with: uuid, updated: u)
+            DispatchQueue.main.async {
+                guard let l = self.logs.removeValue(forKey: uuid) else { return }
+                if err != nil { return }
+                let u = CXCallUpdate()
+                u.remoteHandle = CXHandle(type: .generic, value: name)
+                u.localizedCallerName = name
+                u.hasVideo = video
+                self.provider.reportCall(with: uuid, updated: u)
+                if let c = l.connected { self.provider.reportOutgoingCall(with: uuid, connectedAt: c) }
+                self.provider.reportCall(with: uuid, endedAt: Date(), reason: l.connected == nil ? .unanswered : .remoteEnded)
+            }
         }
-    }
-    func connected(_ id: String) {
-        guard let uuid = UUID(uuidString: id), shown[uuid] != nil else { return }
-        provider.reportOutgoingCall(with: uuid, connectedAt: Date())
     }
 
     // a tap on a RoarMe call in the Phone app's Recents opens RoarMe with an INStartCallIntent (Alex, 6 Dec 2026: "I tap
@@ -172,7 +175,7 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
 
     // ---- CallKit ----
     func provider(_ provider: CXProvider, perform action: CXStartCallAction) {
-        provider.reportOutgoingCall(with: action.callUUID, startedConnectingAt: Date())
+        provider.reportOutgoingCall(with: action.callUUID, startedConnectingAt: logs[action.callUUID]?.start ?? Date())
         action.fulfill()
     }
     func providerDidReset(_ provider: CXProvider) { shown.removeAll() }
@@ -209,8 +212,8 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "speaker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "answered", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "outgoing", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "connected", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "log", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise),
     ]
 
     override public func load() {
@@ -251,13 +254,31 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         let id = call.getString("callId") ?? ""
         DispatchQueue.main.async { call.resolve(["ok": RoarCallCenter.shared.answered(id)]) }
     }
-    @objc func outgoing(_ call: CAPPluginCall) {
+    @objc func log(_ call: CAPPluginCall) {
         let id = call.getString("callId") ?? "", name = call.getString("name") ?? "RoarMe", video = call.getBool("video") ?? false
-        DispatchQueue.main.async { RoarCallCenter.shared.outgoing(id, name: name, video: video); call.resolve() }
+        let started = Date(timeIntervalSince1970: (call.getDouble("started") ?? Date().timeIntervalSince1970 * 1000) / 1000)
+        let c = call.getDouble("connected") ?? 0
+        DispatchQueue.main.async {
+            RoarCallCenter.shared.log(id, name: name, video: video, started: started, connected: c > 0 ? Date(timeIntervalSince1970: c / 1000) : nil)
+            call.resolve()
+        }
     }
-    @objc func connected(_ call: CAPPluginCall) {
-        let id = call.getString("callId") ?? ""
-        DispatchQueue.main.async { RoarCallCenter.shared.connected(id); call.resolve() }
+    // a call's sound (Alex, 6 Dec 2026: "the sound is not heard"): while a call is on, the session is set for talking
+    // (microphone and earpiece, Bluetooth) and nothing else touches it; after it, RoarMe's sounds play on silent again
+    @objc func audio(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            RoarCallCenter.callAudio = on
+            let s = AVAudioSession.sharedInstance()
+            if on {
+                try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
+                try? s.setActive(true, options: [])
+            } else {
+                try? s.overrideOutputAudioPort(.none)
+                RoarCallCenter.soundOnSilent()
+            }
+            call.resolve()
+        }
     }
 
     @objc func end(_ call: CAPPluginCall) {

@@ -35,6 +35,8 @@ const listen = (eventName, fn) => {
 // Speaker in RoarMe's own call screen: the iPhone app only (a page cannot choose the loudspeaker)
 export const hasSpeaker = () => hasCallKit()
 export const callSpeaker = (on) => call('speaker', { on: !!on })
+// the iPhone's sound set for talking while a call is on, and back to RoarMe's sounds after it (Alex, 6 Dec 2026)
+export const callAudio = (on) => (hasCallKit() ? call('audio', { on: !!on }).catch(() => {}) : Promise.resolve())
 
 let kept = ''
 // the iPhone's own call screen rings for this phone's calls (a token is with the server)
@@ -69,19 +71,17 @@ export function callKitEnd(callId) {
   call('end', { callId }).catch(() => {})
 }
 
-// Recents in the Phone app (Alex, 6 Dec 2026): a call answered in RoarMe's own screen is marked answered on CallKit
-// (an older build without it lets CallKit's ring go, as before); a call made from RoarMe goes through CallKit as outgoing
+// Recents in the Phone app (Alex, 6 Dec 2026). A call answered in RoarMe's own screen lets CallKit's ring go as
+// answered elsewhere, and a call made from RoarMe is written into Recents only once it is over (callKitLog, with when it
+// started and connected): while CallKit holds a call it holds the iPhone's sound, and the page's call went silent
+// (Alex, 6 Dec 2026: "the sound is not heard"). An older build without these lets CallKit's ring go, as before.
 export function callKitAnswered(callId) {
   if (!callId || !hasCallKit()) return
   call('answered', { callId }).then((r) => { if (!r?.ok) callKitEnd(callId) }, () => callKitEnd(callId))
 }
-export function callKitOut(callId, name, video) {
+export function callKitLog(callId, name, video, startedAt, liveAt) {
   if (!callId || !hasCallKit()) return
-  call('outgoing', { callId, name: name || 'RoarMe', video: !!video }).catch(() => {})
-}
-export function callKitConnected(callId) {
-  if (!callId || !hasCallKit()) return
-  call('connected', { callId }).catch(() => {})
+  call('log', { callId, name: name || 'RoarMe', video: !!video, started: startedAt || Date.now(), connected: liveAt || 0 }).catch(() => {})
 }
 
 // this account leaves this phone (Sign Out): its calls stop ringing here

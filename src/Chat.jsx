@@ -1,4 +1,6 @@
 import { createPortal } from 'react-dom'
+import { QrScan } from './qrLogin.jsx'
+import { QR_I } from './contactQr.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tmlWord } from './tml.jsx'
@@ -1949,6 +1951,8 @@ export default function Chat({ me, setMe }) {
                     <button type="button" onClick={() => { setContactsMenu(''); setBookEdit({}) }}>{I.addPerson}<span>New Contact</span></button>
                     <button type="button" onClick={() => { setContactsMenu(''); setModal('newchat') }}>{I.search}<span>Find on RoarMe</span></button>
                     <button type="button" onClick={() => { setContactsMenu(''); setModal('invite') }}>{I.link}<span>Invite Friends</span></button>
+                    {/* someone's RoarMe QR, read with the camera, opens the chat with them (Alex, 6 Dec 2026) */}
+                    <button type="button" onClick={() => { setContactsMenu(''); setModal('scanqr') }}>{QR_I}<span>Scan QR Code</span></button>
                     {/* inside the iPhone app: who of the phone's contacts is on RoarMe (Alex, 14 Nov: on the +, not a bar in the list) */}
                     {contactsAvailable() && <button type="button" onClick={() => { setContactsMenu(''); setModal('phonefriends') }}>{I.addPerson}<span>Find Friends From Contacts</span></button>}
                   </div>
@@ -2242,6 +2246,7 @@ export default function Chat({ me, setMe }) {
       {modal === 'invite' && <InviteModal me={me} toast={toast} onClose={() => setModal('')} />}
       {inboxOpen && <RoarMeInbox onClose={() => setInboxOpen(false)} />}
       {modal === 'newchat' && <NewChat me={me} onClose={() => setModal('')} onOpen={openRoom} />}
+      {modal === 'scanqr' && <QrScan any toast={toast} onClose={() => setModal('')} />}
       {modal === 'phonefriends' && <PhoneFriends onClose={() => setModal('')} onOpen={openRoom} />}
       {modal === 'newcall' && <NewCall me={me} people={calls} phoneBook={book} toast={toast} onClose={() => setModal('')} onCall={(p, v) => { setModal(''); startCall(p, directWith(p), v) }} />}
       {contactShare && <ShareSong pre={contactShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setContactShare(null)}

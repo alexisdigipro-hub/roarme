@@ -6,6 +6,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, supabase } from './lib.js'
 import { qrPath } from './qr.js'
+import { takeInviteUrl } from './invite.jsx'
+
+// a person's QR (contactQr.jsx) holds their link on RoarMe's own address
+const PERSON_HOSTS = ['roarme.app', 'www.roarme.app', 'alexisdigipro-hub.github.io']
 
 const FN = `${SUPABASE_URL}/functions/v1/roar-qr`
 const PREFIX = 'RM-QR:'
@@ -99,7 +103,9 @@ const loadJsQR = () => jsqr || (jsqr = new Promise((ok, no) => {
 }))
 
 /* the phone: the camera, the code read, which computer, and Sign In */
-export function QrScan({ onClose, toast }) {
+/* any: Contacts > + > Scan QR Code (Alex, 6 Dec 2026): a person's QR opens the chat with them; a computer's sign-in
+   code still asks Sign In; anything else says it is not a RoarMe code */
+export function QrScan({ onClose, toast, any = false }) {
   const video = useRef(null)
   const [stage, setStage] = useState('scan') // scan | ask | busy | done | err
   const [found, setFound] = useState(null) // { id, secret, ua }
@@ -129,6 +135,16 @@ export function QrScan({ onClose, toast }) {
           ctx.drawImage(v, 0, 0, w, h)
           const hit = read(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' })
           const text = hit?.data || ''
+          if (any && text && !text.startsWith(PREFIX)) {
+            let host = ''
+            try { host = new URL(text).hostname } catch { /* not a link */ }
+            stop = true
+            cancelAnimationFrame(raf)
+            haptic(14)
+            if (PERSON_HOSTS.includes(host) && takeInviteUrl(text)) { onClose(); return }
+            setErr('This is not a RoarMe QR code.'); setStage('err')
+            return
+          }
           if (!text.startsWith(PREFIX)) return
           const [id, secret] = text.slice(PREFIX.length).split('.')
           stop = true
@@ -156,11 +172,11 @@ export function QrScan({ onClose, toast }) {
     } catch (e) { setErr(errText(e)); setStage('err') }
   }
   return (
-    <div className="qrs" role="dialog" aria-label="Link a device">
+    <div className="qrs" role="dialog" aria-label={any ? 'Scan QR Code' : 'Link a device'}>
       <video ref={video} className="qrs-video" playsInline muted />
       <div className="qrs-veil" />
       <button type="button" className="round qrs-x" aria-label="Close" onClick={onClose}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-      {stage === 'scan' && <><div className="qrs-frame" /><p className="qrs-hint">Point the camera at the QR code on your computer</p></>}
+      {stage === 'scan' && <><div className="qrs-frame" /><p className="qrs-hint">{any ? 'Point the camera at a RoarMe QR code' : 'Point the camera at the QR code on your computer'}</p></>}
       {stage !== 'scan' && (
         <div className="qrs-card">
           {(stage === 'ask' || stage === 'busy') && found && <>
@@ -173,7 +189,7 @@ export function QrScan({ onClose, toast }) {
             </div>
           </>}
           {stage === 'done' && <><b className="qrs-done">✓ Signed in</b><span>RoarMe is open on your computer.</span></>}
-          {stage === 'err' && <><b>Could not link</b><span>{err}</span><div className="qrs-acts"><button type="button" className="btn btn-main" onClick={onClose}>Close</button></div></>}
+          {stage === 'err' && <><b>{any ? 'Could not read it' : 'Could not link'}</b><span>{err}</span><div className="qrs-acts"><button type="button" className="btn btn-main" onClick={onClose}>Close</button></div></>}
         </div>
       )}
     </div>

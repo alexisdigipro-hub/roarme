@@ -5,7 +5,7 @@ import { QR_I } from './contactQr.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tmlWord } from './tml.jsx'
-import { LinkCard, firstUrl } from './linkCard.jsx'
+import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
 import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow, vidNow } from './lib.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
@@ -3958,11 +3958,34 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }
 
   // looking for words in this chat
+  // the search also reads a link's preview (its title, line and site); previews not yet on the device are asked for
+  // while searching, a few at a time, and the results grow as they come (Alex, 6 Dec)
+  const [unfTick, setUnfTick] = useState(0)
+  const findOn = !!(find || '').trim()
+  useEffect(() => {
+    if (!findOn) return undefined
+    let off = false
+    const urls = [...new Set(msgs.filter((m) => !m.deleted_at && !m.no_preview && m.body).map((m) => firstUrl(m.body)).filter((u) => u && linkWords(u) === null))].slice(-80)
+    ;(async () => {
+      for (let i = 0; i < urls.length && !off; i += 6) {
+        await Promise.all(urls.slice(i, i + 6).map((u) => unfurl(u)))
+        if (!off) setUnfTick((n) => n + 1)
+      }
+    })()
+    return () => { off = true }
+  }, [findOn, msgs])
   const found = useMemo(() => {
     const t = fold((find || '').trim())
     if (!t && !findWho) return []
-    return msgs.filter((m) => !m.deleted_at && m.kind !== 'system' && (!findWho || m.user_id === findWho) && (!t || (m.body && fold(m.body).includes(t)))).map((m) => m.id)
-  }, [find, msgs, findWho])
+    const has = (m) => {
+      if (!m.body) return false
+      if (fold(m.body).includes(t)) return true
+      const u = !m.no_preview && firstUrl(m.body)
+      const w = u && linkWords(u)
+      return !!w && fold(w).includes(t)
+    }
+    return msgs.filter((m) => !m.deleted_at && m.kind !== 'system' && (!findWho || m.user_id === findWho) && (!t || has(m))).map((m) => m.id)
+  }, [find, msgs, findWho, unfTick])
   // the first message of a chosen day (or the nearest after it)
   const goDay = (v) => {
     if (!v) return

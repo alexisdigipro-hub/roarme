@@ -38,6 +38,13 @@ export function unfurl(url) {
   return p
 }
 
+// what the chat's search reads of a link's preview, if it is already on the device (Alex, 6 Dec: "search the links too")
+export function linkWords(url) {
+  load()
+  const d = url && mem.get(url)
+  return d && !d.none ? `${d.title || ''} ${d.desc || ''} ${d.site || ''}` : null
+}
+
 // the first web address in a text, without the punctuation that ends a sentence
 export function firstUrl(s) {
   if (typeof s !== 'string') return ''

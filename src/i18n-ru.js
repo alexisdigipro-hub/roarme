@@ -1,5 +1,11 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Custom…": "Свой…",
+  "Remind me to call back": "Напомнить перезвонить",
+  "Sorry, I can't talk right now.": "Извини, сейчас не могу говорить.",
+  "I'll call you back.": "Я перезвоню.",
+  "Can I call you later?": "Можно я перезвоню позже?",
+  "Calls: an incoming call has Message (decline and send a ready reply) and Remind Me (decline and get a reminder to call back).": "Звонки: у входящего звонка есть Сообщение (отклонить и отправить готовый ответ) и Напомнить (отклонить и получить напоминание перезвонить).",
   "RoarMe Audio": "Аудио RoarMe",
   "RoarMe Video": "Видео RoarMe",
   "Speaker": "Динамик",

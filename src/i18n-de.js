@@ -1,5 +1,11 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Custom…": "Eigene…",
+  "Remind me to call back": "Erinnere mich ans Zurückrufen",
+  "Sorry, I can't talk right now.": "Sorry, ich kann gerade nicht sprechen.",
+  "I'll call you back.": "Ich rufe dich zurück.",
+  "Can I call you later?": "Kann ich dich später anrufen?",
+  "Calls: an incoming call has Message (decline and send a ready reply) and Remind Me (decline and get a reminder to call back).": "Anrufe: Ein eingehender Anruf hat Nachricht (ablehnen und eine fertige Antwort senden) und Erinnern (ablehnen und ans Zurückrufen erinnert werden).",
   "RoarMe Audio": "RoarMe-Audio",
   "RoarMe Video": "RoarMe-Video",
   "Speaker": "Lautsprecher",

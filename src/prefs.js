@@ -209,9 +209,21 @@ if (typeof window !== 'undefined') {
   }
   for (const e of ['touchend', 'pointerdown', 'keydown', 'click']) window.addEventListener(e, wake, { capture: true, passive: true })
 }
+// An iPhone puts the sound engine to sleep (suspended or interrupted) when RoarMe goes to the back or the keyboard
+// comes up; a sound scheduled on a sleeping engine is lost. So it is woken first and the sound plays once it runs
+// (Alex, 6 Dec: "the send sound still does not play").
 export function chime(kind) {
   try {
-    if (!audioCtx()) return
+    const c = audioCtx()
+    if (!c) return
+    if (c.state === 'running') { playChime(kind); return }
+    const p = c.resume?.()
+    if (p && p.then) p.then(() => playChime(kind)).catch(() => {})
+    else playChime(kind)
+  } catch { /* no sound here */ }
+}
+function playChime(kind) {
+  try {
     const want = kind || getPrefs().soundKind
     // the sounds of sounds.js (new message, sent, mentions and Urgent): one synth for all
     if (SPEC[want]) { synth(ctx, ctx.destination, SPEC[want]); return }

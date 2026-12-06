@@ -1175,11 +1175,11 @@ function usePeaks(file, url) {
 }
 
 export function AudioNote({ file }) {
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(() => vidNow(file)) // a voice message kept on the device (lib.js vidLink), at once
   const [playing, setPlaying] = useState(false)
   const [at, setAt] = useState(0)
   const a = useRef(null)
-  useEffect(() => { let alive = true; fileLink(file).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path])
+  useEffect(() => { let alive = true; vidLink(file).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [file?.path])
   // one sound at a time: a song or another voice message starting pauses this one
   useEffect(() => {
     const stop = (e) => { if (e.detail !== a.current && a.current && !a.current.paused) a.current.pause() }

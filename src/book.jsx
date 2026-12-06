@@ -690,7 +690,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
             </div>
             {l.bg.img && l.bg.kind === 'photo' && <button type="button" className="pill-btn lk-change" onClick={() => bgRef.current?.click()}>Change Photo</button>}
             <p className="lk-cap">Colour</p>
-            <div className="lk-row lk-wrap">
+            <div className="lk-row lk-dots">
               {BG_COLOURS.map((c) => <button key={c} type="button" className={`lk-dot${l.bg.kind === 'color' && l.bg.color === c ? ' on' : ''}`} style={{ background: c }} onClick={() => bg({ kind: 'color', color: c })} aria-label={c} />)}
             </div>
           </>

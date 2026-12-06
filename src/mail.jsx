@@ -291,7 +291,12 @@ export function resetMailPrefs() {
 }
 function usePrefs() {
   const [p, setP] = useState(mailPrefs)
-  useEffect(() => { const f = (e) => setP(e.detail); window.addEventListener('roarme-mail-prefs', f); return () => window.removeEventListener('roarme-mail-prefs', f) }, [])
+  useEffect(() => {
+    const f = (e) => setP(e.detail)
+    const g = () => setP(mailPrefs()) // settings that came from another device (prefSync.js)
+    window.addEventListener('roarme-mail-prefs', f); window.addEventListener('roarme-mail-prefs-sync', g)
+    return () => { window.removeEventListener('roarme-mail-prefs', f); window.removeEventListener('roarme-mail-prefs-sync', g) }
+  }, [])
   return p
 }
 

@@ -18,6 +18,7 @@ export const NEWS = [
     date: '6 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Your settings are the same on every device: change them on the web or the phone and the other follows.",
         "Share Contact sends a contact into your chats, or to other apps from the top right.",
         "Every person has a QR code beside their username: show it, share it or save it.",
         "Scan QR Code in the Contacts + menu opens a chat with whoever's code you scan.",

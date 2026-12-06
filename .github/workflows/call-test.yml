@@ -15,6 +15,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm install --no-save --no-audit --no-fund playwright@1.48.2 bcryptjs@2.4.3 && npx playwright install --with-deps chromium
+      - run: node scripts/call-test.mjs --hash
       - run: node scripts/call-test.mjs dist
       - if: always()
         uses: actions/upload-artifact@v4

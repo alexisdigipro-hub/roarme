@@ -12,7 +12,7 @@ import crypto from 'crypto'
 import { chromium } from 'playwright'
 import bcrypt from 'bcryptjs'
 
-const DIR = path.resolve(process.argv[2] || 'dist')
+const DIR = path.resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'dist')
 const URL0 = 'https://bzmjhbnwhdwmncxkqkdl.supabase.co'
 const KEY = 'sb_publishable_7mQ3e0NH5lCmdoIKx2-FUA_EgCoXx9X'
 const IDS = { a: 'c4152578-2d9f-4d25-90b9-999c1ec6444d', b: 'e2c69558-7213-4099-b146-59caa9ab5ffe', c: '24e7e111-ba45-40d9-8a07-51ef78f5adf9' }
@@ -23,8 +23,16 @@ const ok = (name, pass, note = '') => { results.push({ name, pass, note }); cons
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // ---- the password: made here, only its hash goes out ----
-const PW = 'T' + crypto.randomBytes(18).toString('base64url')
-console.log(`HASH=${bcrypt.hashSync(PW, 10)}`)
+// node scripts/call-test.mjs --hash makes it (kept in $RUNNER_TEMP/pw) and shows only its hash, as a notice that can be
+// read while the test waits; the test itself reads the file
+const PWF = path.join(process.env.RUNNER_TEMP || '/tmp', 'pw')
+if (process.argv.includes('--hash')) {
+  const pw = 'T' + crypto.randomBytes(18).toString('base64url')
+  fs.writeFileSync(PWF, pw, { mode: 0o600 })
+  console.log(`::notice title=HASH::${bcrypt.hashSync(pw, 10)}`)
+  process.exit(0)
+}
+const PW = fs.readFileSync(PWF, 'utf8')
 const signIn = async (who) => {
   const r = await fetch(`${URL0}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ email: `rmtest.${who}@roarme.invalid`, password: PW }) })
   return r.ok ? r.json() : null

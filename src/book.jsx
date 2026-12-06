@@ -375,7 +375,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         ) : null}
         {person?.id && <HubMemberBox me={me} personId={person.id} toast={toast} />}
         <div className="bk-box bk-links">
-          {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Add to Contacts</span></button>}
+          {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Save Contact</span></button>}
           <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
           {phoneBookOn() && !(e.look?.merged || (e.person && e.phones?.length)) && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>

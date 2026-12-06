@@ -139,7 +139,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
 
         <HubMemberBox me={me} personId={p.id} toast={toast} />
         <div className="cc-card">
-          {onAddBook && <button type="button" className="cc-row cc-link" onClick={onAddBook}>Add to Contacts</button>}
+          {onAddBook && <button type="button" className="cc-row cc-link" onClick={onAddBook}>Save Contact</button>}
           <button type="button" className="cc-row cc-link" onClick={share}>Share Contact</button>
           <button type="button" className="cc-row cc-link" onClick={onFav}>{fav ? 'Remove from Favourites' : 'Add to Favourites'}</button>
         </div>

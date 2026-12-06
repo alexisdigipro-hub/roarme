@@ -1673,6 +1673,13 @@ export default function Chat({ me, setMe }) {
   const [contactSort, setContactSort] = useLocal('roarme-contacts-sort', 'seen') // Contacts: 'seen' (last seen first) or 'name'
   // the address book (book.jsx): kept on the device, fresh from the cloud whenever Contacts is opened
   const [book, setBook] = useState(() => keptBook(me.id))
+  // a RoarMe person's address-book entry, or one made from them (the contact card and Share Contact both use it)
+  const entryOfPerson = (p) => {
+    const had = book.find((x) => x.person === p.id)
+    if (had) return had
+    const parts = nameOf(p).split(' ')
+    return { first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '', phones: [], emails: [], websites: [], socials: [], addresses: [], groups: [], favourite: favs.includes(p.id) }
+  }
   const [bookOpen, setBookOpen] = useState('') // a contact's id: its card
   const [bookEdit, setBookEdit] = useState(null) // {} New Contact, or the contact being edited
   const [bookMerge, setBookMerge] = useState(false) // Merge with iPhone Contact pressed on the card: Edit opens with the merge started
@@ -2257,14 +2264,13 @@ export default function Chat({ me, setMe }) {
       {modal === 'info' && active && <Suspense fallback={null}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}
-        blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={active.kind === 'direct' ? (v) => { setModal(''); callRoom(active, v) } : null} /></Suspense>}
+        blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={active.kind === 'direct' ? (v) => { setModal(''); callRoom(active, v) } : null} onShareContact={(p) => p && setContactShare({ entry: entryOfPerson(p), person: p })} /></Suspense>}
       {cardPerson && (() => {
         // one card for everyone (Alex, 30 Nov): a RoarMe person in my contacts shows their entry, anyone else an entry made
         // from them, with Add to Contacts
         const p = cardPerson
         const had = book.find((x) => x.person === p.id)
-        const parts = nameOf(p).split(' ')
-        const e = had || { first_name: parts.shift() || '', last_name: parts.join(' '), person: p.id, notes: p.my_note || '', photo_url: p.my_photo ? p.avatar_url || '' : '', phones: [], emails: [], websites: [], socials: [], addresses: [], groups: [], favourite: favs.includes(p.id) }
+        const e = entryOfPerson(p)
         const isBlocked = blocks.has(p.id)
         return (
           <BookCard me={me} entry={e} person={p} toast={toast} inBook={!!had} onClose={() => setCard('')} onShare={() => setContactShare({ entry: e, person: p })}

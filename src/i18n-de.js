@@ -1,5 +1,9 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  'Find People': 'Leute finden',
+  'From Your Contacts': 'Aus deinen Kontakten',
+  'Looking through your contacts…': 'Durchsuche deine Kontakte…',
+  'None of your contacts is on RoarMe yet': 'Noch keiner deiner Kontakte ist bei RoarMe',
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ein leiser Ton beim Senden einer Nachricht (ändern oder ausschalten unter Einstellungen > Mitteilungen und Töne > Sendeton).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': 'Roary lebt: Alle 20 seiner Sticker bewegen sich jetzt wirklich, winken, lachen, umarmen und tanzen.',
   "Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.": "Einschalten, um den goldenen Ordner zu sehen und Gruppen zu Projekten zu machen. Solange es aus ist, sind deine Projekte für alle Mitglieder verborgen.",

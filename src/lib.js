@@ -230,6 +230,89 @@ export async function dropPics() {
   try { db?.close() } catch { /* closed */ }
   picDb = null
   await new Promise((ok) => { try { const rq = indexedDB.deleteDatabase(PIC_DB); rq.onsuccess = rq.onerror = rq.onblocked = () => ok() } catch { ok() } })
+  // the videos kept on the device go with them (vidLink)
+  vidMem.forEach((u) => { try { URL.revokeObjectURL(u) } catch { /* gone */ } })
+  vidMem.clear()
+  const vdb = vidDb ? await vidDb : null
+  try { vdb?.close() } catch { /* closed */ }
+  vidDb = null
+  await new Promise((ok) => { try { const rq = indexedDB.deleteDatabase(VID_DB); rq.onsuccess = rq.onerror = rq.onblocked = () => ok() } catch { ok() } })
+}
+
+/* Videos kept on the device too (Alex, 6 Dec 2026: "the videos vanish and load again each time I open the chat; keep
+   them on the phone"): a file's signed link changes on every visit, so neither the browser's cache nor the iPhone app's
+   ever found a video again. vidLink(file) keeps a video up to VID_ONE in IndexedDB ('roarme-vids', key bucket|path) and
+   hands back a blob link; the first sight fetches it whole (the still shows meanwhile), every later one is at once.
+   At most VID_ALL bytes stay, the oldest watched go first; vidNow gives a link already made in this visit, in the first
+   frame. A bigger video plays from its link, not kept. Clear Cache and signing out empty it (dropPics). */
+const VID_DB = 'roarme-vids'
+const VID_ONE = 60e6
+const VID_ALL = 700e6
+const vidMem = new Map()
+const vidWait = new Map()
+let vidDb = null
+const openVids = () => {
+  if (vidDb) return vidDb
+  vidDb = new Promise((ok, bad) => {
+    try {
+      const rq = indexedDB.open(VID_DB, 1)
+      rq.onupgradeneeded = () => { const os = rq.result.createObjectStore('vids'); os.createIndex('at', 'at') }
+      rq.onsuccess = () => ok(rq.result)
+      rq.onerror = () => bad(rq.error)
+    } catch (e) { bad(e) }
+  }).catch(() => { vidDb = null; return null })
+  return vidDb
+}
+const vidTx = (db, mode, fn) => new Promise((ok) => {
+  try {
+    const tx = db.transaction('vids', mode)
+    const out = fn(tx.objectStore('vids'))
+    tx.oncomplete = () => ok(out?.result ?? out)
+    tx.onerror = tx.onabort = () => ok(null)
+  } catch { ok(null) }
+})
+async function trimVids(db) {
+  // sizes, oldest first; drop until the rest fits in VID_ALL
+  const rows = []
+  await vidTx(db, 'readonly', (os) => { const c = os.index('at').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { rows.push([cur.primaryKey, cur.value.size || 0]); cur.continue() } } })
+  let total = rows.reduce((a, [, n]) => a + n, 0)
+  const drop = []
+  for (const [k, n] of rows) { if (total <= VID_ALL) break; drop.push(k); total -= n }
+  if (drop.length) await vidTx(db, 'readwrite', (os) => { drop.forEach((k) => os.delete(k)) })
+}
+const vidKey = (file) => `${file?.bucket || 'roar-files'}|${file?.path}`
+export function vidNow(file) { return file?.path ? vidMem.get(vidKey(file)) || '' : '' }
+export async function vidLink(file) {
+  if (!file?.path) return file?.url || ''
+  if (file.size > VID_ONE || typeof indexedDB === 'undefined') return fileLink(file)
+  const key = vidKey(file)
+  if (vidMem.has(key)) return vidMem.get(key)
+  if (vidWait.has(key)) return vidWait.get(key)
+  const job = (async () => {
+    const db = await openVids()
+    if (!db) return fileLink(file)
+    const hit = await vidTx(db, 'readonly', (os) => os.get(key))
+    if (hit?.blob) {
+      const u = URL.createObjectURL(hit.blob); vidMem.set(key, u)
+      vidTx(db, 'readwrite', (os) => os.put({ ...hit, at: Date.now() }, key)) // watched again: kept longer
+      return u
+    }
+    const url = await fileLink(file)
+    if (!url) return ''
+    try {
+      const res = await fetch(url)
+      if (!res.ok) return url
+      const blob = await res.blob()
+      const typed = blob.type && blob.type !== 'application/octet-stream' ? blob : new Blob([blob], { type: file.type || 'video/mp4' })
+      await vidTx(db, 'readwrite', (os) => os.put({ blob: typed, size: typed.size, at: Date.now() }, key))
+      trimVids(db)
+      const u = URL.createObjectURL(typed)
+      vidMem.set(key, u)
+      return u
+    } catch { return url }
+  })()
+  vidWait.set(key, job)
+  try { return await job } finally { vidWait.delete(key) }
 }
 
 export async function fileLink(file, download = '') {

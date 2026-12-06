@@ -4,7 +4,7 @@ import { openCamera, pickAudio, shrinkNative } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
 import { createPortal } from 'react-dom'
-import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, SITE_URL } from './lib.js'
+import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
@@ -1262,10 +1262,10 @@ export function VideoTools({ wide, onWide, onCinema }) {
 
 export function VideoTile({ file, auto = true, play = false, wide, onWide, onCinema, onOpen }) {
   const [go, setGo] = useState(auto)
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(() => vidNow(file)) // a video kept on the device is there in the first frame (lib.js vidLink)
   const ref = useRef(null)
   const [left, setLeft] = useState(0) // seconds left, on the chip of a video that plays by itself
-  useEffect(() => { if (!go) return undefined; let alive = true; fileLink(file).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path, go])
+  useEffect(() => { if (!go) return undefined; let alive = true; vidLink(file).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [file?.path, go])
   // playing by itself, a video plays only while it is on the screen: a chat with many videos no longer plays them
   // all at once out of sight (Alex, 21 Oct: RoarMe lighter)
   useEffect(() => {
@@ -1277,7 +1277,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   }, [play, url])
   // nothing heavy in the chat (Alex, 15 Nov): a video with a still frame shows only that small picture and a play sign;
   // the video itself is fetched when it is tapped (unless videos are set to play by themselves)
-  const [poster, setPoster] = useState('')
+  const [poster, setPoster] = useState(() => (file?.thumb ? picNow(thumbOf(file)) : ''))
   const [tapped, setTapped] = useState(false)
   useEffect(() => { if (!file?.thumb) return undefined; let alive = true; picLink(thumbOf(file)).then((u) => { if (alive) setPoster(u) }); return () => { alive = false } }, [file?.thumb])
   // a video with no still of its own: a quiet frame of it (half a second in, past a black start) under the same play sign,
@@ -1321,7 +1321,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   if (!url) return poster ? <span className="vid-box vid-poster"><img className="pic-img ready" src={poster} alt="" draggable={false} /><i className="vid-play spin" /></span> : <span className="pic-wait" />
   return (
     <span className="vid-box">
-      <MiniPlayer vref={ref} src={poster || play ? url : `${url}#t=0.1`} poster={poster} autoPlay={tapped || play} muted={play} loop={play}
+      <MiniPlayer vref={ref} src={poster || play || url.startsWith('blob:') ? url : `${url}#t=0.1`} poster={poster} autoPlay={tapped || play} muted={play} loop={play}
         onDouble={onCinema && ((at) => { document.querySelectorAll('.vid-box video').forEach((v) => v.pause()); onCinema({ kind: 'file', src: url, at }) })} />
     </span>
   )
@@ -1330,11 +1330,11 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
 /* a round video message (Alex, 12 Nov, from Telegram): it plays silent and on a loop while in sight; a tap plays it from
    the start with its sound, a ring going round, and another tap pauses */
 export function NoteTile({ file }) {
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(() => vidNow(file))
   const [sound, setSound] = useState(false)
   const [p, setP] = useState(0)
   const ref = useRef(null)
-  useEffect(() => { let alive = true; fileLink(file).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path])
+  useEffect(() => { let alive = true; vidLink(file).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [file?.path])
   useEffect(() => {
     const v = ref.current
     if (!v || typeof IntersectionObserver === 'undefined') return undefined

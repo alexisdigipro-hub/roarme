@@ -385,13 +385,14 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
           {phoneBookOn() && !(e.look?.merged || (e.person && e.phones?.length)) && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>
-        {(person || (inBook && onDelete)) && (
-          <div className="bk-box bk-links">
-            {person && onBlock && <button type="button" className="danger" onClick={onBlock}><span>{blocked ? 'Unblock Contact' : 'Block Contact'}</span></button>}
-            {person && <button type="button" className="danger" onClick={() => report({ person })}><span>Report Contact</span></button>}
-            {inBook && onDelete && <button type="button" className="danger" onClick={onDelete}><span>Delete Contact</span></button>}
+        {/* Block and Report side by side, Delete under them (Alex, 6 Dec 2026) */}
+        {person && (
+          <div className="bk-pair">
+            {onBlock && <div className="bk-box bk-links"><button type="button" className="danger" onClick={onBlock}><span>{blocked ? 'Unblock' : 'Block'}</span></button></div>}
+            <div className="bk-box bk-links"><button type="button" className="danger" onClick={() => report({ person })}><span>Report</span></button></div>
           </div>
         )}
+        {inBook && onDelete && <div className="bk-box bk-links"><button type="button" className="danger bk-del" onClick={onDelete}><span>Delete Contact</span></button></div>}
       </div>
     </Modal>
   )

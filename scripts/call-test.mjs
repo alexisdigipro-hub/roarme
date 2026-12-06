@@ -119,8 +119,10 @@ await shot(A, '01-a-start')
 
 // A opens the chat with B and calls (voice)
 const callFromChat = async (page, name) => {
-  await click(page, `.room:has-text("${name}")`)
-  await page.waitForTimeout(1500)
+  if (!(await page.locator('.head-ava').first().isVisible().catch(() => false))) {
+    await click(page, `.room:has-text("${name}")`)
+    await page.waitForTimeout(1500)
+  }
   await click(page, '.head-ava')
   await page.waitForTimeout(400)
   await click(page, '.head-calls button[aria-label="Voice call"]')
@@ -189,7 +191,7 @@ try {
     ok('Group call: C hears the others', cHears > 0.01, `level ${cHears.toFixed(3)}`)
   }
   await hangupAll()
-  await A.reload(); await B.reload(); await C.reload()
+  for (const p of [A, B, C]) await p.goto(BASE)
   await sleep(6000)
 
   // 4. Message on an incoming call: B declines with a ready reply

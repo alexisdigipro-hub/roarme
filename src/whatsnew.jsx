@@ -28,6 +28,7 @@ export const NEWS = [
         "Contact cards: Save Contact, Job title above Company, Block and Report side by side.",
       ] },
       { title: 'On a phone', items: [
+        "iPhone app: RoarMe calls, voice and video, show in the Phone app's Recents.",
         "iPhone app: RoarMe's own camera wherever you pick a photo.",
       ] },
     ],

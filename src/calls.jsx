@@ -4,7 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from '.
 import { Avatar, I, OnTop } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
-import { callKitEnd, callKitOn, callSpeaker, hasSpeaker, startCallKit } from './callkit.js'
+import { callKitAnswered, callKitConnected, callKitEnd, callKitOn, callKitOut, callSpeaker, hasSpeaker, startCallKit } from './callkit.js'
 import { useTint } from './look.jsx'
 import { locale, tr } from './i18n.js'
 
@@ -189,6 +189,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
       if (error) throw new Error(/row-level security/i.test(error.message) ? `${nameOf(person)} does not take calls from you.` : errText(error))
       c = { id: row.id, peer: person, roomId, video, dir: 'out', stage: 'ringing', muted: false, camOff: false }
       setCall(c)
+      callKitOut(c.id, nameOf(person), video) // in the Phone app's Recents as an outgoing call
       const s = await getMedia(video)
       const pass = await livekitPass(c.id)
       if (pass) {
@@ -225,7 +226,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
     const c = callRef.current
     if (!c || c.dir !== 'in') return
     stopRing.current(); stopRing.current = () => {}
-    if (kitCall.current !== c.id) callKitEnd(c.id)
+    if (kitCall.current !== c.id) callKitAnswered(c.id) // kept as an answered call in the Phone app's Recents
     setCall({ ...c, stage: 'connecting', video: withVideo })
     try {
       const s = await getMedia(withVideo)
@@ -320,6 +321,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
     const on = !callRef.current?.speaker
     callSpeaker(on).then(() => setCall((x) => (x ? { ...x, speaker: on } : x)), () => toast('The speaker could not be changed'))
   }
+  // an outgoing call that connects is marked connected on CallKit, so Recents keeps how long it lasted
+  useEffect(() => { if (call?.stage === 'live' && call.dir === 'out') callKitConnected(call.id) }, [call?.stage, call?.dir, call?.id])
   // a video call goes to the loudspeaker as it connects, as FaceTime does
   useEffect(() => {
     if (call?.stage === 'live' && call.video && !call.speakerSet && hasSpeaker()) {

@@ -13,6 +13,7 @@ import { Moji, isSticker, mojify, mojiCount, mojiOf, mojiSend } from './moji.jsx
 import { REACTIONS, TEXT_SIZES, chime, folderTint, getPrefs, haloish, inThemeLab, isEmojiOnly, setPrefs, swapEmoji, useLocal, usePrefs } from './prefs.js'
 import { formatText, hasMark, plainText, splitQuote, toggleMark, withQuote } from './format.jsx'
 import { RecentCalls, useCalls, CALL_EDGE } from './calls.jsx'
+import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, myDevice, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
@@ -1812,6 +1813,33 @@ export default function Chat({ me, setMe }) {
   // voice and video calls (round 3): one call at a time, two people
   const { startCall, screen: callScreen } = useCalls({ me, people: peopleRef, loadPeople, toast })
   const directWith = (p) => rooms.find((r) => r.kind === 'direct' && (r.members || []).includes(p.id))?.room_id || null
+  // a tap on a RoarMe call in the iPhone's Phone app Recents calls that person back (callkit.js takeRedial, Alex, 6 Dec 2026)
+  const redialRef = useRef(null)
+  redialRef.current = async () => {
+    const r = takeRedial()
+    if (!r) return
+    let id = callNameId(r.handle)
+    if (!id) id = Object.values(peopleRef.current || {}).find((x) => x && nameOf(x) === r.handle)?.id || null
+    if (!id) {
+      const { data: c } = await supabase.from('roar_contacts').select('person').eq('owner', me.id).eq('nickname', r.handle).limit(1)
+      id = c?.[0]?.person || null
+    }
+    if (!id) {
+      const { data: p } = await supabase.from('roar_people').select('id').or(`display_name.eq.${JSON.stringify(r.handle)},username.eq.${JSON.stringify(r.handle)}`).limit(1)
+      id = p?.[0]?.id || null
+    }
+    if (!id) { toast("Couldn't find this person on RoarMe"); return }
+    let p = peopleRef.current?.[id]
+    if (!p) { await loadPeople([id]); p = peopleRef.current?.[id] }
+    if (!p) { const { data } = await supabase.from('roar_people').select('*').eq('id', id).maybeSingle(); p = data }
+    if (p) startCall(p, directWith(p), r.video)
+  }
+  useEffect(() => {
+    const go = () => setTimeout(() => redialRef.current?.(), 600)
+    go()
+    window.addEventListener('roarme-redial', go)
+    return () => window.removeEventListener('roarme-redial', go)
+  }, [])
   // the (i) of a call (Alex, 19 Nov): the person's page, the same as a tap on the name in a chat. The chat opens under it
   // (so everything the page does works) and Back from the page comes back to Calls; with no chat with them, their card
   const infoBack = useRef(false)

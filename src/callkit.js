@@ -56,6 +56,7 @@ export function startCallKit(me, on) {
     listen('decline', (d) => d?.callId && on.decline?.(d.callId)),
     listen('hangup', (d) => d?.callId && on.hangup?.(d.callId)),
     listen('mute', (d) => d?.callId && on.mute?.(d.callId, !!d.muted)),
+    listen('redial', (d) => d?.handle && fireRedial(d)),
   ]
   // listening now: an answer given on the lock screen before RoarMe had opened comes through here
   call('ready').then((r) => keepToken(me, r?.token)).catch(() => {})
@@ -91,4 +92,33 @@ export async function callKitForget(me) {
     if (r?.token) await supabase.from('roar_voip_tokens').delete().eq('token', r.token).eq('user_id', me)
   } catch { /* offline */ }
   kept = ''
+}
+
+/* Calling back from the Phone app's Recents (Alex, 6 Dec 2026): the iPhone hands over the name the call was shown under;
+   who that is was kept here when the call was on screen (roarme-call-names, per account). Chat.jsx takes it and calls. */
+const NAMES = 'roarme-call-names'
+export function rememberCallName(name, id) {
+  if (!name || !id || !hasCallKit()) return
+  try {
+    const m = JSON.parse(localStorage.getItem(NAMES) || '{}')
+    if (m[name] === id) return
+    m[name] = id
+    const keys = Object.keys(m)
+    if (keys.length > 300) delete m[keys[0]]
+    localStorage.setItem(NAMES, JSON.stringify(m))
+  } catch { /* private window */ }
+}
+export function callNameId(name) {
+  try { return JSON.parse(localStorage.getItem(NAMES) || '{}')[name] || null } catch { return null }
+}
+let pendingRedial = null
+function fireRedial(d) {
+  pendingRedial = { handle: String(d.handle), video: !!d.video, at: Date.now() }
+  window.dispatchEvent(new CustomEvent('roarme-redial'))
+}
+// the newest call-back asked for, once (a minute at most, so an old one never rings by itself)
+export function takeRedial() {
+  const r = pendingRedial
+  pendingRedial = null
+  return r && Date.now() - r.at < 60000 ? r : null
 }

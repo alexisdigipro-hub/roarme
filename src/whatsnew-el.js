@@ -9,6 +9,7 @@ export const NEWS_EL = {
   "iPhone app: RoarMe's own camera wherever you pick a photo.": "iPhone app: η κάμερα του RoarMe όπου διαλέγεις φωτογραφία.",
   'Calls look like the iPhone\'s: round buttons, red End, green Answer, a banner at the top for an incoming call, and Speaker, Video and Flip during a call.': 'Οι κλήσεις μοιάζουν με του iPhone: στρογγυλά κουμπιά, κόκκινο Τέλος, πράσινο Απάντηση, banner πάνω για την εισερχόμενη κλήση, και Μεγάφωνο, Βίντεο και Αλλαγή κάμερας μέσα στην κλήση.',
   "iPhone app: RoarMe calls, voice and video, show in the Phone app's Recents.": "Εφαρμογή iPhone: οι κλήσεις του RoarMe, φωνητικές και βίντεο, φαίνονται στις Πρόσφατες της εφαρμογής Τηλέφωνο.",
+  "iPhone app: tap a RoarMe call in the Phone app's Recents and it calls that person back.": "Εφαρμογή iPhone: πάτα μια κλήση του RoarMe στις Πρόσφατες του Τηλεφώνου και καλεί ξανά αυτόν τον άνθρωπο.",
   'Your settings are the same on every device: change them on the web or the phone and the other follows.': 'Οι ρυθμίσεις σου είναι ίδιες σε κάθε συσκευή: άλλαξέ τες στο web ή στο κινητό και η άλλη ακολουθεί.',
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ένας απαλός ήχος όταν στέλνεις μήνυμα (αλλάζει ή κλείνει στις Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος αποστολής).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': "Ο Roary ζωντάνεψε: και τα 20 αυτοκόλλητά του κινούνται στ' αλήθεια, χαιρετούν, γελάνε, αγκαλιάζουν, χορεύουν.",

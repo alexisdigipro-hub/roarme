@@ -4,7 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from '.
 import { Avatar, I, OnTop } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
-import { callKitAnswered, callKitConnected, callKitEnd, callKitOn, callKitOut, callSpeaker, hasSpeaker, startCallKit } from './callkit.js'
+import { callKitAnswered, callKitConnected, callKitEnd, callKitOn, callKitOut, callSpeaker, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
 import { useTint } from './look.jsx'
 import { locale, tr } from './i18n.js'
 
@@ -397,6 +397,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
   declineRef.current = decline
   const hangupRef = useRef(null)
   hangupRef.current = hangup
+  // who a call in the Phone app's Recents is, so a tap there can call back (callkit.js)
+  useEffect(() => { if (call?.peer?.id) rememberCallName(nameOf(call.peer), call.peer.id) }, [call?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => startCallKit(me.id, {
     answer: (id) => {
       const c = callRef.current

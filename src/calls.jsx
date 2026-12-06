@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from './lib.js'
-import { Avatar, I, OnTop, svg } from './ui.jsx'
+import { Avatar, I, OnTop } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
-import { callKitEnd, callKitOn, startCallKit } from './callkit.js'
+import { callKitEnd, callKitOn, callSpeaker, hasSpeaker, startCallKit } from './callkit.js'
+import { useTint } from './look.jsx'
 import { locale, tr } from './i18n.js'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
@@ -278,6 +279,54 @@ export function useCalls({ me, people, loadPeople, toast }) {
     setCall((x) => ({ ...x, camOff: !t.enabled }))
   }
 
+  // Flip, the camera on mid-call and Speaker (Alex, 6 Dec 2026: "all the functions the iPhone has")
+  const facing = useRef('user')
+  const flipCam = async () => {
+    const cur = local.current?.getVideoTracks()[0]
+    if (!cur) return
+    const face = facing.current === 'user' ? 'environment' : 'user'
+    try {
+      const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: face }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+      const nt = ns.getVideoTracks()[0]
+      if (room.current) {
+        const pub = [...room.current.localParticipant.videoTrackPublications.values()][0]
+        if (pub?.track) await pub.track.replaceTrack(nt)
+      } else if (pc.current) {
+        const snd = pc.current.getSenders().find((x) => x.track?.kind === 'video')
+        if (snd) await snd.replaceTrack(nt)
+      }
+      cur.stop()
+      local.current = new MediaStream([...local.current.getAudioTracks(), nt])
+      facing.current = face
+      haptic(6)
+      tick((n) => n + 1)
+    } catch { toast('This device has no other camera') }
+  }
+  const videoOn = async () => {
+    const c = callRef.current
+    if (!c || local.current?.getVideoTracks().length) return
+    if (!room.current) { toast('Video needs both of you on the newest RoarMe'); return }
+    try {
+      const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } })
+      const vt = vs.getVideoTracks()[0]
+      const { Track } = await import('livekit-client')
+      await room.current.localParticipant.publishTrack(vt, { source: Track.Source.Camera })
+      local.current = new MediaStream([...local.current.getAudioTracks(), vt])
+      facing.current = 'user'
+      setCall((x) => (x ? { ...x, video: true, camOff: false } : x))
+    } catch (e) { toast(e?.name === 'NotAllowedError' ? 'RoarMe needs your camera for video' : 'The camera could not start') }
+  }
+  const toggleSpeaker = () => {
+    const on = !callRef.current?.speaker
+    callSpeaker(on).then(() => setCall((x) => (x ? { ...x, speaker: on } : x)), () => toast('The speaker could not be changed'))
+  }
+  // a video call goes to the loudspeaker as it connects, as FaceTime does
+  useEffect(() => {
+    if (call?.stage === 'live' && call.video && !call.speakerSet && hasSpeaker()) {
+      callSpeaker(true).then(() => setCall((x) => (x ? { ...x, speaker: true, speakerSet: true } : x)), () => {})
+    }
+  }, [call?.stage, call?.video]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // ---------- my inbox ----------
   useEffect(() => {
     let ch = null
@@ -385,7 +434,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
   }), [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = call && (
-    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} />
+    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} onFlip={flipCam} onVideoOn={videoOn} onSpeaker={toggleSpeaker} speakerOk={hasSpeaker()} />
   )
   return { startCall, screen, inCall: !!call }
 }
@@ -400,11 +449,38 @@ function Video({ stream, muted, className }) {
   return <video ref={ref} className={className} autoPlay playsInline muted={muted} />
 }
 
-function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam }) {
+// the call screens as the iPhone's Phone and FaceTime (Alex, 6 Dec 2026, from his screenshots: "the calls as the iPhone's,
+// with all its functions, speaker, mute; the same in video calls"): filled signs in round glass, a red End, a green Answer
+const CX = {
+  phone: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>,
+  video: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3" /><path d="M17 10.2 21.5 7.5v9L17 13.8z" /></svg>,
+  mic: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>,
+  micOff: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M15 10V6a3 3 0 0 0-5.6-1.5M9 9v2a3 3 0 0 0 4.6 2.5M5.5 11a6.5 6.5 0 0 0 10.6 5M18.4 12.5c.1-.5.1-1 .1-1.5M12 17.5V21M4 4l16 16" /></svg>,
+  speaker: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
+  msg: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4c5 0 9 3.2 9 7.3s-4 7.2-9 7.2c-1 0-2-.1-2.9-.4L5 20l1-3.6C4.2 15.1 3 13.3 3 11.3 3 7.2 7 4 12 4z" /></svg>,
+  smaller: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" /></svg>,
+  bigger: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></svg>,
+  flip: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6M14.6 10.5v1.6H13M9.4 16.5v-1.6H11" /></svg>,
+}
+function CxBtn({ icon, label, cls = '', onClick, hang }) {
+  return (
+    <button type="button" className={`cx-b ${cls}`} onClick={onClick} aria-label={tr(label)}>
+      <span className={`cx-c${hang ? ' hang' : ''}`}>{icon}</span>
+      <small>{tr(label)}</small>
+    </button>
+  )
+}
+
+function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam, onFlip, onVideoOn, onSpeaker, speakerOk }) {
   const [small, setSmall] = useState(false)
+  const ringingIn = call.dir === 'in' && call.stage === 'ringing'
+  // an incoming call comes as a banner at the top, as the iPhone's; a tap on it opens the full screen
+  const [banner, setBanner] = useState(ringingIn)
+  useEffect(() => { if (!ringingIn) setBanner(false) }, [ringingIn])
   const peer = call.peer
+  const tint = useTint(peer.avatar_url || '')
+  const hue = tint ? Math.round(tint[0]) : 205
   const remoteVideo = !!remote?.getVideoTracks().length
-  // the clock while talking ticks here, in the call screen only, not in the whole chat behind it (Alex, 21 Oct: RoarMe lighter)
   const [, tickClock] = useState(0)
   useEffect(() => {
     if (call.stage !== 'live') return undefined
@@ -412,36 +488,80 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
     return () => clearInterval(id)
   }, [call.stage])
   const status = call.stage === 'live' ? mmss(Date.now() - call.liveAt)
-    : call.dir === 'in' && call.stage === 'ringing' ? (call.video ? 'Incoming video call' : 'Incoming call')
+    : ringingIn ? (call.video ? 'RoarMe Video' : 'RoarMe Audio')
     : call.stage === 'ringing' ? 'Calling…' : 'Connecting…'
+  const message = () => { setSmall(true); setBanner(false); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }
+  const videoMode = call.stage !== 'ringing' && (remoteVideo || (call.video && local?.getVideoTracks().length))
+  const answerBtns = (
+    <>
+      <CxBtn icon={CX.phone} hang label="Decline" cls="red" onClick={onDecline} />
+      <CxBtn icon={call.video ? CX.video : CX.phone} label="Answer" cls="green" onClick={() => onAccept(!!call.video)} />
+    </>
+  )
+  if (banner) {
+    return (
+      <OnTop>
+        <div className="cx-ban" style={{ '--cx-h': hue }} onClick={() => setBanner(false)} role="button" tabIndex={0}>
+          <Avatar src={peer.avatar_url} name={nameOf(peer)} size={46} />
+          <div className="cx-ban-t"><b>{nameOf(peer)}</b><span>{tr(status)}</span></div>
+          <div className="cx-ban-a" onClick={(e) => e.stopPropagation()}>{answerBtns}</div>
+        </div>
+      </OnTop>
+    )
+  }
+  if (small) {
+    return (
+      <OnTop>
+        <div className="cx-pill" style={{ '--cx-h': hue }} onClick={() => setSmall(false)} role="button" tabIndex={0}>
+          <Avatar src={peer.avatar_url} name={nameOf(peer)} size={34} />
+          <div className="cx-ban-t"><b>{nameOf(peer)}</b><span>{tr(status)}</span></div>
+          <div className="cx-ban-a" onClick={(e) => e.stopPropagation()}>
+            {ringingIn ? answerBtns : <><CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} /><CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} /></>}
+          </div>
+        </div>
+      </OnTop>
+    )
+  }
   return (
     <OnTop>
-      <div className={`call${small ? ' call-small' : ''}${remoteVideo && call.stage !== 'ringing' ? ' has-video' : ''}`}>
-        {remoteVideo && <Video stream={remote} className="call-remote" />}
+      <div className={`cx${videoMode ? ' cx-vid' : ''}`} style={{ '--cx-h': hue }}>
+        {!videoMode && <div className="cx-wash" />}
+        {remoteVideo && <Video stream={remote} className="cx-remote" />}
         {!remoteVideo && remote && <Video stream={remote} className="call-audio" />}
-        <div className="call-who">
-          {!remoteVideo && <span className={`call-ring${call.stage === 'ringing' ? ' on' : ''}`}><Avatar src={peer.avatar_url} name={nameOf(peer)} size={small ? 44 : 120} /></span>}
-          <b>{nameOf(peer)}</b>
-          <small>{status}</small>
-        </div>
-        {call.video && local && call.stage !== 'ringing' && <Video stream={local} muted className={`call-local${call.camOff ? ' off' : ''}`} />}
-        {call.video && local && call.dir === 'out' && call.stage === 'ringing' && <Video stream={local} muted className="call-local" />}
-        <div className="call-acts">
-          {call.dir === 'in' && call.stage === 'ringing' ? (
-            <>
-              <button type="button" className="call-btn end" onClick={onDecline} aria-label="Decline">{I.phone}<small>Decline</small></button>
-              {call.video && <button type="button" className="call-btn ok" onClick={() => onAccept(true)} aria-label="Answer with video">{I.video}<small>Video</small></button>}
-              <button type="button" className="call-btn ok" onClick={() => onAccept(false)} aria-label="Answer">{I.phone}<small>Answer</small></button>
-            </>
-          ) : (
-            <>
-              <button type="button" className={`call-btn${call.muted ? ' on' : ''}`} onClick={onMute} aria-label="Mute">{call.muted ? svg(<><path d="M9 9v3a3 3 0 0 0 5 2.2M15 9.3V5a3 3 0 0 0-5.7-1.3M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 11.6 5.3M12 18v3M4 4l16 16" /></>) : I.mic}<small>{call.muted ? 'Unmute' : 'Mute'}</small></button>
-              {call.video && <button type="button" className={`call-btn${call.camOff ? ' on' : ''}`} onClick={onCam} aria-label="Camera">{I.video}<small>{call.camOff ? 'Camera on' : 'Camera off'}</small></button>}
-              <button type="button" className="call-btn" onClick={() => setSmall((v) => !v)} aria-label="Smaller">{small ? svg(<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" />) : svg(<path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" />)}<small>{small ? 'Bigger' : 'Smaller'}</small></button>
-              <button type="button" className="call-btn end" onClick={onHangup} aria-label="End call">{I.phone}<small>End</small></button>
-            </>
-          )}
-        </div>
+        {videoMode && !remoteVideo && <div className="cx-wash" />}
+        {videoMode ? (
+          <div className="cx-vtop"><b>{nameOf(peer)}</b><span>{tr(status)}</span></div>
+        ) : (
+          <div className="cx-top">
+            <span className={`cx-ava${call.stage === 'ringing' ? ' ring' : ''}`}><Avatar src={peer.avatar_url} name={nameOf(peer)} size={96} /></span>
+            <span className="cx-sub">{tr(status)}</span>
+            <b className="cx-name">{nameOf(peer)}</b>
+          </div>
+        )}
+        {call.video && local && (call.stage !== 'ringing' || call.dir === 'out') && <Video stream={local} muted className={`cx-local${call.camOff ? ' off' : ''}${call.stage === 'ringing' ? ' full' : ''}`} />}
+        {ringingIn ? (
+          <>
+            <div className="cx-small"><CxBtn icon={CX.msg} label="Message" onClick={message} /></div>
+            <div className="cx-two">{answerBtns}</div>
+          </>
+        ) : videoMode ? (
+          <div className="cx-vbar">
+            <CxBtn icon={CX.flip} label="Flip" onClick={onFlip} />
+            <CxBtn icon={CX.video} label="Camera" cls={call.camOff ? 'on' : ''} onClick={onCam} />
+            <CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} />
+            {speakerOk ? <CxBtn icon={CX.speaker} label="Speaker" cls={call.speaker ? 'on' : ''} onClick={onSpeaker} /> : <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} />}
+            <CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} />
+          </div>
+        ) : (
+          <div className="cx-grid">
+            {speakerOk ? <CxBtn icon={CX.speaker} label="Speaker" cls={call.speaker ? 'on' : ''} onClick={onSpeaker} /> : <CxBtn icon={CX.msg} label="Message" onClick={message} />}
+            <CxBtn icon={CX.video} label="Video" onClick={onVideoOn} />
+            <CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} />
+            {speakerOk ? <CxBtn icon={CX.msg} label="Message" onClick={message} /> : <span />}
+            <CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} />
+            <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} />
+          </div>
+        )}
       </div>
     </OnTop>
   )

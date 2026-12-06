@@ -9354,3 +9354,61 @@ html:is([data-lite], [data-still]) :is(.sure-back, .sure) { animation: none !imp
 @media (prefers-reduced-motion: reduce) { .sure-back, .sure { animation: none !important; } }
 html:root:root:root:root:root .sure-acts > button:focus { outline: none; }
 html:root:root:root:root:root .sure-acts > button:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 40%, transparent); outline-offset: 2px; }
+
+/* The call screens as the iPhone's Phone and FaceTime (Alex, 6 Dec 2026): a wash from the caller's own colour (--cx-h),
+   the name large at the top, filled signs in round glass, a red End, a green Answer; an incoming call as a banner first */
+.cx { position: fixed; inset: 0; z-index: 95; color: #fff; overflow: hidden; background: #1c1d22; font-family: -apple-system, system-ui, var(--font, Inter), sans-serif; -webkit-user-select: none; user-select: none; }
+.cx-wash { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 15%, hsl(var(--cx-h, 205) 36% 34%), transparent 70%), radial-gradient(90% 60% at 50% 90%, hsl(calc(var(--cx-h, 205) + 160) 20% 26%), transparent 70%), linear-gradient(180deg, hsl(var(--cx-h, 205) 28% 22%), #25262c 60%, #1c1d22); }
+.cx-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 54px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
+.cx-ava { position: relative; display: block; margin-bottom: 18px; border-radius: 50%; line-height: 0; width: auto !important; height: auto !important; flex: none; }
+.cx-ava .av { box-shadow: 0 10px 34px rgba(0, 0, 0, .35); }
+.cx-ava.ring::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .28); animation: cx-ring 2s ease-out infinite; }
+@keyframes cx-ring { from { transform: scale(.92); opacity: 1 } to { transform: scale(1.25); opacity: 0 } }
+.cx-sub { font-size: 16px; font-weight: 500; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; }
+.cx-name { font-size: 32px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; margin-top: 2px; max-width: 100%; overflow-wrap: anywhere; }
+.cx-b { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; color: #fff; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cx-b small { font-size: 13.5px; font-weight: 500; color: #fff; }
+.cx-c { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .17); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .18); transition: transform .12s, background .2s, color .2s; }
+.cx-c svg { width: 30px; height: 30px; }
+.cx-c.hang svg { transform: rotate(135deg); }
+.cx-b:active .cx-c { transform: scale(.93); }
+.cx-b.on .cx-c { background: #fff; color: #1c1d22; }
+.cx-b.red .cx-c { background: #eb4037; box-shadow: none; }
+.cx-b.green .cx-c { background: #34c759; box-shadow: none; }
+.cx-grid { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 24px; justify-items: center; max-width: 420px; margin: 0 auto; padding: 0 22px; }
+.cx-two { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 54px); display: flex; justify-content: space-around; max-width: 420px; margin: 0 auto; padding: 0 34px; }
+.cx-two .cx-c { width: 78px; height: 78px; }
+.cx-small { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); display: flex; justify-content: center; }
+.cx-small .cx-c { width: 54px; height: 54px; }
+.cx-small .cx-c svg { width: 24px; height: 24px; }
+/* video, as FaceTime: their picture fills the screen, mine in the corner, one glass bar at the foot */
+.cx.cx-vid { background: #000; }
+.cx-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cx-local { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 104px; aspect-ratio: 3 / 4.3; object-fit: cover; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); z-index: 2; transform: scaleX(-1); background: #222; }
+.cx-local.off { opacity: .2; }
+.cx-local.full { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; z-index: 0; opacity: .55; }
+.cx-vtop { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 18px); left: 18px; right: 132px; z-index: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.cx-vtop b { display: block; font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-vtop span { font-size: 14px; color: rgba(255, 255, 255, .85); font-variant-numeric: tabular-nums; }
+.cx-vbar { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 2; max-width: 460px; margin: 0 auto; display: flex; justify-content: space-around; align-items: center; padding: 12px 6px 10px; border-radius: 32px; background: rgba(30, 30, 34, .42); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+.cx-vbar .cx-c { width: 52px; height: 52px; }
+.cx-vbar .cx-c svg { width: 25px; height: 25px; }
+.cx-vbar .cx-b { gap: 5px; }
+.cx-vbar .cx-b small { font-size: 11.5px; }
+/* the banner (incoming) and the pill (a call made smaller) */
+.cx-ban, .cx-pill { position: fixed; z-index: 96; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 32px; background: #0b0b0d; color: #fff; box-shadow: 0 14px 34px rgba(0, 0, 0, .38); cursor: pointer; animation: cx-drop .5s cubic-bezier(.25, 1.3, .45, 1); font-family: -apple-system, system-ui, var(--font, Inter), sans-serif; }
+@keyframes cx-drop { from { transform: translateY(-120px) } }
+.cx-ban-t { flex: 1; min-width: 0; line-height: 1.25; }
+.cx-ban-t b { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-ban-t span { font-size: 13px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
+.cx-ban-a { display: flex; gap: 10px; }
+.cx-ban-a .cx-b { gap: 3px; }
+.cx-ban-a .cx-c { width: 46px; height: 46px; }
+.cx-ban-a .cx-c svg { width: 22px; height: 22px; }
+.cx-ban-a .cx-b small { font-size: 11px; }
+.cx-pill { padding: 8px 10px 8px 10px; border-radius: 28px; }
+.cx-pill .cx-b small { display: none; }
+.cx-pill .cx-c { width: 40px; height: 40px; }
+@media (min-width: 761px) { .cx-pill, .cx-ban { top: auto; bottom: 20px; left: auto; right: 20px; width: 380px; margin: 0; } }
+html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
+@media (prefers-reduced-motion: reduce) { .cx-ban, .cx-pill { animation: none; } .cx-ava.ring::before { animation: none; } }

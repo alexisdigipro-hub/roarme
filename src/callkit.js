@@ -32,6 +32,10 @@ const listen = (eventName, fn) => {
   return () => { c.nativePromise('RoarCall', 'removeListener', { eventName, callbackId }).catch(() => {}) }
 }
 
+// Speaker in RoarMe's own call screen: the iPhone app only (a page cannot choose the loudspeaker)
+export const hasSpeaker = () => hasCallKit()
+export const callSpeaker = (on) => call('speaker', { on: !!on })
+
 let kept = ''
 // the iPhone's own call screen rings for this phone's calls (a token is with the server)
 export const callKitOn = () => hasCallKit() && !!kept

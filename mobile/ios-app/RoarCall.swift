@@ -159,6 +159,7 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "token", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ready", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "speaker", returnType: CAPPluginReturnPromise),
     ]
 
     override public func load() {
@@ -178,6 +179,20 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             RoarCallCenter.shared.attach(self)
             call.resolve(["token": RoarCallCenter.shared.token])
+        }
+    }
+
+    // Speaker in RoarMe's own call screen (Alex, 6 Dec 2026): the sound to the loudspeaker or back to the earpiece
+    @objc func speaker(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            let s = AVAudioSession.sharedInstance()
+            if s.category != .playAndRecord {
+                try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
+                try? s.setActive(true, options: [])
+            }
+            do { try s.overrideOutputAudioPort(on ? .speaker : .none); call.resolve(["on": on]) }
+            catch { call.reject("The speaker could not be changed") }
         }
     }
 

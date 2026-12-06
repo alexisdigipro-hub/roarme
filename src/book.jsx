@@ -685,7 +685,6 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
           <>
             <div className="lk-row lk-wrap">
               <button type="button" className={`lk-sw${l.bg.kind === 'auto' ? ' on' : ''}`} onClick={() => bg({ kind: 'auto' })} style={autoBd ? { background: autoBd.bg } : undefined}><span>{LK.auto}</span><small>Auto</small></button>
-              <button type="button" className={`lk-sw lk-sw-none${l.bg.kind === 'none' ? ' on' : ''}`} onClick={() => bg({ kind: 'none' })}><span>{LK.none}</span><small>Theme</small></button>
               {photo && <button type="button" className={`lk-sw lk-sw-poster${l.bg.kind === 'poster' ? ' on' : ''}`} onClick={() => bg({ kind: 'poster' })} style={{ backgroundImage: `url("${photo}")` }}><small>Poster</small></button>}
               <button type="button" className={`lk-sw lk-sw-photo${l.bg.kind === 'photo' ? ' on' : ''}`} disabled={busy} onClick={() => (l.bg.img && l.bg.kind !== 'photo' ? bg({ kind: 'photo' }) : bgRef.current?.click())} style={l.bg.img ? { backgroundImage: `url("${l.bg.img}")` } : undefined}><span>{LK.photo}</span><small>{busy ? 'Adding…' : 'Photo'}</small></button>
             </div>

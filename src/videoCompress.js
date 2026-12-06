@@ -58,6 +58,9 @@ export function prepareVideo(file) {
   v.playsInline = true
   v.setAttribute('playsinline', '')
   v.preload = 'auto'
+  // in the page, unseen, so the iPhone keeps playing it while the chat is left (Alex, 6 Dec 2026)
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1'
+  try { document.body.appendChild(v) } catch {}
   v.src = url
   let dest = null
   try {
@@ -67,6 +70,7 @@ export function prepareVideo(file) {
     source.connect(dest) // never to the speakers: nobody hears it
   } catch {
     URL.revokeObjectURL(url)
+    v.remove()
     return null
   }
   const p = v.play()
@@ -77,7 +81,7 @@ export function prepareVideo(file) {
 export function releaseVideo(h) {
   if (!h || h.done) return
   h.done = true
-  try { h.v.pause(); h.v.removeAttribute('src'); h.v.load() } catch {}
+  try { h.v.pause(); h.v.removeAttribute('src'); h.v.load(); h.v.remove() } catch {}
   URL.revokeObjectURL(h.url)
 }
 

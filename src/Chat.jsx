@@ -1813,6 +1813,9 @@ export default function Chat({ me, setMe }) {
   // voice and video calls (round 3): one call at a time, two people
   const { startCall, screen: callScreen } = useCalls({ me, people: peopleRef, loadPeople, toast })
   const directWith = (p) => rooms.find((r) => r.kind === 'direct' && (r.members || []).includes(p.id))?.room_id || null
+  // Add Person in a call (Alex, 6 Dec 2026): the share list of people over the call screen (AddToCall)
+  const [callAdd, setCallAdd] = useState(null) // { peer, video }
+  useEffect(() => { const f = (e) => setCallAdd(e.detail || null); window.addEventListener('roarme-call-add', f); return () => window.removeEventListener('roarme-call-add', f) }, [])
   // a tap on a RoarMe call in the iPhone's Phone app Recents calls that person back (callkit.js takeRedial, Alex, 6 Dec 2026)
   const redialRef = useRef(null)
   redialRef.current = async () => {
@@ -2264,6 +2267,7 @@ export default function Chat({ me, setMe }) {
       {!POP_ROOM && <WhatsNewHost />}
       <GroupCallHost me={me} people={people} rooms={rooms} toast={toast} />
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
+      {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}
       {songShare && <ShareSong file={songShare.file} pre={songShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setSongShare(null)}
         onNewGroup={() => { songHold.current = songShare; setSongShare(null); player.close(); setGroupWith(null); setModal('newgroup') }}
         onShowChat={songShare.roomId ? () => { const id = songShare.roomId; setSongShare(null); player.close(); window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id })) } : null} />}
@@ -5096,6 +5100,60 @@ async function copyMessageTo(m, roomId, meId) {
 const RPS_OUT = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-.5" /></svg>
 const RPS_CHAT = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.4V16A2.5 2.5 0 0 1 5 13.5z" /></svg>
 const RPS_TICK = <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+/* Add Person in a call (Alex, 6 Dec 2026): the share list of chats, people only; ticked people are called into a group
+   call (supabase/group-calls.sql roar_call_link_create), each gets it in our chat with Join and a notification, and the
+   call I am in moves there with the person I was talking to (calls.jsx 'roarme-call-move'). */
+function AddToCall({ me, rooms, titleOf, otherOf, peer, video, toast, onClose }) {
+  const [q, setQ] = useState('')
+  const [picked, setPicked] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const list = rooms.filter((r) => !q.trim() || foldHas(titleOf(r), q.trim()))
+  const tick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+  const go = async () => {
+    if (!picked.length || busy) return
+    setBusy(true); setErr('')
+    const { data, error } = await supabase.rpc('roar_call_link_create', { v: !!video })
+    if (error || !data) { setBusy(false); setErr(errText(error) || "Couldn't start the group call. Try again."); return }
+    const people = picked.map((rid) => otherOf(rooms.find((r) => r.room_id === rid))?.id).filter(Boolean)
+    await Promise.all([...people, peer].map(async (pid) => {
+      const { data: rid } = await supabase.rpc('roar_open_direct', { other: pid })
+      if (rid) await supabase.from('roar_messages').insert({ room_id: rid, user_id: me.id, kind: 'text', body: video ? 'Video call' : 'Call', file: { groupcall: { id: data.id, video: !!video, link: data.token } } })
+    }))
+    setBusy(false)
+    onClose()
+    toast(people.length > 1 ? `Calling ${people.length} more people` : 'Calling one more person')
+    window.dispatchEvent(new CustomEvent('roarme-call-move', { detail: { gid: data.id, video: !!video } }))
+  }
+  return createPortal(
+    <div className="rps-back rps-over" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="rps" role="dialog" aria-label="Add to Call">
+        <div className="rps-head">
+          <button type="button" className="round" onClick={onClose} aria-label="Close" title="Close">{I.x}</button>
+          <span className="rps-title"><b>Add to Call</b><small>{picked.length ? `${picked.length} selected` : 'Select people'}</small></span>
+          <span style={{ width: 44 }} />
+        </div>
+        <label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>
+        {err && <p className="auth-err">{err}</p>}
+        <div className="rps-grid">
+          {list.map((r) => {
+            const on = picked.includes(r.room_id)
+            return (
+              <button key={r.room_id} type="button" className={`rps-chat${on ? ' on' : ''}`} aria-pressed={on} onClick={() => tick(r.room_id)}>
+                <span className="rps-face"><Avatar src={r.avatar_url} name={titleOf(r)} size={58} />{on && <i className="rps-tick">{RPS_TICK}</i>}</span>
+                <small>{tmlWord(titleOf(r))}</small>
+              </button>
+            )
+          })}
+          {!list.length && <p className="rps-none">No people found</p>}
+        </div>
+        <button type="button" className="rps-send" disabled={!picked.length || busy} onClick={go}>{busy ? 'Calling…' : picked.length > 1 ? `Call ${picked.length} People` : 'Call'}</button>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
 function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(pre || [])

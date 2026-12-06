@@ -55,6 +55,30 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
     // playback mixed with others, so music playing elsewhere goes on. A call's own session (WebRTC, CallKit) takes over
     // while it lasts; this is set again whenever RoarMe comes to the front and when a call's audio ends.
     static var callAudio = false // a call is on: its session is left alone
+    static var wantSpeaker = false // the loudspeaker chosen in the call screen; otherwise the earpiece (or Bluetooth)
+    private static var watching = false
+    // a call's sound for talking: microphone and earpiece (Bluetooth when connected), the loudspeaker only when chosen
+    // (Alex, 6 Dec 2026: "it should not be on the loudspeaker straight away"). WebKit can move the sound when the
+    // microphone starts, so every route change during a call puts it back where it was chosen.
+    @discardableResult static func talkRoute() -> Bool {
+        let s = AVAudioSession.sharedInstance()
+        if s.category != .playAndRecord || s.mode != .voiceChat {
+            try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
+        }
+        try? s.setActive(true, options: [])
+        if !watching {
+            watching = true
+            NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { n in
+                guard RoarCallCenter.callAudio else { return }
+                let reason = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
+                if reason == .override { return }
+                let out = AVAudioSession.sharedInstance().currentRoute.outputs.first?.portType
+                let want = RoarCallCenter.wantSpeaker
+                if (!want && out == .builtInSpeaker) || (want && out == .builtInReceiver) { RoarCallCenter.talkRoute() }
+            }
+        }
+        do { try s.overrideOutputAudioPort(wantSpeaker ? .speaker : .none); return true } catch { return false }
+    }
     static func soundOnSilent() {
         if callAudio { return }
         let s = AVAudioSession.sharedInstance()
@@ -240,13 +264,8 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func speaker(_ call: CAPPluginCall) {
         let on = call.getBool("on") ?? false
         DispatchQueue.main.async {
-            let s = AVAudioSession.sharedInstance()
-            if s.category != .playAndRecord {
-                try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
-                try? s.setActive(true, options: [])
-            }
-            do { try s.overrideOutputAudioPort(on ? .speaker : .none); call.resolve(["on": on]) }
-            catch { call.reject("The speaker could not be changed") }
+            RoarCallCenter.wantSpeaker = on
+            if RoarCallCenter.talkRoute() { call.resolve(["on": on]) } else { call.reject("The speaker could not be changed") }
         }
     }
 
@@ -269,12 +288,11 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         let on = call.getBool("on") ?? false
         DispatchQueue.main.async {
             RoarCallCenter.callAudio = on
-            let s = AVAudioSession.sharedInstance()
             if on {
-                try? s.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .allowBluetoothA2DP])
-                try? s.setActive(true, options: [])
+                RoarCallCenter.talkRoute()
             } else {
-                try? s.overrideOutputAudioPort(.none)
+                RoarCallCenter.wantSpeaker = false
+                try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.none)
                 RoarCallCenter.soundOnSilent()
             }
             call.resolve()

@@ -47,7 +47,9 @@ export async function openCamera(opts = {}) {
     const src = C.convertFileSrc ? C.convertFileSrc(path) : path
     const blob = await (await fetch(src)).blob()
     const name = (i === undefined && r.name) || String(path).split('/').pop() || 'camera'
-    return new File([blob], name, { type: r.type || blob.type, lastModified: Date.now() })
+    const f = new File([blob], name, { type: r.type || blob.type, lastModified: Date.now() })
+    f.nativePath = path
+    return f
   }
   const files = r.paths ? await Promise.all(r.paths.map((p, i) => read(p, i))) : [await read(r.path)]
   return { files, raw: !!r.raw }
@@ -68,4 +70,37 @@ export async function pickAudio() {
     const name = String(path).split('/').pop().replace(/^[0-9A-F-]{36}-/i, '') || 'sound'
     return new File([blob], name, { type: blob.type, lastModified: Date.now() })
   }))
+}
+
+// A video made smaller by the iPhone itself (Alex, 6 Dec 2026: "it does not compress, it sends the whole file"): the
+// page's own way plays the clip once in real time and stalled at its end inside the app, so a video picked from the
+// library or taken with the camera (file.nativePath) goes to RoarFiles.compress, Apple's own export to 720p, quick and on
+// the phone's hardware. onP gets 0..1. Gives the smaller File, or null to fall back to the page's way.
+export async function shrinkNative(file, onP) {
+  const C = plug()
+  if (!C || !file?.nativePath) return null
+  const id = Math.random().toString(36).slice(2)
+  let alive = true
+  const tick = async () => {
+    while (alive) {
+      await new Promise((r) => setTimeout(r, 400))
+      if (!alive) break
+      const r = await C.nativePromise('RoarFiles', 'progress', { id }).catch(() => null)
+      if (r && typeof r.p === 'number' && alive) onP?.(Math.min(1, r.p))
+    }
+  }
+  tick()
+  try {
+    const r = await C.nativePromise('RoarFiles', 'compress', { id, path: file.nativePath })
+    if (!r?.path) return null
+    const src = C.convertFileSrc ? C.convertFileSrc(r.path) : r.path
+    const blob = await (await fetch(src)).blob()
+    if (!blob.size || blob.size >= file.size * 0.9) return null
+    const base = (file.name || 'video').replace(/\.[^.]+$/, '')
+    return new File([blob], `${base}.mp4`, { type: 'video/mp4', lastModified: Date.now() })
+  } catch {
+    return null
+  } finally {
+    alive = false
+  }
 }

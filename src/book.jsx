@@ -504,8 +504,8 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
         <div className="bk-box bk-fields">
           <input value={e.first_name} onChange={(ev) => set({ first_name: ev.target.value })} placeholder="First name" autoComplete="off" />
           <input value={e.last_name} onChange={(ev) => set({ last_name: ev.target.value })} placeholder="Last name" autoComplete="off" />
-          <input value={e.company} onChange={(ev) => set({ company: ev.target.value })} placeholder="Company" autoComplete="off" />
           <input value={e.job_title} onChange={(ev) => set({ job_title: ev.target.value })} placeholder="Job title" autoComplete="off" />
+          <input value={e.company} onChange={(ev) => set({ company: ev.target.value })} placeholder="Company" autoComplete="off" />
         </div>
         <div className="bk-box"><Lines kind="phones" items={e.phones} set={(v) => set({ phones: v })} placeholder="Phone" inputMode="tel" /></div>
         <div className="bk-box"><Lines kind="emails" items={e.emails} set={(v) => set({ emails: v })} placeholder="Email" inputMode="email" /></div>

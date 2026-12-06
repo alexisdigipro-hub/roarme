@@ -79,6 +79,28 @@ import { MAIL_I, MailView, MailWord, mailBackNow, mailCanBack, mailHere, mailHom
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
 import { AttachSheet, AudioNote, Cinema, YtViewer, LinkVideo, MusicTile, isAudioFile, MediaViewer, SharedMedia, VideoTile, NoteTile, WallTiles, videoLinkOf, peaksOf } from './extras.jsx'
 
+// What is on its way up lives outside the chat, so leaving the chat neither stops a send nor loses its ring
+// (Alex, 6 Dec 2026: "when I send a video and leave the chat, it stops sending"); one list per chat.
+const OUTBOX = new Map()
+const OUT_SUBS = new Set()
+const OUT_PREVIEWS = new Map()
+function useOutbox(roomId) {
+  const [list, setList] = useState(() => OUTBOX.get(roomId) || [])
+  useEffect(() => {
+    const f = (r) => { if (r === roomId) setList(OUTBOX.get(r) || []) }
+    OUT_SUBS.add(f)
+    setList(OUTBOX.get(roomId) || [])
+    return () => { OUT_SUBS.delete(f) }
+  }, [roomId])
+  const update = useCallback((fn) => {
+    const next = typeof fn === 'function' ? fn(OUTBOX.get(roomId) || []) : fn
+    if (next.length) OUTBOX.set(roomId, next); else OUTBOX.delete(roomId)
+    OUT_SUBS.forEach((f) => f(roomId))
+  }, [roomId])
+  return [list, update]
+}
+
+
 // the moving bars while a voice message records (Alex, 16 Oct): not the real sound, a lively stand-in
 
 /* people by @username or name */
@@ -2720,7 +2742,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const look = prefs.frost ? { 'data-bg': 'frost', style: {} } : wallLook(wall, wallList, prefs.wallStrength)
   const [wallPick, setWallPick] = useState(false)
   const [rec, setRec] = useState(null) // { started }
-  const [outbox, setOutbox] = useState([]) // { id, name, preview, p, stage, holder }
+  const [outbox, setOutbox] = useOutbox(room.room_id) // { id, name, preview, p, stage, holder }
   const recRef = useRef(null)
   // Telegram's way (Alex, 12 Nov): a tap on the microphone turns it into the camera and back; holding it records a voice
   // or a round video message, sliding left throws it away, sliding up locks it so the hand can let go
@@ -3089,9 +3111,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const setOut = (id, patch) => setOutbox((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)))
   // the little pictures of photos on their way up: made small (a phone photo shown whole takes some 48 MB), and let go
   // when the photo is sent, or when the chat is left halfway (Alex, 21 Oct: RoarMe lighter)
-  const previews = useRef(new Map())
-  const left = useRef(false)
-  useEffect(() => { left.current = false; return () => { left.current = true; previews.current.forEach((u) => URL.revokeObjectURL(u)); previews.current.clear() } }, [])
+  // kept outside the chat, as the outbox is, so a send goes on after the chat is left (Alex, 6 Dec 2026)
+  const previews = useRef(OUT_PREVIEWS)
   const dropPreview = (id) => { const u = previews.current.get(id); if (u) { URL.revokeObjectURL(u); previews.current.delete(id) } }
   const dropOut = (id) => { dropPreview(id); setOutbox((l) => l.filter((y) => y.id !== id)) }
   const upload = async (file, kind, extra = {}, outId = null, viaTransfer = false) => {
@@ -3143,7 +3164,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       if (!/^image\//.test(f.type)) return
       shrinkImage(f, 320, 0.7).then((small) => {
         const id = tiles[i].id
-        if (left.current) return
         const u = URL.createObjectURL(small)
         previews.current.set(id, u)
         setOutbox((l) => { if (!l.some((y) => y.id === id)) { dropPreview(id); return l } return l.map((y) => (y.id === id ? { ...y, preview: u } : y)) })

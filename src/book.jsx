@@ -377,7 +377,7 @@ export function BookCard({ me, entry: e, person, onEdit, onClose, onMessage, onC
         <div className="bk-box bk-links">
           {!inBook && onAddBook && <button type="button" onClick={onAddBook}>{B.add}<span>Add to Contacts</span></button>}
           <button type="button" onClick={() => shareVcf([e], `${name}.vcf`)}>{B.share}<span>Share Contact</span></button>
-          {phoneBookOn() && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
+          {phoneBookOn() && !(e.look?.merged || (e.person && e.phones?.length)) && <button type="button" onClick={() => onEdit({ merge: true })}>{I.phone}<span>Merge with iPhone Contact</span></button>}
           <button type="button" onClick={onFav}>{B.star}<span>{e.favourite ? 'Remove from Favourites' : 'Add to Favourites'}</span></button>
         </div>
         {(person || (inBook && onDelete)) && (
@@ -462,7 +462,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
   const linked = e.person ? findPerson.byId?.(e.person) : null
   // Merge with iPhone Contact: the match found, or the iPhone's list to pick from by hand
   const [mp, setMp] = useState(null) // null | { busy } | { match } | { list, q }
-  const mergeIn = (c) => { setE((o) => mergeEntry(o, { ...c, first_name: '', last_name: '', nickname: '', photo_url: '' })); setMp(null) }
+  const mergeIn = (c) => { setE((o) => ({ ...mergeEntry(o, { ...c, first_name: '', last_name: '', nickname: '', photo_url: '' }), look: { ...(o.look || {}), merged: true } })); setMp(null) }
   const startMerge = async () => {
     setErr(''); setMp({ busy: true })
     try {
@@ -576,7 +576,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
       </div>
       <input ref={picRef} type="file" accept="image/*" hidden onChange={(ev) => { setCrop(ev.target.files?.[0] || null); ev.target.value = '' }} />
       {crop && <CropModal file={crop} title="Contact photo" onDone={pickPic} onClose={() => setCrop(null)} />}
-      {lookOpen && <LookSheet me={me} look={e.look} photo={photo} name={shown || '?'} tint={tint} onPhoto={() => picRef.current?.click()} onDone={(look) => { set({ look }); setLookOpen(false) }} onClose={() => setLookOpen(false)} />}
+      {lookOpen && <LookSheet me={me} look={e.look} photo={photo} name={shown || '?'} tint={tint} onPhoto={() => picRef.current?.click()} onDone={(look) => { set({ look: e.look?.merged ? { ...look, merged: true } : look }); setLookOpen(false) }} onClose={() => setLookOpen(false)} />}
       {mp?.match && (
         <Modal title="Merge with iPhone Contact" onClose={() => setMp(null)}>
           <div className="bk bk-mfound">

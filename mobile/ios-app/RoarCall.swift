@@ -122,7 +122,17 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
             return
         }
         let video = (d["video"] as? Bool) ?? ((d["video"] as? Int) == 1)
-        report(uuid, name: (d["name"] as? String) ?? "RoarMe", video: video) { _ in completion() }
+        // with RoarMe open on screen the call is shown by RoarMe itself (its own screen with Message and Remind Me, Alex,
+        // 6 Dec 2026), so Apple's call banner is put away the moment it is reported (Apple asks every VoIP push to be
+        // reported); with RoarMe in the background or the phone locked, Apple's screen rings as before
+        let inFront = UIApplication.shared.applicationState == .active && plugin != nil
+        report(uuid, name: (d["name"] as? String) ?? "RoarMe", video: video) { ok in
+            if ok && inFront {
+                self.provider.reportCall(with: uuid, endedAt: nil, reason: .answeredElsewhere)
+                self.shown[uuid] = nil
+            }
+            completion()
+        }
         // nobody answered in 45 s: the call is put away (the caller's side gives up at about the same time)
         DispatchQueue.main.asyncAfter(deadline: .now() + 45) {
             if self.shown[uuid] == false {

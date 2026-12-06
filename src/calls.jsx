@@ -384,8 +384,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
           offer.current = payload.sdp
           pending.current = []
           setCall({ id: payload.callId, peer, roomId: payload.roomId, video: !!payload.video, lk: !!payload.lk, dir: 'in', stage: 'ringing', muted: false, camOff: false })
-          // the iPhone's own call screen (CallKit) already rings for it: RoarMe's ring would only double it
-          if (!callKitOn()) stopRing.current = ringer('in')
+          // RoarMe rings itself while it is on screen (Apple's screen is put away then, RoarCall.swift); in the background CallKit rings
+          if (!callKitOn() || !document.hidden) stopRing.current = ringer('in')
           if (kitWant.current?.id === payload.callId && Date.now() - kitWant.current.at < 60000) { kitWant.current = null; kitCall.current = payload.callId; setTimeout(() => acceptRef.current?.(!!payload.video), 0) }
           if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             try { new Notification(nameOf(peer), { body: tr(payload.video ? 'Incoming video call' : 'Incoming call'), icon: peer.avatar_url || './icon.svg', tag: `call-${payload.callId}` }) } catch { /* not here */ }
@@ -582,7 +582,9 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
   const [pick, setPick] = useState('') // '' | 'msg' | 'remind': the choices over an incoming call (Alex, 6 Dec 2026)
   const ringingIn = call.dir === 'in' && call.stage === 'ringing'
   // an incoming call comes as a banner at the top, as the iPhone's; a tap on it opens the full screen
-  const [banner, setBanner] = useState(ringingIn)
+  // an incoming call opens full screen at once, as the iPhone's incoming call he sent (Alex, 6 Dec 2026); the banner stays
+  // in the code but is no longer shown first
+  const [banner, setBanner] = useState(false)
   useEffect(() => { if (!ringingIn) setBanner(false) }, [ringingIn])
   const peer = call.peer
   const tint = useTint(peer.avatar_url || '')
@@ -598,11 +600,11 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
     : ringingIn ? (call.video ? 'RoarMe Video' : 'RoarMe Audio')
     : call.stage === 'ringing' ? 'Calling…' : 'Connecting…'
   const message = () => { setSmall(true); setBanner(false); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }
-  const videoMode = call.stage !== 'ringing' && (remoteVideo || (call.video && local?.getVideoTracks().length))
+  const videoMode = !ringingIn && (remoteVideo || !!call.video)
   const answerBtns = (
     <>
       <CxBtn icon={CX.phone} hang label="Decline" cls="red" onClick={onDecline} />
-      <CxBtn icon={call.video ? CX.video : CX.phone} label="Answer" cls="green" onClick={() => onAccept(!!call.video)} />
+      <CxBtn icon={call.video ? CX.video : CX.phone} label="Accept" cls="green" onClick={() => onAccept(!!call.video)} />
     </>
   )
   if (banner) {
@@ -641,18 +643,18 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
         ) : (
           <div className="cx-top">
             <span className={`cx-ava${call.stage === 'ringing' ? ' ring' : ''}`}><Avatar src={peer.avatar_url} name={nameOf(peer)} size={96} /></span>
-            <span className="cx-sub">{tr(status)}</span>
             <b className="cx-name">{nameOf(peer)}</b>
+            <span className="cx-sub">{tr(status)}</span>
           </div>
         )}
         {call.video && local && (call.stage !== 'ringing' || call.dir === 'out') && <Video stream={local} muted className={`cx-local${call.camOff ? ' off' : ''}${call.stage === 'ringing' ? ' full' : ''}`} />}
         {ringingIn ? (
           <>
-            <div className="cx-pair">
+            {!pick && <div className="cx-pair">
               <CxBtn icon={CX.msg} label="Message" onClick={() => setPick('msg')} />
               <CxBtn icon={CX.alarm} label="Remind Me" onClick={() => setPick('remind')} />
-            </div>
-            <div className="cx-two">{answerBtns}</div>
+            </div>}
+            {!pick && <div className="cx-two">{answerBtns}</div>}
             {pick && <IncomingPick kind={pick} peer={peer} roomId={call.roomId} meId={meId} onDecline={onDecline} onClose={() => setPick('')} onCustom={() => { setPick(''); onDecline(); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }} />}
           </>
         ) : videoMode ? (

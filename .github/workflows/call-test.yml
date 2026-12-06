@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm install --no-save --no-audit --no-fund playwright@1.48.2 bcryptjs@2.4.3 && npx playwright install --with-deps chromium
       - run: node scripts/call-test.mjs dist

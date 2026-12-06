@@ -72,35 +72,46 @@ export async function pickAudio() {
   }))
 }
 
-// A video made smaller by the iPhone itself (Alex, 6 Dec 2026: "it does not compress, it sends the whole file"): the
-// page's own way plays the clip once in real time and stalled at its end inside the app, so a video picked from the
-// library or taken with the camera (file.nativePath) goes to RoarFiles.compress, Apple's own export to 720p, quick and on
-// the phone's hardware. onP gets 0..1. Gives the smaller File, or null to fall back to the page's way.
+// A video made smaller by the iPhone itself (Alex, 6 Dec 2026: "it does not compress, it sends the whole file", then
+// "why is it slow, the others are much faster"): RoarFiles.compress reads the video where it lies (file.libId: a video
+// of the photo library, never copied or passed through the page; file.nativePath: a file of the camera), writes it at
+// 720p on the phone's hardware and hands back the small file with a still for the chat. onP gets 0..1.
+// Gives { file } (the smaller one, file.poster its still, file.shrunk true), { same: true } when it came out no
+// smaller, or null when the phone could not do it (an older build), so the caller falls back to the page's way.
 export async function shrinkNative(file, onP) {
   const C = plug()
-  if (!C || !file?.nativePath) return null
+  const from = file?.libId ? { identifier: file.libId } : file?.nativePath ? { path: file.nativePath } : null
+  if (!C || !from) return null
   const id = Math.random().toString(36).slice(2)
   let alive = true
   const tick = async () => {
     while (alive) {
-      await new Promise((r) => setTimeout(r, 400))
+      await new Promise((r) => setTimeout(r, 300))
       if (!alive) break
       const r = await C.nativePromise('RoarFiles', 'progress', { id }).catch(() => null)
       if (r && typeof r.p === 'number' && alive) onP?.(Math.min(1, r.p))
     }
   }
   tick()
+  const got = []
   try {
-    const r = await C.nativePromise('RoarFiles', 'compress', { id, path: file.nativePath })
+    const r = await C.nativePromise('RoarFiles', 'compress', { id, ...from })
     if (!r?.path) return null
-    const src = C.convertFileSrc ? C.convertFileSrc(r.path) : r.path
-    const blob = await (await fetch(src)).blob()
-    if (!blob.size || blob.size >= file.size * 0.9) return null
+    got.push(r.path)
+    if (r.poster) got.push(r.poster)
+    const read = async (path) => (await fetch(C.convertFileSrc ? C.convertFileSrc(path) : path)).blob()
+    const blob = await read(r.path)
+    if (!blob.size) return null
+    if (file.size && blob.size >= file.size * 0.9) return { same: true }
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
-    return new File([blob], `${base}.mp4`, { type: 'video/mp4', lastModified: Date.now() })
+    const out = new File([blob], `${base}.mp4`, { type: 'video/mp4', lastModified: Date.now() })
+    out.shrunk = true
+    if (r.poster) { try { const pb = await read(r.poster); if (pb.size) out.poster = new File([pb], `${base}-still.jpg`, { type: 'image/jpeg' }) } catch {} }
+    return { file: out }
   } catch {
     return null
   } finally {
     alive = false
+    if (got.length) C.nativePromise('RoarFiles', 'drop', { paths: got }).catch(() => {})
   }
 }

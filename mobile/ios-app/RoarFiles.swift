@@ -5,6 +5,7 @@
 import UIKit
 import UniformTypeIdentifiers
 import AVFoundation
+import Photos
 import Capacitor
 
 @objc(RoarFilesPlugin)
@@ -15,6 +16,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compress", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "progress", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "drop", returnType: CAPPluginReturnPromise),
     ]
     // videos being made smaller, by the page's id: their share done so far (Alex, 6 Dec 2026)
     private var shares: [String: Double] = [:]
@@ -27,34 +29,95 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         call.resolve(["p": p])
     }
 
-    /* A video made smaller by the phone itself: H.264 at most 1280 on its long side at about 1.8 Mbit/s with AAC
-       sound, the same measure the page's own way uses, read and written by the hardware (AVAssetReader / Writer), so
-       a long clip takes seconds, not its whole length. Falls back to Apple's 720p export. Answers { path, size }. */
+    /* A video made smaller by the phone itself: H.264 at most 1280 on its long side at about 1.8 Mbit/s (less for a
+       long clip, so it still fits the chat's 50 MB) with AAC sound, read and written by the hardware (AVAssetReader /
+       Writer), so a long clip takes seconds, not its whole length. Takes { path } (a file) or { identifier } (a video of
+       the photo library, read where it lies: no copy is made and nothing goes through the page; Alex, 6 Dec 2026:
+       "why is it slow, the others are much faster"). Falls back to Apple's 720p export. Answers { path, size, poster }. */
     @objc func compress(_ call: CAPPluginCall) {
-        guard let raw = call.getString("path") else { call.reject("no path"); return }
         let id = call.getString("id") ?? UUID().uuidString
-        let src = raw.hasPrefix("file://") ? (URL(string: raw) ?? URL(fileURLWithPath: raw)) : URL(fileURLWithPath: raw)
-        let out = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+        let tmp = FileManager.default.temporaryDirectory
+        let out = tmp.appendingPathComponent("roar-shrink-" + UUID().uuidString + ".mp4")
+        let still = tmp.appendingPathComponent("roar-shrink-" + UUID().uuidString + ".jpg")
+        sweep()
         var task: UIBackgroundTaskIdentifier = .invalid
-        let begin = { task = UIApplication.shared.beginBackgroundTask(withName: "roar-shrink") { } }
+        let endTask = { DispatchQueue.main.async { if task != .invalid { UIApplication.shared.endBackgroundTask(task); task = .invalid } } }
+        let begin = { task = UIApplication.shared.beginBackgroundTask(withName: "roar-shrink") { endTask() } }
         if Thread.isMainThread { begin() } else { DispatchQueue.main.sync(execute: begin) }
         setShare(id, 0)
-        let finish: (Error?) -> Void = { err in
-            self.setShare(id, nil)
-            DispatchQueue.main.async { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
-            if let err = err { call.reject(err.localizedDescription); return }
-            let size = ((try? FileManager.default.attributesOfItem(atPath: out.path))?[.size] as? NSNumber)?.intValue ?? 0
-            call.resolve(["path": out.path, "size": size])
+        let fail: (String) -> Void = { m in self.setShare(id, nil); endTask(); call.reject(m) }
+        let run: (AVAsset) -> Void = { asset in
+            let finish: (Error?) -> Void = { err in
+                self.setShare(id, nil)
+                if let err = err { endTask(); call.reject(err.localizedDescription); return }
+                let size = ((try? FileManager.default.attributesOfItem(atPath: out.path))?[.size] as? NSNumber)?.intValue ?? 0
+                var ret: [String: Any] = ["path": out.path, "size": size]
+                if self.poster(asset: asset, to: still) { ret["poster"] = still.path }
+                endTask()
+                call.resolve(ret)
+            }
+            self.shrink(asset: asset, out: out, id: id) { err in
+                if err == nil { finish(nil); return }
+                try? FileManager.default.removeItem(at: out)
+                self.export(asset: asset, out: out, id: id, done: finish)
+            }
         }
-        shrink(src: src, out: out, id: id) { err in
-            if err == nil { finish(nil); return }
-            try? FileManager.default.removeItem(at: out)
-            self.export(src: src, out: out, id: id, done: finish)
+        if let ident = call.getString("identifier"), !ident.isEmpty {
+            guard let ph = PHAsset.fetchAssets(withLocalIdentifiers: [ident], options: nil).firstObject else { fail("video not found"); return }
+            let o = PHVideoRequestOptions()
+            o.isNetworkAccessAllowed = true   // a video kept in iCloud is fetched first
+            o.deliveryMode = .highQualityFormat
+            o.version = .current
+            PHImageManager.default().requestAVAsset(forVideo: ph, options: o) { av, _, _ in
+                guard let av = av else { fail("video not readable"); return }
+                DispatchQueue.global(qos: .userInitiated).async { run(av) }
+            }
+            return
+        }
+        guard let raw = call.getString("path") else { fail("no path"); return }
+        let src = raw.hasPrefix("file://") ? (URL(string: raw) ?? URL(fileURLWithPath: raw)) : URL(fileURLWithPath: raw)
+        DispatchQueue.global(qos: .userInitiated).async { run(AVURLAsset(url: src)) }
+    }
+
+    // the page has read what it was given: the copies go
+    @objc func drop(_ call: CAPPluginCall) {
+        let tmp = FileManager.default.temporaryDirectory.standardizedFileURL.path
+        for p in call.getArray("paths", String.self) ?? [] {
+            let u = URL(fileURLWithPath: p).standardizedFileURL
+            if u.path.hasPrefix(tmp) && u.lastPathComponent.hasPrefix("roar-shrink-") { try? FileManager.default.removeItem(at: u) }
+        }
+        call.resolve()
+    }
+
+    // old leftovers: our own results, and the whole copies the library plugin leaves in Caches (video-N.mov, hundreds of MB each)
+    private func sweep() {
+        let fm = FileManager.default
+        let old = Date().addingTimeInterval(-3600)
+        let places: [(URL, (String) -> Bool)] = [
+            (fm.temporaryDirectory, { $0.hasPrefix("roar-shrink-") }),
+            (fm.urls(for: .cachesDirectory, in: .userDomainMask)[0], { $0.range(of: "^(video|image)-[0-9]+\\.", options: .regularExpression) != nil }),
+        ]
+        for (dir, mine) in places {
+            guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { continue }
+            for u in items where mine(u.lastPathComponent) {
+                let d = (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
+                if d < old { try? fm.removeItem(at: u) }
+            }
         }
     }
 
-    private func export(src: URL, out: URL, id: String, done: @escaping (Error?) -> Void) {
-        let asset = AVURLAsset(url: src)
+    // one still of the video for the chat, made here so the page need not play the clip to get it
+    private func poster(asset: AVAsset, to url: URL) -> Bool {
+        let gen = AVAssetImageGenerator(asset: asset)
+        gen.appliesPreferredTrackTransform = true
+        gen.maximumSize = CGSize(width: 640, height: 640)
+        let dur = CMTimeGetSeconds(asset.duration)
+        let at = CMTime(seconds: min(0.5, max(0, dur / 2)), preferredTimescale: 600)
+        guard let cg = try? gen.copyCGImage(at: at, actualTime: nil), let data = UIImage(cgImage: cg).jpegData(compressionQuality: 0.72) else { return false }
+        return (try? data.write(to: url)) != nil
+    }
+
+    private func export(asset: AVAsset, out: URL, id: String, done: @escaping (Error?) -> Void) {
         guard let ex = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1280x720) else {
             done(NSError(domain: "RoarFiles", code: 2, userInfo: [NSLocalizedDescriptionKey: "export not possible"])); return
         }
@@ -71,9 +134,8 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         }
     }
 
-    private func shrink(src: URL, out: URL, id: String, done: @escaping (Error?) -> Void) {
+    private func shrink(asset: AVAsset, out: URL, id: String, done: @escaping (Error?) -> Void) {
         let fail = { (m: String) in done(NSError(domain: "RoarFiles", code: 1, userInfo: [NSLocalizedDescriptionKey: m])) }
-        let asset = AVURLAsset(url: src)
         guard let vt = asset.tracks(withMediaType: .video).first else { fail("no video track"); return }
         let dur = max(0.1, CMTimeGetSeconds(asset.duration))
         let reader: AVAssetReader
@@ -84,21 +146,37 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         let k = min(1, 1280 / max(abs(nat.width), abs(nat.height), 1))
         let w = max(2, Int((abs(nat.width) * k / 2).rounded()) * 2)
         let h = max(2, Int((abs(nat.height) * k / 2).rounded()) * 2)
-        let vOut = AVAssetReaderTrackOutput(track: vt, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
+        // a long clip gets fewer bits a second so the whole of it stays under the chat's 50 MB (down to 0.9 Mbit/s);
+        // a clip that is already lighter than that is not made heavier
+        var bps = min(1_800_000.0, max(900_000.0, 46_000_000.0 * 8 / dur - 96_000))
+        let had = Double(vt.estimatedDataRate)
+        if k == 1 && had > 200_000 && had < bps { bps = had }
+        let rec709: [String: Any] = [
+            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+        ]
+        // an HDR clip (the iPhone's own videos) is brought to ordinary colours as it is read, or it comes out washed
+        var readSet: [String: Any] = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
+        let hdr = vt.hasMediaCharacteristic(.containsHDRVideo)
+        if hdr { readSet[AVVideoColorPropertiesKey] = rec709 }
+        let vOut = AVAssetReaderTrackOutput(track: vt, outputSettings: readSet)
         vOut.alwaysCopiesSampleData = false
         guard reader.canAdd(vOut) else { fail("cannot read video"); return }
         reader.add(vOut)
-        let vIn = AVAssetWriterInput(mediaType: .video, outputSettings: [
+        var writeSet: [String: Any] = [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: w,
             AVVideoHeightKey: h,
             AVVideoScalingModeKey: AVVideoScalingModeResizeAspectFill,
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 1_800_000,
+                AVVideoAverageBitRateKey: Int(bps),
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
                 AVVideoMaxKeyFrameIntervalKey: 60,
             ],
-        ])
+        ]
+        if hdr { writeSet[AVVideoColorPropertiesKey] = rec709 }
+        let vIn = AVAssetWriterInput(mediaType: .video, outputSettings: writeSet)
         vIn.transform = vt.preferredTransform
         vIn.expectsMediaDataInRealTime = false
         guard writer.canAdd(vIn) else { fail("cannot write video"); return }

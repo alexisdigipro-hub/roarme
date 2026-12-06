@@ -3548,6 +3548,13 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const w = 250, h = 500
     const x = Math.min(e.clientX, window.innerWidth - w - 12)
     const y = Math.max(70, Math.min(e.clientY, window.innerHeight - h - 12))
+    // the keyboard goes down first, so it never covers the menu (Alex, 6 Dec 2026); the menu is placed once it has fallen
+    const fld = document.activeElement
+    if (fld && /^(TEXTAREA|INPUT)$/.test(fld.tagName) && document.documentElement.classList.contains('kb')) {
+      fld.blur()
+      setTimeout(() => setMenu({ m, x, y: Math.max(70, Math.min(y, window.innerHeight - h - 12)) }), 340)
+      return
+    }
     setMenu({ m, x, y })
   }
   // the menu always fits on the screen (Alex, 8 Nov: "always inside the edges of the screen"): once it is drawn it is

@@ -2141,7 +2141,7 @@ export default function Chat({ me, setMe }) {
             ))}
             </div>
             <PhoneContactsTail q={cq} />
-            {!contacts.length && !book.length && <div className="calls-empty"><span className="side-panel-ico">{I.person}</span><b>No contacts yet</b><p>People you chat with show up here.</p><button type="button" className="btn btn-main" onClick={() => setModal('newchat')}>Find people</button></div>}
+            {!contacts.length && !book.length && <div className="calls-empty"><span className="side-panel-ico">{I.person}</span><b>No contacts yet</b><p>People you chat with show up here.</p><button type="button" className="btn btn-main" onClick={() => setModal('findpeople')}>Find people</button></div>}
           </div>
         )}
         {tab === 'calls' && prefs.callsTab && (

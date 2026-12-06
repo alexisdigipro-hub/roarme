@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { supabase, errText } from './lib.js'
 
 /* Groups with an end (Alex, 28 Nov: "groups that last a set time / day"): an exact date and time, set in New group or by
@@ -82,11 +83,11 @@ export function GroupEndBox({ roomId, admin }) {
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
   if (!admin) return at ? <p className="gend-note">{endsText(at)} · then the group is deleted for everyone</p> : null
-  const change = (v) => {
+  const change = async (v) => {
     setVal(v); setErr('')
     clearTimeout(timer.current)
     if (v && new Date(v).getTime() < Date.now() + 5 * 6e4) { setErr('Pick a time at least 5 minutes from now.'); return }
-    if (!v && at && !window.confirm('Keep this group for ever?')) { setVal(localValue(new Date(at))); return }
+    if (!v && at && !(await sure('Keep this group for ever?'))) { setVal(localValue(new Date(at))); return }
     timer.current = setTimeout(async () => { const e = await setGroupEnd(roomId, v || null); if (e) setErr(e) }, v ? 800 : 0)
   }
   return <div className="gend-box"><EndRow value={val} onChange={change} />{err && <p className="auth-err">{err}</p>}</div>

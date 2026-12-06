@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { errText, supabase } from './lib.js'
 import { Avatar, I } from './ui.jsx'
 
@@ -216,7 +217,7 @@ export function PollCard({ id, me, people = {}, canStop = false, onError }) {
           {!showRes && p.multiple && <button type="button" className="pill-btn on" disabled={busy || !pick.length} onClick={() => vote(pick)}>Vote</button>}
           {voted && !closed && p.revote && <button type="button" className="pill-btn" disabled={busy} onClick={() => vote([])}>Revote</button>}
           {!closed && p.add_options && adding === null && (p.options || []).length < MAX && <button type="button" className="pill-btn" onClick={() => setAdding('')}>Add an Option</button>}
-          {!closed && (canStop || p.created_by === me) && <button type="button" className="pill-btn danger" disabled={busy} onClick={() => { if (window.confirm('Stop this poll? Nobody can vote after this.')) run(() => supabase.rpc('roar_poll_stop', { m: id })) }}>Stop Poll</button>}
+          {!closed && (canStop || p.created_by === me) && <button type="button" className="pill-btn danger" disabled={busy} onClick={async () => { if ((await sure('Stop this poll? Nobody can vote after this.'))) run(() => supabase.rpc('roar_poll_stop', { m: id })) }}>Stop Poll</button>}
         </span>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from './lib.js'
 import { Avatar, I, OnTop, svg } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
@@ -543,7 +544,7 @@ export function RecentCalls({ me, people, loadPeople, onCall, onInfo, empty = nu
     setList((l) => l.filter((r) => !ids.includes(r.id)))
     toast?.(ids.length === 1 ? 'Call deleted' : 'Calls deleted')
   }
-  const clearAll = () => { if (list?.length && window.confirm(`Delete all ${list.length} calls from your list? The other person keeps theirs.`)) hide(list.map((r) => r.id)) }
+  const clearAll = async () => { if (list?.length && (await sure(`Delete all ${list.length} calls from your list? The other person keeps theirs.`))) hide(list.map((r) => r.id)) }
   const firstTick = useRef(clearTick)
   useEffect(() => { if (clearTick !== firstTick.current) { firstTick.current = clearTick; clearAll() } }, [clearTick]) // eslint-disable-line react-hooks/exhaustive-deps
   if (list === null) return <p className="muted rooms-none">Loading…</p>

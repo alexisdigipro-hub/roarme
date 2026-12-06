@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { batteryText } from './battery.js'
 import { errText, lastSeenText, nameOf, onlineNow, dotOf, statusOf, supabase } from './lib.js'
@@ -66,7 +67,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
       if (error) setErr(errText(error)); else { onBlocks(); toast(`${name} unblocked`) }
       return
     }
-    if (!window.confirm(`Block ${name}? They will not be able to message or call you, or add you to groups.`)) return
+    if (!(await sure(`Block ${name}? They will not be able to message or call you, or add you to groups.`))) return
     const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: p.id })
     if (error) setErr(errText(error)); else { onBlocks(); toast(`${name} blocked`) }
   }

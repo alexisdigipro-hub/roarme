@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { sure } from './sure.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, fmtBytes, supabase, withName } from './lib.js'
 import { locale } from './i18n.js'
@@ -436,7 +437,7 @@ export function MyTransfers({ toast }) {
   const load = () => supabase.rpc('roar_my_transfers').then(({ data, error }) => { if (error) setErr(error.message); else setList(data || []) })
   useEffect(() => { load() }, [])
   const stop = async (t) => {
-    if (!window.confirm(`Stop the link to ${t.name}? Nobody can download it any more.`)) return
+    if (!(await sure(`Stop the link to ${t.name}? Nobody can download it any more.`))) return
     const { error } = await supabase.rpc('roar_transfer_stop', { p: t.path })
     if (error) { toast?.(error.message); return }
     toast?.('Link stopped'); load()

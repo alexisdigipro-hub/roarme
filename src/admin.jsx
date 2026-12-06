@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { errText, fmtBytes, nameOf, shrinkImage, supabase } from './lib.js'
 import { Avatar, I, Lens, svg, useTabSwipe } from './ui.jsx'
 import { locale } from './i18n.js'
@@ -65,7 +66,7 @@ export function Admin() {
 
   const who = (u) => (u.username ? `@${u.username}` : u.email || 'this account')
   const block = async (u, on) => {
-    if (on && !window.confirm(`Block ${who(u)}? They are cut off from RoarMe at once and cannot sign in again until you unblock them.`)) return
+    if (on && !(await sure(`Block ${who(u)}? They are cut off from RoarMe at once and cannot sign in again until you unblock them.`))) return
     setWorking(u.id); setErr('')
     const { error } = await supabase.rpc('roar_admin_block', { u: u.id, block: on })
     setWorking('')
@@ -73,7 +74,7 @@ export function Admin() {
     setBlocked((b) => { const n = new Set(b); if (on) n.add(u.id); else n.delete(u.id); return n })
   }
   const remove = async (u) => {
-    if (!window.confirm(`Delete ${who(u)} for good? Their account, their one-to-one chats and everything they sent are removed. This cannot be undone.`)) return
+    if (!(await sure(`Delete ${who(u)} for good? Their account, their one-to-one chats and everything they sent are removed. This cannot be undone.`))) return
     setWorking(u.id); setErr('')
     const { error } = await supabase.rpc('roar_admin_delete', { u: u.id })
     setWorking('')
@@ -192,7 +193,7 @@ function AdminReports({ onCount, blockedSet, onBlock }) {
     if (error) setErr(errText(error)); else load()
   }
   const removeMsg = async (r) => {
-    if (!window.confirm('Delete this message for everyone?')) return
+    if (!(await sure('Delete this message for everyone?'))) return
     setBusy(r.id)
     const { error } = await supabase.rpc('roar_admin_delete_message', { m: r.message_id })
     setBusy('')
@@ -545,7 +546,7 @@ function AuthBgBox() {
     if (error) throw error
     await setAuthBg(path)
   })
-  const back = () => { if (window.confirm('Use the original background on the sign-in page again?')) run(() => setAuthBg(null)) }
+  const back = async () => { if ((await sure('Use the original background on the sign-in page again?'))) run(() => setAuthBg(null)) }
   const look = { backgroundImage: `url("${now || AUTH_DEFAULT}")` }
   return (
     <div className="adm-abg">
@@ -626,8 +627,8 @@ function AdminWalls() {
       }
     })
   }
-  const remove = (w) => {
-    if (!window.confirm(`Delete the wallpaper "${w.name}" for good? A chat that uses it goes back to plain.`)) return
+  const remove = async (w) => {
+    if (!(await sure(`Delete the wallpaper "${w.name}" for good? A chat that uses it goes back to plain.`))) return
     run(w.key, async () => {
       const { error } = await supabase.from('roar_wallpapers').delete().eq('key', w.key)
       if (error) throw error

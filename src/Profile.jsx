@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
@@ -127,7 +128,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
   const canPic = group || !!other // my own photo for someone, over theirs too: only I see it
   const dropGroupPhoto = async () => {
     setMore(false)
-    if (!window.confirm('Remove the group photo?')) return
+    if (!(await sure('Remove the group photo?'))) return
     const { error } = await supabase.rpc('roar_set_group_photo', { r: room.room_id, url: '' })
     if (error) setErr(errText(error)); else { onChanged(); toast('Group photo removed') }
   }
@@ -138,13 +139,13 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
       if (error) setErr(errText(error)); else { onBlocks(); toast(`${nameOf(other)} unblocked`) }
       return
     }
-    if (!window.confirm(`Block ${nameOf(other)}? They will not be able to message or call you, or add you to groups.`)) return
+    if (!(await sure(`Block ${nameOf(other)}? They will not be able to message or call you, or add you to groups.`))) return
     const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: other.id })
     if (error) setErr(errText(error)); else { onBlocks(); toast(`${nameOf(other)} blocked`) }
   }
   const deleteGroup = async () => {
     setMore(false)
-    if (!window.confirm(`Delete ${title} for everyone, with all its messages?`)) return
+    if (!(await sure(`Delete ${title} for everyone, with all its messages?`))) return
     const { error } = await supabase.rpc('roar_delete_group', { r: room.room_id })
     if (error) setErr(errText(error)); else { toast('Group deleted'); onLeft() }
   }
@@ -184,7 +185,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
     toast(on ? `${nameOf(p)} is now an admin` : p.id === me.id ? 'You are no longer an admin' : `${nameOf(p)} is no longer an admin`)
   }
   const removeMember = async (p) => {
-    if (!window.confirm(`Remove ${nameOf(p)} from ${title}?`)) return
+    if (!(await sure(`Remove ${nameOf(p)} from ${title}?`))) return
     const { error } = await supabase.rpc('roar_remove_member', { r: room.room_id, person: p.id })
     if (error) setErr(errText(error)); else { onChanged(); toast(`${nameOf(p)} removed`) }
   }
@@ -280,7 +281,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
   }
   const leave = async () => {
     setMore(false)
-    if (!window.confirm(`Leave ${title}?`)) return
+    if (!(await sure(`Leave ${title}?`))) return
     const { error } = await supabase.rpc('roar_leave', { r: room.room_id })
     if (error) setErr(errText(error)); else onLeft()
   }

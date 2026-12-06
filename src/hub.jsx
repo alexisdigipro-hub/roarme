@@ -2,6 +2,7 @@
 // project of the hub, both ways"). The account's key and every sync live in the Edge Function roar-hub; this file is
 // what the app asks of it, and Settings > Production Hub.
 import { useEffect, useState } from 'react'
+import { sure } from './sure.jsx'
 import { supabase } from './lib.js'
 
 // PROjects on or off for this account (Alex, 22 Nov: "off for users; whoever wants turns it on and the folder shows"):
@@ -128,7 +129,7 @@ export function HubPage({ toast = () => {} }) {
           <p className="hb-hint">Every group in <Gold /> is a project of {me.hub}: its name, stage, shoot day, category, tasks and locations stay the same on both sides. A project made in the hub brings a new group here, and a group made a project here makes one there.</p>
           <div className="hb-acts">
             <button type="button" className="pill-btn" disabled={busy} onClick={() => run({ action: 'linkall' }, 'Up to date.')}>{busy ? 'Working…' : 'Sync Now'}</button>
-            <button type="button" className="pill-btn hb-off" disabled={busy} onClick={() => { if (window.confirm(`Unlink RoarMe from ${me.hub}? Your groups and the hub's projects both stay; they just stop following each other.`)) run({ action: 'disconnect' }, 'Unlinked') }}>Unlink</button>
+            <button type="button" className="pill-btn hb-off" disabled={busy} onClick={async () => { if ((await sure(`Unlink RoarMe from ${me.hub}? Your groups and the hub's projects both stay; they just stop following each other.`))) run({ action: 'disconnect' }, 'Unlinked') }}>Unlink</button>
           </div>
         </>
       ) : (

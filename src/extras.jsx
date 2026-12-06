@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
-import { openCamera, pickAudio } from './camera.js'
+import { openCamera, pickAudio, shrinkNative } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
 import { createPortal } from 'react-dom'
@@ -284,7 +284,7 @@ const LIB_STEP = 60
 const mmssOf = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.round(s || 0) % 60).padStart(2, '0')}`
 const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif', webp: 'image/webp', mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v' }
 // the whole photo or video, as a File the sheet can send (a HEIC photo becomes a JPEG on the way)
-async function libFile(asset, n, raw = false) {
+async function libWhole(asset, n, raw = false) {
   const call = mediaCall()
   const C = window.Capacitor
   const r = await call('getMediaByIdentifier', { identifier: asset.identifier })
@@ -297,6 +297,24 @@ async function libFile(asset, n, raw = false) {
   if (asset.duration) file.nativePath = r.path
   if (!raw && /^image\/hei[cf]$/.test(type)) file = await shrinkImage(file, 2048, 0.85)
   return file
+}
+// A video of the library that will go lighter is never read into the page (Alex, 6 Dec 2026: "why is it slow, the
+// others are much faster": a 327 MB clip was copied whole twice before anything began). mode 'stub': an empty File
+// that only names the video (libId), so the sheet closes at once and the chat's ring shows the iPhone making it
+// smaller; mode 'small': made smaller here, for the editor, which needs something to play. file.whole() fetches the
+// whole video after all (sent in HD, or a phone that cannot make it smaller).
+const canShrinkLib = () => { const C = typeof window !== 'undefined' && window.Capacitor; return !!C?.isPluginAvailable?.('RoarFiles') }
+async function libFile(asset, n, raw = false, mode = '') {
+  if (!asset.duration || raw || !mode || !canShrinkLib()) return libWhole(asset, n, raw)
+  const stub = new File([], `VID_${Date.now()}_${n}.mov`, { type: 'video/quicktime' })
+  stub.libId = asset.identifier
+  stub.whole = () => libWhole(asset, n, true)
+  if (mode === 'stub') return stub
+  const r = await shrinkNative(stub)
+  if (!r?.file) return libWhole(asset, n, raw)
+  r.file.libId = asset.identifier
+  r.file.whole = stub.whole
+  return r.file
 }
 // the library in kinds (Alex, 21 Nov: "no camera here, more organised to find your files, with categories"): All, Photos,
 // Videos, then the phone's own smart albums that have something (Favourites, Screenshots, Selfies…), then one's albums
@@ -765,7 +783,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     try {
       const got = []
       const raw = libRaw && tab === 'file'
-      for (let k = 0; k < libPicked.length; k++) got.push(await libFile(libPicked[k], k, raw)) // eslint-disable-line no-await-in-loop
+      for (let k = 0; k < libPicked.length; k++) got.push(await libFile(libPicked[k], k, raw, 'stub')) // eslint-disable-line no-await-in-loop
       onSend(got, caption.trim(), !raw, raw)
     } catch { setLibBusy(false); setLib(false) }
   }
@@ -778,7 +796,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     setLibBusy(true)
     try {
       const got = []
-      for (let k = 0; k < list.length; k++) got.push(await libFile(list[k], k))
+      for (let k = 0; k < list.length; k++) got.push(await libFile(list[k], k, false, 'small'))
       setAsFile(false); setPsStart(list.findIndex((x) => x.identifier === a.identifier)); setFiles(got)
     } catch { setLib(false) }
     setLibBusy(false)

@@ -3156,10 +3156,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setReplyTo(null)
     stick.current = true
     // Standard quality shrinks videos to 720p first; anything still over 50 MB goes by RoarTransfer, up to 3 GB
-    const shrinkVid = (f) => compress && isVideoFile(f) && (canCompressVideo() || !!f.nativePath)
+    const shrinkVid = (f) => compress && isVideoFile(f) && !f.shrunk && (canCompressVideo() || !!f.nativePath || !!f.libId)
     const ok = files.filter((f) => { if (f.size > TRANSFER_MAX) { setErr(`${f.name} is over 3 GB, the most RoarTransfer takes.`); return false } return true })
-    // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits
-    const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo()).map((f) => [f, prepareVideo(f)]))
+    // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the
+    // iPhone itself will make smaller: f.libId is only the video's name in the library, with nothing in it to play)
+    const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo() && !f.libId).map((f) => [f, prepareVideo(f)]))
     const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
@@ -3172,24 +3173,34 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     })
     setOutbox((l) => [...l, ...tiles])
     let n = 0
-    for (const raw of ok) {
+    for (const picked of ok) {
+      let raw = picked
       const tile = tiles[n]
       n += 1
       if (hooks.stopped?.()) { dropOut(tile.id); continue }
-      const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
       try {
+        // a library video the iPhone made smaller for the editor, sent in HD after all: the whole video is fetched now
+        if (!compress && raw.shrunk && raw.whole) { raw = await raw.whole(); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
+        const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
         let file = isImg && compress ? await shrinkImage(raw, 2048, 0.85) : raw
-        // in the iPhone app the phone makes the video smaller itself, quick (Alex, 6 Dec 2026); the page's way is the fallback
-        let shrunk = false
-        if (compress && raw.nativePath && isVideoFile(raw) && raw.size > 12e6) {
+        // in the iPhone app the phone makes the video smaller itself, quick, straight from the library with no copy of
+        // the whole clip (Alex, 6 Dec 2026); the page's way is the fallback
+        let handle = handles.get(raw)
+        if (compress && !raw.shrunk && (raw.libId || raw.nativePath) && isVideoFile(raw)) {
           setOut(tile.id, { stage: 'shrink', p: 0 })
-          const small = await shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }))
-          if (small) { file = small; shrunk = true }
+          const r = await shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }))
+          if (r?.file) file = r.file
+          if (r) { releaseVideo(handle); handle = null }
+          else if (raw.libId) {
+            // an older build of the app: the whole video after all, then the page's own way
+            raw = await raw.whole(); file = raw
+            handle = canCompressVideo() ? prepareVideo(raw) : null
+          }
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
-        if (!shrunk && handles.get(raw)) {
-          const small = await compressVideo(handles.get(raw), (p) => setOut(tile.id, { stage: 'shrink', p }))
+        if (handle) {
+          const small = await compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }))
           if (small?.file) file = small.file
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
@@ -3209,7 +3220,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         // a video shows in the chat as one still frame; the video itself loads only when it is played (Alex, 15 Nov)
         if (/^video\//.test(file.type) && !meta.bucket) {
           try {
-            const poster = raw.poster || file.poster || await videoPoster(raw, asFile ? 320 : 640)
+            const poster = raw.poster || file.poster || await videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640)
             if (poster) meta.thumb = (await upload(poster)).path
           } catch { /* the chat reads the video's first frame itself */ }
         }
@@ -3226,7 +3237,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       } catch (e) {
         if (!e?.cancelled) { setErr(`${raw.name}: ${errText(e)}`); hooks.onError?.(raw.name, errText(e)) }
       }
-      releaseVideo(handles.get(raw))
+      releaseVideo(handles.get(picked))
       dropOut(tile.id)
     }
     hooks.onEnd?.()

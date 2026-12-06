@@ -4,6 +4,7 @@ export const EL = {
   'From Your Contacts': 'Из ваших контактов',
   'Looking through your contacts…': 'Просматриваю контакты…',
   'None of your contacts is on RoarMe yet': 'Никого из ваших контактов пока нет в RoarMe',
+  'Your settings are the same on every device: change them on the web or the phone and the other follows.': 'Ваши настройки одинаковы на всех устройствах: меняете их в вебе или на телефоне, и другое следует.',
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Мягкий звук при отправке сообщения (изменить или выключить: Настройки > Уведомления и звуки > Звук отправки).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': 'Roary ожил: все 20 его стикеров теперь по-настоящему двигаются, машут, смеются, обнимают и танцуют.',
   "Turn on to see the gold folder and make groups into projects. While off, the projects you run are hidden from everyone in them.": "Включи, чтобы видеть золотую папку и делать группы проектами. Пока выключено, твои проекты скрыты от всех участников.",

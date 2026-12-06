@@ -49,6 +49,7 @@ import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge } f
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
+import { usePrefSync } from './prefSync.js'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
 import { PhoneContactsTail, PhoneFriends, contactsAvailable, phoneFriendsKept, phoneFriendsFound } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
@@ -285,6 +286,7 @@ export default function Chat({ me, setMe }) {
   const [hits, setHits] = useState([])
   const [myFolders, setMyFolders] = useLocal('roarme-folders', [])
   useFolderSync(me.id) // the same folders on every device (supabase/folders.sql)
+  usePrefSync(me.id) // the same settings on every device (supabase/pref-sync.sql)
   const [hidden, setHidden] = useLocal('roarme-hidden', {})
   // the long-press preview shows a chat on its own wallpaper, as the chat itself does (Alex, 14 Nov: "not white, the
   // background the messages normally have")

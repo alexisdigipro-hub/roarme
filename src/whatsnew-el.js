@@ -7,6 +7,7 @@ export const NEWS_EL = {
   "Videos and voice messages stay on your phone once seen, so chats open at once.": "Τα βίντεο και τα φωνητικά μένουν στο κινητό μόλις τα δεις, έτσι τα chats ανοίγουν αμέσως.",
   "Contact cards: Save Contact, Job title above Company, Block and Report side by side.": "Καρτέλες επαφών: Αποθήκευση επαφής, η θέση πάνω από την εταιρεία, Block και Report δίπλα-δίπλα.",
   "iPhone app: RoarMe's own camera wherever you pick a photo.": "iPhone app: η κάμερα του RoarMe όπου διαλέγεις φωτογραφία.",
+  'Your settings are the same on every device: change them on the web or the phone and the other follows.': 'Οι ρυθμίσεις σου είναι ίδιες σε κάθε συσκευή: άλλαξέ τες στο web ή στο κινητό και η άλλη ακολουθεί.',
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ένας απαλός ήχος όταν στέλνεις μήνυμα (αλλάζει ή κλείνει στις Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος αποστολής).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': "Ο Roary ζωντάνεψε: και τα 20 αυτοκόλλητά του κινούνται στ' αλήθεια, χαιρετούν, γελάνε, αγκαλιάζουν, χορεύουν.",
   "Link previews: a link in a message shows the page's picture under your words.": "Προεπισκόπηση link: ένα link σε μήνυμα δείχνει την εικόνα της σελίδας κάτω από τα λόγια σου.",

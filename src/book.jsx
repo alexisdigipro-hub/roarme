@@ -7,6 +7,7 @@ import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
 import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, posterOf, toneOf, useTint, lookFor } from './look.jsx'
 import { MOJI, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
+import { ContactQr, QR_I } from './contactQr.jsx'
 import { SOUNDS, chime } from './prefs.js'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
 
@@ -315,6 +316,7 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
   const age = ageOf(e)
   // on RoarMe and with a number: Call asks which (Alex, 22 Nov: "the choice to call through the carrier")
   const [callMenu, setCallMenu] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false) // their QR code over the whole screen
   const copyLink = async (v, done) => {
     try { await navigator.clipboard.writeText(v); toast?.(done); return } catch { /* not allowed here */ }
     try { const t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast?.(ok ? done : v) } catch { toast?.(v) }
@@ -352,7 +354,9 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
           {mail && <a href={`mailto:${mail}`} aria-label="Email">{B.mail}</a>}
           {person && <button type="button" onClick={() => copyLink(inviteLink(person.username), 'Contact link copied')} aria-label="Copy Link">{I.link}</button>}
         </div>
-        {person && <div className="bk-box"><Row icon={B.at} label="username" onCopy={() => copyLink(`@${person.username}`, 'Username copied')}>@{person.username}</Row></div>}
+        {person && <div className="bk-box bk-qrwrap"><Row icon={B.at} label="username" onCopy={() => copyLink(`@${person.username}`, 'Username copied')}>@{person.username}</Row>
+          <button type="button" className="bk-qr" onClick={() => setQrOpen(true)} aria-label="QR Code" title="QR Code">{QR_I}</button></div>}
+        {qrOpen && person && <ContactQr username={person.username} toast={toast} onClose={() => setQrOpen(false)} />}
         {!person && tel && <div className="bk-invite"><span>{(e.first_name || name).split(' ')[0]} isn't on RoarMe yet</span><button type="button" className="pill-btn" onClick={onInvite}>Invite</button></div>}
         {!!e.phones?.length && <div className="bk-box">{e.phones.map((p, i) => <Row key={i} icon={I.phone} label={p.label} href={telHref(p.value)}>{p.value}</Row>)}</div>}
         {!!e.emails?.length && <div className="bk-box">{e.emails.map((m, i) => <Row key={i} icon={B.mail} label={m.label} href={`mailto:${m.value}`}>{m.value}</Row>)}</div>}

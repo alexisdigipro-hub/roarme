@@ -9279,3 +9279,21 @@ html:root:root .as-sheet .as-tabs { z-index: 6; }
 .rps .rps-srow { display: flex; align-items: center; gap: 10px; }
 html:root:root:root:root:root:root:root:root:root .rps .rps-srow > .rps-search { flex: 1 1 auto; min-width: 0; margin: 0; }
 .rps .rps-srow > .rps-ng { flex: none; width: 44px; height: 44px; }
+
+/* A person's QR code (Alex, 6 Dec 2026, from Telegram's): the round sign beside @username, and the code over the screen */
+.bk-qrwrap, .pf-qrwrap { position: relative; }
+.pf-qrwrap > .pf-field { width: 100%; padding-right: 92px; }
+html:root:root:root:root .bk-qrwrap > .bk-row { padding-right: 58px; }
+:is(.bk-qr, .pf-qr) { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--accent); cursor: pointer; }
+.bk-qr { right: 12px; }
+.pf-qr { right: 46px; }
+.modal-back.as-page.has-look .bk-qr { color: #fff; }
+.cqr { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: calc(env(safe-area-inset-top, 0px) + 80px) 24px calc(env(safe-area-inset-bottom, 0px) + 100px); background: radial-gradient(120% 80% at 50% 45%, #3a3b3f 0%, #1c1d20 55%, #0e0e10 100%); animation: cqr-in .26s ease both; }
+.cqr-card { width: min(74vw, 340px); height: auto; border-radius: 30px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: cqr-pop .34s cubic-bezier(.25, 1.25, .45, 1) both; }
+html:root:root:root:root:root .cqr .round { width: 48px; height: 48px; color: #fff !important; background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
+.cqr-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 18px; }
+.cqr-foot { position: absolute; left: 22px; right: 22px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); display: flex; justify-content: space-between; }
+@keyframes cqr-in { from { opacity: 0; } }
+@keyframes cqr-pop { from { opacity: 0; transform: scale(.94); } }
+html:is([data-lite], [data-still]) .cqr, html:is([data-lite], [data-still]) .cqr-card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cqr, .cqr-card { animation: none; } }

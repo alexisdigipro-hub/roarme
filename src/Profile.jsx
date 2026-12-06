@@ -12,6 +12,7 @@ import { useNameMarks } from './fancy.jsx'
 import { startGroupCall } from './groupcall.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { GroupEndBox } from './groupEnd.jsx'
+import { ContactQr, QR_I } from './contactQr.jsx'
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/gi
 const monthOf = (iso) => new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }).toUpperCase()
@@ -94,6 +95,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
   const [err, setErr] = useState('')
   const [busyPic, setBusyPic] = useState(false)
   const [editing, setEditing] = useState(false) // my name and note for them
+  const [qrOpen, setQrOpen] = useState(false) // their QR code over the whole screen
   const picRef = useRef(null)
 
   // a new picture: the group's (anyone in it), or my own one for a friend who has none (only I see it)
@@ -454,9 +456,13 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
 
         {!group && other && (
           <div className="pf-card">
-            <button type="button" className="pf-field" onClick={() => copy(`@${other.username}`, 'Username copied')} title="Copy">
-              <small>username</small><span>@{other.username}</span><i>{I.copy}</i>
-            </button>
+            <div className="pf-qrwrap">
+              <button type="button" className="pf-field" onClick={() => copy(`@${other.username}`, 'Username copied')} title="Copy">
+                <small>username</small><span>@{other.username}</span><i>{I.copy}</i>
+              </button>
+              <button type="button" className="pf-qr" onClick={() => setQrOpen(true)} aria-label="QR Code" title="QR Code">{QR_I}</button>
+            </div>
+            {qrOpen && <ContactQr username={other.username} toast={toast} onClose={() => setQrOpen(false)} />}
             {other.bio && <div className="pf-field"><small>about</small><span>{other.bio}</span></div>}
             {other.my_note && <button type="button" className="pf-field" onClick={() => setEditing(true)} title="Edit"><small>your note · only you see it</small><span className="pf-note">{other.my_note}</span><i>{I.edit}</i></button>}
           </div>

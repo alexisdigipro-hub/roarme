@@ -77,6 +77,7 @@ import { hubLink, hubStart, proSwitchLoad, proSwitchNow } from './hub.jsx'
 import { EndRow, endsText, setGroupEnd, useGroupEnd } from './groupEnd.jsx'
 import { MAIL_I, MailView, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mail.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
+import { shrinkNative } from './camera.js'
 import { AttachSheet, AudioNote, Cinema, YtViewer, LinkVideo, MusicTile, isAudioFile, MediaViewer, SharedMedia, VideoTile, NoteTile, WallTiles, videoLinkOf, peaksOf } from './extras.jsx'
 
 // What is on its way up lives outside the chat, so leaving the chat neither stops a send nor loses its ring
@@ -3155,10 +3156,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     setReplyTo(null)
     stick.current = true
     // Standard quality shrinks videos to 720p first; anything still over 50 MB goes by RoarTransfer, up to 3 GB
-    const shrinkVid = (f) => compress && isVideoFile(f) && canCompressVideo()
+    const shrinkVid = (f) => compress && isVideoFile(f) && (canCompressVideo() || !!f.nativePath)
     const ok = files.filter((f) => { if (f.size > TRANSFER_MAX) { setErr(`${f.name} is over 3 GB, the most RoarTransfer takes.`); return false } return true })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits
-    const handles = new Map(ok.filter(shrinkVid).map((f) => [f, prepareVideo(f)]))
+    const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo()).map((f) => [f, prepareVideo(f)]))
     const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
@@ -3179,7 +3180,15 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       try {
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
         let file = isImg && compress ? await shrinkImage(raw, 2048, 0.85) : raw
-        if (handles.get(raw)) {
+        // in the iPhone app the phone makes the video smaller itself, quick (Alex, 6 Dec 2026); the page's way is the fallback
+        let shrunk = false
+        if (compress && raw.nativePath && isVideoFile(raw) && raw.size > 12e6) {
+          setOut(tile.id, { stage: 'shrink', p: 0 })
+          const small = await shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }))
+          if (small) { file = small; shrunk = true }
+          setOut(tile.id, { stage: 'prep', p: 0 })
+        }
+        if (!shrunk && handles.get(raw)) {
           const small = await compressVideo(handles.get(raw), (p) => setOut(tile.id, { stage: 'shrink', p }))
           if (small?.file) file = small.file
           setOut(tile.id, { stage: 'prep', p: 0 })

@@ -293,6 +293,8 @@ async function libFile(asset, n, raw = false) {
   const ext = (/\.([a-z0-9]+)(?:\?|$)/i.exec(r.path)?.[1] || (asset.duration ? 'mov' : 'jpg')).toLowerCase()
   const type = EXT_TYPE[ext] || blob.type || (asset.duration ? 'video/quicktime' : 'image/jpeg')
   let file = new File([blob], `${asset.duration ? 'VID' : 'IMG'}_${Date.now()}_${n}.${ext}`, { type })
+  // the phone's own copy, so a video can be made smaller by the iPhone itself (camera.js shrinkNative)
+  if (asset.duration) file.nativePath = r.path
   if (!raw && /^image\/hei[cf]$/.test(type)) file = await shrinkImage(file, 2048, 0.85)
   return file
 }

@@ -130,12 +130,16 @@ export async function compressVideo(h, onProgress) {
     if (v.currentTime > 0) { v.currentTime = 0; await once(v, 'seeked', 8000).catch(() => {}) }
     g.drawImage(v, 0, 0, w, ht)
     let drawing = true
+    // the end is known by the clip's own time too: an iPhone may never send 'ended' (Alex, 6 Dec 2026: stuck at 100%)
+    let atEnd = null
+    const nearEnd = new Promise((r) => { atEnd = r })
     const schedule = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw))
     function draw() {
       if (!drawing) return
       g.drawImage(v, 0, 0, w, ht)
       frame()
       onProgress?.(Math.min(1, v.currentTime / d))
+      if (v.ended || v.currentTime >= d - 0.06) { atEnd(); return }
       schedule()
     }
     const ended = once(v, 'ended', d * 2000 + 30000)
@@ -143,10 +147,13 @@ export async function compressVideo(h, onProgress) {
     frame() // the first picture, drawn above
     await v.play()
     schedule()
-    await ended
+    ended.catch(() => {})
+    stopped.catch(() => {})
+    await Promise.race([ended, nearEnd])
     drawing = false
+    try { rec.requestData() } catch {}
     if (rec.state !== 'inactive') rec.stop()
-    await stopped
+    await Promise.race([stopped, new Promise((r) => setTimeout(r, 6000))])
     const mime = type.split(';')[0]
     const blob = new Blob(chunks, { type: mime })
     if (!blob.size || blob.size >= file.size * 0.9) return null

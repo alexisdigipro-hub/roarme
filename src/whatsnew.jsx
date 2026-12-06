@@ -14,6 +14,23 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-06',
+    date: '6 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Share Contact sends a contact into your chats, or to other apps from the top right.",
+        "Every person has a QR code beside their username: show it, share it or save it.",
+        "Scan QR Code in the Contacts + menu opens a chat with whoever's code you scan.",
+        "A new, clearer window whenever RoarMe asks if you are sure.",
+        "Videos and voice messages stay on your phone once seen, so chats open at once.",
+        "Contact cards: Save Contact, Job title above Company, Block and Report side by side.",
+      ] },
+      { title: 'On a phone', items: [
+        "iPhone app: RoarMe's own camera wherever you pick a photo.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-05',
     date: '5 December 2026',
     sections: [

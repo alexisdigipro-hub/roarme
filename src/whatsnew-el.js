@@ -1,5 +1,12 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Share Contact sends a contact into your chats, or to other apps from the top right.": "Το Share Contact στέλνει μια επαφή στα chats σου, ή σε άλλα apps από πάνω δεξιά.",
+  "Every person has a QR code beside their username: show it, share it or save it.": "Κάθε άνθρωπος έχει έναν κωδικό QR δίπλα στο username: δείξ' τον, μοιράσου τον ή αποθήκευσέ τον.",
+  "Scan QR Code in the Contacts + menu opens a chat with whoever's code you scan.": "Το Scan QR Code στο + των Επαφών ανοίγει chat με όποιον σκανάρεις.",
+  "A new, clearer window whenever RoarMe asks if you are sure.": "Ένα νέο, πιο καθαρό παράθυρο όταν το RoarMe ρωτάει αν είσαι σίγουρος.",
+  "Videos and voice messages stay on your phone once seen, so chats open at once.": "Τα βίντεο και τα φωνητικά μένουν στο κινητό μόλις τα δεις, έτσι τα chats ανοίγουν αμέσως.",
+  "Contact cards: Save Contact, Job title above Company, Block and Report side by side.": "Καρτέλες επαφών: Αποθήκευση επαφής, η θέση πάνω από την εταιρεία, Block και Report δίπλα-δίπλα.",
+  "iPhone app: RoarMe's own camera wherever you pick a photo.": "iPhone app: η κάμερα του RoarMe όπου διαλέγεις φωτογραφία.",
   'A soft sound when you send a message (Settings > Notifications and Sounds > Sound When Sending to change or turn it off).': 'Ένας απαλός ήχος όταν στέλνεις μήνυμα (αλλάζει ή κλείνει στις Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος αποστολής).',
   'Roary is alive: all 20 of his stickers now really move, wave, laugh, hug and dance.': "Ο Roary ζωντάνεψε: και τα 20 αυτοκόλλητά του κινούνται στ' αλήθεια, χαιρετούν, γελάνε, αγκαλιάζουν, χορεύουν.",
   "Link previews: a link in a message shows the page's picture under your words.": "Προεπισκόπηση link: ένα link σε μήνυμα δείχνει την εικόνα της σελίδας κάτω από τα λόγια σου.",

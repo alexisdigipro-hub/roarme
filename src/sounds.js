@@ -51,7 +51,7 @@ function fall(g, t, peak, up, len) {
 // one sound into a destination, with a little room (one soft echo); the seconds it lasts
 export function synth(c, dest, spec, at = 0, o = {}) {
   const t0 = (at || c.currentTime) + 0.03
-  const out = c.createGain(); out.gain.value = 1; out.connect(dest)
+  const out = c.createGain(); out.gain.value = spec.gain || 1; out.connect(dest)
   const dl = c.createDelay(); dl.delayTime.value = 0.11
   const fb = c.createGain(); fb.gain.value = 0.18
   out.connect(dl); dl.connect(fb).connect(dest)
@@ -79,10 +79,12 @@ export const MSG_NEW = [
   ['purr', 'Lion Purr', { w: 'growl', n: [[110, 0, 0.35]] }],
 ]
 export const SENT = [
-  ['swoosh', 'Swoosh', { w: 'noise', up: true, n: [[0, 0, 0.22]] }],
-  ['tick', 'Tick', { w: 'wood', n: [[2200, 0]], len: 0.05 }],
-  ['lift', 'Lift', { w: 'sine', slide: 1.5, n: [[700, 0, 0.12]] }],
-  ['flick', 'Flick', { w: 'mallet', n: [[2349, 0]], len: 0.12 }],
+  // louder and a touch longer than they were (Alex, 6 Dec 2026: "I do not hear it on the phone": a 0.12 s note at the
+  // new-message sounds' level is lost in a phone's small speaker)
+  ['swoosh', 'Swoosh', { w: 'noise', up: true, gain: 1.8, n: [[0, 0, 0.26]] }],
+  ['tick', 'Tick', { w: 'wood', gain: 2.4, n: [[2200, 0]], len: 0.09 }],
+  ['lift', 'Lift', { w: 'sine', slide: 1.5, gain: 2.6, n: [[700, 0, 0.24]] }],
+  ['flick', 'Flick', { w: 'mallet', gain: 2.4, n: [[2349, 0]], len: 0.2 }],
 ]
 export const URGENT = [
   ['alertbell', 'Alert Bell', { w: 'bell', n: [[1319, 0], [1568, 0.22]], len: 0.9 }],

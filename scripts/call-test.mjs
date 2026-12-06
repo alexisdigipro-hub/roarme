@@ -29,7 +29,7 @@ const PWF = path.join(process.env.RUNNER_TEMP || '/tmp', 'pw')
 if (process.argv.includes('--hash')) {
   const pw = 'T' + crypto.randomBytes(18).toString('base64url')
   fs.writeFileSync(PWF, pw, { mode: 0o600 })
-  console.log(`::notice title=HASH::${bcrypt.hashSync(pw, 10)}`)
+  fs.writeFileSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'hash'), bcrypt.hashSync(pw, 10))
   process.exit(0)
 }
 const PW = fs.readFileSync(PWF, 'utf8')

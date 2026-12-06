@@ -13,22 +13,18 @@ const SHARE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
 const SAVE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
 
 /* the card as a picture, version B of https://claude.ai/artifact/Xp4xot5JBvMy4L9doju2aH (Alex, 6 Dec 2026: "more playful,
-   with the RoarMe logo inside"): level H, the middle cleared for the mark */
-const MARK_BARS = [[-489, -279], [-289, -488], [-92, -349], [104, -272], [304, -481]]
+   with the RoarMe logo inside"), then black and white with the word ROARME in the middle (same day): level H, the middle
+   cleared for the word */
 function rr(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() }
-function drawMark(g, cx, cy, size, fill) {
-  g.save(); g.translate(cx, cy); g.scale(size / 1290, size / 1290); g.translate(-965, -965)
-  g.translate(964, 966); g.rotate(-23.6 * Math.PI / 180); g.fillStyle = fill
-  for (const [x, y] of MARK_BARS) { rr(g, x, y, 192, 754, 18); g.fill() }
-  g.restore()
-}
 function layout(text) {
   const m = qrMatrix(text, 'H'), n = m.length
-  const k = n >= 33 ? 9 : 7, c0 = Math.floor((n - k) / 2)
+  // the middle cleared for the word ROARME: a band wider than tall (level H mends what it covers)
+  const hw = n >= 33 ? 13 : 11, hh = n >= 33 ? 5 : 5
+  const cx0 = Math.floor((n - hw) / 2), cy0 = Math.floor((n - hh) / 2)
   const finder = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
-  const hole = (x, y) => x >= c0 && x < c0 + k && y >= c0 && y < c0 + k
+  const hole = (x, y) => x >= cx0 && x < cx0 + hw && y >= cy0 && y < cy0 + hh
   const on = (x, y) => x >= 0 && y >= 0 && x < n && y < n && m[y][x] && !finder(x, y) && !hole(x, y)
-  return { m, n, k, c0, finder, hole, on }
+  return { m, n, hw, hh, cx0, cy0, finder, hole, on }
 }
 const EYES = (n) => [[0, 0], [n - 7, 0], [0, n - 7]]
 function fitText(g, label, max, start, face) { let s = start; do { g.font = `${face} ${s}px Inter, -apple-system, system-ui, sans-serif`; s -= 3 } while (g.measureText(label).width > max && s > 24); return s }
@@ -41,7 +37,7 @@ function drawCard(username) {
   const W = 1080, pad = 120, cell = Math.floor((W - pad * 2) / n), qw = cell * n, x0 = (W - qw) / 2, y0 = pad, H = y0 + qw + 220
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')
   g.fillStyle = '#fff'; rr(g, 0, 0, W, H, 110); g.fill()
-  const grad = g.createLinearGradient(x0, y0 + qw, x0 + qw, y0); grad.addColorStop(0, '#d2401c'); grad.addColorStop(0.5, '#b01f68'); grad.addColorStop(1, '#4f25c4')
+  const grad = '#111' // black and white (Alex, 6 Dec 2026: "make the QR black and white")
   g.fillStyle = grad
   const inset = cell * 0.04
   for (let y = 0; y < n; y++) {
@@ -59,18 +55,31 @@ function drawCard(username) {
     g.save(); g.fillStyle = '#fff'; rr(g, X + cell, Y + cell, cell * 5, cell * 5, cell * 1.5); g.fill(); g.restore()
     rr(g, X + cell * 2, Y + cell * 2, cell * 3, cell * 3, cell * 1.1); g.fill()
   }
-  const cx = x0 + qw / 2, cy = y0 + qw / 2, S = cell * L.k * 0.9
-  g.save(); g.shadowColor = 'rgba(120,40,120,.28)'; g.shadowBlur = 28; g.shadowOffsetY = 8; g.fillStyle = '#fff'
-  rr(g, cx - S / 2, cy - S / 2, S, S, S * 0.3); g.fill(); g.restore()
-  drawMark(g, cx, cy, S * 0.95, grad)
+  // ROARME in the middle as the app writes it: ROAR thin, ME heavy, in Jost (Alex, 6 Dec 2026)
+  const bx = x0 + (L.cx0 + L.hw / 2) * cell, by = y0 + (L.cy0 + L.hh / 2) * cell, maxW = (L.hw - 1.2) * cell
+  let fs = cell * 2.6
+  const word = () => { g.font = `300 ${fs}px Jost, Inter, sans-serif`; const a = g.measureText('ROAR').width; g.font = `600 ${fs}px Jost, Inter, sans-serif`; return [a, g.measureText('ME').width] }
+  let [wa, wb] = word()
+  while (wa + wb > maxW && fs > 10) { fs -= 2; [wa, wb] = word() }
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#111'
+  const sx = bx - (wa + wb) / 2
+  g.font = `300 ${fs}px Jost, Inter, sans-serif`; g.fillText('ROAR', sx, by + fs * 0.04)
+  g.font = `600 ${fs}px Jost, Inter, sans-serif`; g.fillText('ME', sx + wa, by + fs * 0.04)
   g.textAlign = 'center'; g.textBaseline = 'middle'; const label = `@${username}`.toUpperCase()
   fitText(g, label, W - 160, 76, 800); g.fillStyle = grad; g.fillText(label, W / 2, y0 + qw + 110)
   return c
 }
 
 export function ContactQr({ username, onClose, toast }) {
-  const canvas = useMemo(() => drawCard(username), [username])
-  const src = useMemo(() => canvas.toDataURL('image/png'), [canvas])
+  // drawn once Jost is there, so ROARME in the middle has its own letters
+  const [canvas, setCanvas] = useState(null)
+  useEffect(() => {
+    let alive = true
+    const draw = () => { if (alive) setCanvas(drawCard(username)) }
+    Promise.all([document.fonts?.load('300 40px Jost'), document.fonts?.load('600 40px Jost')]).then(draw, draw)
+    return () => { alive = false }
+  }, [username])
+  const src = useMemo(() => (canvas ? canvas.toDataURL('image/png') : ''), [canvas])
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') onClose() }
@@ -107,7 +116,7 @@ export function ContactQr({ username, onClose, toast }) {
   return createPortal(
     <div className="cqr" role="dialog" aria-label="QR Code" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <button type="button" className="round cqr-x" onClick={onClose} aria-label="Close" title="Close">{I.x}</button>
-      <img className="cqr-card" src={src} alt={`QR code for @${username}`} draggable={false} />
+      {src && <img className="cqr-card" src={src} alt={`QR code for @${username}`} draggable={false} />}
       <div className="cqr-foot">
         <button type="button" className="round" onClick={share} disabled={busy} aria-label="Share" title="Share">{SHARE_I}</button>
         <button type="button" className="round" onClick={save} disabled={busy} aria-label="Save" title="Save">{SAVE_I}</button>

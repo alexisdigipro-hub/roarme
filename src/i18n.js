@@ -27,6 +27,8 @@ const ago = (s) => s.replace(/^now$/, 'τώρα').replace(/^(\d+) min ago$/, 'π
 
 // texts with names and numbers in them
 const PATTERNS = [
+  [/^Call (\d+) People$/, (_, n) => `Κλήση σε ${n} άτομα`],
+  [/^Calling (\d+) more people$/, (_, n) => `Καλούνται ${n} ακόμα άτομα`],
   [/^We sent a code to (.+)\. Type it here, or tap the link in the email\.$/, (_, e) => `Στείλαμε έναν κωδικό στο ${e}. Γράψ' τον εδώ ή πάτα τον σύνδεσμο στο email.`],
   [/^We sent a 6-digit code by SMS to (.+)\.$/, (_, n) => `Στείλαμε έναν 6ψήφιο κωδικό με SMS στο ${n}.`],
   [/^Send Again in (\d+)s$/, (_, n) => `Στείλε ξανά σε ${n} δευτ.`],

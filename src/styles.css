@@ -9428,3 +9428,10 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 @keyframes cx-pick-fade { from { opacity: 0 } }
 @keyframes cx-pick-rise { from { transform: translateY(24px); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .cx-pick-back, .cx-pick { animation: none; } }
+
+/* A voice call as the iPhone's (Alex, 6 Dec 2026): one row of Speaker, Mute, Add Person, and the red End alone under it */
+.cx-row3 { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 168px); display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; max-width: 380px; margin: 0 auto; padding: 0 22px; }
+.cx-end { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); display: flex; justify-content: center; }
+.cx-end .cx-c { width: 76px; height: 76px; }
+/* Add Person's list stands over the call screen */
+.rps-back.rps-over { z-index: 120; }

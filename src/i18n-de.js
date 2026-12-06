@@ -1,5 +1,13 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Person": "Hinzufügen",
+  "Add to Call": "Zum Anruf hinzufügen",
+  "Select people": "Personen wählen",
+  "No people found": "Keine Personen gefunden",
+  "Calling one more person": "Eine weitere Person wird angerufen",
+  "Group call": "Gruppenanruf",
+  "Couldn't start the group call. Try again.": "Der Gruppenanruf konnte nicht starten. Versuch es noch einmal.",
+  "Calls: in a voice call one row of Speaker, Mute and Add Person, the red End under it; Add Person turns the call into a group call.": "Anrufe: Im Sprachanruf eine Reihe mit Lautsprecher, Stumm und Hinzufügen, darunter das rote Beenden; Hinzufügen macht daraus einen Gruppenanruf.",
   "Custom…": "Eigene…",
   "Remind me to call back": "Erinnere mich ans Zurückrufen",
   "Sorry, I can't talk right now.": "Sorry, ich kann gerade nicht sprechen.",
@@ -2862,6 +2870,8 @@ export const EL = {
 }
 
 export const PAT = [
+  ["^Call (\\d+) People$", "$1 Personen anrufen"],
+  ["^Calling (\\d+) more people$", "$1 weitere Personen werden angerufen"],
   ["^Chat with (.+)$", "Chat mit $1"],
   ["^Remove (.+)$", "Entfernen: $1"],
   ["^About (.+)$", "Info: $1"],

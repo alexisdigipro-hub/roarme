@@ -1,5 +1,12 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Add Person": "Προσθήκη",
+  "Add to Call": "Προσθήκη στην κλήση",
+  "Select people": "Διάλεξε άτομα",
+  "No people found": "Δεν βρέθηκαν άτομα",
+  "Calling one more person": "Καλείται ένα ακόμα άτομο",
+  "Group call": "Ομαδική κλήση",
+  "Couldn't start the group call. Try again.": "Η ομαδική κλήση δεν ξεκίνησε. Δοκίμασε ξανά.",
   "Custom…": "Άλλο…",
   "Remind me to call back": "Θύμισέ μου να καλέσω",
   "Sorry, I can't talk right now.": "Συγγνώμη, δεν μπορώ να μιλήσω τώρα.",

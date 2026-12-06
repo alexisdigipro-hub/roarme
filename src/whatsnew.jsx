@@ -31,6 +31,7 @@ export const NEWS = [
         "iPhone app: RoarMe calls, voice and video, show in the Phone app's Recents.",
         "iPhone app: tap a RoarMe call in the Phone app's Recents and it calls that person back.",
         "Calls: an incoming call has Message (decline and send a ready reply) and Remind Me (decline and get a reminder to call back).",
+        "Calls: in a voice call one row of Speaker, Mute and Add Person, the red End under it; Add Person turns the call into a group call.",
         "iPhone app: RoarMe's own camera wherever you pick a photo.",
       ] },
     ],

@@ -199,6 +199,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
       setCall(c)
       await callAudio(true)
       const s = await getMedia(video)
+      callAudio(true) // WebKit may move the sound when the microphone starts: back to the earpiece
       const pass = await livekitPass(c.id)
       if (pass) {
         c = { ...c, lk: true }
@@ -239,6 +240,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
     try {
       await callAudio(true)
       const s = await getMedia(withVideo)
+      callAudio(true)
       if (c.lk) {
         await joinRoom(await livekitPass(c.id), s)
         await signal(c.peer.id, 'answer', { callId: c.id, from: me.id })
@@ -276,11 +278,17 @@ export function useCalls({ me, people, loadPeople, toast }) {
     finish(c.liveAt ? `Call ended · ${mmss(Date.now() - c.liveAt)}` : null)
   }, [me.id, finish]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mute really mutes (Alex, 6 Dec 2026): the microphone's track is switched off, and on a LiveKit call its publication is
+  // muted too, so the other side gets silence
   const toggleMute = () => {
-    const t = local.current?.getAudioTracks()[0]
-    if (!t) return
-    t.enabled = !t.enabled
-    setCall((x) => ({ ...x, muted: !t.enabled }))
+    const tracks = local.current?.getAudioTracks() || []
+    if (!tracks.length) return
+    const muted = !callRef.current?.muted
+    tracks.forEach((t) => { t.enabled = !muted })
+    const pub = room.current ? [...room.current.localParticipant.audioTrackPublications.values()][0] : null
+    if (pub?.track) (muted ? pub.track.mute() : pub.track.unmute()).catch(() => {})
+    setCall((x) => (x ? { ...x, muted } : x))
+    haptic(6)
   }
   const toggleCam = () => {
     const t = local.current?.getVideoTracks()[0]
@@ -326,6 +334,21 @@ export function useCalls({ me, people, loadPeople, toast }) {
       setCall((x) => (x ? { ...x, video: true, camOff: false } : x))
     } catch (e) { toast(e?.name === 'NotAllowedError' ? 'RoarMe needs your camera for video' : 'The camera could not start') }
   }
+  useEffect(() => { if (call?.stage === 'live') callAudio(true) }, [call?.stage]) // the earpiece (or the speaker, if chosen) as it connects
+  // Add Person (Alex, 6 Dec 2026): Chat.jsx's list of people makes a group call and sends it to them; then this call moves
+  // there: the other person is told ('move') and both join it
+  useEffect(() => {
+    const f = (e) => {
+      const c = callRef.current
+      const { gid, video } = e.detail || {}
+      if (!c || !gid) return
+      signal(c.peer.id, 'move', { callId: c.id, from: me.id, gid, video: !!video }).catch(() => {})
+      finish()
+      window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { id: gid, video: !!video, title: tr('Group call') } }))
+    }
+    window.addEventListener('roarme-call-move', f)
+    return () => window.removeEventListener('roarme-call-move', f)
+  }, [me.id, finish])
   const toggleSpeaker = () => {
     const on = !callRef.current?.speaker
     callSpeaker(on).then(() => setCall((x) => (x ? { ...x, speaker: on } : x)), () => toast('The speaker could not be changed'))
@@ -368,6 +391,12 @@ export function useCalls({ me, people, loadPeople, toast }) {
           return
         }
         if (!cur || cur.id !== payload.callId) return
+        // the other person added people: this call becomes a group call, and both go into it (Alex, 6 Dec 2026)
+        if (event === 'move' && payload.gid) {
+          finish()
+          window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { id: payload.gid, video: !!payload.video, title: tr('Group call') } }))
+          return
+        }
         if (event === 'answer' && cur.lk) {
           stopRing.current(); stopRing.current = () => {}
           clearTimeout(ringTimer.current)
@@ -474,6 +503,7 @@ const CX = {
   smaller: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" /></svg>,
   bigger: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></svg>,
   alarm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9.5V13l2.5 1.8M4.5 5.5 7 3.5M19.5 5.5 17 3.5" /></svg>,
+  add: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>,
   flip: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6M14.6 10.5v1.6H13M9.4 16.5v-1.6H11" /></svg>,
 }
 function CxBtn({ icon, label, cls = '', onClick, hang }) {
@@ -627,14 +657,14 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
             <CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} />
           </div>
         ) : (
-          <div className="cx-grid">
-            {speakerOk ? <CxBtn icon={CX.speaker} label="Speaker" cls={call.speaker ? 'on' : ''} onClick={onSpeaker} /> : <CxBtn icon={CX.msg} label="Message" onClick={message} />}
-            <CxBtn icon={CX.video} label="Video" onClick={onVideoOn} />
-            <CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} />
-            {speakerOk ? <CxBtn icon={CX.msg} label="Message" onClick={message} /> : <span />}
-            <CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} />
-            <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} />
-          </div>
+          <>
+            <div className="cx-row3">
+              {speakerOk ? <CxBtn icon={CX.speaker} label="Speaker" cls={call.speaker ? 'on' : ''} onClick={onSpeaker} /> : <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} />}
+              <CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} />
+              <CxBtn icon={CX.add} label="Add Person" onClick={() => window.dispatchEvent(new CustomEvent('roarme-call-add', { detail: { peer: peer.id, video: !!call.video } }))} />
+            </div>
+            <div className="cx-end"><CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} /></div>
+          </>
         )}
       </div>
     </OnTop>

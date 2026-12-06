@@ -1,5 +1,13 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Person": "Добавить",
+  "Add to Call": "Добавить в звонок",
+  "Select people": "Выбери людей",
+  "No people found": "Люди не найдены",
+  "Calling one more person": "Звоним ещё одному человеку",
+  "Group call": "Групповой звонок",
+  "Couldn't start the group call. Try again.": "Не удалось начать групповой звонок. Попробуй ещё раз.",
+  "Calls: in a voice call one row of Speaker, Mute and Add Person, the red End under it; Add Person turns the call into a group call.": "Звонки: в голосовом звонке один ряд Динамик, Без звука и Добавить, под ним красная Завершить; Добавить делает звонок групповым.",
   "Custom…": "Свой…",
   "Remind me to call back": "Напомнить перезвонить",
   "Sorry, I can't talk right now.": "Извини, сейчас не могу говорить.",
@@ -2862,6 +2870,8 @@ export const EL = {
 }
 
 export const PAT = [
+  ["^Call (\\d+) People$", "Позвонить: $1"],
+  ["^Calling (\\d+) more people$", "Звоним ещё $1 людям"],
   ["^Chat with (.+)$", "Чат с $1"],
   ["^Remove (.+)$", "Убрать: $1"],
   ["^About (.+)$", "О звонке: $1"],

@@ -58,7 +58,7 @@ jobs:
           xcrun simctl install "$DEV" "$APP"
           mkdir -p screens
           n=1
-          for p in send receive mine pricing settings; do
+          for p in send files receive account; do
             xcrun simctl terminate "$DEV" com.themadlions.roartransfer || true
             xcrun simctl launch "$DEV" com.themadlions.roartransfer -shot "$p"
             sleep 9

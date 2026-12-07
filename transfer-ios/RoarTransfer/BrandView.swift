@@ -54,7 +54,6 @@ struct MyBrandView: View {
                         VStack(spacing: 14) {
                             LightBoldTitle(light: "Your ", bold: "brand.")
                             Text(t("Brand is part of Pro.")).font(.system(size: 15)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                            Button { router.page = "pricing" } label: { Text(t("See Pro")).frame(maxWidth: .infinity) }.buttonStyle(PillStyle())
                         }
                     }
                 } else if pro.me == nil && !loaded {

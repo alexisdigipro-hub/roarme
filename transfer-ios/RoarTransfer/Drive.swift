@@ -566,7 +566,6 @@ struct DriveView: View {
             LightBoldTitle(light: "My", bold: "Drive.")
             Text(t("MyDrive is part of Pro: your files and folders, Favorites and your Studio deliveries in one place."))
                 .font(.system(size: 15)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-            Button { router.page = "pricing" } label: { Text(t("See Pro")).frame(maxWidth: .infinity) }.buttonStyle(PillStyle())
         }
     }
 

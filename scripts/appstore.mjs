@@ -163,8 +163,10 @@ await step('App Review notes', async () => {
   const video = L.reviewVideo ? `\n\nSCREEN RECORDING: ${L.reviewVideo}` : ''
   const attributes = { notes: (T.reviewNotes + video).slice(0, 4000), demoAccountRequired: L.demoAccountRequired !== false }
   // the Mac's page takes the review contact and the demo login Alex typed on the iPhone's, copied over and never printed
-  if (PLATFORM === 'MAC_OS') {
-    const ios = ((await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=5`)).data || [])[0]
+  // reviewFrom (7 Dec 2026): another app's review contact and demo login (RoarTransfer takes RoarMe's: the same accounts)
+  const from = L.reviewFrom ? (await api('GET', `/v1/apps?filter[bundleId]=${L.reviewFrom}`)).data?.[0] : null
+  if (PLATFORM === 'MAC_OS' || from) {
+    const ios = ((await api('GET', `/v1/apps/${(from || app).id}/appStoreVersions?filter[platform]=IOS&limit=5`)).data || [])[0]
     const src = ios && (await api('GET', `/v1/appStoreVersions/${ios.id}/appStoreReviewDetail`).catch(() => ({ data: null }))).data
     for (const k of ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountName', 'demoAccountPassword']) if (src?.attributes?.[k]) attributes[k] = src.attributes[k]
   }

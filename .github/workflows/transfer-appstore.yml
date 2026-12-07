@@ -1,0 +1,61 @@
+name: RoarTransfer App Store listing
+
+# Fills RoarTransfer's App Store page for iPhone through the App Store Connect API (the same scripts as RoarMe's and
+# Qubi's, given transfer-ios/appstore/listing.json). The review contact and demo login are copied from RoarMe's page
+# (the same accounts; the demo account has RoarTransfer Pro).
+#  - listing / submit / status as Qubi's.
+#  - upload-screenshots: the 6.9" pictures on the branch appstore-screens (made by transfer-ios.yml, mode screenshots).
+# App Privacy stays for App Store Connect itself.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: listing, submit, upload-screenshots or status
+        default: status
+        type: choice
+        options: [listing, submit, upload-screenshots, status]
+      build:
+        description: TestFlight build number to put on the version (listing / submit; empty = leave it)
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  listing:
+    if: inputs.mode == 'listing' || inputs.mode == 'submit' || inputs.mode == 'status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/${{ inputs.mode == 'status' && 'appstore-status.mjs' || 'appstore.mjs' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          LISTING: transfer-ios/appstore/listing.json
+          BUNDLE: com.themadlions.roartransfer
+          BUILD: ${{ inputs.build }}
+          PLATFORM: IOS
+          SUBMIT: ${{ inputs.mode == 'submit' && '1' || '' }}
+
+  screenshots:
+    if: inputs.mode == 'upload-screenshots'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: git fetch -q origin appstore-screens && mkdir -p "$RUNNER_TEMP/shots" && git archive FETCH_HEAD transfer-ios/screens | tar -x -C "$RUNNER_TEMP" && cp "$RUNNER_TEMP"/transfer-ios/screens/*.png "$RUNNER_TEMP/shots/" && ls "$RUNNER_TEMP/shots"
+      - run: node scripts/appstore-shots.mjs
+        env:
+          PLATFORM: IOS
+          BUNDLE: com.themadlions.roartransfer
+          SHOTS_DIR: ${{ runner.temp }}/shots/
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

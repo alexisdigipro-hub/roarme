@@ -23,6 +23,9 @@ targets:
       path: RoarTransfer/RoarTransfer.entitlements
       properties:
         com.apple.developer.associated-domains: [applinks:roartransfer.com, applinks:www.roartransfer.com]
+        com.apple.security.application-groups: [group.com.themadlions.roartransfer]
+    dependencies:
+      - target: RoarTransferShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.themadlions.roartransfer
@@ -52,3 +55,35 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.themadlions.roartransfer
             CFBundleURLSchemes: [roartransfer]
+  # Share to RoarTransfer (Alex, 7 Dec): Share > RoarTransfer in Photos, Files or any app; the files go into the app
+  # group's Inbox and the app opens on Send with them (Share/ShareViewController.swift)
+  RoarTransferShare:
+    type: app-extension
+    platform: iOS
+    sources: [Share]
+    entitlements:
+      path: Share/Share.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.themadlions.roartransfer]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.themadlions.roartransfer.share
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_NAME: RoarTransferShare
+        INFOPLIST_FILE: Share/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Share/Info.plist
+      properties:
+        CFBundleDisplayName: RoarTransfer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 100
+              NSExtensionActivationSupportsMovieWithMaxCount: 100
+              NSExtensionActivationSupportsFileWithMaxCount: 100

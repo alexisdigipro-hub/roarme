@@ -77,8 +77,6 @@ struct ReceiveView: View {
                         proPoint(t("Links up to 30 days, unlimited downloads"))
                         proPoint(t("Your brand and your own Receive files page"))
                     }
-                    Button { router.page = "pricing" } label: { Text(t("See Pro")).frame(maxWidth: .infinity) }
-                        .buttonStyle(PillStyle())
                 }
                 .frame(maxWidth: .infinity)
             }

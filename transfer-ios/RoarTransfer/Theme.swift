@@ -207,7 +207,7 @@ func kindIcon(_ name: String, type: String?) -> String {
 struct SiteFooter: View {
     @EnvironmentObject var router: Router
     // the room a page leaves at its end, so its last row can be scrolled clear of the foot
-    static let room: CGFloat = 104
+    static let room: CGFloat = 92
     var body: some View {
         // fixed at the very foot of the screen (Alex, 16 Nov): the pages scroll and pass behind it; POWERED BY sits
         // close over the address

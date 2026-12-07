@@ -41,6 +41,30 @@ export function RoarMeInbox({ onClose }) {
   const [err, setErr] = useState('')
   const [all, setAll] = useState(false) // every chat of RoarMe's, or only the ones where somebody wrote and waits
   const end = useRef(null)
+  // a new chat as the chosen account, with anyone (Alex, 7 Dec: "a button for a new chat, so I can send to whoever I want")
+  const [finding, setFinding] = useState(false)
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState([])
+  useEffect(() => {
+    const t = q.trim().replace(/[^\p{L}\p{N}_ .-]/gu, '').replace(/^@/, '')
+    if (!finding || t.length < 2) { setHits([]); return undefined }
+    let alive = true
+    const id = setTimeout(async () => {
+      const { data } = await supabase.from('roar_people').select('id, username, display_name, avatar_url')
+        .or(`username.ilike.${t.toLowerCase()}%,display_name.ilike.%${t}%`).limit(20)
+      if (alive) setHits((data || []).filter((x) => !accs.some((a) => a.user_id === x.id)))
+    }, 250)
+    return () => { alive = false; clearTimeout(id) }
+  }, [q, finding, accs])
+  const startWith = async (p) => {
+    if (!acc || busy) return
+    setBusy(true); setErr('')
+    const { data: r, error } = await supabase.rpc('roar_official_open', { acc: acc.user_id, person: p.id })
+    setBusy(false)
+    if (error) { setErr(errText(error)); return }
+    setFinding(false); setQ(''); setHits([]); setAll(true)
+    open({ room_id: r, person: p.id, username: p.username, display_name: p.display_name, avatar_url: p.avatar_url })
+  }
   const loadList = useCallback(async () => {
     if (!acc) return
     const { data, error } = await supabase.rpc('roar_official_inbox', { acc: acc.user_id })
@@ -56,7 +80,7 @@ export function RoarMeInbox({ onClose }) {
     const id = setInterval(() => { if (document.hidden) return; loadList(); loadAccs(); if (room) loadRoom(room.room_id) }, 15e3)
     return () => clearInterval(id)
   }, [room, loadList, loadRoom, loadAccs])
-  const pick = (a) => { if (a.user_id === acc?.user_id) return; setAcc(a); setList(null); setRoom(null); setMsgs([]); setText(''); setEditId(''); setErr('') }
+  const pick = (a) => { if (a.user_id === acc?.user_id) return; setAcc(a); setHits([]); setList(null); setRoom(null); setMsgs([]); setText(''); setEditId(''); setErr('') }
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs])
   const open = async (x) => { setRoom(x); setMsgs([]); setErr(''); setEditId(''); setText(''); await loadRoom(x.room_id); loadList(); loadAccs() }
   const send = async () => {
@@ -103,13 +127,37 @@ export function RoarMeInbox({ onClose }) {
           {/* only the ones that want an answer (Alex, 12 Nov: "empty it, so that I notice when somebody writes"): a chat
               whose last word is RoarMe's own (the welcome, an answer already given) is under Everyone; nothing is deleted */}
           {list && (
+            <div className="inbox-new">
+              {finding ? (
+                <label className="search inbox-find">
+                  {I.search}
+                  <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or @username" autoComplete="off" autoCorrect="off" spellCheck={false} />
+                  <button type="button" className="round tiny" onClick={() => { setFinding(false); setQ('') }} aria-label="Cancel" title="Cancel">{I.x}</button>
+                </label>
+              ) : (
+                <button type="button" className="pill-btn inbox-newbtn" onClick={() => setFinding(true)}>{I.edit}<span>{`New Message as ${as}`}</span></button>
+              )}
+            </div>
+          )}
+          {finding && err && <p className="sch-err">{err}</p>}
+          {finding && q.trim().length >= 2 && !hits.length && <p className="muted pf-empty">Nobody found yet.</p>}
+          {finding && hits.map((p) => (
+            <button key={p.id} type="button" className="inbox-row" onClick={() => startWith(p)} disabled={busy}>
+              <Avatar src={p.avatar_url} name={p.display_name || p.username} size={40} />
+              <span className="inbox-text">
+                <span className="inbox-top"><b>{p.display_name || `@${p.username}`}</b></span>
+                <span className="inbox-prev">@{p.username}</span>
+              </span>
+            </button>
+          ))}
+          {!finding && list && (
             <span className="seg inbox-seg">
               <button type="button" className={!all ? 'on' : ''} onClick={() => setAll(false)}>Waiting{waiting.length > 0 ? ` · ${waiting.length}` : ''}</button>
               <button type="button" className={all ? 'on' : ''} onClick={() => setAll(true)}>Everyone</button>
             </span>
           )}
-          {list && !shown.length && <p className="muted pf-empty">{all ? `Nobody has written to ${as} yet.` : 'Nobody is waiting for an answer.'}</p>}
-          {shown.map((x) => (
+          {!finding && list && !shown.length && <p className="muted pf-empty">{all ? `Nobody has written to ${as} yet.` : 'Nobody is waiting for an answer.'}</p>}
+          {!finding && shown.map((x) => (
             <button key={x.room_id} type="button" className={`inbox-row${room?.room_id === x.room_id ? ' on' : ''}${x.unread ? ' new' : ''}`} onClick={() => open(x)}>
               <Avatar src={x.avatar_url} name={name(x)} size={40} />
               <span className="inbox-text">

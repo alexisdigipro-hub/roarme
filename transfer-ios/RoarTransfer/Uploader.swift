@@ -1,5 +1,7 @@
 import Foundation
 import UniformTypeIdentifiers
+import AVFoundation
+import UIKit
 
 // Sending, as roartransfer.com does (roartransfer-r2): each file goes up to R2 in 16 MB pieces, three at a time,
 // each piece tried again if the connection drops, then one link for everything (bundle). The files are the
@@ -54,6 +56,8 @@ final class Uploader: ObservableObject {
         running = Task {
             UIApplicationBackground.begin()
             defer { UIApplicationBackground.end() }
+            // the link's preview picture for chats, made while the files go up (as the website's makeCover)
+            let coverTask: Task<String?, Never>? = password.isEmpty ? Task.detached { await Uploader.cover(files) } : nil
             var tokens: [String] = []
             var before: Int64 = 0
             for f in files {
@@ -73,6 +77,7 @@ final class Uploader: ObservableObject {
             if !tokens.isEmpty && !stopped {
                 var body: [String: Any] = ["action": "bundle", "tokens": tokens, "title": title, "message": message, "recipients": recipients, "password": password, "notify": notify, "payLock": payLock]
                 if password.isEmpty { body.removeValue(forKey: "password") }
+                if let c = await coverTask?.value { body["cover"] = c }
                 do {
                     let b = try await API.bridge(body, as: Bundled.self)
                     link = Config.page + b.token
@@ -93,6 +98,38 @@ final class Uploader: ObservableObject {
     }
 
     func stop() { stopped = true; running?.cancel() }
+
+    /// A frame of the first video (with a play sign) or the first picture, 1200 x 630 JPEG as a data URL
+    nonisolated static func cover(_ files: [Picked]) async -> String? {
+        let vid = files.first { $0.type.hasPrefix("video/") }
+        let pic = files.first { $0.type.hasPrefix("image/") }
+        var img: CGImage?
+        if let v = vid {
+            let gen = AVAssetImageGenerator(asset: AVURLAsset(url: v.url))
+            gen.appliesPreferredTrackTransform = true
+            gen.maximumSize = CGSize(width: 1600, height: 1600)
+            img = try? await gen.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image
+            if img == nil { img = try? await gen.image(at: .zero).image }
+        } else if let p = pic, let ui = UIImage(contentsOfFile: p.url.path) {
+            let r = UIGraphicsImageRenderer(size: ui.size); img = r.image { _ in ui.draw(at: .zero) }.cgImage
+        }
+        guard let src = img else { return nil }
+        let W: CGFloat = 1200, H: CGFloat = 630, w = CGFloat(src.width), h = CGFloat(src.height), k = max(W / w, H / h)
+        let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
+        let out = UIGraphicsImageRenderer(size: CGSize(width: W, height: H), format: fmt).image { ctx in
+            UIColor(white: 0.07, alpha: 1).setFill(); ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            UIImage(cgImage: src).draw(in: CGRect(x: (W - w * k) / 2, y: (H - h * k) / 2, width: w * k, height: h * k))
+            if vid != nil {
+                let c = CGRect(x: W / 2 - 64, y: H / 2 - 64, width: 128, height: 128)
+                UIColor(white: 0, alpha: 0.45).setFill(); UIBezierPath(ovalIn: c).fill()
+                UIColor(white: 1, alpha: 0.55).setStroke(); let ring = UIBezierPath(ovalIn: c); ring.lineWidth = 3; ring.stroke()
+                let tri = UIBezierPath(); tri.move(to: CGPoint(x: W / 2 - 18, y: H / 2 - 28)); tri.addLine(to: CGPoint(x: W / 2 + 30, y: H / 2)); tri.addLine(to: CGPoint(x: W / 2 - 18, y: H / 2 + 28)); tri.close()
+                UIColor.white.setFill(); tri.fill()
+            }
+        }
+        guard let jpg = out.jpegData(compressionQuality: 0.8) else { return nil }
+        return "data:image/jpeg;base64," + jpg.base64EncodedString()
+    }
 
     private func upOne(_ f: Picked, days: Int, before: Int64) async throws -> String {
         let made = try await API.bridge(["action": "create", "name": f.name, "size": f.size, "type": f.type, "days": days], as: Upload.self)

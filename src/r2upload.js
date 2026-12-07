@@ -1,4 +1,4 @@
-import { SUPABASE_KEY, SUPABASE_URL, supabase } from './lib.js'
+import { SUPABASE_KEY, SUPABASE_URL, supabase, videoPoster } from './lib.js'
 
 /* RoarTransfer on Cloudflare R2, as on roartransfer.com (Alex, 22 Oct: "the RoarTransfer in RoarMe the same as
    roartransfer.com"). The files go straight from here to R2 in 16 MB pieces, three at a time; the Edge Function
@@ -162,6 +162,31 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     return { name: f.name, size: fin.size || f.size, type: f.type || '', token: fin.token, expires: fin.expires }
   }
 
+  // the link's preview picture for chats (7 Dec 2026: a link sent from RoarMe showed the general RoarTransfer card):
+  // a frame of the first video or the first picture, 1200 x 630, sent after the link is made (roartransfer-cover)
+  const coverFor = async (files, token) => {
+    try {
+      const f = files.find((x) => /^video\//.test(x.type || '')) || files.find((x) => /^image\/(jpeg|png|webp|gif|heic|avif)$/.test(x.type || ''))
+      if (!f || !token) return
+      const still = /^video\//.test(f.type) ? await videoPoster(f, 1200, 0.85) : f
+      if (!still) return
+      const bmp = await createImageBitmap(still)
+      const W = 1200, H = 630, c = document.createElement('canvas'), g = c.getContext('2d'), k = Math.max(W / bmp.width, H / bmp.height)
+      c.width = W; c.height = H
+      g.fillStyle = '#111'; g.fillRect(0, 0, W, H)
+      g.drawImage(bmp, (W - bmp.width * k) / 2, (H - bmp.height * k) / 2, bmp.width * k, bmp.height * k)
+      if (/^video\//.test(f.type)) {
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(W / 2, H / 2, 64, 0, Math.PI * 2); g.fill()
+        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.stroke()
+        g.fillStyle = '#fff'; g.beginPath(); g.moveTo(W / 2 - 18, H / 2 - 28); g.lineTo(W / 2 + 30, H / 2); g.lineTo(W / 2 - 18, H / 2 + 28); g.closePath(); g.fill()
+      }
+      const pic = c.toDataURL('image/jpeg', 0.82)
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) return
+      await fetch(`${SUPABASE_URL}/functions/v1/roartransfer-cover`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify({ token, cover: pic }) })
+    } catch {}
+  }
+
   // every file, one after the other, then one link for all that went up
   const start = async (files, { days = 3, title = '', message = '', password = '', notify = false } = {}) => {
     const sent = [], errs = []
@@ -178,9 +203,11 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     if (!sent.length) return { sent, errs, url: '', token: '', expires: '' }
     try {
       const b = await bridge({ action: 'bundle', tokens: sent.map((m) => m.token), title, message, recipients: [], password, notify })
+      if (!password) coverFor(files.filter((f) => sent.some((m) => m.name === f.name)), b.token)
       return { sent, errs, token: b.token, url: PAGE + b.token, expires: b.expires }
     } catch (e) {
       // the files are up; with one file its own link still works
+      if (sent.length === 1 && !password) coverFor(files, sent[0].token)
       if (sent.length === 1) return { sent, errs, token: sent[0].token, url: PAGE + sent[0].token, expires: sent[0].expires }
       return { sent, errs: [...errs, e.message], url: '', token: '', expires: '' }
     }

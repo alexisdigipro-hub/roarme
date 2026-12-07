@@ -1,0 +1,20 @@
+{
+  "bundleId": "com.themadlions.qubi",
+  "subtitle": "Greek music videos & charts",
+  "privacyPolicyUrl": "https://www.qubi.gr/privacy",
+  "primaryCategory": "MUSIC",
+  "secondaryCategory": "ENTERTAINMENT",
+  "copyright": "2026 Qubi Music",
+  "supportUrl": "https://www.qubi.gr/",
+  "promotionalText": "Every new Greek music video in one place. See what is trending this week, save your favourites and follow your artists.",
+  "keywords": "greek music,music videos,greek,charts,trending,new releases,artists,videoclips,laika,pop,hip hop",
+  "description": "Qubi is the home of Greek music videos.\n\nTrends\nThe Qubi Trends chart shows the 50 music videos everyone is watching right now, updated every day.\n\nMusic Videos\nEvery new Greek music video as soon as it comes out: the latest releases, the most viewed of the day, the week, the month and all time, and every artist with all of their videos.\n\nArtists and credits\nEach video shows who made it: the artist, featured artists, the director and crew, and the label.\n\nNews\nThe latest news from the Greek music scene.\n\nMy List\nCreate a free account to save videos to your list, like them and join the conversation in the comments.\n\nQubi Music\nDiscover the Qubi Music record label and send us your demo.\n\nQubi is free, with no ads inside the app.",
+  "demoAccountRequired": false,
+  "ageRating": {
+    "messagingAndChat": false,
+    "userGeneratedContent": true,
+    "sharedLocation": false,
+    "socialMedia": false
+  },
+  "reviewNotes": "1. PURPOSE AND AUDIENCE\nQubi is a catalogue and chart of Greek music videos run by Qubi Music (a Greek record label). Anyone can browse and watch without an account: the Trends chart, the latest releases, the most viewed, artists, credits and news. Videos play through the official YouTube player of each artist's or label's channel.\n\n2. HOW TO USE IT\nNo sign-in is needed to review the app. Open it, tap Trends, Music Videos or Qubi Music in the menu at the top, tap any video to watch it and see its credits. Optional: create an account from the Sign in button at the bottom of any page to save videos to My List, like them and comment.\n\n3. USER-GENERATED CONTENT AND SAFETY\nThe only user content is comments under videos. Every comment has a Report button and its author can be blocked; reported comments are reviewed by Qubi's team within 24 hours and hidden or deleted. Signing up requires agreeing to the Terms of Use, which say there is no tolerance for objectionable content or abusive users.\n\n4. ACCOUNT DELETION\nSigned-in users can delete their account and all its data inside the app: Delete account at the bottom of any page.\n\n5. EXTERNAL SERVICES\nSupabase (accounts, comments, lists), YouTube (video playback, embedded player). No payments, no ads, no tracking, no AI.\n\n6. CONTACT\ninfo@qubi.gr"
+}

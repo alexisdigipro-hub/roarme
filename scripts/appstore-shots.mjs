@@ -3,12 +3,12 @@
 import { createSign, createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 
-const BUNDLE = 'com.themadlions.roarme'
+const BUNDLE = process.env.BUNDLE || 'com.themadlions.roarme'
 // App Store Connect's slots: the 6.7" and 6.9" iPhones (1290 x 2796, 1320 x 2868), the 13" iPad (2064 x 2752); ipad-*.png go to the iPad
 const slotOf = (f) => (f.startsWith('mac-') ? 'APP_DESKTOP' : f.startsWith('ipad-') ? 'APP_IPAD_PRO_3GEN_129' : 'APP_IPHONE_67')
 // PLATFORM=MAC_OS sends mac-*.png to the Mac's page (2880 x 1800); otherwise the iPhone and iPad ones to the iPhone's
 const PLATFORM = process.env.PLATFORM === 'MAC_OS' ? 'MAC_OS' : 'IOS'
-const DIR = new URL('../shots/', import.meta.url).pathname
+const DIR = process.env.SHOTS_DIR || new URL('../shots/', import.meta.url).pathname
 const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 } = process.env
 
 const b64 = (x) => Buffer.from(x).toString('base64url')

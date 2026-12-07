@@ -1,0 +1,76 @@
+name: Qubi App Store listing
+
+# Fills Qubi's App Store page for iPhone through the App Store Connect API, with the key the TestFlight builds use
+# (the same scripts as RoarMe's, given Qubi's texts and bundle id). Nothing of it touches RoarMe.
+#  - listing: subtitle, categories, age rating, free price, countries, description, keywords, support and privacy links,
+#    copyright, the build (give its number) and the notes for App Review, from qubi-ios/appstore/listing.json.
+#  - submit: the same, then sends the version to App Review.
+#  - screenshots: takes the 6.9" pictures from the live www.qubi.gr (qubi-ios/appstore/shots.mjs) and puts them on the
+#    branch appstore-screens-qubi to be looked at. Nothing goes to Apple.
+#  - upload-screenshots: the same pictures, sent to the version's 6.9" iPhone screenshots (the old ones replaced).
+#  - status: reads what the version still lacks (build, screenshots, review details, age rating), changes nothing.
+# App Privacy stays for App Store Connect itself.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: listing, submit, screenshots, upload-screenshots or status
+        default: status
+        type: choice
+        options: [listing, submit, screenshots, upload-screenshots, status]
+      build:
+        description: TestFlight build number to put on the version (listing / submit; empty = leave it)
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  listing:
+    if: inputs.mode == 'listing' || inputs.mode == 'submit' || inputs.mode == 'status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/${{ inputs.mode == 'status' && 'appstore-status.mjs' || 'appstore.mjs' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          LISTING: qubi-ios/appstore/listing.json
+          BUNDLE: com.themadlions.qubi
+          BUILD: ${{ inputs.build }}
+          PLATFORM: IOS
+          SUBMIT: ${{ inputs.mode == 'submit' && '1' || '' }}
+
+  screenshots:
+    if: inputs.mode == 'screenshots' || inputs.mode == 'upload-screenshots'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - working-directory: qubi-ios/appstore
+        run: npm install --no-save --no-audit --no-fund playwright@1.48.2 && npx playwright install --with-deps chromium
+      - working-directory: qubi-ios/appstore
+        run: node shots.mjs
+      - name: Keep them on a branch to look at
+        run: |
+          D=$RUNNER_TEMP/screens; rm -rf "$D"; mkdir -p "$D"; cp qubi-ios/appstore/shots/*.png "$D"/
+          cd "$D"; git init -q -b appstore-screens-qubi
+          git -c user.name=qubi-bot -c user.email=qubi-bot@users.noreply.github.com add .
+          git -c user.name=qubi-bot -c user.email=qubi-bot@users.noreply.github.com commit -qm "Qubi App Store screenshots, run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:appstore-screens-qubi
+      - if: inputs.mode == 'upload-screenshots'
+        run: node scripts/appstore-shots.mjs
+        env:
+          PLATFORM: IOS
+          BUNDLE: com.themadlions.qubi
+          SHOTS_DIR: ${{ github.workspace }}/qubi-ios/appstore/shots/
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

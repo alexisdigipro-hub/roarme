@@ -6,7 +6,8 @@
 import { createSign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-const L = JSON.parse(readFileSync(new URL('../mobile/appstore/listing.json', import.meta.url), 'utf8'))
+// LISTING (7 Dec 2026): another app's texts, e.g. qubi-ios/appstore/listing.json for Qubi; RoarMe's by default
+const L = JSON.parse(readFileSync(process.env.LISTING ? new URL(`../${process.env.LISTING}`, import.meta.url) : new URL('../mobile/appstore/listing.json', import.meta.url), 'utf8'))
 const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, BUILD } = process.env
 // IOS (the iPhone and iPad version) or MAC_OS (the Mac App Store's, 20 Nov): the app-wide answers are shared, the
 // version's page, build and review details are each platform's own; the Mac's texts come from listing.json's mac block
@@ -66,8 +67,9 @@ await step('Age rating', async () => {
     'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic']
   const base = Object.fromEntries(none.map((k) => [k, 'NONE']))
   Object.assign(base, { gambling: false, unrestrictedWebAccess: false })
-  const full = { ...base, gunsOrOtherWeapons: 'NONE', lootBox: false, messagingAndChat: true, userGeneratedContent: true, advertising: false, ageAssurance: false, healthOrWellnessTopics: false, parentalControls: false, socialMedia: false, sharedLocation: true, datingAndRelationships: false }
-  try { await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: full } }); return 'with Messaging and Chat, User-Generated Content' }
+  const full0 = { ...base, gunsOrOtherWeapons: 'NONE', lootBox: false, messagingAndChat: true, userGeneratedContent: true, advertising: false, ageAssurance: false, healthOrWellnessTopics: false, parentalControls: false, socialMedia: false, sharedLocation: true, datingAndRelationships: false }
+  const full = { ...full0, ...(L.ageRating || {}) }
+  try { await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: full } }); return L.ageRating ? 'with this app\'s own answers' : 'with Messaging and Chat, User-Generated Content' }
   catch (e) { console.log(`  the newer questions were refused (${e.message}); sending the older set`); await api('PATCH', `/v1/ageRatingDeclarations/${d.id}`, { data: { type: 'ageRatingDeclarations', id: d.id, attributes: base } }); return 'older set: check Messaging and Chat and User-Generated Content by hand' }
 })
 
@@ -159,7 +161,7 @@ await step('App Review notes', async () => {
   const cur = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`).catch(() => ({ data: null }))).data
   // the screen recording App Review asked for (20 Nov 2026), filmed by Alex on his iPhone, linked at the end
   const video = L.reviewVideo ? `\n\nSCREEN RECORDING: ${L.reviewVideo}` : ''
-  const attributes = { notes: (T.reviewNotes + video).slice(0, 4000), demoAccountRequired: true }
+  const attributes = { notes: (T.reviewNotes + video).slice(0, 4000), demoAccountRequired: L.demoAccountRequired !== false }
   // the Mac's page takes the review contact and the demo login Alex typed on the iPhone's, copied over and never printed
   if (PLATFORM === 'MAC_OS') {
     const ios = ((await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=5`)).data || [])[0]

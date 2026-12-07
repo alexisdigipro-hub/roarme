@@ -56,7 +56,7 @@ await step('Categories', () => api('PATCH', `/v1/appInfos/${info.id}`, { data: {
 
 await step('Subtitle and Privacy Policy URL', async () => {
   const locs = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data || []
-  for (const l of locs) await api('PATCH', `/v1/appInfoLocalizations/${l.id}`, { data: { type: 'appInfoLocalizations', id: l.id, attributes: { subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl } } })
+  for (const l of locs) await api('PATCH', `/v1/appInfoLocalizations/${l.id}`, { data: { type: 'appInfoLocalizations', id: l.id, attributes: { subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl, ...(L.name ? { name: L.name } : {}) } } })
   return locs.map((l) => l.attributes.locale).join(', ')
 })
 

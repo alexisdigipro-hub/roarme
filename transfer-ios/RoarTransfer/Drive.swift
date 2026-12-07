@@ -500,7 +500,7 @@ struct DriveView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     if !session.signedIn { AuthCard() }
-                    else if !pro.isPro { Card { notPro } }
+                    else if !pro.isPro { MineView() }
                     else { Card { drive } }
                 }
                 .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, SiteFooter.room + (upl.shown ? 90 : 0))

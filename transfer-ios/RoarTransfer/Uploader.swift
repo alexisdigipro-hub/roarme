@@ -49,6 +49,7 @@ final class Uploader: ObservableObject {
     func send(_ files: [Picked], days: Int, title: String, message: String, password: String, recipients: [String] = [], notify: Bool = true, payLock: Bool = false) {
         guard !busy, !files.isEmpty else { return }
         busy = true; stopped = false; link = nil; errors = []; mailed = 0
+        if Notify.on { Notify.ask() }
         sentBytes = 0; totalBytes = files.reduce(0) { $0 + $1.size }
         running = Task {
             UIApplicationBackground.begin()
@@ -86,6 +87,7 @@ final class Uploader: ObservableObject {
             }
             if stopped && tokens.isEmpty { errors = [] }
             busy = false
+            if let l = link { Notify.done(l, mailed: mailed) }
             for f in files { try? FileManager.default.removeItem(at: f.url.deletingLastPathComponent()) }
         }
     }

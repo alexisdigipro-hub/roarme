@@ -18,7 +18,8 @@ struct RoarTransferApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Theme.redHi)
                 // a RoarTransfer link (roartransfer.com/<token>, or roartransfer://<token>) opens it here
-                .onOpenURL { url in router.open(url.absoluteString) }
+                .onOpenURL { url in if url.scheme == "roartransfer" && url.host == "share" { Shared.take(router) } else { router.open(url.absoluteString) } }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Shared.take(router) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { a in if let u = a.webpageURL { router.open(u.absoluteString) } }
         }
     }
@@ -210,5 +211,32 @@ struct FootTabs: View {
         withAnimation(Glass.lift) { going = true }
         withAnimation(Glass.spring) { tab = v }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { withAnimation(Glass.land) { going = false } }
+    }
+}
+
+// What Share > RoarTransfer left in the app group's Inbox (Share/ShareViewController.swift): moved into the app's own
+// temporary folder, added to Send's picked files, and Send shown.
+enum Shared {
+    static let group = "group.com.themadlions.roartransfer"
+    @MainActor static func take(_ router: Router) {
+        guard !Uploader.shared.busy, let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return }
+        let inbox = base.appendingPathComponent("Inbox", isDirectory: true)
+        let fm = FileManager.default
+        guard let batches = try? fm.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil), !batches.isEmpty else { return }
+        var got: [Picked] = []
+        for b in batches {
+            for f in (try? fm.contentsOfDirectory(at: b, includingPropertiesForKeys: nil)) ?? [] {
+                let dir = fm.temporaryDirectory.appendingPathComponent("send", isDirectory: true).appendingPathComponent(UUID().uuidString, isDirectory: true)
+                try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+                let dest = dir.appendingPathComponent(f.lastPathComponent)
+                if (try? fm.moveItem(at: f, to: dest)) != nil { got.append(Picked.from(dest)) }
+            }
+            try? fm.removeItem(at: b)
+        }
+        guard !got.isEmpty else { return }
+        Uploader.shared.link = nil
+        Uploader.shared.picked += got
+        Glass.tap(.soft)
+        withAnimation(Glass.spring) { router.tab = .send }
     }
 }

@@ -25,7 +25,7 @@ const settle = async () => {
   await page.waitForTimeout(1500)
 }
 const go = async (path) => { await page.goto(BASE + path, { waitUntil: 'load' }); await page.waitForTimeout(3500); await settle() }
-const shot = async (name) => { await page.screenshot({ path: OUT + name + '.png' }); console.log('took', name) }
+const shot = async (name) => { await page.addStyleTag({ content: 'html,body{background-color:#0b0b0d !important}' }).catch(() => {}); await page.screenshot({ path: OUT + name + '.png' }); console.log('took', name) } // App Store refuses a picture with an alpha channel, so the page gets a solid ground first
 
 await go('/trending'); await shot('1-trends')
 await go('/latest'); await shot('2-music-videos')

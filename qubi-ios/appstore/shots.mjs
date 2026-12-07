@@ -28,10 +28,9 @@ const go = async (path) => { await page.goto(BASE + path, { waitUntil: 'load' })
 const shot = async (name) => { await page.screenshot({ path: OUT + name + '.png' }); console.log('took', name) }
 
 await go('/trending'); await shot('1-trends')
-const slug = await page.evaluate(() => (document.querySelector('a[href^="/video/"]') || {}).getAttribute?.('href') || '')
 await go('/latest'); await shot('2-music-videos')
-if (slug) { await go(slug); await shot('3-video') }
-await go('/most-viewed/week'); await shot('4-most-viewed')
-await go('/'); await shot('5-home')
+await go('/most-viewed/all'); await shot('3-most-viewed')
+await go('/'); await shot('4-home')
+await go('/artists'); await shot('5-artists')
 await go('/records'); await shot('6-qubi-music')
 await browser.close()

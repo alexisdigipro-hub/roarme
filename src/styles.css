@@ -9447,3 +9447,10 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 .inbox-acc span { font-size: 11.5px; font-weight: 500; opacity: .7; }
 .inbox-acc.on span { opacity: 1; font-weight: 600; }
 .inbox-acc .inbox-n { position: absolute; top: -2px; right: -4px; }
+
+/* RoarMe Inbox: a new chat as the chosen official account (Alex, 7 Dec) */
+.inbox-new { margin: 0 6px 10px; display: flex; justify-content: center; }
+.inbox-newbtn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; }
+.inbox-newbtn svg { width: 17px; height: 17px; }
+.inbox-find { flex: 1; display: flex; align-items: center; gap: 8px; height: 42px; }
+.inbox-find input { flex: 1; min-width: 0; }

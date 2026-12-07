@@ -218,7 +218,6 @@ struct PricingView: View {
         VStack(spacing: 12) {
             plan("Free", ["Up to 5 GB (1 day), 3 GB (3 days), 1 GB (7 days)", "By link or by email", "Without an account: link only, 24 hours, up to 1 GB"], pro: false)
             plan("Pro", PerkList.perks, pro: true)
-            Text(t("Pro is set up on roartransfer.com.")).font(.system(size: 12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center)
         }
     }
     private func plan(_ name: String, _ lines: [String], pro: Bool) -> some View {

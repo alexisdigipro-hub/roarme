@@ -1,0 +1,21 @@
+{
+  "bundleId": "com.themadlions.roartransfer",
+  "subtitle": "Send big files, full quality",
+  "privacyPolicyUrl": "https://roartransfer.com/privacy/",
+  "primaryCategory": "PRODUCTIVITY",
+  "secondaryCategory": "UTILITIES",
+  "copyright": "2026 The Mad Lions",
+  "supportUrl": "https://roartransfer.com/",
+  "promotionalText": "Send videos, photos and any file up to 5 GB in their original quality. One link, by message or by email.",
+  "keywords": "file transfer,send files,large files,big files,video,photos,share,upload,link,wetransfer,4k,raw",
+  "description": "RoarTransfer sends big files in their original quality.\n\nSend\nPick videos, photos or any file from your iPhone, Photos or the Files app and get one link for all of them. Send it in any chat, or by email straight from the app. Up to 5 GB for a day, 3 GB for three days or 1 GB for a week, free.\n\nReceive\nOpen a RoarTransfer link and save the files to Photos or Files, in full quality, never compressed.\n\nMy Files\nEvery transfer you sent in one place: how many times it was opened and downloaded, copy its link again, or stop it.\n\nWith a RoarTransfer account you can also add a password, get notified when your files are downloaded, and more.\n\nRoarTransfer is made by The Mad Lions, a film production company in Athens. No ads, no tracking.",
+  "demoAccountRequired": true,
+  "reviewFrom": "com.themadlions.roarme",
+  "ageRating": {
+    "messagingAndChat": false,
+    "userGeneratedContent": false,
+    "sharedLocation": false,
+    "socialMedia": false
+  },
+  "reviewNotes": "1. PURPOSE AND AUDIENCE\nRoarTransfer sends large files (videos, photos, any file) in their original quality as one link, for anyone: people sharing holiday videos, photographers, filmmakers. It is the iPhone app of roartransfer.com, made by The Mad Lions (Athens).\n\n2. HOW TO USE IT\nSigning in is optional for sending: on Send, pick files, then Get the link. To see everything, sign in with the demo account in the review details (Account tab > Sign in). It has Pro turned on, so My Files shows the account's transfers. Open any RoarTransfer link (or paste it with the link button at the top) to see the download page and save the files to Photos or Files.\n\n3. PRO\nPro (bigger limits, longer links, MyDrive, own brand) is not sold inside the app and the app does not point to any way to buy it. Accounts that already have Pro simply get its features.\n\n4. FILES AND SAFETY\nTransfers are private links, not a public feed. Anyone can report a transfer from its download page on roartransfer.com; reports reach the team by email and abusive transfers are removed. Links expire on their own.\n\n5. ACCOUNT DELETION\nAccount > Delete account deletes the account and all its transfers.\n\n6. EXTERNAL SERVICES\nSupabase (accounts), Cloudflare R2 (file storage), Resend (emails). No ads, no tracking, no AI, no payments.\n\n7. CONTACT\ninfo@themadlions.com"
+}

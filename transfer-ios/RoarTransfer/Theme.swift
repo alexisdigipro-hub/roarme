@@ -216,7 +216,7 @@ struct SiteFooter: View {
             // verbatim: as a plain string it was read as a link and took the red tint
             Text(verbatim: "www.themadlions.com").font(jost(16, 500)).kerning(0.6).foregroundStyle(Theme.text)
             HStack(spacing: 5) {
-                ForEach(["about", "pricing", "privacy", "terms"], id: \.self) { p in
+                ForEach(["about", "privacy", "terms"], id: \.self) { p in
                     Button { router.page = p } label: { Text(pageTitle(p)).font(.system(size: 9.5, weight: .medium)).lineLimit(1) }
                         .buttonStyle(SmallPill(tiny: true))
                 }

@@ -179,6 +179,10 @@ await step('App Review notes', async () => {
 if (process.env.SUBMIT === '1') await step('Send for App Review', async () => {
   const subs = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=${PLATFORM}&filter[state]=UNRESOLVED_ISSUES,READY_FOR_REVIEW&include=items`)).data || []
   for (const sb of subs) {
+    // a draft left empty by an earlier refusal (7 Dec 2026): the version goes into it, then it is sent
+    if (!(sb.relationships?.items?.data || []).length) {
+      try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sb.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }) } catch (e) { console.log(`could not add the version to ${sb.id} (${e.message})`) }
+    }
     try { await api('PATCH', `/v1/reviewSubmissions/${sb.id}`, { data: { type: 'reviewSubmissions', id: sb.id, attributes: { submitted: true } } }); return `sent again (${sb.id})` }
     catch (e) {
       console.log(`could not send ${sb.id} again (${e.message}); cancelling it`)

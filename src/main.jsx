@@ -10,7 +10,7 @@ import './themes-glass.css'
 import './themes-frost.css' // Frost, worn only with data-frost on <html> (Alex, 14 Nov)
 import { startI18n } from './i18n.js'
 import { dressTheme } from './prefs.js'
-import { nativeTap, swAt } from './lib.js'
+import { nativeTap, swAt, warmKept } from './lib.js'
 import { reportError, startErrLog } from './errlog.js'
 
 // the Privacy Policy and the Terms come only when opened, not with every start of RoarMe
@@ -19,6 +19,7 @@ const LegalPage = lazy(() => import('./legal.jsx').then((m) => ({ default: m.Leg
 startI18n()
 // what breaks on people's devices is sent to Settings > Admin > Errors (Alex, 27 Nov; src/errlog.js)
 startErrLog()
+warmKept() // the pictures and videos kept on the device, ready before the first chat opens (lib.js)
 // Glass, the one theme, is on <html> before the first paint (prefs.js dressTheme)
 dressTheme()
 

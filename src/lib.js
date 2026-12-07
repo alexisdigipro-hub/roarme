@@ -226,6 +226,7 @@ export async function picLink(file) {
 export async function dropPics() {
   picMem.forEach((u) => { try { URL.revokeObjectURL(u) } catch { /* gone */ } })
   picMem.clear()
+  warmJob = null
   const db = picDb ? await picDb : null
   try { db?.close() } catch { /* closed */ }
   picDb = null
@@ -282,6 +283,35 @@ async function trimVids(db) {
 }
 const vidKey = (file) => `${file?.bucket || 'roar-files'}|${file?.path}`
 export function vidNow(file) { return file?.path ? vidMem.get(vidKey(file)) || '' : '' }
+/* everything kept on the device made ready at start (Alex, 7 Dec: "I go into the chat and the video still takes a moment"):
+   picNow / vidNow only knew what this visit had opened, so after the app was opened again every kept picture and video
+   waited for its own read from IndexedDB. warmKept reads the newest of both stores once, at start, and makes their local
+   links, so a chat opened then draws its stills and videos in the first frame. Only links to blobs on the disk, no copy. */
+let warmJob = null
+export function warmKept() {
+  if (warmJob || typeof indexedDB === 'undefined') return warmJob
+  const walk = (db, store, mem, max) => new Promise((ok) => {
+    if (!db) return ok()
+    try {
+      const tx = db.transaction(store, 'readonly')
+      const c = tx.objectStore(store).index('at').openCursor(null, 'prev') // the newest first
+      let n = 0
+      c.onsuccess = () => {
+        const cur = c.result
+        if (!cur || n++ >= max) return
+        const k = cur.primaryKey
+        if (!mem.has(k) && cur.value?.blob) mem.set(k, URL.createObjectURL(cur.value.blob))
+        cur.continue()
+      }
+      tx.oncomplete = tx.onerror = tx.onabort = () => ok()
+    } catch { ok() }
+  })
+  warmJob = Promise.all([
+    openPics().then((db) => walk(db, 'pics', picMem, 1200)),
+    openVids().then((db) => walk(db, 'vids', vidMem, 200)),
+  ]).catch(() => {})
+  return warmJob
+}
 export async function vidLink(file) {
   if (!file?.path) return file?.url || ''
   if (file.size > VID_ONE || typeof indexedDB === 'undefined') return fileLink(file)

@@ -19,6 +19,9 @@ targets:
     platform: iOS
     sources: [RoarTransfer]
     scheme: {}
+    attributes:
+      SystemCapabilities:
+        com.apple.ApplicationGroups.iOS: {enabled: 1}
     entitlements:
       path: RoarTransfer/RoarTransfer.entitlements
       properties:
@@ -61,6 +64,9 @@ targets:
     type: app-extension
     platform: iOS
     sources: [Share]
+    attributes:
+      SystemCapabilities:
+        com.apple.ApplicationGroups.iOS: {enabled: 1}
     entitlements:
       path: Share/Share.entitlements
       properties:

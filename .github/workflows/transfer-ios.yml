@@ -107,6 +107,23 @@ jobs:
             http = Net::HTTP.new("api.appstoreconnect.apple.com", 443); http.use_ssl = true
             hd = {"Authorization" => "Bearer #{jwt}", "Content-Type" => "application/json"}
             bid = "com.themadlions.roartransfer"
+            # Share to RoarTransfer: its bundle id, and App Groups on both, so Xcode can sign the shared folder
+            [bid, bid + ".share"].each do |b|
+              r = http.get("/v1/bundleIds?filter[identifier]=#{b}&limit=5", hd)
+              f = r.code == "200" ? (JSON.parse(r.body)["data"] || []).find { |x| x["attributes"]["identifier"] == b } : nil
+              unless f
+                r = http.post("/v1/bundleIds", JSON.dump({data: {type: "bundleIds", attributes: {identifier: b, name: b.end_with?(".share") ? "RoarTransfer Share" : "RoarTransfer", platform: "IOS"}}}), hd)
+                f = r.code == "201" ? JSON.parse(r.body)["data"] : nil
+                puts "Registered #{b}: #{r.code}"
+              end
+              next unless f
+              c = http.get("/v1/bundleIds/#{f["id"]}/bundleIdCapabilities", hd)
+              h = c.code == "200" ? (JSON.parse(c.body)["data"] || []).map { |x| x["attributes"]["capabilityType"] } : []
+              unless h.include?("APP_GROUPS")
+                r = http.post("/v1/bundleIdCapabilities", JSON.dump({data: {type: "bundleIdCapabilities", attributes: {capabilityType: "APP_GROUPS"}, relationships: {bundleId: {data: {type: "bundleIds", id: f["id"]}}}}}), hd)
+                puts "App Groups on #{b}: #{r.code} #{r.code == "201" ? "" : r.body[0, 200]}"
+              end
+            end
             res = http.get("/v1/bundleIds?filter[identifier]=#{bid}&limit=5", hd)
             abort("bundleIds: #{res.code} #{res.body[0, 300]}") unless res.code == "200"
             found = (JSON.parse(res.body)["data"] || []).find { |b| b["attributes"]["identifier"] == bid }
@@ -150,9 +167,22 @@ jobs:
           trap 'rm -f "$K"' EXIT
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           set -o pipefail
-          xcodebuild -project RoarTransfer.xcodeproj -scheme RoarTransfer -configuration Release -destination 'generic/platform=iOS' \
+          arch() { xcodebuild -project RoarTransfer.xcodeproj -scheme RoarTransfer -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/RoarTransfer.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}" archive 2>&1 | tail -80
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}" archive 2>&1 | tail -80; }
+          if ! arch; then
+            # the shared folder could not be signed: send this build without Share to RoarTransfer
+            echo "::warning::Signing with the app group failed; this build goes without Share to RoarTransfer"
+            ruby -ryaml -e '
+              y = YAML.load_file("project.yml")
+              t = y["targets"]; t.delete("RoarTransferShare")
+              a = t["RoarTransfer"]; a.delete("dependencies"); a["entitlements"]["properties"].delete("com.apple.security.application-groups")
+              File.write("project.yml", y.to_yaml)'
+            printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict/></plist>\n' > RoarTransfer/RoarTransfer.entitlements
+            rm -rf RoarTransfer.xcodeproj "$RUNNER_TEMP/RoarTransfer.xcarchive"
+            xcodegen generate
+            arch
+          fi
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

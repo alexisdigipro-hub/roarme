@@ -545,7 +545,7 @@ export default function Chat({ me, setMe }) {
   }, [])
   // the official RoarMe account (Alex, 19 Oct; supabase/official.sql): a badge beside its name, and its chat from Settings
   const [officialIds, setOfficialIds] = useState([])
-  useEffect(() => { supabase.from('roar_official').select('user_id').then(({ data }) => setOfficialIds((data || []).map((x) => x.user_id))) }, [])
+  useEffect(() => { supabase.from('roar_official').select('user_id').order('main', { ascending: false }).then(({ data }) => setOfficialIds((data || []).map((x) => x.user_id))) }, [])
   const [isAdmin, setIsAdmin] = useState(false)
   useEffect(() => { supabase.rpc('roar_is_admin').then(({ data }) => setIsAdmin(data === true)) }, [])
   const [inboxOpen, setInboxOpen] = useState(false)

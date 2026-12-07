@@ -13,7 +13,8 @@ export function useInboxCount(on) {
   useEffect(() => {
     if (!on) return undefined
     let alive = true
-    const load = () => supabase.rpc('roar_official_inbox').then(({ data }) => { if (alive) setN((data || []).reduce((a, x) => a + (x.unread || 0), 0)) })
+    // every official account's unread together (Alex, 7 Dec: @cleopatra, @santa, @hermes beside @roarme)
+    const load = () => supabase.rpc('roar_official_accounts').then(({ data }) => { if (alive) setN((data || []).reduce((a, x) => a + (x.unread || 0), 0)) })
     load()
     const id = setInterval(() => { if (!document.hidden) load() }, 60e3)
     return () => { alive = false; clearInterval(id) }
@@ -22,6 +23,15 @@ export function useInboxCount(on) {
 }
 
 export function RoarMeInbox({ onClose }) {
+  // which official account is answered for (supabase/official-more.sql): RoarMe first, then the others
+  const [accs, setAccs] = useState([])
+  const [acc, setAcc] = useState(null)
+  const loadAccs = useCallback(async () => {
+    const { data } = await supabase.rpc('roar_official_accounts')
+    if (data) { setAccs(data); setAcc((a) => a || data[0] || null) }
+  }, [])
+  useEffect(() => { loadAccs() }, [loadAccs])
+  const as = acc ? (acc.display_name || acc.label || `@${acc.username}`) : 'RoarMe'
   const [list, setList] = useState(null)
   const [room, setRoom] = useState(null)
   const [msgs, setMsgs] = useState([])
@@ -32,9 +42,10 @@ export function RoarMeInbox({ onClose }) {
   const [all, setAll] = useState(false) // every chat of RoarMe's, or only the ones where somebody wrote and waits
   const end = useRef(null)
   const loadList = useCallback(async () => {
-    const { data, error } = await supabase.rpc('roar_official_inbox')
+    if (!acc) return
+    const { data, error } = await supabase.rpc('roar_official_inbox', { acc: acc.user_id })
     if (error) setErr(errText(error)); else setList(data || [])
-  }, [])
+  }, [acc])
   const loadRoom = useCallback(async (r) => {
     const { data, error } = await supabase.rpc('roar_official_messages', { r })
     if (error) setErr(errText(error)); else setMsgs(data || [])
@@ -42,11 +53,12 @@ export function RoarMeInbox({ onClose }) {
   useEffect(() => { loadList() }, [loadList])
   // what comes in while it is open
   useEffect(() => {
-    const id = setInterval(() => { if (document.hidden) return; loadList(); if (room) loadRoom(room.room_id) }, 15e3)
+    const id = setInterval(() => { if (document.hidden) return; loadList(); loadAccs(); if (room) loadRoom(room.room_id) }, 15e3)
     return () => clearInterval(id)
-  }, [room, loadList, loadRoom])
+  }, [room, loadList, loadRoom, loadAccs])
+  const pick = (a) => { if (a.user_id === acc?.user_id) return; setAcc(a); setList(null); setRoom(null); setMsgs([]); setText(''); setEditId(''); setErr('') }
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs])
-  const open = async (x) => { setRoom(x); setMsgs([]); setErr(''); setEditId(''); setText(''); await loadRoom(x.room_id); loadList() }
+  const open = async (x) => { setRoom(x); setMsgs([]); setErr(''); setEditId(''); setText(''); await loadRoom(x.room_id); loadList(); loadAccs() }
   const send = async () => {
     const body = text.trim()
     if (!body || busy) return
@@ -76,6 +88,17 @@ export function RoarMeInbox({ onClose }) {
     <Modal title="RoarMe Inbox" onClose={onClose} wide>
       <div className={`inbox${room ? ' has-room' : ''}`}>
         <div className="inbox-list">
+          {accs.length > 1 && (
+            <div className="inbox-accs">
+              {accs.map((a) => (
+                <button key={a.user_id} type="button" className={`inbox-acc${a.user_id === acc?.user_id ? ' on' : ''}`} onClick={() => pick(a)} title={`@${a.username}`}>
+                  <Avatar src={a.avatar_url} name={a.display_name || a.label} size={44} />
+                  <span>{a.display_name || a.label}</span>
+                  {a.unread > 0 && <i className="inbox-n">{a.unread}</i>}
+                </button>
+              ))}
+            </div>
+          )}
           {list === null && <p className="muted pf-empty">Loading…</p>}
           {/* only the ones that want an answer (Alex, 12 Nov: "empty it, so that I notice when somebody writes"): a chat
               whose last word is RoarMe's own (the welcome, an answer already given) is under Everyone; nothing is deleted */}
@@ -85,20 +108,20 @@ export function RoarMeInbox({ onClose }) {
               <button type="button" className={all ? 'on' : ''} onClick={() => setAll(true)}>Everyone</button>
             </span>
           )}
-          {list && !shown.length && <p className="muted pf-empty">{all ? 'Nobody has written to RoarMe yet.' : 'Nobody is waiting for an answer.'}</p>}
+          {list && !shown.length && <p className="muted pf-empty">{all ? `Nobody has written to ${as} yet.` : 'Nobody is waiting for an answer.'}</p>}
           {shown.map((x) => (
             <button key={x.room_id} type="button" className={`inbox-row${room?.room_id === x.room_id ? ' on' : ''}${x.unread ? ' new' : ''}`} onClick={() => open(x)}>
               <Avatar src={x.avatar_url} name={name(x)} size={40} />
               <span className="inbox-text">
                 <span className="inbox-top"><b>{name(x)}</b><small>{listTime(x.last_at)}</small></span>
-                <span className="inbox-prev">{x.last_from_them ? '' : 'RoarMe: '}{what(x)}</span>
+                <span className="inbox-prev">{x.last_from_them ? '' : `${as}: `}{what(x)}</span>
               </span>
               {x.unread > 0 && <i className="inbox-n">{x.unread}</i>}
             </button>
           ))}
         </div>
         <div className="inbox-room">
-          {!room && <p className="muted pf-empty">Pick a chat to read and answer as RoarMe.</p>}
+          {!room && <p className="muted pf-empty">{`Pick a chat to read and answer as ${as}.`}</p>}
           {room && (
             <>
               <div className="inbox-head">
@@ -113,7 +136,7 @@ export function RoarMeInbox({ onClose }) {
                     <div key={m.id} className={`inbox-msg${mine ? ' mine' : ''}`}>
                       <span className="inbox-bubble">
                         {m.kind === 'text' ? formatText(m.body || '') : <i>{m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice message' : m.kind === 'file' ? `File: ${m.file?.name || ''}` : m.body}</i>}
-                        <small>{mine ? 'RoarMe · ' : ''}{timeOf(m.created_at)}</small>
+                        <small>{mine ? `${as} · ` : ''}{timeOf(m.created_at)}</small>
                       </span>
                       <span className="inbox-acts">
                         {mine && m.kind === 'text' && <button type="button" className="round tiny" onClick={() => { setEditId(m.id); setText(m.body || '') }} aria-label="Correct" title="Correct (no edited mark)">{I.edit}</button>}
@@ -125,11 +148,11 @@ export function RoarMeInbox({ onClose }) {
                 <span ref={end} />
               </div>
               {err && <p className="sch-err">{err}</p>}
-              {editId && <div className="inbox-editing"><span>{I.edit}<b>Correcting a RoarMe message</b></span><button type="button" className="round tiny" onClick={() => { setEditId(''); setText('') }} aria-label="Cancel" title="Cancel">{I.x}</button></div>}
+              {editId && <div className="inbox-editing"><span>{I.edit}<b>{`Correcting a message of ${as}`}</b></span><button type="button" className="round tiny" onClick={() => { setEditId(''); setText('') }} aria-label="Cancel" title="Cancel">{I.x}</button></div>}
               <div className="inbox-compose">
-                <textarea rows={1} value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} placeholder={`Answer ${nameOf(room)} as RoarMe…`}
+                <textarea rows={1} value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} placeholder={`Answer ${nameOf(room)} as ${as}…`}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
-                <button type="button" className={`round send${text.trim() ? ' ready' : ''}`} disabled={busy || !text.trim()} onClick={send} aria-label="Send" title="Send as RoarMe">{I.send}</button>
+                <button type="button" className={`round send${text.trim() ? ' ready' : ''}`} disabled={busy || !text.trim()} onClick={send} aria-label="Send" title={`Send as ${as}`}>{I.send}</button>
               </div>
             </>
           )}

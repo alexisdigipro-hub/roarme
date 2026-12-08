@@ -75,7 +75,10 @@ Deno.serve(async (req) => {
   if (!/^https?:\/\//i.test(url)) url = url.startsWith('www.') ? `https://${url}` : ''
   if (!url) return json({ error: 'no url' }, 400)
   const { data: kept } = await sb.from('roar_link_cache').select('data, at').eq('url', url).maybeSingle()
-  if (kept && Date.now() - new Date(kept.at).getTime() < 7 * 864e5) return json(kept.data)
+  // a RoarTransfer link with only the site's plain picture is asked again after two minutes: its own picture is made a
+  // little after the link (Alex, 7 Dec: the link kept the plain picture for a week)
+  const plain = /^https?:\/\/(www\.)?roartransfer\.com\//i.test(url) && /\/og\.jpg$/.test(String(kept?.data?.image || ''))
+  if (kept && Date.now() - new Date(kept.at).getTime() < (plain ? 12e4 : 7 * 864e5)) return json(kept.data)
   try {
     const card = await read(url)
     await sb.from('roar_link_cache').upsert({ url, data: card, at: new Date().toISOString() })

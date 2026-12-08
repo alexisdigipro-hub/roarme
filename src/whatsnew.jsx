@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-08',
+    date: '8 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Settings has a search: type what you are looking for and it opens the very setting.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-06',
     date: '6 December 2026',
     sections: [

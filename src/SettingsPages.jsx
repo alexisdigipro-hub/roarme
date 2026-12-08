@@ -12,7 +12,7 @@ import { ColorPick } from './themeEditor.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { LegalDoc, legalTitle } from './legal.jsx'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
-import { LANGS as UI_LANGS, lang, langName, locale } from './i18n.js'
+import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
 import { Admin } from './admin.jsx'
 import { WhatsNewPage } from './whatsnew.jsx'
 import { ProjectsPage } from './hub.jsx'
@@ -54,6 +54,83 @@ const TUCKED = ['transfer']
 // you and who sees you; how chats look and work; the rest
 const MENU = [['notify', 'privacy', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
+
+/* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
+   few words people may type for it. A tap opens the page and lights the row. A new setting gets a line here. */
+const FIND = [
+  ['profile', 'My Profile', 'name username bio photo picture birthday'],
+  ['notify', 'Message Preview', 'notification'], ['notify', 'Notifications With the App Closed', 'push notification'],
+  ['notify', 'Sound When a Message Arrives', 'sound notification'], ['notify', 'Message Sound', 'tone sound'],
+  ['notify', 'Mentions and Urgent', 'sound mention'], ['notify', 'Sound When Sending', 'send sound'],
+  ['notify', 'Ringtone', 'call ring sound'], ['notify', 'Unread Count on the App Icon', 'badge number icon'],
+  ['privacy', 'Last Seen and Online', 'privacy online'], ['privacy', 'Profile Photo', 'privacy picture'],
+  ['privacy', 'Who Can Add Me to Groups', 'privacy groups'], ['privacy', 'Who Can Call Me', 'privacy calls'],
+  ['privacy', 'Share Battery', 'battery'], ['privacy', 'Phone Number', 'phone sms'],
+  ['privacy', 'Let People Find Me', 'find contacts'], ['privacy', 'Two-Step Verification', '2fa authenticator security'],
+  ['privacy', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
+  ['privacy', 'Change Password', 'password security'], ['privacy', 'Delete My Account', 'delete account'],
+  ['privacy', 'Legal', 'terms privacy policy'],
+  ['sessions', 'Active devices', 'devices sessions sign out computer qr'], ['sessions', 'Sign out old devices by itself', 'devices'],
+  ['data', 'Compress Photos', 'photo quality'], ['data', 'Send Large Photos', 'photo quality hd'],
+  ['data', 'Automatic media download', 'download auto'], ['data', 'Auto-play media', 'video gif play'],
+  ['data', 'Use Less Data for Calls', 'data calls'], ['data', 'Clear Cache', 'storage space cache'],
+  ['chats', 'Saved Messages', 'saved bookmark'], ['chats', 'Formatting Bar', 'bold italic format'],
+  ['chats', 'Check Spelling While Typing', 'spell'], ['chats', 'Quick reaction', 'reaction heart emoji'],
+  ['chats', 'Large Emoji', 'emoji'], ['chats', 'Faces Next to Messages in Groups', 'avatar group'],
+  ['chats', 'Show Last Message', 'preview list'], ['chats', 'Preview Chats', 'preview'], ['chats', 'Typing', 'enter send keyboard'],
+  ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
+  ['appearance', 'Day and Night', 'dark light mode theme'], ['appearance', 'Colour', 'accent color theme'],
+  ['appearance', 'Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'],
+  ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
+  ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
+  ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
+  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'],
+  ['autoreply', 'Auto-Reply', 'away reply vacation'],
+  ['language', 'Language', 'greek english russian german'],
+  ['features', 'Calls Tab', 'calls'], ['features', 'Call devices', 'microphone camera speaker'],
+  ['general', 'Keyboard Shortcuts', 'keys shortcuts'], ['general', 'Open When the Computer Starts', 'startup'],
+  ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
+  ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
+]
+const pageIco = (id) => PAGES.find(([k]) => k === id)
+// lights the row a search led to, once its page is drawn
+const lightRow = (label) => {
+  let n = 0
+  const look = () => {
+    const want = [label, tr(label)].map((x) => x.toLowerCase())
+    const el = [...document.querySelectorAll('.set-body .set-row, .set-body .set-sec > h4, .set-body label, .set-body .apx-cap')]
+      .find((e) => want.some((w) => (e.textContent || '').trim().toLowerCase().startsWith(w)))
+    if (!el) { if (++n < 12) setTimeout(look, 120); return }
+    const row = el.matches('h4') ? el.parentElement : el
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    row.classList.remove('set-hit'); void row.offsetWidth; row.classList.add('set-hit')
+    setTimeout(() => row.classList.remove('set-hit'), 2200)
+  }
+  setTimeout(look, 260)
+}
+function SetSearch({ q, onPick }) {
+  const hits = useMemo(() => {
+    const t = q.trim()
+    if (!t) return []
+    return FIND.filter(([, l, k]) => foldHas(l, t) || foldHas(tr(l), t) || foldHas(k, t))
+      .concat(PAGES.filter(([id, l]) => !TUCKED.includes(id) && (foldHas(l, t) || foldHas(tr(l), t)) && !FIND.some(([p2, l2]) => p2 === id && l2 === l)).map(([id, l]) => [id, l, '', true]))
+      .slice(0, 30)
+  }, [q])
+  if (!q.trim()) return null
+  return (
+    <div className="set-box set-found">
+      {hits.length ? hits.map(([id, l, , whole]) => {
+        const pg = pageIco(id)
+        return (
+          <button key={id + l} type="button" className="set-row set-pick set-nav" onClick={() => onPick(id, whole ? '' : l)}>
+            <span className="nav-ico" style={{ '--c': pg?.[2] || '#8e8e93' }}>{pg?.[3] || (id === 'projects' ? FOOT_I.pro : I.search)}</span>
+            <span className="set-text">{l}{!whole && <small>{pageTitle(id)}</small>}</span><i className="set-chev">{I.right}</i>
+          </button>
+        )
+      }) : <p className="set-none">No settings found</p>}
+    </div>
+  )
+}
 
 // the top of a page: its icon in its colour and what it holds
 // a settings page opens with its title alone (Alex, 12 Nov): the large sign and the line under it are gone
@@ -141,6 +218,8 @@ function useDesktop() {
 export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
   const p = usePrefs()
   const [statusOpen, setStatusOpen] = useState(false)
+  const [sq, setSq] = useState('')
+  const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
   // the numbers beside a door: how many devices, how many folders of one's own (Alex, 30 Nov, the sample)
   const [devN, setDevN] = useState(null)
   useEffect(() => { supabase.rpc('roar_my_sessions').then(({ data }) => setDevN(data?.length || null)).catch(() => {}) }, [])
@@ -154,6 +233,9 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
         <span className="set-me-text"><b>{nameOf(me)}</b><small>@{me.username}</small>{me.bio && <small>{me.bio}</small>}</span>
         <i className="set-chev">{I.right}</i>
       </button>
+      <label className="search set-search">{I.search}<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search Settings" autoCorrect="off" autoComplete="off" spellCheck={false} />{sq && <button type="button" className="set-search-x" onClick={() => setSq('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
+      <SetSearch q={sq} onPick={pick} />
+      {!sq.trim() && <>
       {/* how I show to others (Alex, 20 Nov, from Discord's "Change online status"): status.jsx */}
       {setMe && (
         <div className="set-box">
@@ -203,6 +285,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       <div className="set-box">
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
+      </>}
       <p className="set-version"><Wordmark by /><span>{`RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
     </div>
   )

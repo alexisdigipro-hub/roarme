@@ -108,6 +108,12 @@ async function road(label, { w, h, phone }) {
   })
   await step('Settings', async () => {
     await foot('foot-settings').click(); await page.waitForTimeout(1000)
+    // the search in Settings finds a setting and opens its page with the row lit
+    await page.locator('.set-search input').fill('battery'); await page.waitForTimeout(300)
+    await page.locator('.set-found .set-row').first().click(); await page.waitForTimeout(1200)
+    if (!(await page.locator('.set-hit').count())) throw new Error('the search did not lead to its setting')
+    if (process.env.SMOKE_SHOTS) await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-search.png` })
+    if (w < 761) await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600)
     await page.getByText('Appearance', { exact: true }).first().click()
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')

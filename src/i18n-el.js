@@ -2749,4 +2749,6 @@ export const EL = {
   "Photo or video": "Φωτό ή βίντεο",
   "Up to 50 MB in the chat": "Έως 50 MB στη συνομιλία",
   "Bigger? RoarTransfer sends up to 3 GB.": "Μεγαλύτερο; Το RoarTransfer στέλνει έως 3 GB.",
+  "Search Settings": "Αναζήτηση ρυθμίσεων",
+  "No settings found": "Δεν βρέθηκαν ρυθμίσεις",
 }

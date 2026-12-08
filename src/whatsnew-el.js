@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Settings has a search: type what you are looking for and it opens the very setting.": "Οι Ρυθμίσεις έχουν αναζήτηση: γράψε τι ψάχνεις και σε πάει κατευθείαν στη ρύθμιση.",
   "Share Contact sends a contact into your chats, or to other apps from the top right.": "Το Share Contact στέλνει μια επαφή στα chats σου, ή σε άλλα apps από πάνω δεξιά.",
   "Every person has a QR code beside their username: show it, share it or save it.": "Κάθε άνθρωπος έχει έναν κωδικό QR δίπλα στο username: δείξ' τον, μοιράσου τον ή αποθήκευσέ τον.",
   "Scan QR Code in the Contacts + menu opens a chat with whoever's code you scan.": "Το Scan QR Code στο + των Επαφών ανοίγει chat με όποιον σκανάρεις.",

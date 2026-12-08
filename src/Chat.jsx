@@ -2879,6 +2879,16 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     window.addEventListener('roarme-wake', wake)
     return () => { document.removeEventListener('visibilitychange', wake); window.removeEventListener('focus', wake); window.removeEventListener('roarme-wake', wake) }
   }, [load])
+  // the list knows of a newer message than the open chat shows (Alex, 8 Dec: three messages in the list, none in the
+  // chat on a computer: the chat's live link had dropped while the page stayed in sight), so the chat asks again
+  const lastAt = room.last_message_at || ''
+  useEffect(() => {
+    if (!lastAt) return
+    const newest = rawMsgs.length ? rawMsgs[rawMsgs.length - 1].created_at : ''
+    if (newest && new Date(newest).getTime() >= new Date(lastAt).getTime()) return
+    const t = setTimeout(() => { load().then((got) => setMsgs((prev) => sameMsgs(prev, got))); loadReacts(); loadReads() }, 600)
+    return () => clearTimeout(t)
+  }, [lastAt, load]) // eslint-disable-line react-hooks/exhaustive-deps
   // what the chat shows is kept on the device for next time (its last 60)
   useEffect(() => { if (rawMsgs.length) keepMsgs(room.room_id, rawMsgs.filter((m) => !hidden.has(m.id))) }, [rawMsgs, hidden, room.room_id])
 

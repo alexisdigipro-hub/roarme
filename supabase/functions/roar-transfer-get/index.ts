@@ -137,9 +137,10 @@ Deno.serve(async (req) => {
   // Nothing here counts as a download or a view.
   if (q.get('meta') === '1' || q.get('og') === '1') {
     const meta = await preview(sb, t)
-    if (q.get('meta') === '1') return new Response(JSON.stringify(meta), { status: meta.gone ? 410 : 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' } })
+    // coverKey names the upload's own link, which may hold more files: never sent out
+    if (q.get('meta') === '1') return new Response(JSON.stringify({ ...meta, coverKey: undefined }), { status: meta.gone ? 410 : 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' } })
     // the picture made when it was sent, else the sender's own background (a Pro's brand)
-    const r = meta.cover ? await fetch(meta.coverUrl || await r2Url(`og/${t}.jpg`, {})) : null
+    const r = meta.cover ? await fetch(meta.coverUrl || await r2Url(meta.coverKey || `og/${t}.jpg`, {})) : null
     if (!r || !r.ok) return new Response('not found', { status: 404, headers: cors })
     return new Response(r.body, { headers: { ...cors, 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=3600' } })
   }
@@ -265,8 +266,23 @@ async function preview(sb: any, t: string) {
     // a file's own link shows its picture too (Alex, 5 Dec: "why no picture from the video"), made by the page into
     // og/<token>.jpg (roartransfer-cover); none while it waits for payment
     const paid1 = !(await payLocked(sb, 'roar_transfer_links', [t])).size
-    const h1 = paid1 && !gone ? await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null) : null
-    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: !!h1?.ok, gone }
+    let h1 = paid1 && !gone ? await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null) : null
+    // none of its own: the picture of the upload it was sent in (Alex, 7 Dec: a file's own link pasted in a chat showed
+    // the plain RoarTransfer picture, while its upload had one), when this file is that upload's first or only file
+    let coverKey = ''
+    if (paid1 && !gone && !h1?.ok) {
+      const { data: bs } = await sb.from('roar_transfer_bundles').select('token, tokens').contains('tokens', [t]).is('password_hash', null).order('created_at', { ascending: true }).limit(8)
+      // deno-lint-ignore no-explicit-any
+      const mine = (bs || []).filter((x: any) => (x.tokens || [])[0] === t)
+      // deno-lint-ignore no-explicit-any
+      const locked = await payLocked(sb, 'roar_transfer_bundles', mine.map((x: any) => x.token))
+      for (const x of mine) {
+        if (locked.has(x.token)) continue
+        const hb = await r2.fetch(r2At(`og/${x.token}.jpg`), { method: 'HEAD' }).catch(() => null)
+        if (hb?.ok) { h1 = hb; coverKey = `og/${x.token}.jpg`; break }
+      }
+    }
+    return { title: '', from: lb?.name || lp?.display_name || (lp?.username ? '@' + lp.username : ''), names: [link.name || 'file'], count: 1, size: Number(link.size || 0), kind: kind([link.type || '']), expires: link.expires_at, locked: false, cover: !!h1?.ok, coverKey, gone }
   }
   const { data: bundle } = await sb.from('roar_transfer_bundles').select('tokens, expires_at, title, password_hash, created_by, folder').eq('token', t).maybeSingle()
   if (!bundle) return { gone: true, cover: false }

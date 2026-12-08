@@ -13,8 +13,10 @@ let loaded = false
 function load() {
   if (loaded) return
   loaded = true
-  try { for (const [u, d] of JSON.parse(localStorage.getItem(KEY) || '[]')) mem.set(u, d) } catch { /* nothing kept */ }
+  try { for (const [u, d] of JSON.parse(localStorage.getItem(KEY) || '[]')) if (!plainRt(u, d)) mem.set(u, d) } catch { /* nothing kept */ }
 }
+// a RoarTransfer link that still shows the site's plain picture is not kept: its own picture comes a little later
+const plainRt = (u, d) => /^https?:\/\/(www\.)?roartransfer\.com\//i.test(u) && /\/og\.jpg$/.test((d && d.image) || '')
 function keep(u, d) {
   mem.delete(u); mem.set(u, d)
   while (mem.size > MAX) mem.delete(mem.keys().next().value)
@@ -29,7 +31,7 @@ export function unfurl(url) {
     .then(({ data, error }) => {
       if (error || !data) return null
       const d = data.none ? { none: true } : { title: data.title || '', desc: data.desc || '', image: data.image || '', site: data.site || '', final: data.final || url }
-      keep(url, d)
+      if (!plainRt(url, d)) keep(url, d)
       return d
     })
     .catch(() => null)

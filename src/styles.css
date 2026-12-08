@@ -9455,3 +9455,13 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 .inbox-find { flex: 1; display: flex; align-items: center; gap: 8px; height: 42px; }
 .inbox-find input { flex: 1; min-width: 0; }
 
+
+/* Search in Settings (Alex, 8 Dec 2026): the app's search pill under one's own card, the results as Settings rows,
+   and the row a result leads to lit for a moment */
+.set-menu .search.set-search { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 44px; margin: 0; position: relative; }
+.set-menu .search.set-search input { flex: 1; min-width: 0; }
+.set-search-x { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 0; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; padding: 0; }
+.set-found .set-text small { opacity: .6; }
+.set-none { margin: 0; padding: 18px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+@keyframes set-hit { 0%, 55% { background-color: color-mix(in srgb, var(--halo, #3aa7e8) 22%, transparent); } 100% { background-color: transparent; } }
+.set-hit { animation: set-hit 2.1s ease-out; border-radius: 14px; }

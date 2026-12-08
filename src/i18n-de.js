@@ -2867,6 +2867,9 @@ export const EL = {
   "Photo or video": "Foto oder Video",
   "Up to 50 MB in the chat": "Bis 50 MB im Chat",
   "Bigger? RoarTransfer sends up to 3 GB.": "Größer? RoarTransfer sendet bis 3 GB.",
+  "Search Settings": "Einstellungen suchen",
+  "No settings found": "Nichts gefunden",
+  "Settings has a search: type what you are looking for and it opens the very setting.": "Die Einstellungen haben eine Suche: tippe, was du suchst, und sie öffnet genau diese Einstellung.",
 }
 
 export const PAT = [

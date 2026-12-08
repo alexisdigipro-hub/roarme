@@ -9454,3 +9454,12 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 .inbox-newbtn svg { width: 17px; height: 17px; }
 .inbox-find { flex: 1; display: flex; align-items: center; gap: 8px; height: 42px; }
 .inbox-find input { flex: 1; min-width: 0; }
+
+/* RoarMail Archive (Alex, 8 Dec 2026: the mail kept in pCloud, seen as mail): the same rows and boxes as the mail, a
+   quiet state line, the count at a folder's right, a search pill over the list, Older Mail centred */
+.rmx-arch-st { text-align: center; font-size: 12.5px; color: var(--muted); margin: 2px 0 12px; }
+.rmx .rmx-fr .rmx-arch-n { font-style: normal; font-size: 13px; color: var(--muted); margin-left: auto; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rmx-arch-find { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; margin: 0 0 8px; border-radius: 20px; }
+.rmx-arch-find input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font: inherit; color: inherit; }
+.rmx-arch-more { display: block; margin: 12px auto 18px; }
+.rmx-arch-subj { font-size: 17px; font-weight: 600; margin: 4px 16px 10px; line-height: 1.3; }

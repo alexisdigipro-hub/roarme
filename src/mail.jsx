@@ -594,6 +594,8 @@ export function MailView({ me, people, book }) {
   useEffect(() => { tellEdit(editHome || foldEdit) }, [editHome, foldEdit])
   useEffect(() => { if (step.s !== 'accs') setEditHome(false); if (step.s !== 'folders') setFoldEdit(false) }, [step.s, step.acc])
   const [compose, setCompose] = useState(null) // { mode: 'new' | 'reply' | 'replyAll' | 'forward', m?, account? }
+  const [arch, setArch] = useState(() => lsGet('mail-arch') || [])
+  useEffect(() => { if (step.s === 'accs' || step.s === 'arch') loadArchJobs().then(setArch, () => {}) }, [step.s])
   const back = (to) => { setFwd(step); setStep(to) }
   // inside ROARMAIL the bar at the foot is Contacts · New Mail · Settings (Alex, 25 Nov); its buttons speak through
   // roarme-mail-cmd, and the step is told back so Contacts can be lit
@@ -740,6 +742,7 @@ export function MailView({ me, people, book }) {
     return <><MailContacts who={who} setup={setup} me={me} people={people} book={book} onBack={() => setStep(step.from && step.from.s !== 'contacts' ? step.from : { s: 'accs' })}
       onWrite={(to) => setCompose({ mode: 'new', to, account: '' })} />{composer}</>
   }
+  if (step.s === 'arch' && arch.length) return <><ArchView jobs={arch} who={who} prefs={mprefs} onHome={() => setStep({ s: 'accs' })} />{composer}</>
   if (step.s === 'accs') {
     // the home's rows in the order kept (Alex, 25 Nov: "on the home page this must be possible", Apple Mail's Edit):
     // ids 'all', 'acc:<id>' and the SMART ones; what is not in the order yet goes after, shown by default for All
@@ -775,6 +778,16 @@ export function MailView({ me, people, book }) {
               <i className="rmx-chev">{MAIL_I.chev}</i>
             </button>
           ))}
+        {!editHome && arch.length > 0 && (
+          <button type="button" className="room rmx-accrow" onClick={() => setStep({ s: 'arch' })}>
+            <span className="av rmx-smart">{MAIL_I.archive}</span>
+            <span className="room-main">
+              <span className="room-top"><strong>Archive</strong></span>
+              <span className="room-bottom"><span className="room-prev">{arch.length === 1 ? archState(arch[0]) : `${arch.length} accounts · in pCloud`}</span></span>
+            </span>
+            <i className="rmx-chev">{MAIL_I.chev}</i>
+          </button>
+        )}
         {!editHome && <AddAccountRow onClick={() => setStep({ s: 'add', from: { s: 'accs' } })} />}
         {newBtn}{composer}
       </div>
@@ -1591,6 +1604,200 @@ function MailRead({ m, accounts, who, prefs, onBack, onNext, onAct, onMore }) {
         <button type="button" className="round rmx-del" onClick={() => onAct('trash')} aria-label="Delete" title="Delete">{MAIL_I.trash}</button>
         <button type="button" className="round" onClick={() => { const r = actsRef.current?.getBoundingClientRect(); onMore(r ? { top: r.top, bottom: r.top } : null) }} aria-label="More" title="More">{I.more}</button>
       </div>
+    </div>
+  )
+}
+
+// ---- RoarMail Archive (Alex, 8 Dec 2026: "everything before 2026 out of Outlook, kept in pCloud, and I see it as
+// mail"): the mails a job copied into pCloud, read back here. The index is roarmail_archive (own rows only, RLS); a mail
+// opens through RoarMe's Edge Function roarmail-archive, which fetches its .eml from pCloud through the TML Hub.
+async function archCall(body) {
+  const { data: { session } } = await supabase.auth.getSession()
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/roarmail-archive`, { method: 'POST', headers: { Authorization: `Bearer ${session?.access_token}`, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || j.error) throw new Error(j.error || 'The archive did not answer')
+  return j
+}
+export async function loadArchJobs() {
+  const { data, error } = await supabase.from('roarmail_archive_jobs').select('id, email, before, state, folders, note').order('created_at')
+  if (error) throw error
+  lsSet('mail-arch', data || [])
+  return data || []
+}
+const archCount = (j) => (j.folders || []).reduce((n, f) => n + (f.done || 0), 0)
+const archTotal = (j) => (j.folders || []).reduce((n, f) => n + (f.total || 0), 0)
+const archState = (j) => j.state === 'count' ? 'Counting the mail…'
+  : j.state === 'copy' ? `Copying into pCloud · ${archCount(j).toLocaleString('en')} of ${archTotal(j).toLocaleString('en')}`
+  : `${archCount(j).toLocaleString('en')} mails · in pCloud`
+const ARCH_PAGE = 60
+
+function ArchView({ jobs, who, prefs, onHome }) {
+  const [at, setAt] = useState(() => (jobs.length === 1 ? { job: jobs[0].id } : {})) // {} · { job } · { job, folder } · + open
+  const job = jobs.find((j) => j.id === at.job)
+  const goUp = () => { if (at.open) setAt({ job: at.job, folder: at.folder }); else if (at.folder) setAt({ job: at.job }); else if (at.job && jobs.length > 1) setAt({}); else onHome() }
+  const slide = useSlide(goUp, null)
+  if (at.open) return <ArchRead row={at.open} who={who} prefs={prefs} onBack={goUp} />
+  if (!job) {
+    return (
+      <div className="rmx rmx-fl" {...slide}>
+        <Crumb onBack={onHome} />
+        <div className="rmx-box">
+          {jobs.map((j) => (
+            <button key={j.id} type="button" className="rmx-fr" onClick={() => setAt({ job: j.id })}>
+              {MAIL_I.archive}<span>{j.email}</span><i className="rmx-chev">{MAIL_I.chev}</i>
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (!at.folder) {
+    const folders = (job.folders || []).filter((f) => (f.done || 0) > 0)
+    return (
+      <div className="rmx rmx-fl" {...slide}>
+        <Crumb onBack={goUp} />
+        <div className="rmx-cap"><b>Archive</b> · {job.email}</div>
+        <p className="rmx-arch-st">{archState(job)}{job.state !== 'count' ? ` · before ${new Date(job.before).getFullYear()}` : ''}</p>
+        {folders.length > 0 && <div className="rmx-box">
+          {folders.map((f) => (
+            <button key={f.path} type="button" className="rmx-fr" onClick={() => setAt({ job: job.id, folder: f.path })}>
+              {MAIL_I[{ '\\Inbox': 'inbox', '\\Sent': 'sent', '\\Trash': 'trash', '\\Junk': 'spam', '\\Drafts': 'drafts' }[f.role] || 'folder'] || MAIL_I.folder}
+              <span>{f.path === 'INBOX' ? 'Inbox' : f.path.replace(/\//g, ' › ')}</span>
+              <em className="rmx-arch-n">{(f.done || 0).toLocaleString('en')}</em>
+              <i className="rmx-chev">{MAIL_I.chev}</i>
+            </button>
+          ))}
+        </div>}
+      </div>
+    )
+  }
+  return <ArchList job={job} folder={at.folder} who={who} onBack={goUp} onOpen={(row) => setAt({ ...at, open: row })} />
+}
+
+function ArchList({ job, folder, who, onBack, onOpen }) {
+  const [rows, setRows] = useState(null)
+  const [more, setMore] = useState(false)
+  const [q, setQ] = useState('')
+  const [err, setErr] = useState('')
+  const slide = useSlide(onBack, null)
+  const load = async (from, query) => {
+    let s = supabase.from('roarmail_archive').select('id, folder, subject, from_name, from_addr, to_addr, sent_at, size, has_files, seen')
+      .eq('job_id', job.id).eq('folder', folder).in('state', ['saved', 'deleted']).order('sent_at', { ascending: false, nullsFirst: false }).range(from, from + ARCH_PAGE - 1)
+    const w = query.trim().replace(/[,()%*\\]/g, ' ').trim()
+    if (w) s = s.or(`subject.ilike.%${w}%,from_name.ilike.%${w}%,from_addr.ilike.%${w}%,to_addr.ilike.%${w}%`)
+    const { data, error } = await s
+    if (error) throw error
+    return data || []
+  }
+  useEffect(() => {
+    let gone = false
+    setErr('')
+    const t = setTimeout(() => load(0, q).then((d) => { if (!gone) { setRows(d); setMore(d.length === ARCH_PAGE) } }, (e) => { if (!gone) setErr(e.message || 'Could not read the archive') }), q ? 300 : 0)
+    return () => { gone = true; clearTimeout(t) }
+  }, [q]) // eslint-disable-line react-hooks/exhaustive-deps
+  const next = () => load(rows.length, q).then((d) => { setRows((r) => [...r, ...d]); setMore(d.length === ARCH_PAGE) }, (e) => setErr(e.message || 'Could not read the archive'))
+  return (
+    <div className="rmx rmx-ml" {...slide}>
+      <Crumb onBack={onBack} />
+      <div className="rmx-cap"><b>{folder === 'INBOX' ? 'Inbox' : folder}</b> · Archive · {job.email}</div>
+      <label className="search rmx-arch-find">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the archive" autoComplete="off" autoCorrect="off" spellCheck={false} /></label>
+      {rows === null && !err && <p className="muted rmx-arch-st">Opening the archive…</p>}
+      {rows && !rows.length && <p className="muted rmx-arch-st">{q ? 'Nothing found.' : 'Nothing here yet.'}</p>}
+      {(rows || []).map((r) => {
+        const w = who({ name: r.from_name, address: r.from_addr })
+        return (
+          <button key={r.id} type="button" className="room rmx-row" onClick={() => onOpen(r)}>
+            <Avatar src={w.photo} name={w.name || '?'} size={50} />
+            <span className="room-main">
+              <span className="room-top"><strong>{w.name || r.from_addr || '(no sender)'}</strong><small>{r.has_files && <i className="rmx-mi">{MAIL_I.clip}</i>}{r.sent_at ? new Date(r.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</small></span>
+              <span className="rmx-sub">{r.subject || '(no subject)'}</span>
+            </span>
+          </button>
+        )
+      })}
+      {more && <button type="button" className="pill-btn rmx-arch-more" onClick={next}>Older Mail</button>}
+      {err && <p className="rmx-note">{err}</p>}
+    </div>
+  )
+}
+
+function ArchRead({ row, who, prefs, onBack }) {
+  const [mail, setMail] = useState(() => keptKv(`arch:${row.id}`) || null)
+  const [err, setErr] = useState('')
+  const [pics, setPics] = useState(() => !!prefs.images)
+  const [busy, setBusy] = useState('')
+  const slide = useSlide(onBack, null)
+  const bodyRef = useRef(null)
+  useEffect(() => {
+    let gone = false
+    readKv(`arch:${row.id}`).then((had) => {
+      if (gone) return
+      if (had) { setMail(had); return }
+      archCall({ action: 'get', id: row.id }).then((j) => { keepKv(`arch:${row.id}`, j); if (!gone) setMail(j) }, (e) => { if (!gone) setErr(e.message || 'Could not open this mail') })
+    })
+    return () => { gone = true }
+  }, [])
+  useEffect(() => {
+    const host = bodyRef.current
+    if (!host || !mail) return
+    const root = host.shadowRoot || host.attachShadow({ mode: 'open' })
+    root.innerHTML = sealMail(mail, prefs, pics)
+    const box = root.querySelector('.mb')
+    const fit = () => { box.style.zoom = ''; const W = host.clientWidth, sw = box.scrollWidth; if (W > 0 && sw > W + 2) box.style.zoom = String(Math.max(0.3, W / sw)) }
+    fit()
+    root.querySelectorAll('img').forEach((i) => i.addEventListener('load', fit, { once: true }))
+    const click = (e) => {
+      const a = e.composedPath().find((n) => n.tagName === 'A' && n.getAttribute?.('href'))
+      if (!a) return
+      const href = a.getAttribute('href')
+      if (href.startsWith('#')) { e.preventDefault(); return }
+      if (prefs.cleanLinks && /^https?:/i.test(href)) a.setAttribute('href', cleanLink(href))
+    }
+    root.addEventListener('click', click, true)
+    return () => root.removeEventListener('click', click, true)
+  }, [mail, pics])
+  const getFile = async (f) => {
+    setBusy(`f${f.i}`)
+    try {
+      const j = await archCall({ action: 'get', id: row.id, file: f.i })
+      const bin = Uint8Array.from(atob(j.b64), (c) => c.charCodeAt(0))
+      const blob = new Blob([bin], { type: f.mime })
+      const file = new File([blob], f.name, { type: f.mime })
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }).catch(() => {}) }
+      else { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4) }
+    } catch (e) { setErr(e.message || 'Could not get the file') }
+    setBusy('')
+  }
+  const from = mail?.from || { name: row.from_name, address: row.from_addr }
+  const w = who(from)
+  return (
+    <div className="rmx rmx-rd" {...slide}>
+      <Crumb onBack={onBack} />
+      <article className="rmx-mail">
+        <div className="rmx-mh">
+          <Avatar src={w.photo} name={w.name || '?'} size={42} />
+          <span className="rmx-mw"><b>{w.name}</b><small>{from?.address}</small>{mail?.to?.length > 0 && <small>To: {mail.to.map((a) => who(a).name).join(', ')}</small>}</span>
+          <em>{row.sent_at ? new Date(row.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</em>
+        </div>
+        <h3 className="rmx-arch-subj">{mail?.subject || row.subject || '(no subject)'}</h3>
+        {!mail && !err && <p className="muted">Opening from pCloud…</p>}
+        {mail && mail.html && !pics && /<img[^>]+src=["']?https?:/i.test(mail.html) && (
+          <button type="button" className="pill-btn rmx-pics" onClick={() => setPics(true)}>{MAIL_I.img}Show Images</button>
+        )}
+        {mail && <div ref={bodyRef} className="rmx-frame rmx-body" />}
+        {mail?.files?.length > 0 && (
+          <div className="rmx-files">
+            {mail.files.map((f) => (
+              <button key={f.i} type="button" className="rmx-att" onClick={() => getFile(f)} disabled={busy === `f${f.i}`}>
+                <span className="rmx-ext">{(f.name.split('.').pop() || '').slice(0, 4).toUpperCase()}</span>
+                <span className="rmx-aw"><b>{f.name}</b><small>{busy === `f${f.i}` ? 'Getting it…' : sizeOf(f.size)}</small></span>
+                <i className="rmx-dl">{I.download}</i>
+              </button>
+            ))}
+          </div>
+        )}
+        {err && <p className="rmx-note">{err}</p>}
+      </article>
     </div>
   )
 }

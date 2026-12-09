@@ -2869,6 +2869,7 @@ export const EL = {
   "Bigger? RoarTransfer sends up to 3 GB.": "Größer? RoarTransfer sendet bis 3 GB.",
   "Search Settings": "Einstellungen suchen",
   "No settings found": "Nichts gefunden",
+  "Days in a chat are thin lines: tap one to see the day, tap the day to open the chat's calendar.": "Tage im Chat sind feine Linien: tippe eine an, um den Tag zu sehen, tippe den Tag an, um den Kalender des Chats zu öffnen.",
   "Settings has a search: type what you are looking for and it opens the very setting.": "Die Einstellungen haben eine Suche: tippe, was du suchst, und sie öffnet genau diese Einstellung.",
 }
 

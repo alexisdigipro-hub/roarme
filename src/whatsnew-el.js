@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Days in a chat are thin lines: tap one to see the day, tap the day to open the chat's calendar.": "Οι μέρες σε μια συνομιλία είναι λεπτές γραμμές: πάτα μία να δεις τη μέρα, πάτα τη μέρα να ανοίξει το ημερολόγιο της συνομιλίας.",
   "Settings has a search: type what you are looking for and it opens the very setting.": "Οι Ρυθμίσεις έχουν αναζήτηση: γράψε τι ψάχνεις και σε πάει κατευθείαν στη ρύθμιση.",
   "Share Contact sends a contact into your chats, or to other apps from the top right.": "Το Share Contact στέλνει μια επαφή στα chats σου, ή σε άλλα apps από πάνω δεξιά.",
   "Every person has a QR code beside their username: show it, share it or save it.": "Κάθε άνθρωπος έχει έναν κωδικό QR δίπλα στο username: δείξ' τον, μοιράσου τον ή αποθήκευσέ τον.",

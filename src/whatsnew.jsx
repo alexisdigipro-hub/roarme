@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-09',
+    date: '9 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Days in a chat are thin lines: tap one to see the day, tap the day to open the chat's calendar.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-08',
     date: '8 December 2026',
     sections: [

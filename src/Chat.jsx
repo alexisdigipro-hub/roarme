@@ -2591,6 +2591,28 @@ function sameMsgs(prev, got) {
 // the three chats and their stage colours (Pre orange, Production red, Post violet; version A of the sample, Alex 22 Nov)
 const CHANS = [['pre', 'Pre Production', '#d48806'], ['prod', 'Production', '#e5483f'], ['post', 'Post Production', '#7b4dff']]
 
+// A day in a chat is a thin line that fades out at both ends (Alex, 9 Dec, A of the Day Lines sample): a tap opens it
+// in the middle and shows the day for 2.5 s; a tap on the word while it shows opens the chat's calendar.
+function DayLine({ label, onCal }) {
+  const [on, setOn] = useState(false)
+  const t = useRef(0)
+  const wRef = useRef(null)
+  const [gap, setGap] = useState(0)
+  useEffect(() => () => clearTimeout(t.current), [])
+  const tap = () => {
+    if (on) { clearTimeout(t.current); setOn(false); onCal(); return }
+    setGap((wRef.current?.offsetWidth || 60) + 18)
+    setOn(true); clearTimeout(t.current); t.current = setTimeout(() => setOn(false), 2500)
+  }
+  return (
+    <div className={`day dl${on ? ' show' : ''}`} style={{ '--g': `${on ? gap : 0}px` }}>
+      <div role="button" tabIndex={0} className="dl-hit" aria-label={label} title={label} onClick={tap} onKeyDown={(e) => { if (e.key === 'Enter') tap() }}>
+        <i className="dl-l" /><i className="dl-r" /><b ref={wRef} className="dl-w">{label}</b>
+      </div>
+    </div>
+  )
+}
+
 const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
   // group's admins gave them (roar_my_rooms channels; the server holds it, supabase/project-channels.sql). A new message goes
@@ -4371,7 +4393,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             const said = ks.map((k) => `${n[k]} ${ASIDE_TABS[k][n[k] > 1 ? 2 : 1]}`).join(', ')
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <div className="day"><span role="button" tabIndex={0} className="day-chip" onClick={() => setCalOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter') setCalOpen(true) }} title="Calendar">{dayLabel(m.created_at)}</span></div>}
+                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
                 <div className="aside-note"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: ks[0] } }))}><b>{mine ? 'You' : nameOf(who)}</b><span>{said}</span><i>in {ASIDE_TABS[ks[0]][0]}</i></button></div>
               </div>
             )
@@ -4384,7 +4406,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             const nt = nk === 'assign' ? `${mine ? 'You' : nameOf(who)} put you on a task` : nk === 'done' ? `${mine ? 'You' : nameOf(who)} marked your task done` : nk === 'due' ? 'A task of yours is due tomorrow' : 'Notice'
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <div className="day"><span role="button" tabIndex={0} className="day-chip" onClick={() => setCalOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter') setCalOpen(true) }} title="Calendar">{dayLabel(m.created_at)}</span></div>}
+                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
                 <div className={`ntc ntc-${nk}`} role="button" tabIndex={0} onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: 'tasks' } }))}>
                   <i className="ntc-dot" /><span className="ntc-tx"><b>{nt}:</b> {m.file.notice.title || ''}</span>
                   <button type="button" className="ntc-x" onClick={(e) => { e.stopPropagation(); hideForMe(m) }} aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
@@ -4396,7 +4418,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           if (m.file?.fromPanel && dots.has(m.id) && !m.deleted_at) {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <div className="day"><span role="button" tabIndex={0} className="day-chip" onClick={() => setCalOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter') setCalOpen(true) }} title="Calendar">{dayLabel(m.created_at)}</span></div>}
+                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
                 <div className={`msg-dot${mine ? ' mine' : ''}`}><button type="button" onClick={() => flipDot(m.id)} title="Show" aria-label="Show"><i /></button></div>
               </div>
             )
@@ -4405,14 +4427,14 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           if (m.kind === 'system') {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <div className="day"><span role="button" tabIndex={0} className="day-chip" onClick={() => setCalOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter') setCalOpen(true) }} title="Calendar">{dayLabel(m.created_at)}</span></div>}
+                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
                 <div className="sys-note"><span>{m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span><small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
               </div>
             )
           }
           return (
             <div key={m.id} id={`m-${m.id}`}>
-              {newDay && <div className="day"><span role="button" tabIndex={0} className="day-chip" onClick={() => setCalOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter') setCalOpen(true) }} title="Calendar">{dayLabel(m.created_at)}</span></div>}
+              {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
               <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)

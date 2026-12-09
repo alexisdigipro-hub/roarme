@@ -91,6 +91,7 @@ async function road(label, { w, h, phone }) {
     await page.locator('.rooms .room', { hasText: 'Camera Dept' }).first().click()
     await page.locator('.room-view').first().waitFor({ timeout: 8000 })
     await page.locator('.msg', { hasText: 'Batteries charged' }).first().waitFor({ timeout: 8000 })
+    { const d = page.locator('.day.dl .dl-hit').first(); await d.waitFor({ timeout: 5000 }); await d.click(); await page.locator('.day.dl.show').first().waitFor({ timeout: 3000 }); await page.waitForTimeout(300); await d.click(); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
     await page.locator('.room-view textarea').first().waitFor({ timeout: 5000 })
   })
   if (phone) await step('back to the list', async () => { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) })

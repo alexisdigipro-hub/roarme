@@ -9465,3 +9465,18 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 .set-none { margin: 0; padding: 18px 12px; text-align: center; color: var(--muted); font-size: 14px; }
 @keyframes set-hit { 0%, 55% { background-color: color-mix(in srgb, var(--halo, #3aa7e8) 22%, transparent); } 100% { background-color: transparent; } }
 .set-hit { animation: set-hit 2.1s ease-out; border-radius: 14px; }
+
+/* Day lines (Alex, 9 Dec, A of https://claude.ai/artifact/1zLtfgBXiMSBV5YWuNntp6): a day in a chat is a hairline fading
+   out at both ends; a tap opens it in the middle and the day comes into the gap (Chat.jsx DayLine, --g = the gap's
+   width), a tap on the word then opens the chat's calendar. From the calendar (day-hl) the word shows in the accent. */
+html:root:root:root:root:root:root .day.dl { display: block; margin: 6px 0 0 !important; padding: 0 0 6px !important; }
+.day.dl .dl-hit { position: relative; height: 24px; margin: 0 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day.dl .dl-l, .day.dl .dl-r { position: absolute; top: 50%; height: 1px; transition: left .38s cubic-bezier(.25, 1, .4, 1), right .38s cubic-bezier(.25, 1, .4, 1); }
+.day.dl .dl-l { left: 0; right: calc(50% + var(--g, 0px) / 2); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 22%, transparent)); }
+.day.dl .dl-r { right: 0; left: calc(50% + var(--g, 0px) / 2); background: linear-gradient(90deg, color-mix(in srgb, var(--text) 22%, transparent), transparent); }
+.day.dl .dl-w { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 8.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; opacity: 0; scale: .85; filter: blur(3px); transition: opacity .25s, scale .35s cubic-bezier(.25, 1.35, .45, 1), filter .3s, color .3s; pointer-events: none; }
+.day.dl.show .dl-w, .day.dl.day-hl .dl-w { opacity: 1; scale: 1; filter: none; }
+.day.dl.day-hl { --g: 120px; }
+.day.dl.day-hl .dl-w { color: var(--halo, #3aa7e8); font-weight: 700; }
+html[data-lite] .day.dl .dl-w, html[data-lite] .day.dl :is(.dl-l, .dl-r) { transition: opacity .2s; filter: none; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .day.dl .dl-w, .day.dl :is(.dl-l, .dl-r) { transition: opacity .2s; filter: none; scale: 1; } }

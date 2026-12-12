@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-12',
+    date: '12 December 2026',
+    sections: [
+      { title: 'On a phone', items: [
+        "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-09',
     date: '9 December 2026',
     sections: [

@@ -15,6 +15,7 @@ import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioA
 import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
 import { Admin } from './admin.jsx'
 import { WhatsNewPage } from './whatsnew.jsx'
+import { phoneBookOn, removeUploaded, setSync, syncFromPhone, syncState } from './book.jsx'
 import { ProjectsPage } from './hub.jsx'
 import { MAIL_I, MailPage, MailPromo, MailWord, mailHere, resetMailPrefs } from './mail.jsx'
 import { MyTransfers } from './transfer.jsx'
@@ -42,6 +43,7 @@ export const PAGES = [
   ['autoreply', 'Auto-Reply', '#64d2ff', svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /><path d="M8.5 12.5h7M8.5 9.5h4" /></>, 16), 'An answer that goes out by itself while you are busy.', 2],
   ['data', 'Data and Storage', '#30d158', svg(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>, 16), 'How photos are sent and what loads by itself.', 2],
   ['privacy', 'Privacy and Security', '#0a84ff', svg(<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
+  ['contacts', 'Contacts', '#34c759', svg(<><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5" /></>, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
   ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
 ]
 // the page a page is reached from, for Back and for the way it slides
@@ -52,7 +54,7 @@ const SUBS = {}
 const TUCKED = ['transfer']
 // the menu in three boxes (Alex, 30 Nov, from the sample https://claude.ai/artifact/BLmyPid9g1iVDpZJfme1ct): what reaches
 // you and who sees you; how chats look and work; the rest
-const MENU = [['notify', 'privacy', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
+const MENU = [['notify', 'privacy', 'contacts', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
@@ -70,6 +72,7 @@ const FIND = [
   ['privacy', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
   ['privacy', 'Change Password', 'password security'], ['privacy', 'Delete My Account', 'delete account'],
   ['privacy', 'Legal', 'terms privacy policy'],
+  ['contacts', 'Sync Contacts From Phone', 'contacts address book iphone sync upload'], ['contacts', 'Save to iPhone Contacts', 'contacts iphone save ask always never'], ['contacts', 'Remove Uploaded Contacts', 'contacts delete remove'],
   ['sessions', 'Active devices', 'devices sessions sign out computer qr'], ['sessions', 'Sign out old devices by itself', 'devices'],
   ['data', 'Compress Photos', 'photo quality'], ['data', 'Send Large Photos', 'photo quality hd'],
   ['data', 'Automatic media download', 'download auto'], ['data', 'Auto-play media', 'video gif play'],
@@ -256,7 +259,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       {MENU.map((ids, g) => (
         <div key={g} className="set-box">
           {g === 2 && onMedia && <button type="button" className="set-row set-pick set-nav" onClick={onMedia}><span className="nav-ico" style={{ '--c': '#ff9f0a' }}>{I.media}</span><span className="set-text">AllMedia</span><i className="set-chev">{I.right}</i></button>}
-          {ids.map((k) => PAGES.find((x) => x[0] === k)).filter(Boolean).map(([id, label, c, ico]) => (
+          {ids.filter((k) => k !== 'contacts' || phoneBookOn()).map((k) => PAGES.find((x) => x[0] === k)).filter(Boolean).map(([id, label, c, ico]) => (
             <button key={id} type="button" className={`set-row set-pick set-nav${page === id ? ' on' : ''}`} onClick={() => onPage(id)}>
               <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>}{id === 'language' && <small className="set-val" data-raw="">{langName()}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
             </button>
@@ -330,6 +333,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
+        {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
         {page === 'appearance' && <Appearance p={p} toast={toast} me={me} setMe={setMe} />}
         {page === 'language' && <Language p={p} />}
         {page === 'admin' && inThemeLab(me) && <Admin />}
@@ -995,6 +999,44 @@ const ago = (iso) => {
   const m = (Date.now() - new Date(iso).getTime()) / 60000
   return m < 2 ? 'now' : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
+/* Settings > Contacts (Alex, 12 Dec 2026, A of https://claude.ai/artifact/DfGUZC7538dZeVSdrzxznP): the two-way contact
+   sync. Only inside the iPhone app (book.jsx syncFromPhone / offerPhone / removeUploaded). */
+function ContactsSync({ me, toast }) {
+  const [s, setS] = useState(syncState)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const k = () => setS(syncState())
+    const b = (e) => setBusy(!!e.detail)
+    window.addEventListener('roarme-csync', k)
+    window.addEventListener('roarme-csync-busy', b)
+    return () => { window.removeEventListener('roarme-csync', k); window.removeEventListener('roarme-csync-busy', b) }
+  }, [])
+  const when = s.at ? new Date(s.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
+  const hint = busy ? tr('Syncing…') : s.on ? (s.at ? `${s.n} ${tr('contacts')} · ${tr('updated')} ${when}` : tr('Waiting for the first sync')) : tr('Off · nothing new goes up')
+  const now = async () => {
+    try { if (!s.on) setSync({ on: true, asked: true }); const r = await syncFromPhone(me.id, { force: true }); if (r) toast(r.added || r.changed ? `${r.added} ${tr('new')} · ${r.changed} ${tr('updated')}` : 'Your contacts are up to date'); else toast('RoarMe may not read your contacts. Allow it in the iPhone\'s Settings > RoarMe > Contacts.') } catch (x) { toast(errText(x)) }
+  }
+  const remove = async () => {
+    if (!(await sure('Remove the contacts uploaded from your phone? They are taken out of your Roar Account. Your iPhone keeps all of them.'))) return
+    try { await removeUploaded(me.id); toast('Uploaded contacts removed') } catch (x) { toast(errText(x)) }
+  }
+  return (
+    <>
+      <Box title="From your iPhone" note="New and changed contacts go up when you open RoarMe, at most once a day. Only you see them. Contacts with no phone number and no email are left out.">
+        <Switch on={s.on} set={(v) => { setSync({ on: v, asked: true }); if (v) now() }} hint={hint}>Sync Contacts From Phone</Switch>
+      </Box>
+      <Box title="To your iPhone" note="Deleting a contact in RoarMe never deletes it from your iPhone.">
+        <div className="set-row set-col"><span className="set-text">Save to iPhone Contacts<small>When you save or change a contact in RoarMe</small></span>
+          <Lens className="seg" dep={s.toPhone}>{[['ask', 'Ask'], ['always', 'Always'], ['never', 'Never']].map(([v, t]) => <button key={v} type="button" className={s.toPhone === v ? 'on' : ''} onClick={() => setSync({ toPhone: v })}>{t}</button>)}</Lens></div>
+      </Box>
+      <div className="set-box">
+        <button type="button" className="set-row set-pick" disabled={busy} onClick={now}><span className="set-text">Sync Now</span></button>
+        <button type="button" className="set-row set-pick danger" onClick={remove}><span className="set-text">Remove Uploaded Contacts</span></button>
+      </div>
+    </>
+  )
+}
+
 function Sessions({ me, setMe, toast }) {
   const [list, setList] = useState(null)
   const load = async () => {

@@ -14,6 +14,10 @@ const STOP = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke=
 const WARN = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z" /><path d="M12 10v4.5M12 17.4v.1" /></svg>
 const ASK = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 16.8v.1" /></svg>
 
+const PHONE = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3" /><circle cx="12" cy="10" r="2.2" /><path d="M8.8 16c.6-1.4 1.8-2.2 3.2-2.2s2.6.8 3.2 2.2" /></svg>
+const CLOUD = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8 1.3 0 2.4.4 3.3 1" /><path d="M15 19.5h4.2a2.3 2.3 0 0 0 .3-4.6 3 3 0 0 0-5.7-.6A2.6 2.6 0 0 0 15 19.5z" /></svg>
+const ICONS = { bin: BIN, stop: STOP, warn: WARN, ask: ASK, phone: PHONE, cloud: CLOUD }
+
 // the action's word and look, from the question's first words
 const VERBS = [
   [/^(delete|clear|discard|empty)\b/i, null, 'bin', true],
@@ -48,34 +52,45 @@ function shown(text) {
   const m = t.match(/^(.+?[?;;])\s+(.+)$/s)
   return m ? [m[1], m[2]] : [t, '']
 }
-function Card({ text, okWord, done }) {
-  const r = read(text)
-  const [title, rest] = shown(text)
+function Card({ text, okWord, done, opts }) {
+  const r = opts ? { red: false, icon: opts.icon || 'ask' } : read(text)
+  const [title, rest] = opts ? [tr(opts.title), opts.text ? tr(opts.text) : ''] : shown(text)
   const ok = okWord || r.ok
   const go = useRef(null)
   useEffect(() => {
     haptic(10)
-    const k = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false) } else if (e.key === 'Enter') { e.preventDefault(); done(true) } }
+    const main = opts?.choices?.find((c) => c.main)?.v ?? true
+    const k = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(opts ? null : false) } else if (e.key === 'Enter') { e.preventDefault(); done(main) } }
     document.addEventListener('keydown', k, true)
     go.current?.focus({ preventScroll: true })
     return () => document.removeEventListener('keydown', k, true)
-  }, [done])
+  }, [done, opts])
   return (
-    <div className="sure-back" onMouseDown={(e) => { if (e.target === e.currentTarget) done(false) }}>
+    <div className="sure-back" onMouseDown={(e) => { if (e.target === e.currentTarget) done(opts ? null : false) }}>
       <div className={`sure${r.red ? ' red' : ''}`} role="alertdialog" aria-modal="true" aria-label={title}>
-        <span className="sure-ico">{r.icon === 'bin' ? BIN : r.icon === 'stop' ? STOP : r.icon === 'warn' ? WARN : ASK}</span>
+        <span className="sure-ico">{ICONS[r.icon] || ASK}</span>
         <b className="sure-title">{title}</b>
         {rest && <p className="sure-text">{rest}</p>}
-        <div className="sure-acts">
-          <button type="button" className="sure-no" onClick={() => done(false)}>Cancel</button>
-          <button type="button" ref={go} className="sure-go" onClick={() => done(true)}>{ok}</button>
-        </div>
+        {opts ? (
+          <div className="sure-acts">
+            {opts.choices.map((c) => <button key={c.v} type="button" ref={c.main ? go : null} className={c.main ? 'sure-go' : 'sure-no'} onClick={() => done(c.v)}>{c.label}</button>)}
+          </div>
+        ) : (
+          <div className="sure-acts">
+            <button type="button" className="sure-no" onClick={() => done(false)}>Cancel</button>
+            <button type="button" ref={go} className="sure-go" onClick={() => done(true)}>{ok}</button>
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
-export function sure(text, okWord = '') {
+/* A question with its own buttons (Alex, 12 Dec 2026, contact sync): choose({ icon, title, text, choices: [{ v, label,
+   main }] }) gives a Promise of the chosen v, or null for Escape or a tap on the veil. */
+export function choose(opts) { return show({ opts }) }
+export function sure(text, okWord = '') { return show({ text, okWord }) }
+function show(props) {
   return new Promise((resolve) => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -88,6 +103,6 @@ export function sure(text, okWord = '') {
       setTimeout(() => { root.unmount(); host.remove() }, 160)
       resolve(v)
     }
-    root.render(<Card text={text} okWord={okWord} done={done} />)
+    root.render(<Card {...props} done={done} />)
   })
 }

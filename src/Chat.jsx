@@ -51,7 +51,7 @@ import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
 import { usePrefSync } from './prefSync.js'
-import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey } from './book.jsx'
+import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey, maybeAskSync, offerPhone, syncFromPhone } from './book.jsx'
 import { PhoneContactsTail, PhoneFriends, contactsAvailable, phoneFriendsKept, phoneFriendsFound } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
@@ -1689,6 +1689,19 @@ export default function Chat({ me, setMe }) {
   const [bookIO, setBookIO] = useState(false)
   const [bookGroup, setBookGroup] = useState('')
   useEffect(() => { if (tab === 'contacts') loadBook(me.id).then(setBook).catch(() => {}) }, [tab, me.id])
+  // two-way contact sync (Alex, 12 Dec 2026): the first-time question once contacts may be read, then the phone's new and
+  // changed contacts at most once a day, on start and back in front; the list takes the result
+  useEffect(() => {
+    if (!inApp()) return
+    const ask = () => { if (document.visibilityState === 'visible') maybeAskSync(me.id).catch(() => {}) }
+    const t = setTimeout(ask, 4000)
+    const back = () => { if (document.visibilityState === 'visible') syncFromPhone(me.id).catch(() => {}) }
+    const fresh = () => setBook(keptBook(me.id))
+    window.addEventListener('roarme-contacts-ok', ask)
+    window.addEventListener('roarme-book-changed', fresh)
+    document.addEventListener('visibilitychange', back)
+    return () => { clearTimeout(t); window.removeEventListener('roarme-contacts-ok', ask); window.removeEventListener('roarme-book-changed', fresh); document.removeEventListener('visibilitychange', back) }
+  }, [me.id])
   const bookGroups = useMemo(() => [...new Set(book.flatMap((e) => e.groups || []))].sort((a, b) => a.localeCompare(b, 'el', { sensitivity: 'base' })), [book])
   const bookPeople = useMemo(() => new Set(book.map((e) => e.person).filter(Boolean)), [book])
   // the RoarMe people the book links to, also those with no chat with me yet, so their cards say they are on RoarMe
@@ -2348,6 +2361,7 @@ export default function Chat({ me, setMe }) {
         onDelete={bookEdit.id ? async () => { const e = bookEdit; if (!(await sure(`Delete ${entryName(e)} from your contacts?`))) return; try { await deleteEntry(me.id, e.id); setBook((l) => l.filter((x) => x.id !== e.id)); setBookEdit(null); setBookOpen(''); toast('Contact deleted') } catch (x) { toast(errText(x)) } } : null}
         onSaved={async (saved) => {
           putBook(saved); setBookEdit(null); setBookOpen(saved.id); toast('Contact saved')
+          offerPhone(me.id, saved).then((id) => { if (id && id !== saved.phone_id) putBook({ ...saved, phone_id: id }) }).catch(() => {})
           // a contact who is on RoarMe: the name, photo and notes I gave them also go to my side of RoarMe (roar_contacts), so
           // the chats, calls and notifications show them the same way
           if (saved.person) {

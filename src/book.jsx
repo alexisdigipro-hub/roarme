@@ -10,6 +10,7 @@ import { MOJI, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { ContactQr, QR_I } from './contactQr.jsx'
 import { SOUNDS, chime } from './prefs.js'
+import { choose } from './sure.jsx'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
@@ -29,14 +30,14 @@ export const LABELS = {
 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-export const emptyEntry = () => ({ first_name: '', last_name: '', nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, person: null, look: {} })
+export const emptyEntry = () => ({ first_name: '', last_name: '', nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, person: null, look: {}, phone_id: null, from_phone: false })
 export const entryName = (e) => [e.first_name, e.last_name].filter(Boolean).join(' ').trim() || e.nickname || e.company || e.emails?.[0]?.value || e.phones?.[0]?.value || 'No name'
 export const sortKey = (e) => (e.first_name || e.last_name || e.nickname || e.company || '').trim()
 export const entryText = (e) => [entryName(e), e.nickname, e.company, e.job_title, e.notes, ...(e.groups || []), ...['phones', 'emails', 'websites', 'socials'].flatMap((k) => (e[k] || []).map((x) => x.value)), ...(e.addresses || []).map((a) => [a.street, a.city, a.country].join(' '))].join(' ')
 export const phoneDigits = (s) => String(s || '').replace(/[^\d]/g, '').replace(/^00/, '').slice(-10)
 
 // what is kept: only the columns of roar_book
-const COLS = ['first_name', 'last_name', 'nickname', 'company', 'job_title', 'photo_url', 'phones', 'emails', 'addresses', 'websites', 'socials', 'birth_day', 'birth_month', 'birth_year', 'notes', 'groups', 'favourite', 'person', 'look']
+const COLS = ['first_name', 'last_name', 'nickname', 'company', 'job_title', 'photo_url', 'phones', 'emails', 'addresses', 'websites', 'socials', 'birth_day', 'birth_month', 'birth_year', 'notes', 'groups', 'favourite', 'person', 'look', 'phone_id', 'from_phone']
 const clean = (e) => {
   const o = {}
   for (const k of COLS) o[k] = e[k] ?? emptyEntry()[k]
@@ -182,13 +183,13 @@ export async function importEntries(me, book, incoming, onStep) {
 const phonePlugin = () => {
   const C = typeof window !== 'undefined' ? window.Capacitor : null
   if (!C?.isNativePlatform?.()) return null
-  return C.Plugins?.Contacts || C.registerPlugin?.('Contacts') || (C.nativePromise ? { requestPermissions: (o = {}) => C.nativePromise('Contacts', 'requestPermissions', o), getContacts: (o = {}) => C.nativePromise('Contacts', 'getContacts', o), createContact: (o = {}) => C.nativePromise('Contacts', 'createContact', o) } : null)
+  return C.Plugins?.Contacts || C.registerPlugin?.('Contacts') || (C.nativePromise ? { requestPermissions: (o = {}) => C.nativePromise('Contacts', 'requestPermissions', o), getContacts: (o = {}) => C.nativePromise('Contacts', 'getContacts', o), createContact: (o = {}) => C.nativePromise('Contacts', 'createContact', o), checkPermissions: (o = {}) => C.nativePromise('Contacts', 'checkPermissions', o) } : null)
 }
 export const phoneBookOn = () => !!phonePlugin()
-export async function readPhoneContacts() {
+export async function readPhoneContacts({ silent = false } = {}) {
   const P = phonePlugin()
   if (!P) throw new Error('The phone\'s contacts can be read only in the RoarMe app for iPhone.')
-  const perm = await P.requestPermissions()
+  const perm = silent ? await (P.checkPermissions ? P.checkPermissions() : P.requestPermissions()) : await P.requestPermissions()
   if (perm?.contacts !== 'granted' && perm?.contacts !== 'limited') throw new Error('RoarMe may not read your contacts. Allow it in the iPhone\'s Settings > RoarMe > Contacts.')
   // no note: an iPhone hands the notes only to apps with Apple's special Contacts Notes entitlement, and asking for them
   // without it brought back nothing at all (Alex, 30 Nov: "it does not show the phone's contacts"); if the fuller ask
@@ -196,6 +197,7 @@ export async function readPhoneContacts() {
   let contacts = []
   try { ({ contacts = [] } = await P.getContacts({ projection: { name: true, organization: true, birthday: true, phones: true, emails: true, urls: true, postalAddresses: true } })) } catch { contacts = [] }
   if (!contacts.length) ({ contacts = [] } = await P.getContacts({ projection: { name: true, phones: true, emails: true } }))
+  if (!silent) setTimeout(() => window.dispatchEvent(new CustomEvent('roarme-contacts-ok')), 0)
   const lab = (t, kind) => labelOf(String(t || ''), kind)
   return contacts.map((c) => ({
     ...emptyEntry(),
@@ -206,7 +208,7 @@ export async function readPhoneContacts() {
     websites: (c.urls || []).map((u) => ({ label: 'website', value: typeof u === 'string' ? u : u.url || '' })).filter((u) => u.value),
     addresses: (c.postalAddresses || []).map((a) => ({ label: lab(a.type || a.label, 'addresses'), street: a.street || '', city: a.city || '', postcode: a.postcode || '', country: a.country || '' })),
     birth_day: c.birthday?.day || null, birth_month: c.birthday?.month || null, birth_year: c.birthday?.year || null,
-    notes: c.note || '',
+    notes: c.note || '', phone_id: c.contactId || c.id || null,
   })).filter((e) => entryName(e) !== 'No name' || e.phones.length || e.emails.length)
 }
 /* Merge with iPhone Contact (Alex, 30 Nov): the iPhone contact that is this same person. A RoarMe person is found the way
@@ -228,21 +230,37 @@ export async function phoneMatch(me, e, list) {
 }
 
 // one contact into the phone's own Contacts; elsewhere (or if the plugin cannot) its .vcf goes to the share sheet / a download
-export async function toPhone(e) {
+const phoneShape = (e) => ({
+  name: { given: e.first_name, family: e.last_name },
+  organization: { company: e.company, jobTitle: e.job_title },
+  phones: (e.phones || []).map((p) => ({ type: p.label === 'mobile' ? 'mobile' : p.label, label: p.label, number: p.value })),
+  emails: (e.emails || []).map((m) => ({ type: m.label, label: m.label, address: m.value })),
+  urls: (e.websites || []).map((w) => w.value),
+  postalAddresses: (e.addresses || []).map((a) => ({ type: a.label, label: a.label, street: a.street, city: a.city, postcode: a.postcode, country: a.country })),
+  birthday: e.birth_month && e.birth_day ? { day: e.birth_day, month: e.birth_month, ...(e.birth_year ? { year: e.birth_year } : {}) } : undefined,
+})
+/* One contact into the iPhone's Contacts through RoarMe's own plugin (mobile/ios-app/RoarContacts.swift): bound to an
+   iPhone contact (phone_id) it updates that very contact, else it adds one and the entry keeps its id, so the next
+   change goes to the same contact. undefined when this build has no such plugin, null outside the iPhone app. */
+export async function writePhone(me, e) {
+  const C = typeof window !== 'undefined' ? window.Capacitor : null
+  if (!C?.isNativePlatform?.() || !C.nativePromise) return null
+  const r = await C.nativePromise('RoarContacts', 'save', { id: e.phone_id || '', contact: phoneShape(e) })
+    .catch((x) => { if (/not implemented|unimplemented|not available/i.test(String(x?.message || x))) return undefined; throw x })
+  if (r === undefined) return undefined
+  const id = r?.id || null
+  if (id && id !== e.phone_id && e.id && me) await supabase.from('roar_book').update({ phone_id: id }).eq('id', e.id).eq('owner', me)
+  return id
+}
+export async function toPhone(e, me) {
   const P = phonePlugin()
+  if (P) {
+    try { const id = await writePhone(me, e); if (id) return 'phone' } catch { /* the older way */ }
+  }
   if (P?.createContact) {
     try {
       await P.requestPermissions()
-      await P.createContact({ contact: {
-        name: { given: e.first_name, family: e.last_name },
-        organization: { company: e.company, jobTitle: e.job_title },
-        phones: e.phones.map((p) => ({ type: p.label === 'mobile' ? 'mobile' : p.label, label: p.label, number: p.value })),
-        emails: e.emails.map((m) => ({ type: m.label, label: m.label, address: m.value })),
-        urls: e.websites.map((w) => w.value),
-        postalAddresses: e.addresses.map((a) => ({ type: a.label, label: a.label, street: a.street, city: a.city, postcode: a.postcode, country: a.country })),
-        birthday: e.birth_month && e.birth_day ? { day: e.birth_day, month: e.birth_month, ...(e.birth_year ? { year: e.birth_year } : {}) } : undefined,
-        note: e.notes,
-      } })
+      await P.createContact({ contact: { ...phoneShape(e), note: e.notes } })
       return 'phone'
     } catch { /* fall through to the file */ }
   }
@@ -573,7 +591,7 @@ export function BookEdit({ me, entry, allGroups = [], onSaved, onClose, findPers
           )}
         </div>
         <div className="bk-box bk-links">
-          <button type="button" onClick={async () => { setErr(''); try { const how = await toPhone(clean(e)); if (how === 'phone') setSavedNote('Saved to your iPhone Contacts') } catch (x) { setErr(errText(x)) } }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
+          <button type="button" onClick={async () => { setErr(''); try { const how = await toPhone({ ...clean(e), id: entry?.id }, me.id); if (how === 'phone') setSavedNote('Saved to your iPhone Contacts') } catch (x) { setErr(errText(x)) } }}>{B.down}<span>{phoneBookOn() ? 'Save to iPhone Contacts' : 'Download Contact'}</span></button>
         </div>
         {savedNote && <p className="bk-mnote">{savedNote}</p>}
         {mp?.busy && <p className="bk-mnote">Looking in your iPhone…</p>}
@@ -756,3 +774,116 @@ export function BookIO({ me, book, groups, onDone, onClose, toast }) {
 // a RoarMe person's own picture and name on a contact that is linked to them
 export const personOf = (e, people) => (e.person ? people[e.person] || null : null)
 export const displayOf = (e, people) => { const p = personOf(e, people); return { name: entryName(e), avatar: e.photo_url || p?.avatar_url || '', p, nameOfP: p ? nameOf(p) : '' } }
+
+/* Two-way contact sync (Alex, 12 Dec 2026, A of https://claude.ai/artifact/DfGUZC7538dZeVSdrzxznP).
+   Phone -> Roar Account: once allowed, the iPhone's contacts that have a phone number or an email go into roar_book,
+   joined with the same person where they already are (findSame), each bound to its iPhone contact (phone_id). After
+   that, on opening RoarMe at most once a day, only contacts new or changed since the last time go up (a signature of
+   each, kept on the device). A change on the phone wins over the entry it is bound to; a contact deleted on the phone
+   stays in RoarMe. Roar Account -> phone: offerPhone after a save, by Settings > Contacts > Save to iPhone Contacts
+   (Ask, Always, Never). Nothing is ever deleted from the iPhone. The state is localStorage roarme-csync, per account. */
+const SYNC_KEY = 'roarme-csync'
+const SYNC_START = { on: false, asked: false, at: 0, n: 0, toPhone: 'ask', sig: {} }
+export const syncState = () => { try { return { ...SYNC_START, ...JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') } } catch { return { ...SYNC_START } } }
+export function setSync(patch) {
+  const s = { ...syncState(), ...patch }
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(s)) } catch { /* full */ }
+  window.dispatchEvent(new CustomEvent('roarme-csync'))
+  return s
+}
+const PHONE_KEYS = ['first_name', 'last_name', 'company', 'job_title', 'phones', 'emails', 'websites', 'addresses', 'birth_day', 'birth_month', 'birth_year']
+const sigOf = (c) => { const o = clean(c); return JSON.stringify(PHONE_KEYS.map((k) => o[k])) }
+const phoneOver = (a, c) => { const o = mergeEntry(a, c); for (const k of ['first_name', 'last_name', 'company', 'job_title', 'birth_day', 'birth_month', 'birth_year']) if (c[k]) o[k] = c[k]; return o }
+const allowed = async (P) => { try { const r = P.checkPermissions ? await P.checkPermissions() : null; return r?.contacts === 'granted' || r?.contacts === 'limited' } catch { return false } }
+let syncing = null
+export function syncFromPhone(me, { force = false } = {}) {
+  if (syncing) return syncing
+  syncing = (async () => {
+    const s = syncState()
+    const P = phonePlugin()
+    if (!me || !s.on || !P) return null
+    if (!force && Date.now() - (s.at || 0) < 864e5) return null
+    if (!(await allowed(P))) return null
+    window.dispatchEvent(new CustomEvent('roarme-csync-busy', { detail: true }))
+    const list = (await readPhoneContacts({ silent: true })).filter((c) => c.phones.length || c.emails.length)
+    const book = await loadBook(me)
+    const byPid = new Map(book.filter((b) => b.phone_id).map((b) => [b.phone_id, b]))
+    const sig = {}
+    const fresh = []
+    let changed = 0
+    for (const c of list) {
+      const h = sigOf(c)
+      if (c.phone_id) sig[c.phone_id] = h
+      const bound = c.phone_id ? byPid.get(c.phone_id) : null
+      if (bound && s.sig[c.phone_id] === h) continue
+      const same = bound || findSame(book, c)
+      if (same) {
+        const m = bound ? phoneOver(same, c) : mergeEntry(same, c)
+        if (!m.phone_id && c.phone_id) m.phone_id = c.phone_id
+        if (JSON.stringify(clean(m)) !== JSON.stringify(clean(same))) {
+          const saved = await saveEntry(me, m)
+          book[book.indexOf(same)] = saved
+          if (saved.phone_id) byPid.set(saved.phone_id, saved)
+          changed++
+        }
+        continue
+      }
+      const twin = findSame(fresh, c)
+      if (twin) { Object.assign(twin, mergeEntry(twin, c)); continue }
+      fresh.push({ ...c, from_phone: true })
+    }
+    const now = new Date().toISOString()
+    let added = 0
+    for (let i = 0; i < fresh.length; i += 200) {
+      const rows = fresh.slice(i, i + 200).map((e) => ({ ...clean(e), owner: me, updated_at: now }))
+      const { data, error } = await supabase.from('roar_book').insert(rows).select()
+      if (error) throw error
+      book.push(...(data || []))
+      added += data?.length || 0
+    }
+    keepBook(me, book)
+    setSync({ at: Date.now(), sig, n: list.length })
+    window.dispatchEvent(new CustomEvent('roarme-book-changed', { detail: { added, changed } }))
+    return { added, changed, total: list.length }
+  })().finally(() => { syncing = null; window.dispatchEvent(new CustomEvent('roarme-csync-busy', { detail: false })) })
+  return syncing
+}
+// the first time, once the phone's contacts may be read: "Keep your contacts in your Roar Account?"
+let asking = false
+export async function maybeAskSync(me) {
+  const P = phonePlugin()
+  if (!me || !P || asking) return
+  const s = syncState()
+  if (s.asked) { if (s.on) syncFromPhone(me).catch(() => {}); return }
+  if (!(await allowed(P))) return
+  asking = true
+  try {
+    const a = await choose({ icon: 'cloud', title: 'Keep your contacts in your Roar Account?', text: 'They stay up to date from your phone and show in RoarMe and ROARMAIL. Only you see them.',
+      choices: [{ v: 'no', label: 'Not Now' }, { v: 'yes', label: 'Keep in Sync', main: true }] })
+    setSync({ asked: true, on: a === 'yes' })
+    if (a === 'yes') syncFromPhone(me, { force: true }).catch(() => {})
+  } finally { asking = false }
+}
+// after a contact is saved in RoarMe: into the iPhone's Contacts too, by Settings (Ask, Always, Never). One already
+// bound to an iPhone contact is kept in step without asking, unless Never. Gives the iPhone contact's id, or null.
+export async function offerPhone(me, e) {
+  if (!phonePlugin() || !e) return null
+  const s = syncState()
+  if (s.toPhone === 'never') return null
+  if (!e.phone_id && s.toPhone !== 'always') {
+    const a = await choose({ icon: 'phone', title: 'Also save to iPhone Contacts?', text: `${entryName(e)} goes into your phone's contacts too.`,
+      choices: [{ v: 'no', label: 'No' }, { v: 'always', label: 'Always' }, { v: 'yes', label: 'Yes', main: true }] })
+    if (a === 'always') setSync({ toPhone: 'always' })
+    if (a !== 'yes' && a !== 'always') return null
+  }
+  try { return (await writePhone(me, e)) || null } catch { return null }
+}
+// Settings > Contacts > Remove Uploaded: the entries that came up from the phone go; what was added in RoarMe stays
+export async function removeUploaded(me) {
+  const { error } = await supabase.from('roar_book').delete().eq('owner', me).eq('from_phone', true)
+  if (error) throw error
+  await supabase.from('roar_book').update({ phone_id: null }).eq('owner', me).not('phone_id', 'is', null)
+  setSync({ on: false, sig: {}, n: 0, at: 0 })
+  try { keepBook(me, keptBook(me).filter((b) => !b.from_phone).map((b) => ({ ...b, phone_id: null }))) } catch { /* kept copy */ }
+  window.dispatchEvent(new CustomEvent('roarme-book-changed', { detail: { removed: true } }))
+}

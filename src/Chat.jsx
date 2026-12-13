@@ -2851,7 +2851,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       const fromBottom = Math.max(0, el.scrollHeight - el.scrollTop - el.clientHeight)
       const until = performance.now() + 520
       cancelAnimationFrame(raf)
-      const hold = () => { el.scrollTop = el.scrollHeight - el.clientHeight - fromBottom; if (performance.now() < until) raf = requestAnimationFrame(hold) }
+      const hold = () => { el.scrollTop = el.scrollHeight - el.clientHeight - (stick.current ? 0 : fromBottom); if (performance.now() < until) raf = requestAnimationFrame(hold) }
       raf = requestAnimationFrame(hold)
     }
     window.addEventListener('roarme-kb-move', f)
@@ -3023,8 +3023,19 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }, [lastId, room.room_id, me.id, onRead])
 
   // keep to the bottom unless one has scrolled up to read
+  // What I send myself always comes into sight (Alex, 13 Dec 2026: "I sent a photo and it stood hidden under the box, and
+  // written messages too"): a new last message of mine, or something new on its way up, holds the chat at its newest
+  // for a moment (as a chat's first moments do), until the finger or the wheel moves it, so a scroll event that comes
+  // in the same frame as a growing photo can no longer let go of the bottom
+  const sentSeen = useRef({ id: '', out: 0 })
   useLayoutEffect(() => {
     const el = scrollRef.current
+    const lastMsg = msgs[msgs.length - 1]
+    const was = sentSeen.current
+    const mineNew = !!lastMsg && lastMsg.id !== was.id && lastMsg.user_id === me.id && !!was.id
+    const outNew = outbox.length > was.out
+    sentSeen.current = { id: lastMsg?.id || was.id, out: outbox.length }
+    if (mineNew || outNew) { stick.current = true; holdNew.current = { until: performance.now() + 1800, user: false } }
     if (el && stick.current) el.scrollTop = el.scrollHeight
   }, [msgs, outbox.length])
   // a voice message, photo or video takes its full height only once it has loaded: while one is at the bottom, the chat
@@ -3041,7 +3052,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     el.addEventListener('wheel', mine, { passive: true })
     const ro = new ResizeObserver(() => {
       const h = el.scrollHeight
-      if (h > last && (stick.current || holdingNew())) { stick.current = true; el.scrollTop = h }
+      // at the bottom before it grew counts too: a scroll event read in the same frame as the growth says "far" wrongly
+      const wasNear = last - el.scrollTop - el.clientHeight < 80
+      if (h > last && (stick.current || holdingNew() || wasNear)) { stick.current = true; el.scrollTop = h }
       last = h
     })
     const watch = () => { for (const c of el.children) ro.observe(c) }

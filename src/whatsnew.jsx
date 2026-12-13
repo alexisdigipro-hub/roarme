@@ -19,6 +19,7 @@ export const NEWS = [
     sections: [
       { title: 'On a phone', items: [
         "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.",
+        "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.",
       ] },
     ],
   },

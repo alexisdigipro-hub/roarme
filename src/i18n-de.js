@@ -2898,6 +2898,7 @@ export const EL = {
   "Keep in Sync": "Synchron halten",
   "Also save to iPhone Contacts?": "Auch in iPhone-Kontakten sichern?",
   "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.": "Kontakte-Sync: Die Kontakte deines iPhones bleiben aktuell in deinem Roar Account, und ein in RoarMe gesicherter Kontakt kann auch aufs iPhone. Einstellungen > Kontakte.",
+  "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.": "Runde Videos: klein im Chat, deine rechts. Tippe eines an und es wächst mit Ton in die Bildschirmmitte; tippe irgendwo anders und es wird wieder klein.",
 }
 
 export const PAT = [
@@ -2941,7 +2942,7 @@ export const PAT = [
   ["^Role · (\\d+) people$", "Rolle · $1 Personen"],
   ["^@(\\S+) is taken by RoarMe$", "@$1 ist von RoarMe belegt"],
   ["^@(\\S+) added$", "@$1 hinzugefügt"],
-  ["^Answer (.+) as RoarMe…$", "$1 als RoarMe antworten…"],
+  ["^Answer as (.+)…$", "Als $1 antworten…"],
   ["^Updated to RoarMe (\\d+\\.\\d+\\.\\d+)$", "Auf RoarMe $1 aktualisiert"],
   ["^(.+) asks to delete your message( \\(1 of (\\d+)\\))?$", "$1 bittet dich, deine Nachricht zu löschen"],
   ["^Asked (.+) to delete it$", "$1 wurde gebeten, sie zu löschen"],

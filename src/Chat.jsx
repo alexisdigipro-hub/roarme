@@ -5099,7 +5099,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           </div>
         </Modal>
       )}
-      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} fromRoom={room.room_id} onClose={() => setForward(null)} onDone={(n) => { setForward(null); setPicked(null); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
+      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); setPicked(null); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}
       {pdfView && <OnTop><Suspense fallback={null}><PdfView url={pdfView.url} name={pdfView.name} onClose={() => setPdfView(null)} /></Suspense></OnTop>}
       {viewer && <OnTop><MediaViewer items={viewer.items} index={viewer.index} onClose={() => setViewer(null)}
@@ -5213,7 +5213,7 @@ function AddToCall({ me, rooms, titleOf, otherOf, peer, video, toast, onClose })
   )
 }
 
-function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut }) {
+function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut, title, onSent }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(pre || [])
   const [busy, setBusy] = useState('') // 'send' | 'out'
@@ -5234,7 +5234,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
       if (error) setErr(errText(error)); else n += 1
     }
     setBusy('')
-    if (n) { toast?.(n > 1 ? `Sent to ${n} chats` : 'Sent'); onClose() }
+    if (n) { if (onSent) onSent(n); else { toast?.(n > 1 ? `Sent to ${n} chats` : 'Sent'); onClose() } }
   }
   // to another app: the file itself through the phone's share sheet; a computer saves it
   const out = async () => {
@@ -5255,15 +5255,15 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
   }
   return createPortal(
     <div className="rps-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="rps" role="dialog" aria-label="Share with">
+      <div className="rps" role="dialog" aria-label={title || 'Share with'}>
         <div className="rps-head">
           <button type="button" className="round" onClick={onClose} aria-label="Close" title="Close">{I.x}</button>
-          <span className="rps-title"><b>Share with</b><small>{picked.length ? `${picked.length} selected` : 'Select chats'}</small></span>
+          <span className="rps-title"><b>{title || 'Share with'}</b><small>{picked.length ? `${picked.length} selected` : 'Select chats'}</small></span>
           <button type="button" className={`round${busy === 'out' ? ' rps-wait' : ''}`} onClick={out} disabled={!!busy} aria-label="Share to Another App" title="Share to Another App">{RPS_OUT}</button>
         </div>
         {onShowChat === undefined
           ? <div className="rps-srow"><label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>
-            <button type="button" className="round rps-ng" onClick={onNewGroup} disabled={!!busy} aria-label="New Group" title="New Group">{I.people}</button></div>
+            {onNewGroup && <button type="button" className="round rps-ng" onClick={onNewGroup} disabled={!!busy} aria-label="New Group" title="New Group">{I.people}</button>}</div>
           : <label className="search rps-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" autoCorrect="off" spellCheck={false} /></label>}
         {onShowChat !== undefined && <div className="rps-acts">
           <button type="button" className="rps-act" onClick={onNewGroup} disabled={!!busy}>{I.people}<span>New Group</span></button>
@@ -5353,48 +5353,47 @@ function SubFly({ at: at0, children }) {
   )
 }
 
-function Forward({ msgs, me, rooms, titleOf, fromRoom, onClose, onDone }) {
-  const [q, setQ] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  const list = rooms.filter((r) => !q.trim() || foldHas(titleOf(r), q.trim()))
-  const send = async (r) => {
-    setBusy(true); setErr('')
-    let n = 0
-    for (const m of msgs.filter((x) => !x.deleted_at)) {
+// Forward wears the Share with sheet (Alex, 13 Dec 2026: "this window is old, make it as Share with"): the chats as round
+// pictures to tick, several at once, Send; the round share at the top right hands the first message to the phone's share sheet
+function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
+  const live = msgs.filter((x) => !x.deleted_at)
+  const sendOne = async (roomId) => {
+    let bad = null
+    for (const m of live) {
       let file = m.file || null
       if (file?.path) {
-        const to = `${r.room_id}/${crypto.randomUUID()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
+        const to = `${roomId}/${crypto.randomUUID()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
         const { error } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.path, to)
-        if (error) { setErr(errText(error)); continue }
+        if (error) { bad = error; continue }
         file = { ...file, path: to, ...(file.bucket ? { expires: new Date(Date.now() + TRANSFER_DAYS * 864e5).toISOString() } : {}) }
         // the photo's small copy goes along too; without it the chat simply shows the whole photo
         if (file.thumb) {
-          const tTo = `${r.room_id}/${crypto.randomUUID()}-thumb.jpg`
+          const tTo = `${roomId}/${crypto.randomUUID()}-thumb.jpg`
           const { error: tErr } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.thumb, tTo)
           file = { ...file, thumb: tErr ? undefined : tTo }
         }
       }
-      const { error } = await supabase.from('roar_messages').insert({ room_id: r.room_id, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file })
-      if (error) setErr(errText(error)); else n += 1
+      const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file })
+      if (error) bad = error
     }
-    setBusy(false)
-    if (n) onDone(n)
+    return { error: bad }
   }
-  return (
-    <Modal title="Forward to…" onClose={onClose}>
-      <label className="search">{I.search}<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" /></label>
-      {err && <p className="auth-err">{err}</p>}
-      <div className="people">
-        {list.map((r) => (
-          <button key={r.room_id} type="button" className="person" disabled={busy} onClick={() => send(r)}>
-            <Avatar src={r.avatar_url} name={titleOf(r)} size={40} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
-            <span className="person-text"><b>{tmlWord(titleOf(r))}</b><small>{r.room_id === fromRoom ? 'This chat' : r.kind === 'group' ? `${(r.members || []).length} ${(r.members || []).length === 1 ? 'member' : 'members'}` : 'Chat'}</small></span>
-          </button>
-        ))}
-      </div>
-    </Modal>
-  )
+  const onOut = async () => {
+    const m = live[0]
+    if (!m) return
+    if (m.file?.path) {
+      const blob = await (await fetch(await fileLink(m.file))).blob()
+      const f = new File([blob], m.file.name || 'file', { type: m.file.type || blob.type || 'application/octet-stream' })
+      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], ...(m.body ? { text: m.body } : {}) }); return }
+      const u = URL.createObjectURL(f)
+      const a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(u), 4000)
+      return
+    }
+    const text = live.map((x) => x.body).filter(Boolean).join('\n\n')
+    if (navigator.share) await navigator.share({ text }); else await navigator.clipboard?.writeText(text)
+  }
+  return <ShareSong title="Forward to…" me={me} rooms={rooms} titleOf={titleOf} onClose={onClose} sendOne={sendOne} onOut={onOut} onSent={() => onDone(live.length)} />
 }
 
 /* a photo or GIF in a message; with automatic download off (or a GIF set not to move) it waits for a tap */

@@ -3,8 +3,8 @@
 // newest entry once per device (localStorage roarme-news-seen), Settings > What's New lists them all.
 // Every change people will notice adds a line to the newest entry, in its section (Everywhere, On a phone, On a
 // computer; Alex, 22 Nov), or a new entry on a new day.
-import { useEffect, useState } from 'react'
-import { Modal } from './ui.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Modal, useTabSwipe } from './ui.jsx'
 import { lang, locale, tr } from './i18n.js'
 import { NEWS_EL } from './whatsnew-el.js'
 
@@ -481,9 +481,12 @@ export function WhatsNewHost() {
 export function WhatsNewPage() {
   const [where, setWhere] = useState('all')
   useEffect(() => { markSeen() }, [])
+  // a slide left or right goes All > Phone > Computer; on All a slide right still goes back out of the page (Alex, 13 Dec 2026)
+  const swipe = useRef(null)
+  useTabSwipe(swipe, ['all', 'phone', 'computer'], where, setWhere)
   const shown = NEWS.filter((n) => itemsOf(n).length && (where === 'all' || itemsOf(n).some((x) => x.w === where)))
   return (
-    <div className="wn wn-page">
+    <div className="wn wn-page" ref={swipe} data-tabs-swipe={where === 'all' ? '' : 'mid'} style={{ minHeight: '72vh' }}>
       <WhereSeg where={where} setWhere={setWhere} />
       {shown.length ? shown.map((n) => <div key={n.id} className="set-box wn-box"><Entry n={n} where={where} /></div>) : <p className="wn-none">Nothing just for this one yet.</p>}
     </div>

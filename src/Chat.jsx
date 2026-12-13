@@ -685,14 +685,16 @@ export default function Chat({ me, setMe }) {
     // the pinned message of each chat, and the unread messages that mention one (the @ in the list)
     if (list.length) {
       const ids = list.map((r) => r.room_id)
-      const [{ data: pins }, { data: men }, { data: rl }] = await Promise.all([
+      const [{ data: pins }, { data: men }, { data: rl }, { data: sn }] = await Promise.all([
         supabase.from('roar_rooms').select('id, pinned_message_id, auto_delete_hours').in('id', ids),
         supabase.rpc('roar_my_mentions'),
         supabase.from('roar_roles').select('id, room_id, name, user_ids').in('room_id', ids).order('name'),
+        supabase.rpc('roar_my_seen').then((x) => x, () => ({ data: null })), // chats whose newest message someone else has read (the list's ticks)
       ])
+      const seenSet = new Set(Array.isArray(sn) ? sn : [])
       const pin = Object.fromEntries((pins || []).map((x) => [x.id, x]))
       const at = Object.fromEntries((men || []).map((x) => [x.room_id, x.n]))
-      list.forEach((r) => { r.pinned_message_id = pin[r.room_id]?.pinned_message_id || null; r.auto_delete_hours = pin[r.room_id]?.auto_delete_hours || null; r.mentions = at[r.room_id] || 0 })
+      list.forEach((r) => { r.pinned_message_id = pin[r.room_id]?.pinned_message_id || null; r.auto_delete_hours = pin[r.room_id]?.auto_delete_hours || null; r.mentions = at[r.room_id] || 0; r.seen = seenSet.has(r.room_id) })
       setRoles(rl || [])
     }
     lsSet(`rooms-${me.id}`, list)
@@ -1931,7 +1933,7 @@ export default function Chat({ me, setMe }) {
         <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
         <span className="room-main">
           <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
-          <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}</span>
+          <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
       </button>

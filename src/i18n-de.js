@@ -2903,6 +2903,7 @@ export const EL = {
   "Also save to iPhone Contacts?": "Auch in iPhone-Kontakten sichern?",
   "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.": "Kontakte-Sync: Die Kontakte deines iPhones bleiben aktuell in deinem Roar Account, und ein in RoarMe gesicherter Kontakt kann auch aufs iPhone. Einstellungen > Kontakte.",
   "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.": "Runde Videos: klein im Chat, deine rechts. Tippe eines an und es wächst mit Ton in die Bildschirmmitte; tippe irgendwo anders und es wird wieder klein.",
+  "The chat list shows ticks under the time when the last message is yours: one for sent, two for read.": "Die Chatliste zeigt unter der Uhrzeit Häkchen, wenn die letzte Nachricht von dir ist: eines für gesendet, zwei für gelesen.",
   "Forward looks like Share with: tick one chat or several and press Send.": "Weiterleiten sieht jetzt aus wie Teilen: einen oder mehrere Chats antippen und auf Senden drücken.",
 }
 

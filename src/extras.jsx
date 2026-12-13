@@ -3,13 +3,13 @@ import { pickPhoto } from './photoPick.jsx'
 import { openCamera, pickAudio, shrinkNative } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
-import { createPortal } from 'react-dom'
-import { errText, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
+import { createPortal, flushSync } from 'react-dom'
+import { errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
 import { ColorPick } from './themeEditor.jsx'
-import { Avatar, I, Modal, Slide, useLens, useSeen, useTabSwipe } from './ui.jsx'
+import { Avatar, I, calm, Modal, Slide, useLens, useSeen, useTabSwipe } from './ui.jsx'
 import { AUDIO_EXT, isAudioFile, mmss, player, usePlayer } from './player.jsx'
 import { locale } from './i18n.js'
 // the photo editor and the map load only when they are opened (lighter start, 15 Nov)
@@ -1329,38 +1329,88 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
 
 /* a round video message (Alex, 12 Nov, from Telegram): it plays silent and on a loop while in sight; a tap plays it from
    the start with its sound, a ring going round, and another tap pauses */
+// A round video message (Alex, 13 Dec 2026, B of the round video sample): small in the chat, one's own at the right. A tap
+// grows it into the middle of the screen at full size and plays it with its sound; a tap anywhere else, or its end, makes
+// it small again. Both ways with a small bounce. The big one is a copy laid over the page (the chat clips and masks its rows).
 export function NoteTile({ file }) {
   const [url, setUrl] = useState(() => vidNow(file))
-  const [sound, setSound] = useState(false)
+  const [big, setBig] = useState(null) // { l, t, w, from, on }
   const [p, setP] = useState(0)
+  const [held, setHeld] = useState(false)
   const ref = useRef(null)
+  const box = useRef(null)
+  const bigRef = useRef(null)
+  const shut = useRef(0)
   useEffect(() => { let alive = true; vidLink(file).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [file?.path])
   useEffect(() => {
     const v = ref.current
     if (!v || typeof IntersectionObserver === 'undefined') return undefined
+    if (big) { v.pause(); return undefined }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play?.().catch(() => {}); else v.pause() }, { threshold: 0.4 })
     io.observe(v)
     return () => io.disconnect()
-  }, [url])
+  }, [url, !!big])
+  useEffect(() => () => clearTimeout(shut.current), [])
+  // where the small one stands, as a move and a scale of the big one
+  const fromOf = (l, t, w) => {
+    const r = box.current?.getBoundingClientRect()
+    if (!r || !r.width) return 'scale(.6)'
+    return `translate(${r.left + r.width / 2 - (l + w / 2)}px, ${r.top + r.height / 2 - (t + w / 2)}px) scale(${r.width / w})`
+  }
+  const open = () => {
+    const vv = window.visualViewport
+    const W = vv?.width || window.innerWidth
+    const H = vv?.height || window.innerHeight
+    const w = Math.round(Math.min(240, W * 0.62))
+    const l = Math.round((W - w) / 2)
+    const t = Math.round((vv?.offsetTop || 0) + (H - w) / 2)
+    clearTimeout(shut.current)
+    setP(0); setHeld(false)
+    flushSync(() => setBig({ l, t, w, from: fromOf(l, t, w), on: false })) // drawn now, so play() below is still inside the tap
+    const v = bigRef.current
+    if (v) { v.muted = false; try { v.currentTime = 0 } catch { /* not ready yet */ } v.play().catch(() => {}) }
+    haptic(6)
+    requestAnimationFrame(() => requestAnimationFrame(() => setBig((b) => (b ? { ...b, on: true } : b))))
+  }
+  const close = () => {
+    setBig((b) => (b && b.on !== 'out' ? { ...b, from: fromOf(b.l, b.t, b.w), on: 'out' } : b))
+    bigRef.current?.pause()
+    clearTimeout(shut.current)
+    shut.current = setTimeout(() => setBig(null), calm() ? 0 : 380)
+  }
+  useEffect(() => {
+    if (!big) return undefined
+    const key = (e) => { if (e.key === 'Escape') close() }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [!!big])
   const tap = (e) => {
     e.stopPropagation()
     if (Date.now() - (window.roarHeldAt || 0) < 800) return // the finger lifting from a long press, which opened the menu
-    const v = ref.current
-    if (!v) return
-    if (!sound) { v.muted = false; v.loop = false; v.currentTime = 0; v.play().catch(() => {}); setSound(true); setP(0) }
-    else if (v.paused) v.play().catch(() => {})
-    else v.pause()
+    if (!big && url) open()
   }
-  const ended = () => { const v = ref.current; setSound(false); setP(0); if (v) { v.muted = true; v.loop = true; v.play().catch(() => {}) } }
+  const bigTap = (e) => {
+    e.stopPropagation()
+    const v = bigRef.current
+    if (!v) return
+    if (v.paused) { v.play().catch(() => {}); setHeld(false) } else { v.pause(); setHeld(true) }
+  }
   const R = 49
   const C = 2 * Math.PI * R
   const d = file?.dur || 0
   return (
-    <span className={`note${sound ? ' on' : ''}`} onClick={tap} role="button" aria-label="Video message">
-      {url ? <video ref={ref} src={url} muted loop playsInline autoPlay preload="metadata" onEnded={ended}
-        onTimeUpdate={(e) => { if (sound) { const v = e.currentTarget; setP(v.currentTime / (v.duration && isFinite(v.duration) ? v.duration : d || 1)) } }} /> : <span className="pic-wait" />}
-      {sound && <svg className="note-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - p)} /></svg>}
-      <small className="note-dur">{!sound && <svg className="note-mute" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" /></svg>}{Math.floor(d / 60)}:{String(d % 60).padStart(2, '0')}</small>
+    <span ref={box} className={`note${big ? ' away' : ''}`} onClick={tap} role="button" aria-label="Video message">
+      {url ? <video ref={ref} src={url} muted loop playsInline autoPlay preload="metadata" /> : <span className="pic-wait" />}
+      <small className="note-dur"><svg className="note-mute" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" /></svg>{Math.floor(d / 60)}:{String(d % 60).padStart(2, '0')}</small>
+      {big && createPortal(
+        <div className={`rvx${big.on === true ? ' on' : ''}${big.on === 'out' ? ' out' : ''}`} onClick={(e) => { e.stopPropagation(); close() }}>
+          <span className="note rvx-note" style={{ left: big.l, top: big.t, width: big.w, '--rvx-from': big.from }} onClick={bigTap} role="button" aria-label="Video message">
+            <video ref={bigRef} src={url} playsInline preload="auto" onEnded={close}
+              onTimeUpdate={(e) => { const v = e.currentTarget; setP(v.currentTime / (v.duration && isFinite(v.duration) ? v.duration : d || 1)) }} />
+            <svg className="note-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - p)} /></svg>
+            {held && <span className="rvx-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></span>}
+          </span>
+        </div>, document.body)}
     </span>
   )
 }

@@ -198,7 +198,7 @@ export function RoarMeInbox({ onClose }) {
               {err && <p className="sch-err">{err}</p>}
               {editId && <div className="inbox-editing"><span>{I.edit}<b>{`Correcting a message of ${as}`}</b></span><button type="button" className="round tiny" onClick={() => { setEditId(''); setText('') }} aria-label="Cancel" title="Cancel">{I.x}</button></div>}
               <div className="inbox-compose">
-                <textarea rows={1} value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} placeholder={`Answer ${nameOf(room)} as ${as}…`}
+                <textarea rows={1} value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} placeholder={`Answer as ${as}…`}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
                 <button type="button" className={`round send${text.trim() ? ' ready' : ''}`} disabled={busy || !text.trim()} onClick={send} aria-label="Send" title={`Send as ${as}`}>{I.send}</button>
               </div>

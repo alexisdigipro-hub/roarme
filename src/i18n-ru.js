@@ -2898,6 +2898,7 @@ export const EL = {
   "Keep in Sync": "Синхронизировать",
   "Also save to iPhone Contacts?": "Сохранить и в контакты iPhone?",
   "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.": "Синхронизация контактов: контакты iPhone хранятся в вашем Roar Account и обновляются, а контакт, сохранённый в RoarMe, может попасть и на iPhone. Настройки > Контакты.",
+  "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.": "Круглые видео: маленькие в чате, ваши справа. Нажмите, и видео увеличится в центре экрана со звуком; нажмите в любом другом месте, и оно вернётся.",
 }
 
 export const PAT = [
@@ -2941,7 +2942,7 @@ export const PAT = [
   ["^Role · (\\d+) people$", "Роль · человек: $1"],
   ["^@(\\S+) is taken by RoarMe$", "@$1 занято RoarMe"],
   ["^@(\\S+) added$", "@$1 добавлен"],
-  ["^Answer (.+) as RoarMe…$", "Ответить $1 от имени RoarMe…"],
+  ["^Answer as (.+)…$", "Ответить от имени $1…"],
   ["^Updated to RoarMe (\\d+\\.\\d+\\.\\d+)$", "Обновлено до RoarMe $1"],
   ["^(.+) asks to delete your message( \\(1 of (\\d+)\\))?$", "$1 просит удалить твоё сообщение"],
   ["^Asked (.+) to delete it$", "Попросили $1 удалить его"],

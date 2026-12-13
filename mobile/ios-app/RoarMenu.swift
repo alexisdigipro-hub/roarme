@@ -27,8 +27,42 @@ enum RoarMenu {
         let imp = imp_implementationWithBlock(block)
         if !class_addMethod(cls, sel, imp, method_getTypeEncoding(m)) { method_setImplementation(m, imp) }
     }
+    // AutoFill and Writing Tools do not ask canPerformAction (Alex, 13 Dec 2026: a capsule with those two still came up
+    // over the writing box): while off, the content view hands its edit menu interaction an empty menu, which iOS
+    // does not show, and AutoFill is taken out of whatever menu is still built
+    static func patchMenu(_ cls: AnyClass) {
+        let name = "menu:" + NSStringFromClass(cls)
+        guard !done.contains(name) else { return }
+        done.insert(name)
+        if #available(iOS 16.0, *) {
+            let sel = NSSelectorFromString("editMenuInteraction:menuForConfiguration:suggestedActions:")
+            if let m = class_getInstanceMethod(cls, sel) {
+                typealias Orig = @convention(c) (AnyObject, Selector, AnyObject, AnyObject, NSArray) -> UIMenu?
+                let orig = unsafeBitCast(method_getImplementation(m), to: Orig.self)
+                let block: @convention(block) (AnyObject, AnyObject, AnyObject, NSArray) -> UIMenu? = { obj, inter, conf, acts in
+                    if RoarMenu.off { return UIMenu(children: []) }
+                    return orig(obj, sel, inter, conf, acts)
+                }
+                let imp = imp_implementationWithBlock(block)
+                if !class_addMethod(cls, sel, imp, method_getTypeEncoding(m)) { method_setImplementation(m, imp) }
+            }
+        }
+        if #available(iOS 17.0, *) {
+            let sel = #selector(UIResponder.buildMenu(with:))
+            if let m = class_getInstanceMethod(cls, sel) {
+                typealias Orig = @convention(c) (AnyObject, Selector, UIMenuBuilder) -> Void
+                let orig = unsafeBitCast(method_getImplementation(m), to: Orig.self)
+                let block: @convention(block) (AnyObject, UIMenuBuilder) -> Void = { obj, builder in
+                    orig(obj, sel, builder)
+                    if RoarMenu.off { builder.remove(menu: .autoFill) }
+                }
+                let imp = imp_implementationWithBlock(block)
+                if !class_addMethod(cls, sel, imp, method_getTypeEncoding(m)) { method_setImplementation(m, imp) }
+            }
+        }
+    }
     static func install(_ web: WKWebView?) {
-        if let c = NSClassFromString("WKContentView") { patch(c) }
+        if let c = NSClassFromString("WKContentView") { patch(c); patchMenu(c) }
         if let w = web { patch(object_getClass(w)!) }
     }
     // whatever edit menu is up goes at once (iOS 16 and later: the content view's UIEditMenuInteraction)

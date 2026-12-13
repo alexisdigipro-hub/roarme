@@ -9527,3 +9527,8 @@ html:root:root:root:root:root:root:root .bubble.note-b > .meta { right: 4px; bot
 html[data-splash='light'] .splash-net { color: #2a2a2e; }
 .splash-net b { font-size: 16px; font-weight: 600; }
 .splash-net p { margin: 0 0 10px; font-size: 13.5px; opacity: .7; }
+
+/* the chat list's ticks, under the time, when the newest message is one's own (13 Dec 2026): one grey tick sent, two in the accent read */
+html:root:root:root .room .list-ticks { flex: none; display: inline-flex; align-items: center; margin-left: 6px; color: var(--muted); opacity: .8; vertical-align: 0; }
+html:root:root:root .room .list-ticks.seen { color: var(--halo, var(--accent)); opacity: 1; }
+html:root:root:root .room .list-ticks svg { width: 17px; height: 14px; }

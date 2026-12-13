@@ -19,6 +19,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Forward looks like Share with: tick one chat or several and press Send.",
+        "The chat list shows ticks under the time when the last message is yours: one for sent, two for read.",
       ] },
       { title: 'On a phone', items: [
         "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.",

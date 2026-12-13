@@ -2903,6 +2903,7 @@ export const EL = {
   "Also save to iPhone Contacts?": "Сохранить и в контакты iPhone?",
   "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.": "Синхронизация контактов: контакты iPhone хранятся в вашем Roar Account и обновляются, а контакт, сохранённый в RoarMe, может попасть и на iPhone. Настройки > Контакты.",
   "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.": "Круглые видео: маленькие в чате, ваши справа. Нажмите, и видео увеличится в центре экрана со звуком; нажмите в любом другом месте, и оно вернётся.",
+  "The chat list shows ticks under the time when the last message is yours: one for sent, two for read.": "В списке чатов под временем видны галочки, когда последнее сообщение ваше: одна, отправлено, две, прочитано.",
   "Forward looks like Share with: tick one chat or several and press Send.": "Пересылка теперь как «Поделиться»: отметьте один чат или несколько и нажмите «Отправить».",
 }
 

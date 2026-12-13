@@ -1,5 +1,9 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "No connection": "Нет связи",
+  "Check your internet and try again.": "Проверь интернет и попробуй ещё раз.",
+  "Try Again": "Ещё раз",
+  "RoarMe opens without a connection: your chats kept on the phone show at once, and if there is nothing to show it tells you to check your connection.": "RoarMe открывается и без связи: чаты, сохранённые на телефоне, видны сразу, а если показать нечего, он просит проверить связь.",
   "Add Person": "Добавить",
   "Add to Call": "Добавить в звонок",
   "Select people": "Выбери людей",
@@ -2899,6 +2903,7 @@ export const EL = {
   "Also save to iPhone Contacts?": "Сохранить и в контакты iPhone?",
   "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.": "Синхронизация контактов: контакты iPhone хранятся в вашем Roar Account и обновляются, а контакт, сохранённый в RoarMe, может попасть и на iPhone. Настройки > Контакты.",
   "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.": "Круглые видео: маленькие в чате, ваши справа. Нажмите, и видео увеличится в центре экрана со звуком; нажмите в любом другом месте, и оно вернётся.",
+  "Forward looks like Share with: tick one chat or several and press Send.": "Пересылка теперь как «Поделиться»: отметьте один чат или несколько и нажмите «Отправить».",
 }
 
 export const PAT = [

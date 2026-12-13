@@ -9520,3 +9520,10 @@ html[data-lite] .rvx, html[data-lite] .rvx .rvx-note, html[data-still] .rvx, htm
 html:root:root:root:root:root:root:root .msg .bubble.note-b { width: fit-content !important; max-width: 100%; padding: 0 0 24px !important; }
 html:root:root:root:root:root:root:root .msg.mine .bubble.note-b { margin-left: auto; }
 html:root:root:root:root:root:root:root .bubble.note-b > .meta { right: 4px; bottom: 0; }
+
+/* the first screen when nothing can be shown and no answer comes (App.jsx Splash, 13 Dec 2026) */
+.splash-late { grid-auto-flow: row; align-content: center; gap: 18px; }
+.splash-net { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 28px; text-align: center; color: #f2f2f4; animation: fade .3s ease both; }
+html[data-splash='light'] .splash-net { color: #2a2a2e; }
+.splash-net b { font-size: 16px; font-weight: 600; }
+.splash-net p { margin: 0 0 10px; font-size: 13.5px; opacity: .7; }

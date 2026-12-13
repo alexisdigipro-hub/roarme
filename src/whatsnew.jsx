@@ -17,9 +17,13 @@ export const NEWS = [
     id: '2026-12-12',
     date: '12 December 2026',
     sections: [
+      { title: 'Everywhere', items: [
+        "Forward looks like Share with: tick one chat or several and press Send.",
+      ] },
       { title: 'On a phone', items: [
         "Contacts sync: your iPhone's contacts are kept in your Roar Account and stay up to date, and a contact saved in RoarMe can go into your iPhone too. Settings > Contacts.",
         "Round video messages: small in the chat, yours at the right. Tap one and it grows into the middle of the screen with its sound; tap anywhere else and it goes back.",
+        "RoarMe opens without a connection: your chats kept on the phone show at once, and if there is nothing to show it tells you to check your connection.",
       ] },
     ],
   },

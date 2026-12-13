@@ -1,5 +1,8 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "No connection": "Χωρίς σύνδεση",
+  "Check your internet and try again.": "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
+  "Try Again": "Δοκίμασε ξανά",
   "Add Person": "Προσθήκη",
   "Add to Call": "Προσθήκη στην κλήση",
   "Select people": "Διάλεξε άτομα",

@@ -4,7 +4,15 @@
 import { Fragment } from 'react'
 
 const KEYS = new Set(['lion', 'fire', 'heart', 'joy', 'rofl', 'hearteyes', 'love', 'kiss', 'smile', 'cool', 'thinking', 'mindblown', 'scream', 'sob', 'pleading', 'angry', 'sleepy', 'party', 'starstruck', 'wink', 'thumbsup', 'clap', 'pray', 'strong', 'eyes', 'hundred', 'sparkles', 'tada', 'rocket', 'clapper', 'popcorn', 'camera', 'trophy', 'cam-cinema', 'cam-cage', 'cam-gimbal', 'cam-drone', 'cam-shoulder', 'cam-tripod', 'cam-crane', 'cam-anamorphic', 'cam-dolly', 'cam-steadicam', 'roary-hello', 'roary-haha', 'roary-love', 'roary-action', 'roary-sad', 'roary-roar', 'roary-night', 'roary-gotit', 'roary-thinking', 'roary-angry', 'roary-shocked', 'roary-party', 'roary-coffee', 'roary-thanks', 'roary-facepalm', 'roary-shy', 'roary-dance', 'roary-popcorn', 'roary-camera', 'roary-cool'])
-export const mojiImg = (k) => (KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null)
+// Roar Emoji (Alex, 14 Dec 2026): a second pack, 60 glossy emoji of our own, worn in place of the phone's while
+// Settings > Appearance > Roar Emoji is on (prefs.roarEmoji -> data-remoji on <html>). Keys carry 'e2-'; the files are
+// in assets/moji2. Where the pack has an emoji the older RoarMoji also has, the pack's is shown while it is on.
+const KEYS2 = new Set(['angry', 'beam', 'bolt', 'brokenheart', 'clap', 'clown', 'cold', 'cool', 'cry', 'devil', 'dislike', 'eyes', 'fire', 'flushed', 'ghost', 'grimace', 'grin', 'halo', 'handshake', 'heart', 'hearteyes', 'hearts', 'hot', 'hug', 'kiss', 'laugh', 'like', 'lips', 'mask', 'mindblown', 'muscle', 'neutral', 'ok', 'party', 'peace', 'plead', 'poop', 'pray', 'rofl', 'rolleyes', 'sad', 'scream', 'shh', 'sick', 'skull', 'sleep', 'smile', 'smirk', 'sparkles', 'star', 'stars', 'sweat', 'tada', 'think', 'upside', 'wave', 'wink', 'winktongue', 'wow', 'yum'])
+export const mojiImg = (k) => {
+  if (String(k).startsWith('e2-')) return KEYS2.has(k.slice(3)) ? new URL(`./assets/moji2/${k.slice(3)}.webp`, import.meta.url).href : null
+  return KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null
+}
+export const packOn = () => { try { return document.documentElement.hasAttribute('data-remoji') } catch { return false } }
 
 // key, the emoji it stands for (several where they look alike), its motion, a name
 export const MOJI = [
@@ -47,14 +55,35 @@ export const MOJI = [
   ['roary-cool', '', 'live', 'Cool'],
 ].map(([k, e, a, name]) => ({ k, e: e ? e.split(' ') : [], a, name })).filter((m) => mojiImg(m.k))
 
-const BY_KEY = Object.fromEntries(MOJI.map((m) => [m.k, m]))
+// the pack: key, the emoji it stands for, its motion, a name
+const PACK = [
+  ['grin', '😀 😃 😄', 'boing', 'Grin'], ['beam', '😁', 'boing', 'Beaming'], ['laugh', '😂', 'shake', 'Tears of Joy'], ['rofl', '🤣', 'shake', 'Rolling'],
+  ['sweat', '😅', 'boing', 'Phew'], ['smile', '😊 ☺ 🙂', 'boing', 'Smile'], ['halo', '😇', 'jelly', 'Angel'], ['wink', '😉', 'boing', 'Wink'],
+  ['upside', '🙃', 'jelly', 'Upside Down'], ['hearteyes', '😍', 'beat', 'Heart Eyes'], ['hearts', '🥰', 'beat', 'In Love'], ['kiss', '😘 😚', 'boing', 'Kiss'],
+  ['yum', '😋', 'boing', 'Yum'], ['winktongue', '😜 😝 😛', 'boing', 'Cheeky'], ['hug', '🤗', 'jelly', 'Hug'], ['shh', '🤫', 'jelly', 'Shh'],
+  ['think', '🤔', 'jelly', 'Thinking'], ['smirk', '😏', 'jelly', 'Smirk'], ['neutral', '😐 😑', 'jelly', 'Neutral'], ['rolleyes', '🙄', 'jelly', 'Eye Roll'],
+  ['grimace', '😬', 'shake', 'Grimace'], ['cool', '😎', 'boing', 'Cool'], ['stars', '🤩', 'blast', 'Star-Struck'], ['party', '🥳', 'blast', 'Party'],
+  ['flushed', '😳', 'jelly', 'Flushed'], ['plead', '🥺 🥹', 'jelly', 'Pleading'], ['wow', '😮 😲 😯', 'boing', 'Wow'], ['sad', '😢 😥', 'jelly', 'Sad'],
+  ['cry', '😭', 'shake', 'Sob'], ['scream', '😱', 'shake', 'Scream'], ['angry', '😡 😠', 'shake', 'Angry'], ['mindblown', '🤯', 'blast', 'Mind Blown'],
+  ['hot', '🥵', 'jelly', 'Hot'], ['cold', '🥶', 'shake', 'Cold'], ['sick', '🤢 🤮', 'jelly', 'Sick'], ['mask', '😷', 'jelly', 'Mask'],
+  ['sleep', '😴', 'jelly', 'Sleepy'], ['devil', '😈 👿', 'jelly', 'Devil'], ['clown', '🤡', 'boing', 'Clown'], ['skull', '💀 ☠', 'shake', 'Skull'],
+  ['ghost', '👻', 'jelly', 'Ghost'], ['poop', '💩', 'boing', 'Poop'],
+  ['like', '👍', 'boing', 'Thumbs Up'], ['dislike', '👎', 'boing', 'Thumbs Down'], ['clap', '👏', 'clap', 'Clap'], ['pray', '🙏', 'boing', 'Thanks'],
+  ['muscle', '💪', 'boing', 'Strong'], ['ok', '👌', 'boing', 'OK'], ['peace', '✌', 'boing', 'Peace'], ['wave', '👋', 'jelly', 'Wave'], ['handshake', '🤝', 'boing', 'Handshake'],
+  ['heart', '❤ ♥', 'beat', 'Heart'], ['brokenheart', '💔', 'jelly', 'Broken Heart'], ['lips', '💋', 'boing', 'Kiss Mark'], ['fire', '🔥', 'flick', 'Fire'],
+  ['sparkles', '✨', 'blast', 'Sparkles'], ['star', '⭐ 🌟', 'blast', 'Star'], ['bolt', '⚡', 'blast', 'Lightning'], ['tada', '🎉 🎊', 'blast', 'Tada'], ['eyes', '👀', 'jelly', 'Eyes'],
+].map(([k, e, a, name]) => ({ k: `e2-${k}`, e: e.split(' '), a, name })).filter((m) => mojiImg(m.k))
+
+const BY_KEY = Object.fromEntries([...MOJI, ...PACK].map((m) => [m.k, m]))
 const plain = (e) => String(e || '').replace(/️/g, '')
 const BY_EMOJI = {}
 MOJI.forEach((m) => m.e.forEach((e) => { BY_EMOJI[plain(e)] = m }))
+const BY_EMOJI2 = {}
+PACK.forEach((m) => m.e.forEach((e) => { BY_EMOJI2[plain(e)] = m }))
 const LINES = new Set(['roar', 'shake', 'blast', 'zoom', 'clap', 'beat'])
 export const isSticker = (k) => String(k || '').startsWith('roary-')
 
-export const mojiOf = (e) => BY_EMOJI[plain(e)] || null
+export const mojiOf = (e) => (packOn() && BY_EMOJI2[plain(e)]) || BY_EMOJI[plain(e)] || null
 export const mojiKey = (k) => BY_KEY[k] || null
 // what a picked moji sends: its own emoji as the words (lists, notifications and other apps read that),
 // for the cameras, which have none, '🎥' with file.moji, and for Roary's stickers '🦁' with file.moji
@@ -67,8 +96,9 @@ export const mojiSend = (k) => {
 
 let n = 0
 export function Moji({ k, e, still }) {
-  const m = k ? BY_KEY[k] : mojiOf(e)
+  let m = k ? BY_KEY[k] : mojiOf(e)
   if (!m) return e || null
+  if (k && !k.startsWith('e2-') && m.e.length && packOn()) m = BY_EMOJI2[plain(m.e[0])] || m
   const d = ((m.k.length * 7 + (n++ % 9) * 3) % 24) / 10 // not all in step
   return (
     <span className={`moji m-${m.a}${LINES.has(m.a) ? ' ln' : ''}${still ? ' still' : ''}`} style={{ '--md': `-${d}s` }} role="img" aria-label={m.name}>

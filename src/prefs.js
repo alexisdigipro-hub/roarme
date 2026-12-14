@@ -20,6 +20,7 @@ export const DEFAULTS = {
   compact: false,
   enterSends: true,
   fmtBar: false, // the Formatting Bar over the writing box (Alex, 29 Nov: off until turned on in Settings > Chats > Typing)
+  roarEmoji: false, // Roar Emoji: our own glossy pack in place of the phone's emoji (Alex, 14 Dec 2026), off until turned on
   savedChat: false, // Saved Messages in the chat list, off until one turns it on (Alex, 5 Dec 2026)
   enterSendsPhone: false, // on a phone Enter is a new line and the arrow sends (Alex, 15 Nov); a computer keeps enterSends
   spell: true,
@@ -380,6 +381,7 @@ export const inkOn = (hex) => {
 }
 export function applyLook(p0) {
   const r = document.documentElement
+  if (p0.roarEmoji) r.setAttribute('data-remoji', ''); else r.removeAttribute('data-remoji') // moji.jsx packOn reads it
   // Frost (Alex, 14 Nov: "none of the colours and settings we made, only what you made here"): while it is on, the look is
   // built from the defaults plus Frost's own three choices; one's own colours, wallpaper and the rest stay saved for Glass
   const frost = !!p0.frost

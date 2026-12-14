@@ -641,6 +641,7 @@ export const EL = {
   'Play': 'Αναπαραγωγή',
   'Portuguese': 'Πορτογαλικά',
   'Power saving': "Εξοικονόμηση",
+  "Our own 3D emoji in place of the usual ones, on your screen": "Τα δικά μας 3D emoji στη θέση των συνηθισμένων, στην οθόνη σου",
   'Power Saving Mode': "Εξοικονόμηση",
   'Preparing the file…': 'Προετοιμασία του αρχείου…',
   'Preparing…': 'Προετοιμασία…',

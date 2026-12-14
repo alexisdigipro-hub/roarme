@@ -18,6 +18,7 @@ export const NEWS = [
     date: '12 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Roar Emoji: 60 emoji of our own, glossy and 3D, in place of the usual ones on your screen. Turn it on in Settings > Appearance; everyone else still gets the usual emoji.",
         "Forward looks like Share with: tick one chat or several and press Send.",
         "The chat list shows ticks under the time when the last message is yours: one for sent, two for read.",
       ] },

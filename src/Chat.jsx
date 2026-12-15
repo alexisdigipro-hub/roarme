@@ -3767,7 +3767,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     let box = null
     const rx = el.querySelector('.rx-pick')
     if (rx) rx.style.marginBottom = ''
-    const row = document.getElementById(`m-${menu.m.id}`)?.querySelector('.msg')
+    const row = document.getElementById(`m-${menu.m.id}`)?.querySelector('.msg') || document.querySelector(`.scroll [data-cg="${menu.m.id}"]`)?.closest('.msg')
     if (row) {
       const r = row.getBoundingClientRect()
       const cs = getComputedStyle(row)
@@ -4196,6 +4196,33 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     }
     return out
   }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join()])
+  // photos and videos in a row from one person stand as one collage (Alex, 15 Dec 2026): the group is worked out here, and
+  // whether it shows as a collage or one by one is kept on its first message (roar_messages.collage, null = collage), so
+  // whoever presses the small button changes it for everyone in the chat
+  const cgOf = useMemo(() => {
+    const map = new Map()
+    let run = []
+    const ok = (m) => !m.deleted_at && !m.asideAsset && !m.sealed && !m.body && !m.reply_to && !m.only_for && !m.file?.imported && !m.file?.editedCopy && !m.file?.fromPanel
+      && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))
+    const flush = () => { if (run.length > 1) { const g = { lead: run[0], items: run, on: run[0].collage !== false, ids: run.map((x) => x.id).join() }; for (const x of run) map.set(x.id, g) } run = [] }
+    for (const m of shownMsgs) {
+      const p = run[run.length - 1]
+      const fits = ok(m)
+      if (fits && p && p.user_id === m.user_id && new Date(m.created_at) - new Date(p.created_at) <= 5 * 60 * 1000 && new Date(p.created_at).toDateString() === new Date(m.created_at).toDateString()) { run.push(m); continue }
+      flush()
+      if (fits) run.push(m)
+    }
+    flush()
+    return map
+  }, [shownMsgs])
+  // while selecting, searching, or going to one of its photos, a group shows one by one
+  const cgShown = (g) => g.on && !picked && find === null && !g.items.some((x) => x.id === flash)
+  const setCollage = async (m, v) => {
+    haptic(6)
+    setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, collage: v } : x)))
+    const { error } = await supabase.rpc('roar_set_collage', { msg: m.id, v })
+    if (error) { setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, collage: m.collage ?? null } : x))); setErr(errText(error)) }
+  }
   // what others ask me to delete, one at a time, above the writing box
   const askForMe = asks.filter((a) => a.owner === me.id && msgs.some((m) => m.id === a.message_id && !m.deleted_at))
   const askedByMe = new Set(asks.filter((a) => a.asked_by === me.id).map((a) => a.message_id))
@@ -4268,9 +4295,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       drop()
       if (e.touches.length !== 1 || hands.current.picked) return
       const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid, .bubble-col > .unf-out')
-      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
+      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out, .cgx'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
       const row = bubble.closest('[id^="m-"]')
-      const m = row && hands.current.byId[row.id.slice(2)]
+      const m = hands.current.byId[e.target.closest('[data-cg]')?.dataset.cg] || (row && hands.current.byId[row.id.slice(2)]) // a photo of a collage is held as itself
       if (!m || m.deleted_at) return
       const t = e.touches[0]
       // a quick tap shows nothing; only a finger that stays makes it sink, then pop as the menu opens (Alex, 15 Nov)
@@ -4378,7 +4405,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       const quoted = m.reply_to ? byId[m.reply_to] : null
       const rx = reactsOf[m.id]
       const key = [m, prev?.user_id, prev?.created_at, quoted, rx ? JSON.stringify(rx) : '', m.user_id === me.id ? seenBy(m).join() : '',
-        !!picked?.includes(m.id), wideIds.has(m.id), hits?.has(m.id) ? `${find}${nowId === m.id ? '*' : ''}` : '', flash === m.id, pinnedSet.has(m.id), replyCount[m.id] || 0, m.file?.groupcall ? `${gcLive === m.file.groupcall.id}|${gcHere}` : '']
+        !!picked?.includes(m.id), wideIds.has(m.id), hits?.has(m.id) ? `${find}${nowId === m.id ? '*' : ''}` : '', flash === m.id, pinnedSet.has(m.id), replyCount[m.id] || 0, m.file?.groupcall ? `${gcLive === m.file.groupcall.id}|${gcHere}` : '', cgOf.get(m.id) ? `${cgOf.get(m.id).lead.id === m.id ? cgOf.get(m.id).ids : 'in'}|${cgShown(cgOf.get(m.id))}|${cgOf.get(m.id).on}` : '']
       const had = c.rows.get(m.id)
       const el = had && key.every((x, j) => x === had.key[j]) ? had.el : drawMsg(m, i)
       rows.set(m.id, { key, el })
@@ -4386,7 +4413,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     })
     c.rows = rows
     return list
-  }, [shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf]) // eslint-disable-line react-hooks/exhaustive-deps
   function drawMsg(m, i) {
           const prev = shownMsgs[i - 1]
           const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()
@@ -4416,6 +4443,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const vSolo = vOnly && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group'))
           const wide = wideIds.has(m.id)
           const hit = find && found.includes(m.id)
+          // one of a collage's photos that is not its first: only a place to go to (the collage stands on the first)
+          const cg = cgOf.get(m.id)
+          const cgOn = !!cg && cgShown(cg)
+          const cgLead = !!cg && cg.lead.id === m.id
+          if (cgOn && !cgLead) return <div key={m.id} id={`m-${m.id}`} className="cg-gone" />
           // what went to the project's panel (Pro)
           if (m.asideNote) {
             const n = m.asideNote, ks = Object.keys(n)
@@ -4469,12 +4501,13 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
                 onClickCapture={picked ? (e) => { e.preventDefault(); e.stopPropagation(); setPicked((l) => (l.includes(m.id) ? l.filter((x) => x !== m.id) : [...l, m.id])) } : undefined}
                 onDoubleClick={(e) => { clearTimeout(tapTimer.current); if (hands.current.onBubble(e)) hands.current.onDouble(m, e) }}
-                onContextMenu={(e) => { if (hands.current.onBubble(e)) hands.current.openMenu(e, m) }}>
+                onContextMenu={(e) => { if (hands.current.onBubble(e)) hands.current.openMenu(e, hands.current.byId[e.target.closest?.('[data-cg]')?.dataset.cg] || m) }}>
                 {picked && <span className={`tick${isPicked ? ' on' : ''}`} />}
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}`}>
+                    {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className="who" role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}>{nameOf(who)}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
@@ -4488,6 +4521,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                       : m.file?.groupcall?.link ? <LinkCallCard id={m.file.groupcall.id} who={mine ? 'You' : nameOf(who)} onJoin={() => joinCall(m.file.groupcall.id, false, 'Call')} />
                       : m.file?.groupcall ? <GroupCallCard who={mine ? 'You' : nameOf(who)} live={gcLive === m.file.groupcall.id} here={gcLive === m.file.groupcall.id ? gcHere : 0} onJoin={() => window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { room: room.room_id, id: m.file.groupcall.id, video: false } }))} />
                       : m.file?.event ? <EventCard ev={m.file.event} sent={m.created_at} who={title} onJoin={(v) => (room.kind === 'group' ? startGroupCall(room.room_id, v) : hands.current.onCall(v))} />
+                      : cgLead && cgOn ? <Collage items={cg.items} onOpen={(x) => hands.current.openPhoto(x)} />
                       : m.kind === 'image' || isGifFile ? (m.file?.editedCopy ? <span className="ecopy-wrap"><span className="ecopy">{I.edit}Edited copy</span><Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} /></span> : <Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} />)
                       : m.kind === 'voice' ? <AudioNote file={m.file} />
                       : isTransfer ? <TransferTile file={m.file} onCinema={hands.current.setCinema} />
@@ -5400,6 +5434,49 @@ function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
 
 /* a photo or GIF in a message; with automatic download off (or a GIF set not to move) it waits for a tap */
 const url0 = (go, file) => (go ? picNow(thumbOf(file)) : '')
+/* A collage (Alex, 15 Dec 2026, version A of the sample, and Telegram's way for an upright first photo): one large and
+   the rest small, under it when it is wide and beside it when it is upright; past what fits, "+N" on the last one. A
+   tap opens that photo in the viewer, with the others a slide away. */
+const CG_GRID = <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="5.6" height="5.6" rx="1.4" /><rect x="8.9" y="1.5" width="5.6" height="5.6" rx="1.4" /><rect x="1.5" y="8.9" width="5.6" height="5.6" rx="1.4" /><rect x="8.9" y="8.9" width="5.6" height="5.6" rx="1.4" /></svg>
+const CG_ROWS = <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="12" height="5.6" rx="1.4" /><rect x="2" y="8.9" width="12" height="5.6" rx="1.4" /></svg>
+const cgUp = new Map() // a photo's path -> it is upright, for this visit
+function cgPlan(n, up) {
+  if (up) {
+    if (n === 2) return { show: 2, c: 2, r: 1, ar: '4 / 3', cells: [[1, 1], [1, 1]] }
+    const side = Math.min(n - 1, 3)
+    return { show: side + 1, c: 3, r: side, ar: side === 1 ? '1 / 1' : side === 2 ? '1 / 1.05' : '1 / 1.15', cells: [[2, side], ...Array(side).fill([1, 1])] }
+  }
+  if (n === 2) return { show: 2, c: 2, r: 1, ar: '2 / 1', cells: [[1, 1], [1, 1]] }
+  if (n === 3) return { show: 3, c: 3, r: 2, ar: '3 / 2', cells: [[2, 2], [1, 1], [1, 1]] }
+  if (n === 4) return { show: 4, c: 4, r: 3, ar: '4 / 3', cells: [[3, 3], [1, 1], [1, 1], [1, 1]] }
+  return { show: 5, c: 4, r: 3, ar: '4 / 3', cells: [[4, 2], [1, 1], [1, 1], [1, 1], [1, 1]] }
+}
+function CgCell({ m, span, more, onOpen, onShape }) {
+  const f = m.file
+  const vid = /^video\//.test(f?.type || '')
+  const src = f?.thumb ? thumbOf(f) : vid ? null : f
+  const [url, setUrl] = useState(() => (src ? picNow(src) : '') || '')
+  useEffect(() => { if (url || !src) return undefined; let alive = true; picLink(src).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [f?.path]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <i data-cg={m.id} style={{ gridColumn: `span ${span[0]}`, gridRow: `span ${span[1]}` }} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(m) }}>
+      {url && <img src={url} alt="" draggable={false} decoding="async" onLoad={onShape ? (e) => onShape(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.15) : undefined} />}
+      {vid && !more && <em className="cgx-play">{I.play}</em>}
+      {more > 0 && <b>+{more}</b>}
+    </i>
+  )
+}
+function Collage({ items, onOpen }) {
+  const key = items[0].file?.path || ''
+  const [up, setUp] = useState(() => !!cgUp.get(key))
+  const p = cgPlan(items.length, up)
+  const more = items.length - p.show
+  return (
+    <div className={`cgx${up ? ' up' : ''}`} style={{ '--cg-c': p.c, '--cg-r': p.r, aspectRatio: p.ar }}>
+      {p.cells.map((span, i) => <CgCell key={items[i].id} m={items[i]} span={span} more={i === p.show - 1 ? more : 0} onOpen={onOpen} onShape={i === 0 ? (v) => { cgUp.set(key, v); setUp(v) } : undefined} />)}
+    </div>
+  )
+}
+
 function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
   const [go, setGo] = useState(auto && !still)
   const [url, setUrl] = useState(() => (auto && !still ? picNow(file) || picNow(thumbOf(file)) : ''))

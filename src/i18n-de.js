@@ -2907,6 +2907,9 @@ export const EL = {
   "Our own 3D emoji in place of the usual ones, on your screen": "Unsere 3D-Emoji statt der üblichen, auf deinem Bildschirm",
   "The chat list shows ticks under the time when the last message is yours: one for sent, two for read.": "Die Chatliste zeigt unter der Uhrzeit Häkchen, wenn die letzte Nachricht von dir ist: eines für gesendet, zwei für gelesen.",
   "Forward looks like Share with: tick one chat or several and press Send.": "Weiterleiten sieht jetzt aus wie Teilen: einen oder mehrere Chats antippen und auf Senden drücken.",
+  "Show as a collage": "Collage",
+  "Show one by one": "Einzeln",
+  "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.": "Nacheinander gesendete Fotos werden zu einer Collage. Ein kleiner Knopf darauf zeigt sie wieder einzeln, für alle im Chat.",
 }
 
 export const PAT = [

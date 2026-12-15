@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-15',
+    date: '15 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-12',
     date: '12 December 2026',
     sections: [

@@ -2910,6 +2910,9 @@ export const EL = {
   "Show as a collage": "Коллаж",
   "Show one by one": "По одной",
   "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.": "Фото, отправленные подряд, собираются в коллаж. Маленькая кнопка на нём снова показывает их по одной, для всех в чате.",
+  "Show the pinned message": "Закреплённое",
+  "Group chats show owner beside the name of whoever made the group.": "В группах рядом с именем создателя группы написано owner.",
+  "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.": "Закреплённое сообщение можно убрать: удержите панель или смахните её вверх, и она станет маленькой булавкой сверху. Нажмите на булавку, чтобы вернуть.",
 }
 
 export const PAT = [

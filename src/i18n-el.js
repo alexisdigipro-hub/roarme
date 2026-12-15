@@ -2783,4 +2783,5 @@ export const EL = {
   "Also save to iPhone Contacts?": "Να μπει και στις επαφές του iPhone;",
   "Show as a collage": "Κολάζ",
   "Show one by one": "Μία μία",
+  "Show the pinned message": "Καρφιτσωμένο",
 }

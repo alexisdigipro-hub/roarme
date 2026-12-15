@@ -2911,7 +2911,7 @@ export const EL = {
   "Show one by one": "Einzeln",
   "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.": "Nacheinander gesendete Fotos werden zu einer Collage. Ein kleiner Knopf darauf zeigt sie wieder einzeln, für alle im Chat.",
   "Show the pinned message": "Angepinnt",
-  "Group chats show owner beside the name of whoever made the group.": "In Gruppen steht owner neben dem Namen der Person, die die Gruppe erstellt hat.",
+  "Group chats show admin beside the name of whoever made the group.": "In Gruppen steht admin neben dem Namen der Person, die die Gruppe erstellt hat.",
   "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.": "Eine angepinnte Nachricht lässt sich wegklappen: Leiste halten oder nach oben wischen, und sie wird oben zu einer kleinen Nadel. Auf die Nadel tippen bringt sie zurück.",
 }
 

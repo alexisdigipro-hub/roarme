@@ -150,6 +150,6 @@ export const NEWS_EL = {
   "RoarMe in Russian and German: Settings > Language.": "Το RoarMe στα ρωσικά και στα γερμανικά: Ρυθμίσεις > Γλώσσα.",
   "Greek brought up to date on every new screen, with shorter words in the menus.": "Τα ελληνικά ενημερώθηκαν σε κάθε νέα οθόνη, με πιο σύντομες λέξεις στα μενού.",
   "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.": "Οι φωτογραφίες που στέλνονται η μία μετά την άλλη μαζεύονται σε κολάζ. Ένα μικρό κουμπί πάνω του τις δείχνει ξανά μία μία, για όλους στη συνομιλία.",
-  "Group chats show owner beside the name of whoever made the group.": "Στις ομάδες γράφει owner δίπλα στο όνομα όποιου έφτιαξε την ομάδα.",
+  "Group chats show admin beside the name of whoever made the group.": "Στις ομάδες γράφει admin δίπλα στο όνομα όποιου έφτιαξε την ομάδα.",
   "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.": "Το καρφιτσωμένο μήνυμα μαζεύει: κράτα πατημένη τη μπάρα ή σύρε τη προς τα πάνω και γίνεται μικρή καρφίτσα στην κορυφή. Πάτα την καρφίτσα και ξαναβγαίνει.",
 }

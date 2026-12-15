@@ -149,4 +149,5 @@ export const NEWS_EL = {
   "Share Battery, if you want your contacts to see it.": "Μπαταρία: αν θες να τη βλέπουν οι επαφές σου.",
   "RoarMe in Russian and German: Settings > Language.": "Το RoarMe στα ρωσικά και στα γερμανικά: Ρυθμίσεις > Γλώσσα.",
   "Greek brought up to date on every new screen, with shorter words in the menus.": "Τα ελληνικά ενημερώθηκαν σε κάθε νέα οθόνη, με πιο σύντομες λέξεις στα μενού.",
+  "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.": "Οι φωτογραφίες που στέλνονται η μία μετά την άλλη μαζεύονται σε κολάζ. Ένα μικρό κουμπί πάνω του τις δείχνει ξανά μία μία, για όλους στη συνομιλία.",
 }

@@ -9532,3 +9532,22 @@ html[data-splash='light'] .splash-net { color: #2a2a2e; }
 html:root:root:root .room .list-ticks { flex: none; display: inline-flex; align-items: center; margin-left: 6px; color: var(--muted); opacity: .8; vertical-align: 0; }
 html:root:root:root .room .list-ticks.seen { color: var(--halo, var(--accent)); opacity: 1; }
 html:root:root:root .room .list-ticks svg { width: 17px; height: 14px; }
+
+/* A collage of photos and videos sent in a row (Alex, 15 Dec 2026, version A of https://claude.ai/artifact/KkQfJXU3L46vKn9J14ytGb): one
+   large and the rest small; the small round button on the first photo gathers them or opens them one by one, for everyone */
+.cg-gone { display: none; }
+.bubble.cg-lead { position: relative; }
+html:root:root:root:root .bubble .cgx-btn { all: unset; position: absolute; z-index: 4; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(0, 0, 0, .46); box-shadow: none; -webkit-tap-highlight-color: transparent; transition: scale .12s; }
+html:root:root:root:root .bubble .cgx-btn:active { scale: .88; }
+.bubble .cgx-btn svg { width: 13px; height: 13px; display: block; }
+.bubble.pic.cgx-b { overflow: hidden; }
+.cgx { display: grid; gap: 2px; width: var(--media-w, 300px); max-width: 100%; grid-template-columns: repeat(var(--cg-c), minmax(0, 1fr)); grid-template-rows: repeat(var(--cg-r), minmax(0, 1fr)); border-radius: inherit; overflow: hidden; animation: cgx-in .3s cubic-bezier(.25, 1.35, .45, 1) both; transform-origin: 0 0; }
+.msg.mine .cgx { transform-origin: 100% 0; }
+.cgx > i { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; background: rgba(127, 127, 127, .2); cursor: zoom-in; font-style: normal; }
+.cgx > i > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
+.cgx > i > b { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .52); color: #fff; font-weight: 600; font-size: 17px; padding-bottom: 14px; box-sizing: border-box; }
+.cgx-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .46); color: #fff; }
+.cgx-play svg { width: 13px; height: 13px; }
+@keyframes cgx-in { from { opacity: 0; transform: scale(.92); } }
+html[data-lite] .cgx { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cgx { animation: none; } }

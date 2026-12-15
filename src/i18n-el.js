@@ -2781,4 +2781,6 @@ export const EL = {
   "They stay up to date from your phone and show in RoarMe and ROARMAIL. Only you see them.": "Ενημερώνονται από το κινητό σου και φαίνονται στο RoarMe και στο ROARMAIL. Τις βλέπεις μόνο εσύ.",
   "Keep in Sync": "Συγχρονισμός",
   "Also save to iPhone Contacts?": "Να μπει και στις επαφές του iPhone;",
+  "Show as a collage": "Κολάζ",
+  "Show one by one": "Μία μία",
 }

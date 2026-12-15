@@ -19,7 +19,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Photos sent one after another gather into a collage. A small button on it shows them one by one again, for everyone in the chat.",
-        "Group chats show owner beside the name of whoever made the group.",
+        "Group chats show admin beside the name of whoever made the group.",
         "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.",
       ] },
     ],

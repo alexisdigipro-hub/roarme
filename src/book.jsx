@@ -6,7 +6,7 @@ import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { Avatar, CropModal, I, Modal, svg } from './ui.jsx'
 import { LookAvatar, PAIRS, BG_COLOURS, backdropOf, posterOf, toneOf, useTint, lookFor } from './look.jsx'
-import { MOJI, mojiImg } from './moji.jsx'
+import { MOJI, MOJI_ON, mojiImg } from './moji.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { ContactQr, QR_I } from './contactQr.jsx'
 import { SOUNDS, chime } from './prefs.js'
@@ -664,7 +664,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
     setBusy(false)
   }
   const autoBd = backdropOf({ pic: l.pic, bg: { kind: 'auto' } }, tint, photo)
-  const mojis = MOJI.filter((m) => mojiImg(m.k) && !m.k.startsWith('cam-'))
+  const mojis = MOJI_ON ? MOJI.filter((m) => mojiImg(m.k) && !m.k.startsWith('cam-')) : [] // off for now (15 Dec 2026)
   return (
     <Modal title="Style" onClose={onClose} foot={<button type="button" className="btn-main pill-btn lk-done" onClick={() => onDone(l)}>Done</button>}>
       <div className="lk">
@@ -696,7 +696,7 @@ function LookSheet({ me, look, photo, name, tint, onPhoto, onDone, onClose }) {
               ))}
             </div>
             {l.pic.kind === 'moji' && <button type="button" className="pill-btn lk-change" onClick={() => pic({ kind: 'initials' })}>Use Initials</button>}
-            <p className="lk-cap">RoarMoji</p>
+            {MOJI_ON && <p className="lk-cap">RoarMoji</p>}
             <div className="lk-grid">
               {mojis.map((m) => (
                 <button key={m.k} type="button" className={`lk-opt${l.pic.kind === 'moji' && l.pic.moji === m.k ? ' on' : ''}`} onClick={() => pic({ kind: 'moji', moji: m.k })} aria-label={m.name}>

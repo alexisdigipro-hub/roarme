@@ -81,9 +81,13 @@ MOJI.forEach((m) => m.e.forEach((e) => { BY_EMOJI[plain(e)] = m }))
 const BY_EMOJI2 = {}
 PACK.forEach((m) => m.e.forEach((e) => { BY_EMOJI2[plain(e)] = m }))
 const LINES = new Set(['roar', 'shake', 'blast', 'zoom', 'clap', 'beat'])
-export const isSticker = (k) => String(k || '').startsWith('roary-')
+// Off for now (Alex, 15 Dec 2026: "take out all the emoji we have put in, disable them, they come out too basic;
+// leave only the ones each device has"). Everything of ours stays in the code and the assets; turn this on again
+// when the packs have been worked on.
+export const MOJI_ON = false
+export const isSticker = (k) => MOJI_ON && String(k || '').startsWith('roary-')
 
-export const mojiOf = (e) => (packOn() && BY_EMOJI2[plain(e)]) || BY_EMOJI[plain(e)] || null
+export const mojiOf = (e) => !MOJI_ON ? null : (packOn() && BY_EMOJI2[plain(e)]) || BY_EMOJI[plain(e)] || null
 export const mojiKey = (k) => BY_KEY[k] || null
 // what a picked moji sends: its own emoji as the words (lists, notifications and other apps read that),
 // for the cameras, which have none, '🎥' with file.moji, and for Roary's stickers '🦁' with file.moji
@@ -96,6 +100,7 @@ export const mojiSend = (k) => {
 
 let n = 0
 export function Moji({ k, e, still }) {
+  if (!MOJI_ON) return e || (k && BY_KEY[k]?.e[0]) || (String(k || '').startsWith('roary-') ? '🦁' : k ? '🎥' : null) // the device's own emoji
   let m = k ? BY_KEY[k] : mojiOf(e)
   if (!m) return e || null
   if (k && !k.startsWith('e2-') && m.e.length && packOn()) m = BY_EMOJI2[plain(m.e[0])] || m
@@ -111,7 +116,7 @@ export function Moji({ k, e, still }) {
 const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
 const PICT = /\p{Extended_Pictographic}/u
 export function mojify(s) {
-  if (!seg || typeof s !== 'string' || !PICT.test(s)) return s
+  if (!MOJI_ON || !seg || typeof s !== 'string' || !PICT.test(s)) return s
   const out = []
   let buf = ''
   let i = 0
@@ -125,7 +130,7 @@ export function mojify(s) {
 
 // how many of ours a message of only emoji holds (0 when any is not ours)
 export function mojiCount(s) {
-  if (!seg) return 0
+  if (!MOJI_ON || !seg) return 0
   let c = 0
   for (const { segment } of seg.segment(String(s || '').trim())) {
     if (/^\s+$/.test(segment)) continue

@@ -87,7 +87,7 @@ const FIND = [
   ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
-  ['appearance', 'Roar Emoji', 'emoji pack 3d smiley faces icons'], ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'],
+  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'],
   ['autoreply', 'Auto-Reply', 'away reply vacation'],
   ['language', 'Language', 'greek english russian german'],
   ['features', 'Calls Tab', 'calls'], ['features', 'Call devices', 'microphone camera speaker'],
@@ -1210,8 +1210,6 @@ function Appearance({ p, toast, me, setMe }) {
               <Lens className="seg" dep={p.contactShape === 'plain' || !p.contactShape ? 'plain' : 'pill'}>{[['plain', 'Plain'], ['pill', 'Capsule']].map(([k, l]) => <button key={k} type="button" className={((p.contactShape || 'plain') === 'plain' ? 'plain' : 'pill') === k ? 'on' : ''} onClick={() => setPrefs({ contactShape: k })}>{l}</button>)}</Lens>
             </div>
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
-            {/* Roar Emoji (Alex, 14 Dec 2026): our own pack in place of the phone's emoji, only on one's own screen */}
-            <Switch on={!!p.roarEmoji} set={(v) => setPrefs({ roarEmoji: v })} hint="Our own 3D emoji in place of the usual ones, on your screen">Roar Emoji</Switch>
             <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
             {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
             <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={async () => {

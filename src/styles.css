@@ -9551,3 +9551,22 @@ html:root:root:root:root .bubble .cgx-btn:active { scale: .88; }
 @keyframes cgx-in { from { opacity: 0; transform: scale(.92); } }
 html[data-lite] .cgx { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cgx { animation: none; } }
+
+/* "owner" beside the name of who made a plain group, at the bubble's right edge (Alex, 15 Dec 2026) */
+.bubble > .who.who-own { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.who.who-own > .who-n { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who.who-own > .who-tag { flex: none; margin-left: auto; margin-right: -3px; padding: 3px 7px; border-radius: 99px; font-style: normal; font-weight: 500; font-size: calc(var(--fs, 13.5px) * .78); line-height: 1; letter-spacing: .01em; color: color-mix(in srgb, var(--who, var(--accent)) 62%, currentColor); background: color-mix(in srgb, var(--who, var(--accent)) 13%, transparent); }
+
+/* the pinned bar put away: a small pin in the chat's head (Alex, 15 Dec 2026) */
+.pinbar { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-x; }
+.pinbar:active { scale: .985; transition: scale .12s; }
+html:root:root:root:root .room-head > .round.pin-mini { display: grid !important; place-items: center; position: relative; flex: none; animation: pin-mini-in .34s cubic-bezier(.25, 1.45, .45, 1) both; }
+html:root:root:root:root .room-head > .round.pin-mini > svg { color: var(--halo, var(--accent)); transform: rotate(35deg); width: 19px; height: 19px; }
+html:root:root:root:root .room-head > .round.pin-mini > i { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 0 2px var(--bg, #fff); }
+@keyframes pin-mini-in { from { opacity: 0; scale: .4; translate: 0 26px; } }
+html[data-lite] .room-head > .round.pin-mini { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room-head > .round.pin-mini { animation: none; } }
+
+/* a collage in a group: the sender's name on its own line over the pictures, the button under it */
+html:root:root:root:root .bubble.cg-lead > .who { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 11px 6px; min-height: 16px; }
+html:root:root:root:root .bubble.cg-lead:has(> .who) .cgx-btn { top: 38px; }

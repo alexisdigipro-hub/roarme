@@ -2629,6 +2629,8 @@ function DayLine({ label, onCal }) {
   )
 }
 
+const OWNERS = new Map()
+const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
 const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
   // group's admins gave them (roar_my_rooms channels; the server holds it, supabase/project-channels.sql). A new message goes
@@ -4170,6 +4172,58 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const pinnedSet = useMemo(() => new Set(pinRows.map((p) => p.message_id)), [pinRows])
   const pinnedList = pinRows.map((p) => byId[p.message_id] || pinOpenedById[p.message_id]).filter((m) => m && !m.deleted_at)
   const pinned = pinnedList[pinnedList.length - 1] || null
+  /* who made a plain group: "owner" beside their name (Alex, 15 Dec 2026); read once per group */
+  const [ownerId, setOwnerId] = useState(() => OWNERS.get(room.room_id) || null)
+  useEffect(() => {
+    if (room.kind !== 'group' || room.project || assetsAside) { setOwnerId(null); return }
+    if (OWNERS.has(room.room_id)) { setOwnerId(OWNERS.get(room.room_id)); return }
+    let off = false
+    supabase.from('roar_rooms').select('created_by').eq('id', room.room_id).maybeSingle().then(({ data }) => {
+      if (off || !data?.created_by) return
+      OWNERS.set(room.room_id, data.created_by); setOwnerId(data.created_by)
+    }, () => {})
+    return () => { off = true }
+  }, [room.room_id, room.kind, room.project, assetsAside])
+  /* the pinned bar put away into a small pin in the head (Alex, 15 Dec 2026: a hold or a slide up on it; a tap on the
+     small pin brings it back); kept per chat on this device, with the pin it was put away on, so a newer pin shows a dot.
+     Not in PROjects. */
+  const pinFoldOk = !room.project && !assetsAside
+  const [pinShut, setPinShut] = useState(() => pinShutOf(room.room_id))
+  const pinMin = pinFoldOk && !!pinned && pinShut !== null
+  const pinNew = pinMin && pinShut !== pinned.id
+  const foldPin = (v) => {
+    haptic(v ? 12 : 6)
+    if (v) { // the page moves up under the finger: the tap that ends the hold must not land on a message
+      const eat = (e) => { e.stopPropagation(); e.preventDefault() }
+      document.addEventListener('click', eat, true)
+      setTimeout(() => document.removeEventListener('click', eat, true), 450)
+    }
+    const next = v ? pinned?.id || '' : null
+    setPinShut(next)
+    try {
+      const all = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')
+      if (next === null) delete all[room.room_id]; else all[room.room_id] = next
+      localStorage.setItem('roarme-pin-shut', JSON.stringify(all))
+    } catch (e) { /* not kept */ }
+  }
+  const pinTouch = useRef({ t: 0, x: 0, y: 0, at: 0 })
+  const pinDown = (e) => {
+    if (!pinFoldOk) return
+    const pt = e.touches ? e.touches[0] : e
+    const st = pinTouch.current
+    st.x = pt.clientX; st.y = pt.clientY
+    clearTimeout(st.t)
+    st.t = setTimeout(() => { st.at = Date.now(); foldPin(true) }, 460)
+  }
+  const pinMove = (e) => {
+    if (!pinFoldOk) return
+    const pt = e.touches ? e.touches[0] : e
+    const st = pinTouch.current
+    const dx = pt.clientX - st.x, dy = pt.clientY - st.y
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(st.t)
+    if (e.touches && dy < -24 && Math.abs(dy) > Math.abs(dx) * 1.3 && Date.now() - st.at > 600) { st.at = Date.now(); foldPin(true) }
+  }
+  const pinUp = () => clearTimeout(pinTouch.current.t)
   // photos, videos, voice, files and transfers, for the Files tab of the pinned window (Alex, 20 Oct)
   const isPinFile = (m) => m.kind === 'image' || m.kind === 'file' || m.kind === 'voice'
   // a deleted message simply goes, with nothing left in its place (Alex, 16 Oct)
@@ -4396,7 +4450,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const rolesLook = JSON.stringify(roles) // a new list on every redraw of the app, the same roles
   const msgList = useMemo(() => {
     const c = rowCache.current
-    const look = [peopleLook, !!picked, prefs, rolesLook, room.kind, room.room_id, title, autoDl, me]
+    const look = [peopleLook, !!picked, prefs, rolesLook, room.kind, room.room_id, title, autoDl, me, ownerId]
     if (!c.look || look.some((x, i) => x !== c.look[i])) { c.look = look; c.rows = new Map() }
     const hits = find ? new Set(found) : null
     const rows = new Map()
@@ -4413,7 +4467,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     })
     c.rows = rows
     return list
-  }, [shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf, ownerId]) // eslint-disable-line react-hooks/exhaustive-deps
   function drawMsg(m, i) {
           const prev = shownMsgs[i - 1]
           const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()
@@ -4508,7 +4562,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
                   <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
-                    {!mine && (room.kind === 'group' || ghost) && first && !big && <b className="who" role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}>{nameOf(who)}</b>}
+                    {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">owner</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
@@ -4591,6 +4645,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {assetsAside && <span className="prw-sw2 head-sw" role="tablist"><button type="button" className="on" onClick={onInfo} title="Info"><span className="head-sw-name">{proArtist || title}</span></button><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } }))}><span className="prw-gold">Project</span></button></span>}
             {/* a project on a computer: a round glass button (a window with its right panel, as Safari's sidebar sign; Alex, 22 Nov: "no colour, glass") shows or hides the Workspace at the right (Alex, 22 Nov: the name opens the profile again) */}
             {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M14.5 5v14" />{wsOpen && <path className="ws-fill" d="M14.5 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3z" />}</>)}</button>}
+            {pinMin && !picked && <button type="button" className="round pin-mini" onClick={() => foldPin(false)} aria-label="Show the pinned message" title="Show the pinned message">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
               <button type="button" className="head-ava" onClick={() => (isSavedRoom(room, me.id) ? onInfo() : setCallsOpen(true))} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
@@ -4680,8 +4735,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {/* the song that is playing: under the chat's head, in the flow (Alex, 18 Nov, from Telegram's); a tap on its name
           goes to the chat it came from */}
       {find === null && !(chans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches) && <NowPlaying className="in-room" onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
-      {pinned && !picked && (
-        <div className="pinbar" role="button" tabIndex={0} onClick={() => setPinView(true)} title="All pinned messages">
+      {pinned && !picked && !pinMin && (
+        <div className="pinbar" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) setPinView(true) }} title="All pinned messages"
+          onTouchStart={pinDown} onTouchMove={pinMove} onTouchEnd={pinUp} onTouchCancel={pinUp} onMouseDown={pinDown} onMouseMove={pinMove} onMouseUp={pinUp} onMouseLeave={pinUp}
+          onContextMenu={(e) => { if (pinFoldOk) { e.preventDefault(); clearTimeout(pinTouch.current.t); if (Date.now() - pinTouch.current.at > 600) { pinTouch.current.at = Date.now(); foldPin(true) } } }}>
           <span className="pinbar-main"><b>{pinnedList.length > 1 ? `Pinned messages · ${pinnedList.length}` : 'Pinned message'}</b><span>{textOf(pinned)}</span></span>
           <span className="pinbar-ico">{I.pin}{pinnedList.length > 1 && <i>{pinnedList.length}</i>}</span>
         </div>

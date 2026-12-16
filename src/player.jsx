@@ -72,7 +72,7 @@ async function loadQueue(roomId) {
   const { data } = await supabase.from('roar_messages').select('id, kind, file, created_at, user_id').eq('room_id', roomId).eq('kind', 'file').is('deleted_at', null).order('created_at', { ascending: false }).limit(400)
   if (queueFor !== roomId || state.roomId !== roomId) return
   const seen = new Set()
-  const queue = (data || []).filter((m) => isAudioFile(m.file) && !m.file?.asFile && !m.file?.round).map((m) => ({ key: keyOf(m.file), title: nameOf(m.file), file: m.file, id: m.id, by: m.user_id, at: m.created_at }))
+  const queue = (data || []).filter((m) => isAudioFile(m.file) && !m.file?.round).map((m) => ({ key: keyOf(m.file), title: nameOf(m.file), file: m.file, id: m.id, by: m.user_id, at: m.created_at }))
     .filter((q) => q.key && !seen.has(q.key) && seen.add(q.key))
   // who sent each song, by the name they go by
   const ids = [...new Set(queue.map((q) => q.by).filter(Boolean))]

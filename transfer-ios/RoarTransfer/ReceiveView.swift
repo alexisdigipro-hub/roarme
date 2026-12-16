@@ -161,6 +161,24 @@ struct ReceiveView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             }
+            // one video or one photo shows itself, as on the website's download page (Alex, 16 Dec: "the same player as the
+            // website"): the phone's own player, the same one Safari gives the page, with play, the line and full screen
+            if i.allFiles.count == 1, let f = i.allFiles.first, !(f.used ?? false), let v = f.view, let u = URL(string: v), !v.isEmpty {
+                if f.isVideo {
+                    VideoStage(url: u)
+                        .frame(maxWidth: .infinity)
+                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                        .frame(maxHeight: 320)
+                        .background(Color.black)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                } else if f.isImage {
+                    AsyncImage(url: u) { img in img.resizable().scaledToFit() } placeholder: { Color.black.overlay(ProgressView().tint(.white)) }
+                        .frame(maxWidth: .infinity)
+                        .frame(maxHeight: 320)
+                        .background(Color.black)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+            }
             if !all.isEmpty {
                 Button { all.forEach { save($0) } } label: {
                     Label(t(all.allSatisfy { $0.isMedia } ? "Save All to Photos" : all.contains { $0.isMedia } ? "Save All" : "Download All"), systemImage: "arrow.down")

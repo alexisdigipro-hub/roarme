@@ -6,7 +6,7 @@ import { pickPhoto } from './photoPick.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
-import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow, vidNow } from './lib.js'
+import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow, vidNow, vidLink } from './lib.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
 import { Moji, MOJI_ON, isSticker, mojify, mojiCount, mojiOf, mojiSend } from './moji.jsx'
@@ -5514,9 +5514,14 @@ function CgCell({ m, span, more, onOpen, onShape }) {
   const src = f?.thumb ? thumbOf(f) : vid ? null : f
   const [url, setUrl] = useState(() => (src ? picNow(src) : '') || '')
   useEffect(() => { if (url || !src) return undefined; let alive = true; picLink(src).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [f?.path]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* a video sent with no still of its own (Alex, 16 Dec 2026: grey squares in the collage): a quiet frame of the video itself */
+  const bare = vid && !src
+  const [vurl, setVurl] = useState(() => (bare ? vidNow(f) : '') || '')
+  useEffect(() => { if (!bare || vurl) return undefined; let alive = true; vidLink(f).then((u) => { if (alive && u) setVurl(u) }, () => {}); return () => { alive = false } }, [f?.path]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <i data-cg={m.id} style={{ gridColumn: `span ${span[0]}`, gridRow: `span ${span[1]}` }} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(m) }}>
       {url && <img src={url} alt="" draggable={false} decoding="async" onLoad={onShape ? (e) => onShape(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.15) : undefined} />}
+      {bare && vurl && <video src={/^blob:/.test(vurl) ? vurl : `${vurl}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { const v = e.currentTarget; try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2) } catch { /* none */ } if (onShape && v.videoWidth) onShape(v.videoHeight > v.videoWidth * 1.15) }} />}
       {vid && !more && <em className="cgx-play">{I.play}</em>}
       {more > 0 && <b>+{more}</b>}
     </i>

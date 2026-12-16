@@ -303,12 +303,34 @@ export function MiniNow() {
     </span>
   )
 }
-export function NowPlaying({ onOpen, className = '' }) {
+/* the bar put away (Alex, 16 Dec 2026, as the pinned bar): a hold, a slide up or a right click on it hands it to onFold */
+const NOTE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></svg>
+export function NowPlaying({ onOpen, className = '', onFold }) {
   const p = usePlayer()
+  const st = useRef({ t: 0, x: 0, y: 0, at: 0 }).current
   if (!p.key) return null
   const seek = (e) => { const r = e.currentTarget.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
+  const fold = () => {
+    if (!onFold || Date.now() - st.at < 600) return
+    st.at = Date.now()
+    const eat = (e) => { e.stopPropagation(); e.preventDefault() } // the tap that ends the hold opens nothing
+    document.addEventListener('click', eat, true)
+    setTimeout(() => document.removeEventListener('click', eat, true), 450)
+    onFold()
+  }
+  const down = (e) => { if (!onFold) return; const pt = e.touches ? e.touches[0] : e; st.x = pt.clientX; st.y = pt.clientY; clearTimeout(st.t); st.t = setTimeout(fold, 460) }
+  const move = (e) => {
+    if (!onFold) return
+    const pt = e.touches ? e.touches[0] : e
+    const dx = pt.clientX - st.x, dy = pt.clientY - st.y
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(st.t)
+    if (e.touches && dy < -24 && Math.abs(dy) > Math.abs(dx) * 1.3) fold()
+  }
+  const up = () => clearTimeout(st.t)
   return (
-    <div className={`nowbar${p.playing ? ' on' : ''} ${className}`} style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}>
+    <div className={`nowbar${p.playing ? ' on' : ''} ${className}`} style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}
+      onTouchStart={down} onTouchMove={move} onTouchEnd={up} onTouchCancel={up} onMouseDown={down} onMouseMove={move} onMouseUp={up} onMouseLeave={up}
+      onContextMenu={(e) => { if (onFold) { e.preventDefault(); clearTimeout(st.t); fold() } }}>
       <button type="button" className="nowbar-btn" onClick={() => (p.playing ? player.pause() : player.resume())} aria-label={p.playing ? 'Pause' : 'Play'} title={p.playing ? 'Pause' : 'Play'}>{p.playing ? I.pause : I.play}</button>
       <button type="button" className="nowbar-main" onClick={() => player.open()} title="Open Player">
         <span className="nowbar-eq" aria-hidden="true"><i /><i /><i /></span>
@@ -319,6 +341,13 @@ export function NowPlaying({ onOpen, className = '' }) {
       <span className="nowbar-line" onClick={seek} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.dur)} aria-valuenow={Math.round(p.at)}><i style={{ width: `${p.dur ? Math.min(100, (p.at / p.dur) * 100) : 0}%` }} /></span>
     </div>
   )
+}
+
+/* the put-away bar's round button in a chat's head: a tap brings the bar back */
+export function NowMini({ onShow }) {
+  const p = usePlayer()
+  if (!p.key) return null
+  return <button type="button" className={`round now-mini${p.playing ? ' on' : ''}`} onClick={onShow} aria-label="Show the player" title="Show the player" style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}>{NOTE_I}</button>
 }
 
 /* line signs of the big player, in the app's hand */

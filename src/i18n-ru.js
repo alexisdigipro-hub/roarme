@@ -2913,6 +2913,9 @@ export const EL = {
   "Show the pinned message": "Закреплённое",
   "Group chats show admin beside the name of whoever made the group.": "В группах рядом с именем создателя группы написано admin.",
   "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.": "Закреплённое сообщение можно убрать: удержите панель или смахните её вверх, и она станет маленькой булавкой сверху. Нажмите на булавку, чтобы вернуть.",
+  "Show the player": "Плеер",
+  "The player's bar can step aside the same way: hold it or slide it up and it becomes a small round button at the top. Tap it to bring the bar back.": "Панель плеера убирается так же: удержите её или смахните вверх, и она станет маленькой круглой кнопкой сверху. Нажмите, чтобы вернуть.",
+  "A sound file sent as a file plays in the chat like any song, and holding a file opens its menu.": "Звуковой файл, отправленный как файл, играет в чате как песня, а удержание файла открывает меню.",
 }
 
 export const PAT = [

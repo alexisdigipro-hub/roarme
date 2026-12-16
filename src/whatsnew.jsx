@@ -14,6 +14,16 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-16',
+    date: '16 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "The player's bar can step aside the same way: hold it or slide it up and it becomes a small round button at the top. Tap it to bring the bar back.",
+        "A sound file sent as a file plays in the chat like any song, and holding a file opens its menu.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-15',
     date: '15 December 2026',
     sections: [

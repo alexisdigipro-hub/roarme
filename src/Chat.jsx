@@ -2760,6 +2760,18 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     await out.done
     if (error) { out.back(); setErr(errText(error)) } else setHidden((h) => new Set([...h, m.id]))
   }
+  // a whole collage at once (Alex, 16 Dec 2026: "Delete 9 Files"): one's own for everyone, someone else's for me
+  const deletePack = async (list) => {
+    setMenu(null)
+    const n = list.length
+    if (list[0]?.user_id === me.id) { if (await sure(`Delete ${n} files for everyone?`)) remove(list); return }
+    if (!(await sure(`Delete ${n} files for you?`))) return
+    const ids = list.map((m) => m.id)
+    const out = vanish(ids)
+    const { error } = await supabase.from('roar_msg_hides').upsert(ids.map((id) => ({ user_id: me.id, message_id: id, room_id: room.room_id })))
+    await out.done
+    if (error) { out.back(); setErr(errText(error)) } else setHidden((h) => new Set([...h, ...ids]))
+  }
   const askDelete = async (m) => {
     setMenu(null)
     const { data, error } = await supabase.rpc('roar_ask_delete', { msg: m.id })
@@ -5099,6 +5111,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               <hr />
               {menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => { report({ message: menu.m }); setMenu(null) }}>{I.flag}<span>Report</span></button>}
               <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>Delete for Me</span></button>
+              {(() => { const g = cgOf.get(menu.m.id); return g && g.items.length > 1 && cgShown(g) ? <button type="button" className="danger" onClick={() => deletePack(g.items)}>{I.trash}<span>{`Delete ${g.items.length} Files`}</span></button> : null })()}
               {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>Delete for Everyone</span></button>}
               {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>Delete for Everyone</span></button>}
               {menu.m.user_id && menu.m.user_id !== me.id && (askedByMe.has(menu.m.id)

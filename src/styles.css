@@ -9571,3 +9571,13 @@ html[data-lite] .room-head > .round.pin-mini { animation: none; }
 /* a collage in a group: the sender's name on its own line over the pictures, the button under it */
 html:root:root:root:root .bubble.cg-lead > .who { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 11px 6px; min-height: 16px; }
 html:root:root:root:root .bubble.cg-lead:has(> .who) .cgx-btn { top: 38px; }
+
+/* the song's bar put away (Alex, 16 Dec 2026, as the pinned bar): a round button in the chat's head, before the picture */
+.nowbar.in-room { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-x; }
+html:root:root:root:root .room-head > .round.now-mini { display: grid !important; place-items: center; position: relative; flex: none; animation: pin-mini-in .34s cubic-bezier(.25, 1.45, .45, 1) both; }
+html:root:root:root:root .room-head > .round.now-mini > svg { color: var(--halo, var(--accent)); width: 20px; height: 20px; }
+html:root:root:root:root .room-head > .round.now-mini::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--halo, var(--accent)) calc(var(--np, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+html[data-lite] .room-head > .round.now-mini { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room-head > .round.now-mini { animation: none; } }

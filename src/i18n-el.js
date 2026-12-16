@@ -2784,4 +2784,5 @@ export const EL = {
   "Show as a collage": "Κολάζ",
   "Show one by one": "Μία μία",
   "Show the pinned message": "Καρφιτσωμένο",
+  "Show the player": "Player",
 }

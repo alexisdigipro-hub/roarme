@@ -41,7 +41,7 @@ import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
-import { MiniNow, NowPlaying, PlayerSheet, player } from './player.jsx'
+import { MiniNow, NowMini, NowPlaying, PlayerSheet, player } from './player.jsx'
 import { PayButton } from './pay.jsx'
 import { fixKept, keepMsgs, keptMsgs, lsGet, lsSet, readMsgs } from './cache.js'
 import { onTyping, sendTyping, watchTyping } from './typing.js'
@@ -4206,6 +4206,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       localStorage.setItem('roarme-pin-shut', JSON.stringify(all))
     } catch (e) { /* not kept */ }
   }
+  // the song's bar put away the same way (Alex, 16 Dec 2026): for every chat, on this device
+  const [nowShut, setNowShut] = useState(() => { try { return localStorage.getItem('roarme-now-shut') === '1' } catch (e) { return false } })
+  const foldNow = (v) => { haptic(v ? 12 : 6); setNowShut(v); try { if (v) localStorage.setItem('roarme-now-shut', '1'); else localStorage.removeItem('roarme-now-shut') } catch (e) { /* not kept */ } }
+  const nowBarHere = find === null && !(chans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches)
   const pinTouch = useRef({ t: 0, x: 0, y: 0, at: 0 })
   const pinDown = (e) => {
     if (!pinFoldOk) return
@@ -4645,6 +4649,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {assetsAside && <span className="prw-sw2 head-sw" role="tablist"><button type="button" className="on" onClick={onInfo} title="Info"><span className="head-sw-name">{proArtist || title}</span></button><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } }))}><span className="prw-gold">Project</span></button></span>}
             {/* a project on a computer: a round glass button (a window with its right panel, as Safari's sidebar sign; Alex, 22 Nov: "no colour, glass") shows or hides the Workspace at the right (Alex, 22 Nov: the name opens the profile again) */}
             {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M14.5 5v14" />{wsOpen && <path className="ws-fill" d="M14.5 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3z" />}</>)}</button>}
+            {nowBarHere && nowShut && !picked && <NowMini onShow={() => foldNow(false)} />}
             {pinMin && !picked && <button type="button" className="round pin-mini" onClick={() => foldPin(false)} aria-label="Show the pinned message" title="Show the pinned message">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
@@ -4734,7 +4739,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
 
       {/* the song that is playing: under the chat's head, in the flow (Alex, 18 Nov, from Telegram's); a tap on its name
           goes to the chat it came from */}
-      {find === null && !(chans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches) && <NowPlaying className="in-room" onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
+      {nowBarHere && !nowShut && <NowPlaying className="in-room" onFold={() => foldNow(true)} onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
       {pinned && !picked && !pinMin && (
         <div className="pinbar" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) setPinView(true) }} title="All pinned messages"
           onTouchStart={pinDown} onTouchMove={pinMove} onTouchEnd={pinUp} onTouchCancel={pinUp} onMouseDown={pinDown} onMouseMove={pinMove} onMouseUp={pinUp} onMouseLeave={pinUp}

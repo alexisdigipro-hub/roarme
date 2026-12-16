@@ -2785,4 +2785,8 @@ export const EL = {
   "Show one by one": "Μία μία",
   "Show the pinned message": "Καρφιτσωμένο",
   "Show the player": "Player",
+  "Delete This Photo for Me": "Διαγραφή φωτό για μένα",
+  "Delete This Video for Me": "Διαγραφή βίντεο για μένα",
+  "Delete This Photo for Everyone": "Διαγραφή φωτό για όλους",
+  "Delete This Video for Everyone": "Διαγραφή βίντεο για όλους",
 }

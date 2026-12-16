@@ -4289,6 +4289,55 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }, [shownMsgs])
   // while selecting, searching, or going to one of its photos, a group shows one by one
   const cgShown = (g) => g.on && !picked && find === null && !g.items.some((x) => x.id === flash)
+  // Select opens a collage into single photos and Cancel gathers it again, so the chat grows or shrinks above or under
+  // what one was looking at (Alex, 16 Dec: "it takes me higher when I press Select"): the message in hand keeps its place
+  const pickAnchor = useRef(null)
+  const anchorEl = (id) => {
+    const sc = scrollRef.current
+    if (!sc || !id) return null
+    const cell = sc.querySelector(`[data-cg="${id}"]`)
+    if (cell) return cell
+    const row = document.getElementById(`m-${id}`)
+    if (row && row.offsetHeight) return row
+    const lead = cgOf.get(id)?.lead.id
+    return lead ? document.getElementById(`m-${lead}`) : null
+  }
+  const holdPlace = (id) => {
+    const sc = scrollRef.current
+    let el = anchorEl(id)
+    if (sc && !el) {
+      const top = sc.getBoundingClientRect().top
+      el = [...sc.children].find((c) => c.id?.startsWith('m-') && c.offsetHeight && c.getBoundingClientRect().bottom > top + 80)
+      id = el?.id.slice(2)
+    }
+    pickAnchor.current = sc && el ? { id, top: el.getBoundingClientRect().top, bottom: sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40 } : null
+  }
+  const pickStart = (id) => { holdPlace(id); setPicked([id]) }
+  const pickEnd = () => { holdPlace(picked?.find((id) => { const el = anchorEl(id); const sc = scrollRef.current; if (!el || !sc) return false; const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom })); setPicked(null) }
+  const picking = !!picked
+  useLayoutEffect(() => {
+    const a = pickAnchor.current, sc = scrollRef.current
+    pickAnchor.current = null
+    if (!a || !sc) return
+    holdNew.current.until = 0
+    let stop = false, raf = 0
+    const user = () => { stop = true }
+    const put = () => {
+      if (a.bottom && !picking) { sc.scrollTop = sc.scrollHeight; return }
+      const el = anchorEl(a.id)
+      if (!el) return
+      const d = el.getBoundingClientRect().top - a.top
+      if (Math.abs(d) > 1) sc.scrollTop += d
+    }
+    stick.current = false
+    put()
+    const t0 = performance.now()
+    const loop = () => { if (stop) return; put(); if (performance.now() - t0 < 1200) raf = requestAnimationFrame(loop); else done() }
+    const done = () => { sc.removeEventListener('touchstart', user); sc.removeEventListener('wheel', user); stick.current = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40 }
+    sc.addEventListener('touchstart', user, { passive: true }); sc.addEventListener('wheel', user, { passive: true })
+    raf = requestAnimationFrame(loop)
+    return () => { stop = true; cancelAnimationFrame(raf); done() }
+  }, [picking])
   const setCollage = async (m, v) => {
     haptic(6)
     setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, collage: v } : x)))
@@ -4837,12 +4886,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         // place, with room for its buttons (Alex, 15 Nov: "put it at the bottom, make it fit")
         <footer className="compose-wrap pick-foot">
           <div className="pick-bar">
-            <button type="button" className="pill-btn" onClick={() => setPicked(null)}>Cancel</button>
+            <button type="button" className="pill-btn" onClick={pickEnd}>Cancel</button>
             <strong>{picked.length} selected</strong>
             <span className="head-pick-acts">
               <button type="button" className="round" disabled={!picked.length} onClick={() => copy(pickedMsgs.map(textOf).join('\n'), 'Copied')} title="Copy">{I.copy}</button>
               <button type="button" className="round" disabled={!picked.length || pickedMsgs.some((m) => m.sealed)} onClick={() => setForward(pickedMsgs)} title="Forward">{I.forward}</button>
-              <button type="button" className="round danger" disabled={!pickedMsgs.some((m) => m.user_id === me.id)} onClick={() => { remove(pickedMsgs); setPicked(null) }} title="Delete yours">{I.trash}</button>
+              <button type="button" className="round danger" disabled={!pickedMsgs.some((m) => m.user_id === me.id)} onClick={() => { remove(pickedMsgs); pickEnd() }} title="Delete yours">{I.trash}</button>
             </span>
           </div>
         </footer>
@@ -5097,7 +5146,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               <button type="button" onClick={() => pin(menu.m)}>{I.pin}<span>{pinnedSet.has(menu.m.id) ? 'Unpin' : 'Pin'}</span></button>
               {inThemeLab(me) && <button type="button" onClick={() => { setRemindFor(menu.m); setMenu(null) }}>{I.bell}<span>Remind Me</span></button>}
               {!menu.m.sealed && <button type="button" onClick={() => { setForward([menu.m]); setMenu(null) }}>{I.forward}<span>Forward</span></button>}
-              <button type="button" onClick={() => { setPicked([menu.m.id]); setMenu(null) }}>{I.select}<span>Select</span></button>
+              <button type="button" onClick={() => { pickStart(menu.m.id); setMenu(null) }}>{I.select}<span>Select</span></button>
               {/* who has seen one's own message, then the deletes in one order (Alex, 19 Nov): Report above them,
                   Delete for Me, Delete for Everyone (one's own, or anyone's for an admin), Ask to Delete */}
               {menu.m.user_id === me.id && (
@@ -5212,7 +5261,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           </div>
         </Modal>
       )}
-      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); setPicked(null); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
+      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}
       {pdfView && <OnTop><Suspense fallback={null}><PdfView url={pdfView.url} name={pdfView.name} onClose={() => setPdfView(null)} /></Suspense></OnTop>}
       {viewer && <OnTop><MediaViewer items={viewer.items} index={viewer.index} onClose={() => setViewer(null)}

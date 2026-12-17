@@ -98,6 +98,7 @@ const PATTERNS = [
   [/^1 file · (.+) of 3 GB$/, (_, s) => `1 αρχείο · ${s} από 3 GB`],
   [/^(.+) of (.+) · (\d+) of (\d+) sent$/, (_, a, b, x, y) => `${a} από ${b} · ${x} από ${y} στάλθηκαν`],
   [/^In (.+), and anyone with the link can download until (.+)\.$/, (_, w, d) => `Στο ${w}, και όποιος έχει το link μπορεί να το κατεβάσει ως ${d}.`],
+  [/^Pinned message (\d+) of (\d+)$/, (_, a, b) => `Καρφιτσωμένο ${a} από ${b}`],
   [/^Pinned messages · (\d+)$/, (_, n) => `Καρφιτσωμένα · ${n}`],
   [/^(\d+) pinned messages$/, (_, n) => `${n} καρφιτσωμένα μηνύματα`],
   [/^Delete (\d+) Files$/, (_, n) => `Διαγραφή ${n} αρχείων`],

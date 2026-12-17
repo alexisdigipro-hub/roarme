@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-17',
+    date: '17 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "The pinned bar is a slim capsule that steps through the pins: tap it to go to the one shown and see the next, tap the round pin to open them all.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-16',
     date: '16 December 2026',
     sections: [

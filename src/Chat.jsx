@@ -2961,6 +2961,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // pinned messages: as many as one likes, each with a pin on it; the bar opens them all in a window (Alex, 16 Oct)
   const [pinRows, setPinRows] = useState([])
   const [pinView, setPinView] = useState(false)
+  const [pinAt, setPinAt] = useState(0) // which pin the bar shows, counted from the newest (Alex, 17 Dec)
   const [schedOpen, setSchedOpen] = useState(false)
   useEffect(() => {
     if (!backToPf.current) return undefined
@@ -4214,6 +4215,11 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const pinnedSet = useMemo(() => new Set(pinRows.map((p) => p.message_id)), [pinRows])
   const pinnedList = pinRows.map((p) => byId[p.message_id] || pinOpenedById[p.message_id]).filter((m) => m && !m.deleted_at)
   const pinned = pinnedList[pinnedList.length - 1] || null
+  // the bar steps through the pins: a tap goes to the one shown and shows the next (the newest first)
+  const pinN = pinnedList.length
+  const pinI = pinAt < pinN ? pinAt : 0
+  const pinShow = pinnedList[pinN - 1 - pinI] || pinned
+  const pinSteps = Math.min(pinN, 5), pinFrom = Math.max(0, Math.min(pinI - 2, pinN - pinSteps))
   /* who made a plain group: "owner" beside their name (Alex, 15 Dec 2026); read once per group */
   const [ownerId, setOwnerId] = useState(() => OWNERS.get(room.room_id) || null)
   useEffect(() => {
@@ -4865,11 +4871,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           goes to the chat it came from */}
       {nowBarHere && !nowShut && <NowPlaying className="in-room" onFold={() => foldNow(true)} onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
       {pinned && !picked && !pinMin && (
-        <div className="pinbar" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) setPinView(true) }} title="All pinned messages"
+        <div className="pinbar pin-c" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) { goTo(pinShow.id); if (pinN > 1) setPinAt((pinI + 1) % pinN) } }} title="Go to the pinned message"
           onTouchStart={pinDown} onTouchMove={pinMove} onTouchEnd={pinUp} onTouchCancel={pinUp} onMouseDown={pinDown} onMouseMove={pinMove} onMouseUp={pinUp} onMouseLeave={pinUp}
           onContextMenu={(e) => { if (pinFoldOk) { e.preventDefault(); clearTimeout(pinTouch.current.t); if (Date.now() - pinTouch.current.at > 600) { pinTouch.current.at = Date.now(); foldPin(true) } } }}>
-          <span className="pinbar-main"><b>{pinnedList.length > 1 ? `Pinned messages · ${pinnedList.length}` : 'Pinned message'}</b><span>{textOf(pinned)}</span></span>
-          <span className="pinbar-ico">{I.pin}{pinnedList.length > 1 && <i>{pinnedList.length}</i>}</span>
+          {pinN > 1 && <span className="pinbar-steps" aria-hidden="true">{Array.from({ length: pinSteps }, (_, k) => <i key={k} className={pinFrom + k === pinI ? 'on' : ''} />)}</span>}
+          <span className="pinbar-main"><b>{pinN > 1 ? `Pinned message ${pinI + 1} of ${pinN}` : 'Pinned message'}</b><span key={pinShow.id} className="pinbar-tx">{textOf(pinShow)}</span></span>
+          <button type="button" className="pinbar-ico" onClick={(e) => { e.stopPropagation(); setPinView(true) }} onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()} aria-label="All pinned messages" title="All pinned messages">{I.pin}</button>
         </div>
       )}
 

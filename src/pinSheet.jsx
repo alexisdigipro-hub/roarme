@@ -53,6 +53,10 @@ export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, 
   }
   const tEnd = () => { const d = d0.current; if (!d) return; d0.current = null; if (d.on && (drag > 90 || (drag > 30 && Date.now() - d.at < 260))) close(); else setDrag(0) }
   const n = list.length
+  // the chat under the page is put away by a class on it (a :has() rule there made the browser work out every
+  // message's style again at each step of a scroll)
+  const pageRef = useRef(null)
+  useLayoutEffect(() => { const host = pageRef.current?.parentElement; if (!host) return; host.classList.add('pns-on'); return () => host.classList.remove('pns-on') }, [])
   // on a computer: a page inside the chat's own pane, sliding in from the right, on the chat's own ground (Alex, 17 Dec 2026)
   const wide = useRef(typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches).current
   const BACK = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -98,7 +102,7 @@ export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, 
           )}
     </>
   )
-  if (wide) return <div className={`pns pns-page${out ? ' out' : ''}`} role="dialog" aria-label="Pinned messages"><div className="pns-wall">{inside}</div></div>
+  if (wide) return <div ref={pageRef} className={`pns pns-page${out ? ' out' : ''}`} role="dialog" aria-label="Pinned messages"><div className="pns-wall">{inside}</div></div>
   return createPortal(
     <div className={`pns-back${out ? ' out' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
       <div className="pns" role="dialog" aria-label="Pinned messages" onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd} style={drag ? { translate: `0 ${drag}px`, transition: 'none' } : undefined}>

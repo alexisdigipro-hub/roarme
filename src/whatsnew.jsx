@@ -18,7 +18,7 @@ export const NEWS = [
     date: '17 December 2026',
     sections: [
       { title: 'Everywhere', items: [
-        "The pinned bar is a slim capsule that steps through the pins: tap it to go to the one shown and see the next, tap the round pin to open them all.",
+        "The pinned bar is one slim line that steps through the pins: tap it to go to the one shown and see the next, tap the small pin to open them all.",
       ] },
     ],
   },

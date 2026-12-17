@@ -59,6 +59,18 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
   const tap = useRef({ at: 0, timer: 0 })
   const it = items[i]
   const isVid = /^video\//.test(it?.type || '')
+  // a photo not yet on the device shows its small picture at once and the whole one takes its place when it has
+  // come (Alex, 17 Dec 2026: opened from a collage, only the top strip of a loading photo showed on black)
+  const [whole, setWhole] = useState({})
+  useEffect(() => {
+    if (isVid || !it?.url || !it.thumb || it.thumb === it.url || whole[it.url]) return undefined
+    const im = new Image()
+    let alive = true
+    im.onload = () => { if (alive) setWhole((w) => ({ ...w, [it.url]: 1 })) }
+    im.src = it.url
+    return () => { alive = false }
+  }, [it?.url]) // eslint-disable-line react-hooks/exhaustive-deps
+  const picSrc = it && !isVid && it.thumb && !whole[it.url] ? it.thumb : it?.url
   const go = (n) => { if (n < 0 || n >= items.length) return; setI(n); setT({ s: 1, x: 0, y: 0 }); setD({ x: 0, y: 0 }) }
   useEffect(() => {
     const k = (e) => {
@@ -169,7 +181,7 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
             style={{ transform: `translate(${d.x}px, ${d.y}px) scale(${d.y ? 1 - d.y / 1600 : 1})`, transition: live ? 'none' : undefined }}
             onLoadedMetadata={(e) => { const v = e.currentTarget; setVd(Number.isFinite(v.duration) ? v.duration : 0); setVt(0); v.playbackRate = rate }}
             onTimeUpdate={(e) => setVt(e.currentTarget.currentTime)} onPlay={() => setVOn(true)} onPause={() => setVOn(false)} onEnded={() => { setVOn(false); setBars(true) }} />
-          : <img key={it.url} src={it.url} alt="" draggable={false} className={t.s > 1.01 ? 'zoomed' : ''}
+          : <img key={it.url} src={picSrc} alt="" draggable={false} className={t.s > 1.01 ? 'zoomed' : ''}
             style={{ transform: `translate(${t.x + d.x}px, ${t.y + d.y}px) scale(${t.s * (d.y ? 1 - d.y / 1600 : 1)})`, transition: live ? 'none' : undefined }} />}
       </div>
       {isVid && (

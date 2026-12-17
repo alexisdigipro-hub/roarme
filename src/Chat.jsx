@@ -4133,7 +4133,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // the full-screen viewer pages through the chat's photos and videos (a video opens there too, Alex, 21 Nov)
   const photos = useMemo(() => msgs.filter((m) => !m.deleted_at && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))), [msgs])
   const openPhoto = async (m) => {
-    const items = await Promise.all(photos.map(async (x) => ({ url: (/^video\//.test(x.file?.type || '') ? vidNow(x.file) : picNow(x.file)) || await fileLink(x.file), type: x.file?.type, name: x.file?.name, who: x.user_id === me.id ? 'You' : nameOf(people[x.user_id]), at: x.created_at, m: x })))
+    const items = await Promise.all(photos.map(async (x) => ({ url: (/^video\//.test(x.file?.type || '') ? vidNow(x.file) : picNow(x.file)) || await fileLink(x.file), type: x.file?.type, name: x.file?.name, thumb: x.kind === 'image' && x.file?.thumb && !picNow(x.file) ? picNow(thumbOf(x.file)) : '', who: x.user_id === me.id ? 'You' : nameOf(people[x.user_id]), at: x.created_at, m: x })))
     setViewer({ items, index: Math.max(0, photos.findIndex((x) => x.id === m.id)) })
   }
   // @username in a message, lit up
@@ -4147,8 +4147,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const withMentions = (s) => {
     const parts = String(s).split(tagKey ? /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24}|#[\p{L}\p{N}_]{2,24})/gu : /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
-      if (!(i % 2)) return tmlWord(p, true, mojify)
-      if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (!(i % 2)) return tmlWord(p, true, mojify) // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
       const url = tail ? p.slice(0, -tail.length) : p

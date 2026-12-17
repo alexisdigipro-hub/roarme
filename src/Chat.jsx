@@ -4871,12 +4871,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           goes to the chat it came from */}
       {nowBarHere && !nowShut && <NowPlaying className="in-room" onFold={() => foldNow(true)} onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
       {pinned && !picked && !pinMin && (
-        <div className="pinbar pin-c" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) { goTo(pinShow.id); if (pinN > 1) setPinAt((pinI + 1) % pinN) } }} title="Go to the pinned message"
+        <div className="pinbar pin-b" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) { goTo(pinShow.id); if (pinN > 1) setPinAt((pinI + 1) % pinN) } }} title="Go to the pinned message"
           onTouchStart={pinDown} onTouchMove={pinMove} onTouchEnd={pinUp} onTouchCancel={pinUp} onMouseDown={pinDown} onMouseMove={pinMove} onMouseUp={pinUp} onMouseLeave={pinUp}
           onContextMenu={(e) => { if (pinFoldOk) { e.preventDefault(); clearTimeout(pinTouch.current.t); if (Date.now() - pinTouch.current.at > 600) { pinTouch.current.at = Date.now(); foldPin(true) } } }}>
-          {pinN > 1 && <span className="pinbar-steps" aria-hidden="true">{Array.from({ length: pinSteps }, (_, k) => <i key={k} className={pinFrom + k === pinI ? 'on' : ''} />)}</span>}
-          <span className="pinbar-main"><b>{pinN > 1 ? `Pinned message ${pinI + 1} of ${pinN}` : 'Pinned message'}</b><span key={pinShow.id} className="pinbar-tx">{textOf(pinShow)}</span></span>
           <button type="button" className="pinbar-ico" onClick={(e) => { e.stopPropagation(); setPinView(true) }} onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()} aria-label="All pinned messages" title="All pinned messages">{I.pin}</button>
+          <span key={pinShow.id} className="pinbar-tx">{textOf(pinShow)}</span>
+          {pinN > 1 && <span className="pinbar-n">{pinI + 1}/{pinN}</span>}
         </div>
       )}
 

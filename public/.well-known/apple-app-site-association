@@ -6,6 +6,8 @@
         "components": [
           { "?": { "token_hash": "*" }, "comment": "the Confirm and sign-in links from RoarMe's emails open the app" },
           { "/": "/transfer", "exclude": true, "comment": "the transfer page stays on the web" },
+          { "/": "/admin", "exclude": true, "comment": "the admin page stays on the web" },
+          { "/": "/admin/*", "exclude": true },
           { "/": "/app", "exclude": true, "comment": "the web app (roarme.app/app/) stays on the web" },
           { "/": "/app/*", "exclude": true },
           { "/": "/*/*", "exclude": true, "comment": "nothing deeper than one name" },

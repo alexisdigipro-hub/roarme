@@ -501,8 +501,8 @@ button.pf-row:hover, a.pf-row:hover { background: rgba(255, 255, 255, .05); }
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; padding: 10px; }
   .side-grip { display: none; }
-  .app:has(.room-view) .side { display: none; }
-  .app:not(:has(.room-view)) .main { display: none; }
+  .app.h-room .side { display: none; }
+  .app:not(.h-room) .main { display: none; }
   .back { display: grid; }
 }
 
@@ -782,8 +782,8 @@ button.set-row:disabled:hover { background: none; }
 .room.contact .room-main { gap: 1px; }
 
 @media (max-width: 760px) {
-  .app:has(.set-page.chosen) .side { display: none; }
-  .app:has(.set-page.chosen) .main { display: flex; }
+  .app.h-set.h-set .side { display: none; }
+  .app.h-set.h-set .main { display: flex; }
   .set-head > .round.back { display: grid; }
   .set-body { padding: 6px 12px 24px; }
 }
@@ -1810,8 +1810,8 @@ html[data-mode='light'] .rt-tile.t-time i { color: #c27800; }
 .lib-all svg { width: 18px; height: 18px; }
 .lib-wait { height: 160px; border-radius: 16px; }
 @media (max-width: 760px) {
-  .app:has(.lib) .side { display: none; }
-  .app:has(.lib) .main { display: flex; }
+  .app.h-lib .side { display: none; }
+  .app.h-lib .main { display: flex; }
   .lib-back { display: grid; }
   .lib-top { padding: 10px 12px; }
   .lib-search { flex-basis: 100%; }
@@ -2596,12 +2596,12 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
    the media fill the screen and the bar stays under them, as on the other tabs. Its Back to Settings shows too
    (Alex, 9 Nov: "from here you should be able to go back") */
 @media (max-width: 760px) {
-  .app:has(.main .lib) { grid-template-rows: minmax(0, 1fr) auto; }
-  html .app:has(.main .lib) .main { order: 1; }
-  html .app:has(.main .lib) .side, html[data-theme] .app:has(.main .lib) .side {
+  .app.h-mlib.h-mlib { grid-template-rows: minmax(0, 1fr) auto; }
+  html .app.h-mlib.h-mlib .main { order: 1; }
+  html .app.h-mlib.h-mlib .side, html[data-theme] .app.h-mlib.h-mlib .side {
     display: flex; order: 2; min-height: 0; padding: 0; gap: 0; background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none;
   }
-  html .app:has(.main .lib) .side > :not(.foot) { display: none; }
+  html .app.h-mlib.h-mlib .side > :not(.foot) { display: none; }
 }
 
 /* Schedule Message: RoarMe's own day tiles, time wheels and repeat chips (Alex, 18 Oct: the browser's list was not beautiful) */
@@ -2716,7 +2716,7 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
 .side > .foot { flex: none; }
 .rooms, .side-scroll { overscroll-behavior-y: contain; }
 @media (max-width: 760px) {
-  html:has(.app), html:has(.app) body { overflow: hidden; overscroll-behavior: none; } /* not the sign-in, legal or transfer pages, which scroll */
+  html.h-app, html.h-app body { overflow: hidden; overscroll-behavior: none; } /* not the sign-in, legal or transfer pages, which scroll */
   .rooms { gap: 2px; }
   .rooms .room { padding-top: 6px; padding-bottom: 6px; padding-left: 8px; }
   .rooms.no-prev .room { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
@@ -2733,8 +2733,8 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
   html[data-theme] .app > :is(.side, .main), html .app > :is(.side, .main) { border: 0; border-radius: 0; box-shadow: none; }
   html:not([data-theme='studio']) .app > .side { padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
   html:not([data-theme='studio']) .app > .main { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html[data-theme] .app:has(.main .lib) .side { padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
-  html[data-theme] .app:has(.main .lib) .main { padding-bottom: 0; }
+  html[data-theme] .app.h-mlib.h-mlib .side { padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  html[data-theme] .app.h-mlib.h-mlib .main { padding-bottom: 0; }
 }
 
 /* from the Home Screen an iPhone gave the page the screen's height minus the clock's band, so a black strip showed
@@ -3348,7 +3348,7 @@ html[data-bubble-r] .msg.first.mine .bubble:not(.big-emoji) { border-bottom-righ
    messages, so the head and the writing box float over it; on a phone it runs under the clock and the home bar too */
 .main .room-view { border-radius: inherit; } /* on a computer the wallpaper keeps the panel's round corners */
 @media (max-width: 760px) {
-  html:not([data-theme='studio']) .app > .main:has(.room-view) { padding-top: 0; padding-bottom: 0; }
+  html:not([data-theme='studio']) .app > .main.h-room { padding-top: 0; padding-bottom: 0; }
   .main .room-view > .room-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
   html:not(.kb) .main .room-view .compose-wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
 }
@@ -4603,7 +4603,7 @@ html:root:root:root:root .nowbar.under-tabs { flex: none; margin: 6px 0; }
 html:root:root:root:root .side .nowbar.in-side { display: grid; }
 html:root:root:root:root .main > .nowbar { margin: 10px 14px 0; }
 /* inside a chat the bar is the chat's own (under its head); the page's bar at the top stands only where no chat is open */
-html:root:root:root:root .main:has(.room-view) > .nowbar { display: none; }
+html:root:root:root:root .main.h-room > .nowbar { display: none; }
 @media (max-width: 760px) { html:root:root:root:root .main > .nowbar { position: relative !important; margin: calc(env(safe-area-inset-top, 0px) + 8px) 14px 0; } }
 
 /* one's own messages fall a little further (Alex, 18 Nov: "a little more gradient on the bubbles"): lighter at the top
@@ -7779,11 +7779,11 @@ html:root:root:root:root .rmx-rd .rmx-frame { border-radius: 0; }
 html:root:root:root:root .rmx-rd .rmx-files { margin: 0; padding: 12px 14px; }
 html:root:root:root:root .rmx-rd .rmx-mail > .muted, html:root:root:root:root .rmx-rd .rmx-mail > .rmx-note { margin: 12px 16px; }
 /* the list's own side room (12px on .side, 4px on the pager) steps aside while a mail is open, so it runs edge to edge */
-html:root:root:root:root .side:has(.rmx-rd) { padding-left: 0; padding-right: 0; }
-html:root:root:root:root .side:has(.rmx-rd) .rooms-pager { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-html:root:root:root:root .side:has(.rmx-rd) > .side-col > :not(.rooms-area) { margin-left: 12px; margin-right: 12px; }
-html:root:root:root:root .side:has(.rmx-rd) .rooms-area .tabs { margin-left: 17px !important; margin-right: 17px !important; }
-html:root:root:root:root .side:has(.rmx-rd) > .foot { margin-left: 20px !important; margin-right: 20px !important; }
+html:root:root:root:root .side.h-rd { padding-left: 0; padding-right: 0; }
+html:root:root:root:root .side.h-rd .rooms-pager { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+html:root:root:root:root .side.h-rd > .side-col > :not(.rooms-area) { margin-left: 12px; margin-right: 12px; }
+html:root:root:root:root .side.h-rd .rooms-area .tabs { margin-left: 17px !important; margin-right: 17px !important; }
+html:root:root:root:root .side.h-rd > .foot { margin-left: 20px !important; margin-right: 20px !important; }
 /* the bar over the mails: one slim capsule of liquid glass (Alex, 24 Nov, B of https://claude.ai/artifact/BWSMApRMEgeGjPpgRXjeut) */
 html:root:root:root:root .rmx-head { display: flex; align-items: center; gap: 6px; margin: 2px 12px 12px; padding: 5px; border-radius: 999px; background: var(--lg); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .8)); box-shadow: var(--lg-shadow, 0 10px 30px rgba(40, 50, 80, .12)); -webkit-backdrop-filter: blur(24px) saturate(1.4) !important; backdrop-filter: blur(24px) saturate(1.4) !important; position: relative; z-index: 3; }
 
@@ -8330,10 +8330,10 @@ html[data-lite] .scroll .msg.flash .bubble { animation: mf-ring 2.3s ease-out !i
    page"): the bar at the foot stands 20px from each edge, so the head's round buttons, the search, the folder bar, the
    lists, the mail's boxes and its filter bar start and end 20px in too; a row's picture lines up at 20px. */
 @media (max-width: 760px) {
-  html:root:root:root:root .side:not(:has(.rmx-rd)) { padding-left: 20px; padding-right: 20px; }
+  html:root:root:root:root .side:not(.h-rd) { padding-left: 20px; padding-right: 20px; }
   html:root:root:root:root .side .side-head { padding-left: 0; padding-right: 0; }
-  html:root:root:root:root .side:has(.rmx-rd) > .side-col > :not(.rooms-area) { margin-left: 20px; margin-right: 20px; }
-  html:root:root:root:root .side .tabs, html:root:root:root:root .side:has(.rmx-rd) .rooms-area .tabs { margin-left: 0 !important; margin-right: 0 !important; }
+  html:root:root:root:root .side.h-rd > .side-col > :not(.rooms-area) { margin-left: 20px; margin-right: 20px; }
+  html:root:root:root:root .side .tabs, html:root:root:root:root .side.h-rd .rooms-area .tabs { margin-left: 0 !important; margin-right: 0 !important; }
   html:root:root:root:root .side .rooms > .room:not(.contact), html:root:root:root:root .side .rmx-accl .room { margin-left: -5px; margin-right: -5px; width: calc(100% + 10px); max-width: none !important; }
   /* a mail row reaches out only at the left (its picture at 20px): ROARMAIL's list clips sideways, and a row that ran
      5px past the clip at the right lost the finger there, so the slide for its buttons did not start (26 Nov) */
@@ -9011,8 +9011,8 @@ html:root:root:root .cc-acts svg { stroke-width: 1.3; }
    scrolls) and its pager clipped exactly at the 20px gutter, so a picture's left edge, its rim and its shadow were cut
    flat. Both boxes now reach 16px further out with the same padding inside, so nothing moves and only the clip goes. */
 @media (max-width: 760px) {
-  html:root:root:root:root .side:not(:has(.rmx-rd)) .rooms-pager { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
-  html:root:root:root:root .side:not(:has(.rmx-rd)) .rooms-pager .rooms { margin-left: -16px !important; margin-right: -16px !important; padding-left: 16px !important; padding-right: 16px !important; }
+  html:root:root:root:root .side:not(.h-rd) .rooms-pager { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  html:root:root:root:root .side:not(.h-rd) .rooms-pager .rooms { margin-left: -16px !important; margin-right: -16px !important; padding-left: 16px !important; padding-right: 16px !important; }
 }
 
 /* A contact's page (card and Edit) keeps one width on a computer, centred, as the profile does (Alex, 1 Dec: "a fixed
@@ -9743,8 +9743,8 @@ html:root:root .room-view > .pns.pns-page { position: absolute; inset: 0; left: 
 html:root:root .room-view > .pns.pns-page.out { animation: pns-side-out .24s ease-in both; }
 @keyframes pns-side { from { transform: translateX(60px); opacity: 0; } }
 @keyframes pns-side-out { to { transform: translateX(60px); opacity: 0; } }
-.room-view:has(> .pns-page) { overflow: clip; }
-.room-view:has(> .pns-page) > :not(.pns-page) { opacity: 0 !important; pointer-events: none !important; transition: opacity .16s ease; }
+.room-view.pns-on { overflow: clip; }
+.room-view.pns-on > :not(.pns-page) { opacity: 0 !important; pointer-events: none !important; transition: opacity .16s ease; }
 .pns-page .pns-head, .pns-page .pns-foot { background: none; }
 .pns-page .pns-list { padding-left: 22px; padding-right: 22px; -webkit-mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); }
 html[data-lite] .pns.pns-page { animation: none !important; }

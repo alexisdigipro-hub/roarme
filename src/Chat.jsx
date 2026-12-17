@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
+import { PinSheet } from './pinSheet.jsx'
+import { NOTICE_I, NoticeView, NoticeWriter } from './notice.jsx'
 import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { pickPhoto } from './photoPick.jsx'
@@ -2961,6 +2963,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // pinned messages: as many as one likes, each with a pin on it; the bar opens them all in a window (Alex, 16 Oct)
   const [pinRows, setPinRows] = useState([])
   const [pinView, setPinView] = useState(false)
+  const [noticeOpen, setNoticeOpen] = useState(false) // the page that writes a Notice (Alex, 17 Dec)
   const [schedOpen, setSchedOpen] = useState(false)
   useEffect(() => {
     if (!backToPf.current) return undefined
@@ -3695,7 +3698,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }
   // one's own text messages can be changed; a locked one only while its stretch of Encrypted Chat is still on
   // a photo or video of one's own is edited too (its caption, and its picture through the button left of the box)
-  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
+  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && !m.file?.post && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
   const askSeal = async () => {
     setSealAsk({ missing: null })
     const missing = await withoutDevice(room.members || []).catch(() => [])
@@ -4279,7 +4282,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id) setHidden((h) => new Set([...h, e.detail.id])) }; window.addEventListener('roarme-hide', f); return () => window.removeEventListener('roarme-hide', f) }, [room.room_id])
   // Hashtags in a plain group, a trial only the admin sees (Alex, 16 Dec 2026): the first ten #words written in the
   // chat stand in a slim bar under the head; a tap shows only that hashtag's messages, a second tap (or ALL) all again
-  const tagsOn = inThemeLab(me) && room.kind === 'group' && !room.project
+  const tagsOn = !room.project
   const roomTags = useMemo(() => {
     if (!tagsOn) return []
     const out = []
@@ -4671,7 +4674,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           return (
             <div key={m.id} id={`m-${m.id}`}>
               {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
-              <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}`}
+              <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${m.file?.post && !m.deleted_at ? ' nt-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
                 onClickCapture={picked ? (e) => { e.preventDefault(); e.stopPropagation(); setPicked((l) => (l.includes(m.id) ? l.filter((x) => x !== m.id) : [...l, m.id])) } : undefined}
@@ -4681,11 +4684,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${m.file?.post && !m.deleted_at ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
+                      : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} />
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
                       : ord ? <OrdinoCard o={ord} onView={() => hands.current.setOrdView(ord)} />
                       : m.file?.poll ? <Suspense fallback={<div className="poll pl-wait"><b>Poll</b></div>}><PollCard id={m.id} me={me.id} people={people} canStop={room.kind === 'group' && room.role === 'admin'} onError={(t) => setErr(t)} /></Suspense>
@@ -4706,7 +4710,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !m.file?.post && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
@@ -4839,7 +4843,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       )}
 
       {tagsOn && roomTags.length > 0 && find === null && !picked && (
-        <div className="ch-tabs ht-tabs" role="tablist" aria-label="Hashtags of this group">
+        <div className="ch-tabs ht-tabs" role="tablist" aria-label="Hashtags of this chat">
           <Lens as="nav" className="seg ch-seg ht-seg" dep={`${tag}|${tagKey}`}>
             {roomTags.map((t) => <button key={t} type="button" role="tab" aria-selected={tag === t} className={tag === t ? 'on' : ''} onClick={() => pickTag(t)}>#{t.toUpperCase()}</button>)}
           </Lens>
@@ -5269,6 +5273,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         onLocation={(location) => sendCard(location.name, { location }, '', () => setAttach(null))}
         onLive={sendLive}
         onPoll={sendPoll}
+        onNotice={sealOn ? undefined : () => { setAttach(null); setNoticeOpen(true) }}
         onMoji={!MOJI_ON ? undefined : (k) => { const x = mojiSend(k); if (x) sendCard(x.body, x.file, '', () => setAttach(null)) }}
         contacts={shareable} onContact={(p) => sendCard(nameOf(p), { contact: { id: p.id, username: p.username, name: nameOf(p), avatar: p.avatar_url || '' } }, '', () => setAttach(null))} />}
       {transferOpen && (
@@ -5296,33 +5301,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {locOpen && <Suspense fallback={null}><LocationPicker onClose={() => setLocOpen(false)} onSend={(location) => sendCard(location.name, { location }, '', () => setLocOpen(false))} /></Suspense>}
       {locView && <Suspense fallback={null}><LocationView loc={locView} onClose={() => setLocView(null)} /></Suspense>}
       {ordView && <OrdinoView o={ordView} onClose={() => setOrdView(null)} />}
-      {pinView && (
-        <Modal title={pinnedList.length === 1 ? '1 pinned message' : `${pinnedList.length} pinned messages`} onClose={() => setPinView(false)}
-          foot={pinnedList.length > 1 ? <button type="button" className="btn btn-danger pins-all" onClick={unpinAll}>{I.pin}<span>Unpin all</span></button> : null}>
-          {!pinnedList.length && <p className="empty">Nothing pinned yet. Pin a message from its menu.</p>}
-          {pinnedList.some(isPinFile) && (
-            <div className="squick pin-tabs">
-              <button type="button" className={pinTab === 'all' ? 'on' : ''} onClick={() => setPinTab('all')}>All · {pinnedList.length}</button>
-              <button type="button" className={pinTab === 'files' ? 'on' : ''} onClick={() => setPinTab('files')}>Files · {pinnedList.filter(isPinFile).length}</button>
-            </div>
-          )}
-          <div className="pins">
-            {[...pinnedList].reverse().filter((m) => pinTab !== 'files' || isPinFile(m)).map((m) => {
-              const who = people[m.user_id]
-              return (
-                <div key={m.id} className="pin-row" role="button" tabIndex={0} onClick={() => { setPinView(false); goTo(m.id) }}>
-                  <Avatar src={who?.avatar_url} name={nameOf(who)} size={34} />
-                  <span className="pin-text">
-                    <span className="pin-top"><b>{m.user_id === me.id ? 'You' : nameOf(who)}</b><small>{dayLabel(m.created_at)} · {timeOf(m.created_at)}</small></span>
-                    <span className="pin-body">{m.kind === 'text' ? formatText(m.body) : <>{m.kind === 'image' ? '📷 ' : m.kind === 'voice' ? '🎤 ' : '📎 '}{textOf(m)}</>}</span>
-                  </span>
-                  <button type="button" className="pin-un" onClick={(e) => { e.stopPropagation(); pin(m) }} aria-label="Unpin" title="Unpin">{I.x}</button>
-                </div>
-              )
-            })}
-          </div>
-        </Modal>
-      )}
+      {pinView && pinnedList.length > 0 && <PinSheet list={pinnedList} me={me} people={people} group={room.kind === 'group'} look={look} textOf={textOf} onClose={() => setPinView(false)} onGo={(m) => goTo(m.id)} onUnpinAll={unpinAll} />}
+      {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}
       {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}
       {pdfView && <OnTop><Suspense fallback={null}><PdfView url={pdfView.url} name={pdfView.name} onClose={() => setPdfView(null)} /></Suspense></OnTop>}

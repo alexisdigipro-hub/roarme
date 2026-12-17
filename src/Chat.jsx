@@ -4841,7 +4841,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {tagsOn && roomTags.length > 0 && find === null && !picked && (
         <div className="ch-tabs ht-tabs" role="tablist" aria-label="Hashtags of this group">
           <Lens as="nav" className="seg ch-seg ht-seg" dep={`${tag}|${tagKey}`}>
-            <button type="button" role="tab" aria-selected={!tag} className={tag ? '' : 'on'} onClick={() => { haptic(6); setTagPick('') }}>ALL</button>
             {roomTags.map((t) => <button key={t} type="button" role="tab" aria-selected={tag === t} className={tag === t ? 'on' : ''} onClick={() => pickTag(t)}>#{t.toUpperCase()}</button>)}
           </Lens>
         </div>

@@ -9591,3 +9591,5 @@ html:root:root:root:root .ch-tabs.ht-tabs .ht-seg::-webkit-scrollbar { display: 
 html:root:root:root:root .ch-tabs.ht-tabs .ht-seg > button { flex: 1 1 0; min-width: max-content; justify-content: center; height: 22px; padding: 0 11px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
 .ht-word { font-weight: 600; color: var(--halo, var(--accent)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .msg.mine .ht-word { color: inherit; font-weight: 700; }
+/* the chosen hashtag wears the folders' own lens, a flat soft chip, not a pane of glass (Alex, 17 Dec 2026) */
+html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg.lens::before { border: 0 !important; border-radius: 999px !important; background: var(--lg-chip) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

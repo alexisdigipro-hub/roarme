@@ -403,6 +403,10 @@ export const errText = (e) => {
   if (/Email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent you.'
   // a connection cut half way (the phone locked, the app went to the back, a weak signal): plain words, never "TypeError"
   if (/Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(m)) return 'No connection. Try again.'
+  // the database's own refusal in plain words (Alex, 17 Dec 2026: blocked by someone, the red bar read "new row violates
+  // row-level security policy for table…")
+  if (/row-level security policy for table "?roar_messages/i.test(m)) return "You can't send messages in this chat."
+  if (/row-level security policy/i.test(m)) return "You're not allowed to do that."
   return m
 }
 

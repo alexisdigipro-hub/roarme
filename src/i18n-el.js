@@ -2726,6 +2726,8 @@ export const EL = {
   "We have been told about it. Reload to carry on.": "Το μάθαμε. Ξαναφόρτωσε για να συνεχίσεις.",
   "Reload": "Επαναφόρτωση",
   "Too many calls. Try again in a few minutes.": "Πάρα πολλές κλήσεις. Δοκίμασε ξανά σε λίγα λεπτά.",
+  "You can't send messages in this chat.": "Δεν μπορείς να στείλεις μηνύματα σε αυτή τη συνομιλία.",
+  "You're not allowed to do that.": "Δεν επιτρέπεται.",
   "No connection. Try again.": "Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.",
   "Not signed in": "Δεν έχεις συνδεθεί",
   "The upload stopped. Check the connection and try again.": "Το ανέβασμα σταμάτησε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",

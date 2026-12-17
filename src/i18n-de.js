@@ -2914,7 +2914,7 @@ export const EL = {
   "Group chats show admin beside the name of whoever made the group.": "In Gruppen steht admin neben dem Namen der Person, die die Gruppe erstellt hat.",
   "A pinned message can step aside: hold the bar, or slide it up, and it becomes a small pin at the top. Tap the pin to bring it back.": "Eine angepinnte Nachricht lässt sich wegklappen: Leiste halten oder nach oben wischen, und sie wird oben zu einer kleinen Nadel. Auf die Nadel tippen bringt sie zurück.",
   "Show the player": "Player",
-  "The pinned bar is one slim line that steps through the pins: tap it to go to the one shown and see the next, tap the small pin to open them all.": "Die Leiste der angehefteten Nachrichten ist eine schmale Zeile und geht sie einzeln durch: Tippen führt zur gezeigten und zeigt die nächste, die kleine Nadel öffnet alle.",
+  "The pinned bar is one slim line under the chat's name: tap it to open all the pinned messages.": "Die Leiste der angehefteten Nachrichten ist eine schmale Zeile unter dem Chatnamen: Tippen öffnet alle angehefteten.",
   "The player's bar can step aside the same way: hold it or slide it up and it becomes a small round button at the top. Tap it to bring the bar back.": "Die Player-Leiste lässt sich genauso wegklappen: halten oder nach oben wischen, und sie wird oben zu einem kleinen runden Knopf. Antippen bringt sie zurück.",
   "A sound file sent as a file plays in the chat like any song, and holding a file opens its menu.": "Eine als Datei gesendete Audiodatei spielt im Chat wie ein Song, und Halten auf einer Datei öffnet ihr Menü.",
   "Delete Photo for Me": "Foto für mich löschen",

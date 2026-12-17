@@ -25,4 +25,11 @@ console.log(`Age rating answers: ${JSON.stringify(ar.attributes)}`)
 for (const pf of ['IOS', 'MAC_OS']) {
   const bs = (await api(`/v1/builds?filter[app]=${app.id}&filter[preReleaseVersion.platform]=${pf}&sort=-uploadedDate&limit=3`)).data || []
   console.log(`${pf} builds: ${bs.map((x) => `${x.attributes.version} ${x.attributes.processingState}`).join(', ') || 'none'}`)
+  // whether TestFlight has given each build to the testers (17 Dec: a VALID build that the app did not offer)
+  for (const x of bs) {
+    try {
+      const d = (await api(`/v1/builds/${x.id}/buildBetaDetail`)).data?.attributes || {}
+      console.log(`  ${x.attributes.version}: internal ${d.internalBuildState}, external ${d.externalBuildState}, expired ${x.attributes.expired}, encryption asked ${x.attributes.usesNonExemptEncryption}, uploaded ${x.attributes.uploadedDate}`)
+    } catch (e) { console.log(`  ${x.attributes.version}: no TestFlight detail (${String(e.message || e).slice(0, 120)})`) }
+  }
 }

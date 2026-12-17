@@ -2916,10 +2916,10 @@ export const EL = {
   "Show the player": "Плеер",
   "The player's bar can step aside the same way: hold it or slide it up and it becomes a small round button at the top. Tap it to bring the bar back.": "Панель плеера убирается так же: удержите её или смахните вверх, и она станет маленькой круглой кнопкой сверху. Нажмите, чтобы вернуть.",
   "A sound file sent as a file plays in the chat like any song, and holding a file opens its menu.": "Звуковой файл, отправленный как файл, играет в чате как песня, а удержание файла открывает меню.",
-  "Delete This Photo for Me": "Удалить это фото у себя",
-  "Delete This Video for Me": "Удалить это видео у себя",
-  "Delete This Photo for Everyone": "Удалить это фото у всех",
-  "Delete This Video for Everyone": "Удалить это видео у всех",
+  "Delete Photo for Me": "Фото: удалить у себя",
+  "Delete Video for Me": "Видео: удалить у себя",
+  "Delete Photo for All": "Фото: удалить у всех",
+  "Delete Video for All": "Видео: удалить у всех",
 }
 
 export const PAT = [

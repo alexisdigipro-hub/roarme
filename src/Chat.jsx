@@ -5203,10 +5203,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <hr />
               {menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => { report({ message: menu.m }); setMenu(null) }}>{I.flag}<span>Report</span></button>}
-              <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Me` : 'Delete for Me'}</span></button>
+              <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for Me` : 'Delete for Me'}</span></button>
               {(() => { const g = cgOf.get(menu.m.id); return g && g.items.length > 1 && cgShown(g) ? <button type="button" className="danger" onClick={() => deletePack(g.items)}>{I.trash}<span>{`Delete ${g.items.length} Files`}</span></button> : null })()}
-              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Everyone` : 'Delete for Everyone'}</span></button>}
-              {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Everyone` : 'Delete for Everyone'}</span></button>}
+              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for All` : 'Delete for Everyone'}</span></button>}
+              {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for All` : 'Delete for Everyone'}</span></button>}
               {menu.m.user_id && menu.m.user_id !== me.id && (askedByMe.has(menu.m.id)
                 ? <button type="button" disabled>{I.timer}<span>Waiting for {nameOf(people[menu.m.user_id])}</span></button>
                 : <button type="button" className="danger" onClick={() => askDelete(menu.m)}>{I.trash}<span>Ask to Delete</span></button>)}

@@ -9597,3 +9597,18 @@ html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg.lens::befo
 
 /* the pinned bar's ends in line with the head's round buttons on a phone (Alex, 17 Dec) */
 @media (max-width: 760px) { html:root:root:root:root .room-view > .pinbar { margin-left: 10px !important; margin-right: 10px !important; } }
+
+/* the pinned bar as a capsule with a step for each pin (Alex, 17 Dec, version C of the pinned bar samples): two lines,
+   a short line at the left for each pin with the one shown lit, the round pin at the right opens them all */
+html:root:root:root:root .room-view > .pinbar.pin-c { box-sizing: border-box; height: 46px; padding: 0 7px 0 16px; gap: 10px; border: 0; border-radius: 23px; background: var(--lg, var(--glass)); box-shadow: var(--lg-rim, inset 0 0 0 1px var(--edge)); }
+.pinbar.pin-c .pinbar-steps { flex: none; align-self: stretch; margin: 9px 0; display: flex; flex-direction: column; gap: 2px; width: 3px; }
+.pinbar.pin-c .pinbar-steps i { flex: 1; border-radius: 2px; background: color-mix(in srgb, var(--halo, var(--accent)) 28%, transparent); transition: background .2s; }
+.pinbar.pin-c .pinbar-steps i.on { background: var(--halo, var(--accent)); }
+.pinbar.pin-c .pinbar-main { gap: 3px; }
+.pinbar.pin-c .pinbar-main b { font-size: 11.5px; font-weight: 600; line-height: 1; }
+.pinbar.pin-c .pinbar-main .pinbar-tx { font-size: 13.5px; line-height: 1.15; animation: pin-step .26s cubic-bezier(.25, 1.35, .45, 1) both; }
+@keyframes pin-step { from { opacity: 0; translate: 0 6px; } }
+html:root:root:root:root .room-view > .pinbar.pin-c > button.pinbar-ico { flex: none; width: 32px; height: 32px; min-width: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: color-mix(in srgb, currentColor 12%, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer; }
+html:root:root:root:root .room-view > .pinbar.pin-c > button.pinbar-ico > svg { width: 15px; height: 15px; background: none; box-shadow: none; }
+html[data-lite] .pinbar.pin-c .pinbar-tx { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pinbar.pin-c .pinbar-tx { animation: none; } }

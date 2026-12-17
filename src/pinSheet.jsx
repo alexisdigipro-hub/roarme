@@ -38,15 +38,26 @@ export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, 
     return () => window.removeEventListener('keydown', key, true)
   })
   // pulled down by its head
-  const tStart = (e) => { if (e.target.closest('button, input')) return; d0.current = e.touches[0].clientY }
-  const tMove = (e) => { if (d0.current == null) return; setDrag(Math.max(0, e.touches[0].clientY - d0.current)) }
-  const tEnd = () => { if (d0.current == null) return; d0.current = null; if (drag > 90) close(); else setDrag(0) }
+  // pulled down to close: by its head always, by the list while the list stands at its top (Alex, 17 Dec)
+  const tStart = (e) => {
+    if (e.target.closest('input')) return
+    const inHead = !!e.target.closest('.pns-head')
+    if (!inHead && box.current && box.current.scrollTop > 0) return
+    d0.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, on: false, at: Date.now() }
+  }
+  const tMove = (e) => {
+    const d = d0.current; if (!d) return
+    const dy = e.touches[0].clientY - d.y, dx = e.touches[0].clientX - d.x
+    if (!d.on) { if (dy < -6 || Math.abs(dx) > Math.abs(dy) + 6) { d0.current = null; return } if (dy < 10) return; d.on = true }
+    setDrag(Math.max(0, dy))
+  }
+  const tEnd = () => { const d = d0.current; if (!d) return; d0.current = null; if (d.on && (drag > 90 || (drag > 30 && Date.now() - d.at < 260))) close(); else setDrag(0) }
   const n = list.length
   return createPortal(
     <div className={`pns-back${out ? ' out' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
-      <div className="pns" role="dialog" aria-label="Pinned messages" style={drag ? { translate: `0 ${drag}px`, transition: 'none' } : undefined}>
+      <div className="pns" role="dialog" aria-label="Pinned messages" onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd} style={drag ? { translate: `0 ${drag}px`, transition: 'none' } : undefined}>
         <div className="room-view ctx-wall pns-wall" data-bg={look['data-bg']} data-img={look['data-img']} data-own={look['data-own']} data-wop={look['data-wop']} style={look.style}>
-          <div className="pns-head" onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd}>
+          <div className="pns-head">
             <button type="button" className="pns-rb" onClick={() => close()} aria-label="Close" title="Close">{I.x}</button>
             <span className="pns-mid">
               {q === null

@@ -9711,3 +9711,6 @@ html:root:root:root:root:root .nowbar.under-tabs { margin: -4px 0 6px; }
 .pns-row.mine .pns-acts { flex-direction: row-reverse; }
 html:root:root:root:root .pns .pns-go.pns-off { color: var(--muted); }
 .pns-row > .peek-msg { max-width: 68%; }
+
+/* the hashtag bar and the pinned bar are solid, so the messages that pass under them never show through (Alex, 17 Dec) */
+html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg, html:root:root:root:root:root:root .room-view > .pinbar.pin-b { background: color-mix(in srgb, var(--text) 8%, var(--bg, #f2f2f6)) !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

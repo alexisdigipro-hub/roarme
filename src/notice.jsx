@@ -99,20 +99,43 @@ export function NoticeBody({ blocks }) {
   })
 }
 // in the chat: NOTICE in the line above, the words, and in the line under them who sent it (in a group) and when
-export function NoticeView({ post, who, color, at }) {
+export function NoticeView({ post, who, color, at, edited }) {
   return (
     <span className="ntv-wrap">
       <span className="ntv-line"><span>Notice</span></span>
       <span className="ntv">{<NoticeBody blocks={post?.b} />}</span>
-      <span className="ntv-line ntv-by"><span>{who && <><b style={color ? { color } : undefined}>{who}</b>{' · '}</>}{at}</span></span>
+      <span className="ntv-line ntv-by"><span>{who && <><b style={color ? { color } : undefined}>{who}</b>{' · '}</>}{at}{edited && ` · ${tr('edited')}`}</span></span>
     </span>
   )
 }
 
+/* ---- blocks back onto the page, to edit a notice: elements made one by one, the words always as text ---- */
+function fill(root, blocks) {
+  root.textContent = ''
+  const put = (el, r) => {
+    for (const x of Array.isArray(r) ? r : []) {
+      if (!Array.isArray(x) || typeof x[0] !== 'string') continue
+      const m = typeof x[1] === 'string' ? x[1] : ''
+      let node = document.createDocumentFragment()
+      x[0].split('\n').forEach((t, i) => { if (i) node.appendChild(document.createElement('br')); node.appendChild(document.createTextNode(t)) })
+      for (const [c, tag] of [['b', 'b'], ['i', 'i'], ['u', 'u'], ['s', 's']]) if (m.includes(c)) { const w = document.createElement(tag); w.appendChild(node); node = w }
+      el.appendChild(node)
+    }
+  }
+  const al = (el, a) => { if (a === 'c') el.style.textAlign = 'center'; else if (a === 'r') el.style.textAlign = 'right' }
+  for (const b of (Array.isArray(blocks) ? blocks : []).slice(0, MAX_BLOCKS)) {
+    if (!b || typeof b !== 'object') continue
+    if (b.t === 'hr') { root.appendChild(document.createElement('hr')); continue }
+    if (b.t === 'ul' || b.t === 'ol') { const l = document.createElement(b.t); for (const x of Array.isArray(b.li) ? b.li : []) { const li = document.createElement('li'); al(li, x?.a); put(li, x?.r); l.appendChild(li) } root.appendChild(l); continue }
+    const el = document.createElement(b.t === 'h' ? 'h3' : 'p'); al(el, b.a); put(el, b.r); root.appendChild(el)
+  }
+}
+
 /* ---- the page to write one ---- */
-export function NoticeWriter({ onClose, onSend }) {
+export function NoticeWriter({ onClose, onSend, initial = null }) {
   const area = useRef(null)
-  const [has, setHas] = useState(false)
+  const [has, setHas] = useState(!!initial)
+  const [dirty, setDirty] = useState(false)
   const [on, setOn] = useState({})
   const [busy, setBusy] = useState(false)
   const read = () => {
@@ -127,6 +150,7 @@ export function NoticeWriter({ onClose, onSend }) {
   }
   useEffect(() => {
     try { document.execCommand('defaultParagraphSeparator', false, 'p') } catch (e) { /* older browsers */ }
+    if (initial && area.current) fill(area.current, initial)
     const t = setTimeout(() => area.current?.focus(), 320)
     const sel = () => { if (area.current && area.current.contains(document.getSelection()?.anchorNode)) read() }
     document.addEventListener('selectionchange', sel)
@@ -138,7 +162,7 @@ export function NoticeWriter({ onClose, onSend }) {
       if (c === 'h') document.execCommand('formatBlock', false, /^h\d$/i.test(document.queryCommandValue('formatBlock') || '') ? '<p>' : '<h3>')
       else document.execCommand(c, false, null)
     } catch (e) { /* nothing to do */ }
-    read()
+    setDirty(true); read()
   }
   // the line after a title is plain text again
   const onInput = (e) => {
@@ -146,9 +170,9 @@ export function NoticeWriter({ onClose, onSend }) {
       let n = document.getSelection()?.anchorNode; if (n && n.nodeType === 3) n = n.parentNode
       const h = n?.closest?.('h1, h2, h3'); if (h && !h.textContent.trim()) { try { document.execCommand('formatBlock', false, '<p>') } catch (er) { /* leave it */ } }
     }
-    read()
+    setDirty(true); read()
   }
-  const close = async () => { if (!has || (await sure('Discard this notice?', 'Discard'))) onClose() }
+  const close = async () => { if (initial ? !dirty || (await sure('Discard your changes?', 'Discard')) : !has || (await sure('Discard this notice?', 'Discard'))) onClose() }
   const send = async () => {
     if (busy || !area.current) return
     const b = blocksOf(area.current).slice(0, MAX_BLOCKS), text = noticeText(b)
@@ -160,11 +184,11 @@ export function NoticeWriter({ onClose, onSend }) {
   }
   const B = (c, label, face, style) => <button type="button" className={on[c] ? 'on' : ''} onPointerDown={(e) => { e.preventDefault(); run(c) }} aria-label={label} title={label} style={style}>{face}</button>
   return createPortal(
-    <div className="bw ntw" role="dialog" aria-label="New Notice">
+    <div className="bw ntw" role="dialog" aria-label={initial ? 'Edit Notice' : 'New Notice'}>
       <div className="ntw-top">
         <button type="button" className="round" onClick={close} aria-label="Close" title="Close">{I.x}</button>
-        <b>New Notice</b>
-        <button type="button" className="ntw-send" onClick={send} disabled={!has || busy}>Send</button>
+        <b>{initial ? 'Edit Notice' : 'New Notice'}</b>
+        <button type="button" className="ntw-send" onClick={send} disabled={!has || busy}>{initial ? 'Save' : 'Send'}</button>
       </div>
       <div ref={area} className="ntw-area ntv" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Notice text" data-ph={tr('Write your notice…')}
         onInput={onInput} onKeyUp={read} onMouseUp={read}

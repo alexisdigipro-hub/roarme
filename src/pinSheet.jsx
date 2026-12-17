@@ -8,6 +8,8 @@ import { I, calm, colorOf } from './ui.jsx'
 import { formatText } from './format.jsx'
 import { sure } from './sure.jsx'
 
+// a pin with a line through it: take this one pin off
+const UNPIN = <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8M4.500 4.500l15 15" /></svg>
 const GO = <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
 function PinPic({ file }) {
@@ -16,7 +18,7 @@ function PinPic({ file }) {
   return url ? <img className="pns-pic" src={url} alt="" draggable={false} /> : <span className="pns-pic pns-pic-wait" />
 }
 
-export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, onGo, onUnpinAll }) {
+export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, onGo, onUnpin, onUnpinAll }) {
   const [out, setOut] = useState(false)
   const [q, setQ] = useState(null) // null while the search is shut
   const [drag, setDrag] = useState(0)
@@ -68,7 +70,10 @@ export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, 
                       {(m.kind !== 'image' || m.body) && <span>{m.kind === 'text' ? formatText(m.body) : textOf(m)}</span>}
                       <small>{timeOf(m.created_at)}</small>
                     </div>
-                    <button type="button" className="pns-go" onClick={() => close(() => onGo(m))} aria-label="Show in Chat" title="Show in Chat">{GO}</button>
+                    <span className="pns-acts">
+                      <button type="button" className="pns-go" onClick={() => close(() => onGo(m))} aria-label="Show in Chat" title="Show in Chat">{GO}</button>
+                      {onUnpin && <button type="button" className="pns-go pns-off" onClick={() => onUnpin(m)} aria-label="Unpin" title="Unpin">{UNPIN}</button>}
+                    </span>
                   </div>
                 </Fragment>
               )

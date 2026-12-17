@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>RoarMe Admin</title>
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@300;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+:root { --bg: #eef0f3; --card: #ffffff; --fg: #15161a; --soft: #646872; --line: rgba(20,22,30,.09); --acc: #3aa7e8; --acc-soft: rgba(58,167,232,.14); --good: #1f9d61; --warn: #c9861a; --bad: #d8433b; --chip: rgba(20,22,30,.06); --shadow: 0 1px 2px rgba(20,22,30,.05), 0 8px 24px rgba(20,22,30,.05); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f0f11; --card: #1b1b1e; --fg: #f1f1f4; --soft: #9a9ca6; --line: rgba(255,255,255,.1); --acc: #5cbcf2; --acc-soft: rgba(92,188,242,.16); --good: #4fd18f; --warn: #e8bf5a; --bad: #ff6961; --chip: rgba(255,255,255,.08); --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0f0f11; --card: #1b1b1e; --fg: #f1f1f4; --soft: #9a9ca6; --line: rgba(255,255,255,.1); --acc: #5cbcf2; --acc-soft: rgba(92,188,242,.16); --good: #4fd18f; --warn: #e8bf5a; --bad: #ff6961; --chip: rgba(255,255,255,.08); --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: Inter, system-ui, sans-serif; font-size: 14px; padding-block: 22px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.note { background: var(--acc-soft); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45; margin-bottom: 18px; }
+.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.wm { font-family: Jost, Inter, sans-serif; font-size: 22px; letter-spacing: .06em; font-weight: 300; }
+.wm b { font-weight: 600; }
+.wm span { font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--soft); margin-left: 10px; text-transform: uppercase; }
+.sp { flex: 1; }
+.live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+.seg button { font: 600 13px Inter, sans-serif; color: var(--soft); background: none; border: 0; height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.card { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
+.kpi small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); }
+.kpi b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.kpi em { font-style: normal; font-size: 12.5px; font-weight: 600; }
+.up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; } .c12 { grid-column: span 12; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.sub { font-size: 12.5px; color: var(--soft); margin: 0 0 14px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) 88px; white-space: nowrap; align-items: center; gap: 10px; padding: 6px 0; font-size: 13.5px; }
+.bar i { display: block; height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.bar i u { display: block; height: 100%; border-radius: 999px; background: var(--acc); }
+.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+.rows { display: grid; gap: 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.row:first-child { border-top: 0; }
+.row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); padding: 0 10px 8px 0; }
+td { padding: 9px 10px 9px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.av { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--chip); font-size: 10.5px; font-weight: 700; margin-right: 9px; vertical-align: middle; }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 600; }
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c8, .c6, .c4, .c3 { grid-column: span 12; } }
+
+.gate { max-width: 420px; margin: 18vh auto 0; text-align: center; }
+.gate .wm { font-size: 30px; }
+.gate p { color: var(--soft); font-size: 15px; line-height: 1.5; margin: 14px 0 22px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 600 15px Inter, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+.round { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); cursor: pointer; display: inline-grid; place-items: center; }
+.round svg { width: 18px; height: 18px; }
+.round.spin svg { animation: sp .8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.stamp { font-size: 12.5px; color: var(--soft); }
+.err { background: color-mix(in srgb, var(--bad) 14%, transparent); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
+.empty { color: var(--soft); font-size: 13.5px; padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="gate" id="gate" hidden><div class="wm">ROAR<b>ME</b><span>Admin</span></div><p id="gmsg"></p><a class="btn" id="gbtn" href="../app/">Open RoarMe</a></div>
+  <div id="page" hidden>
+  <div class="err" id="err" hidden></div>
+  <div class="top">
+    <div class="wm">ROAR<b>ME</b><span>Admin</span></div>
+    <div class="sp"></div>
+    <span class="live"><i></i><span id="on"></span></span>
+    <span class="stamp" id="stamp"></span>
+    <button class="round" id="again" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <div class="seg" role="group" aria-label="Range"><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button><button data-d="365" aria-pressed="false">Year</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card c8"><h2>New sign-ups</h2><p class="sub" id="s1"></p><div id="ch1"></div></div>
+    <div class="card c4"><h2>Active people</h2><p class="sub">Opened RoarMe at least once</p><div class="rows" id="act"></div></div>
+    <div class="card c8"><h2>Messages</h2><p class="sub" id="s2"></p><div id="ch2"></div></div>
+    <div class="card c4"><h2>Messages by kind</h2><p class="sub">Share of everything sent in the range</p><div id="kinds"></div></div>
+    <div class="card c3"><h2>Chats</h2><p class="sub">All time</p><div class="rows" id="chats"></div></div>
+    <div class="card c3"><h2>Calls</h2><p class="sub">In the range</p><div class="rows" id="calls"></div></div>
+    <div class="card c3"><h2>Devices</h2><p class="sub">People with notifications on, by device</p><div id="dev"></div></div>
+    <div class="card c3"><h2>Storage</h2><p class="sub">Files and database</p><div class="rows" id="sto"></div></div>
+    <div class="card c4"><h2>Health</h2><p class="sub">What needs a look</p><div class="rows" id="health"></div></div>
+    <div class="card c8"><h2>Newest sign-ups</h2><p class="sub">The latest 25 accounts</p><div class="tw"><table><thead><tr><th>Person</th><th>Joined</th><th>Last seen</th><th>Device</th><th>Messages</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+  </div>
+  </div>
+</div>
+<script>
+// RoarMe's admin page (Alex, 17 Dec 2026). It uses the sign-in RoarMe itself keeps on this browser (the same site), asks
+// the database for roar_admin_stats, which answers only an admin, and draws the numbers. Numbers only, never words.
+const URL0 = 'https://bzmjhbnwhdwmncxkqkdl.supabase.co', KEY = 'sb_publishable_7mQ3e0NH5lCmdoIKx2-FUA_EgCoXx9X', STORE = 'roarme-auth-2';
+const $ = (id) => document.getElementById(id);
+const N = (n) => Number(n || 0).toLocaleString('en-GB');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let days = 30, last = null, busy = false;
+function gate(msg, btn) { $('page').hidden = true; $('gate').hidden = false; $('gmsg').textContent = msg; $('gbtn').textContent = btn || 'Open RoarMe'; }
+function kept() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.access_token ? s : null; } catch { return null; } }
+async function token() {
+  let s = kept(); if (!s) return null;
+  if ((s.expires_at || 0) * 1000 > Date.now() + 60000) return s.access_token;
+  // the kept sign-in has run out: renew it the way RoarMe does and keep the new one where RoarMe looks for it
+  const r = await fetch(URL0 + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+  if (!r.ok) { const again = kept(); return again && (again.expires_at || 0) * 1000 > Date.now() + 5000 ? again.access_token : null; }
+  const n = await r.json(); if (!n.access_token) return null;
+  n.expires_at = n.expires_at || Math.round(Date.now() / 1000) + (n.expires_in || 3600);
+  try { localStorage.setItem(STORE, JSON.stringify(n)); } catch { /* private window */ }
+  return n.access_token;
+}
+function size(b) { b = Number(b || 0); return b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : Math.round(b / 1024) + ' KB'; }
+function ago(t) { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000; if (s < 0) return 'now'; if (s < 90) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; if (s < 172800) return 'yesterday'; return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: s > 31536000 ? 'numeric' : undefined }); }
+function chart(el, series, kind) {
+  const data = series.map((x) => x[1]), n = data.length, W = 760, H = 210, L = 38, B = 22, max = Math.max(1, ...data) * 1.12;
+  const y = (v) => H - B - (v / max) * (H - B - 8), bw = (W - L) / n, word = kind === 'bars' ? 'sign-ups' : 'messages';
+  const day = (i) => new Date(series[i][0] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${word} per day">`;
+  for (let g = 0; g <= 3; g++) { const v = max * g / 3, yy = y(v); s += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="${css('--line')}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="${css('--soft')}">${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)}</text>`; }
+  if (kind === 'bars') data.forEach((v, i) => { s += `<rect x="${L + i * bw + bw * .18}" y="${y(v)}" width="${bw * .64}" height="${Math.max(0, H - B - y(v))}" rx="${Math.min(3, bw * .3)}" fill="${css('--acc')}"><title>${day(i)}: ${v} ${word}</title></rect>`; });
+  else { const pts = data.map((v, i) => `${L + i * bw + bw / 2},${y(v)}`); s += `<polygon points="${L + bw / 2},${H - B} ${pts.join(' ')} ${W - bw / 2},${H - B}" fill="${css('--acc-soft')}"/><polyline points="${pts.join(' ')}" fill="none" stroke="${css('--acc')}" stroke-width="2.2" stroke-linejoin="round"/>`; data.forEach((v, i) => { s += `<rect x="${L + i * bw}" y="8" width="${bw}" height="${H - B - 8}" fill="transparent"><title>${day(i)}: ${N(v)} ${word}</title></rect>`; }); }
+  [0, Math.floor(n / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).forEach((i) => { s += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="11" fill="${css('--soft')}">${day(i)}</text>`; });
+  el.innerHTML = s + '</svg>';
+}
+const rows = (id, list) => $(id).innerHTML = list.map(([a, b, c]) => `<div class="row"><span>${c ? `<i class="dot" style="background:var(${c})"></i>` : ''}${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+function bars(id, list) { const sum = list.reduce((x, y) => x + y[1], 0), t = Math.max(1, ...list.map((x) => x[1])); $(id).innerHTML = list.length ? list.map(([a, v]) => `<div class="bar"><span>${esc(a)}</span><i><u style="width:${v / t * 100}%"></u></i><span>${N(v)} · ${sum ? Math.round(v / sum * 100) : 0}%</span></div>`).join('') : '<div class="empty">Nothing in this range.</div>'; }
+function pc(a, b, word) { if (!b) return `<em class="flat">${a ? 'none before' : 'no change'}</em>`; const p = Math.round((a - b) / b * 100); return `<em class="${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}">${p > 0 ? '+' : ''}${p}% ${word}</em>`; }
+function draw(j) {
+  const u = j.users, m = j.messages, c = j.calls, h = j.health, st = j.storage, d = j.days;
+  $('on').textContent = `${N(u.online)} online now`;
+  $('stamp').textContent = 'Updated ' + new Date(j.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  $('kpis').innerHTML = [
+    ['All users', N(u.all), `<em class="flat">${N(u.new_today)} new today</em>`],
+    ['New sign-ups', N(u.new), pc(u.new, u.new_before, 'vs before')],
+    ['Active today', N(u.active_today), pc(u.active_today, u.active_yesterday, 'vs yesterday')],
+    ['Messages', N(m.range), pc(m.range, m.before, 'vs before')],
+    ['Calls', N(c.all), `<em class="flat">${c.all ? Math.round(c.answered / c.all * 100) + '% answered' : 'none yet'}</em>`],
+  ].map(([a, b, x]) => `<div class="card kpi"><small>${a}</small><b>${b}</b>${x}</div>`).join('');
+  const sg = u.series.map((x) => x[1]), ms = m.series.map((x) => x[1]);
+  $('s1').textContent = `${N(u.new)} in the last ${d} days · best day ${Math.max(0, ...sg)}`;
+  $('s2').textContent = `${N(m.range)} in the last ${d} days · ${N(Math.round(m.range / d))} a day · ${N(m.writers)} people wrote · ${N(m.all)} all time`;
+  chart($('ch1'), u.series, 'bars'); chart($('ch2'), m.series, 'line');
+  rows('act', [['Today', N(u.active_today)], ['Last 7 days', N(u.active_7)], ['Last 30 days', N(u.active_30)], ['Away over 30 days', N(u.gone)], ['Signed up, no profile yet', N(u.all - u.with_profile)]]);
+  bars('kinds', m.kinds);
+  rows('chats', [['Direct chats', N(j.chats.direct)], ['Groups', N(j.chats.groups)], ['PROjects', N(j.chats.projects)], [`Active in ${d} days`, N(j.chats.active)], [`New in ${d} days`, N(j.chats.new)]]);
+  rows('calls', [['Voice', N(c.voice)], ['Video', N(c.video)], ['Answered', N(c.answered)], ['Group calls', N(c.group)], ['Minutes talked', N(c.minutes)]]);
+  bars('dev', j.devices);
+  rows('sto', [['Chat files', size(st.files)], ['Photos and wallpapers', size(st.photos)], ['Files kept', N(st.objects)], ['Database', size(st.db)]]);
+  rows('health', [['New device errors', N(h.errors_new), h.errors_new ? '--warn' : '--good'], ['Reports waiting', N(h.reports_waiting), h.reports_waiting ? '--bad' : '--good'], ['Suspended accounts', N(h.suspended), '--soft'], ['Blocks between people', N(h.blocks), '--soft'], ['Last backup', h.backup_at ? ago(h.backup_at) : 'never', h.backup_at && Date.now() - new Date(h.backup_at) < 36 * 3600e3 ? '--good' : '--bad']]);
+  $('tb').innerHTML = j.newest.map((p) => { const nm = p.name || p.username || 'No profile yet', ini = nm.split(/\s+/).map((x) => x[0] || '').join('').slice(0, 2).toUpperCase(); return `<tr><td><span class="av">${esc(ini)}</span>${esc(nm)}${p.username ? ` <span style="color:var(--soft)">@${esc(p.username)}</span>` : ''}</td><td>${esc(ago(p.joined))}</td><td>${p.online ? '<span class="up">online</span>' : esc(p.profile ? ago(p.seen) : '–')}</td><td>${p.device ? `<span class="chip">${esc(p.device)}</span>` : '<span style="color:var(--soft)">–</span>'}</td><td>${N(p.messages)}</td></tr>`; }).join('');
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d === days)));
+}
+async function load() {
+  if (busy) return; busy = true; $('again').classList.add('spin');
+  try {
+    const t = await token();
+    if (!t) return gate('Sign in to RoarMe on this browser first, then come back to this page.', 'Sign in to RoarMe');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Athens';
+    const r = await fetch(URL0 + '/rest/v1/rpc/roar_admin_stats', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ days, tz }) });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); if (/not allowed/i.test(e.message || '') || r.status === 401 || r.status === 403) return gate("This page is for RoarMe's admins only. If you are one and use two-step sign-in, open RoarMe, enter your code and come back."); throw new Error(e.message || 'The numbers did not come (' + r.status + ').'); }
+    last = await r.json(); $('gate').hidden = true; $('page').hidden = false; $('err').hidden = true; draw(last);
+  } catch (e) { if (last) { $('err').hidden = false; $('err').textContent = 'Could not refresh: ' + (e.message || e); } else gate('No connection, or the numbers did not come. Try again in a moment.', 'Open RoarMe'); }
+  finally { busy = false; $('again').classList.remove('spin'); }
+}
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { days = +b.dataset.d; load(); });
+$('again').onclick = load;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => last && draw(last));
+setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+load();
+</script>
+</body>
+</html>

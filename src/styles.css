@@ -1181,9 +1181,11 @@ html[data-theme] .compose-box textarea, html[data-theme] .compose-box textarea:f
    every bubble the same shape (no tail corner on the first of a run) and the same padding top and bottom.
    Everything that is not text has one width: a photo, a video, a GIF, a voice message, a song, a file,
    something still loading or uploading, so a run of them lines up edge to edge. */
-:root { --gap-msg: 6px; --media-w: max(calc(50cqw - 2px), min(300px, 80cqw)); }
-/* photos, videos and files reach the middle of the conversation (Alex, 16 Oct): the message list is the measure */
-.scroll { container-type: inline-size; }
+:root { --gap-msg: 6px; --media-w: max(calc(var(--sw, 100vw) * .5 - 2px), min(300px, calc(var(--sw, 100vw) * .8))); }
+/* photos, videos and files reach the middle of the conversation (Alex, 16 Oct): the message list is the measure.
+   Its width comes as --sw from Chat.jsx (17 Dec): as a size container with cqw units, every letter typed made the
+   browser work out every message again. */
+@media (min-width: 761px) { .scroll { --media-w: max(calc(var(--sw, 100vw) * .5 - 2px), min(300px, calc(var(--sw, 100vw) * .8))); } }
 html[data-density='tight'] { --gap-msg: 3px; }
 html[data-density='relaxed'] { --gap-msg: 10px; }
 .room-view.compact { --gap-msg: 4px; }

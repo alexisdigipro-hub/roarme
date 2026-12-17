@@ -9705,3 +9705,9 @@ html:root:root:root:root:root .nowbar.under-tabs { margin: -4px 0 6px; }
   html:root:root:root:root:root .room-view > .room-head + .nowbar { margin-top: 4px !important; }
   html:root:root:root:root:root:root .ch-tabs:not(.ht-tabs) { padding-top: 4px; }
 }
+
+/* beside each pin in the sheet: go to it, and take that one pin off (Alex, 17 Dec) */
+.pns-acts { flex: none; display: flex; align-items: center; gap: 6px; }
+.pns-row.mine .pns-acts { flex-direction: row-reverse; }
+html:root:root:root:root .pns .pns-go.pns-off { color: var(--muted); }
+.pns-row > .peek-msg { max-width: 68%; }

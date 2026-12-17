@@ -5301,7 +5301,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {locOpen && <Suspense fallback={null}><LocationPicker onClose={() => setLocOpen(false)} onSend={(location) => sendCard(location.name, { location }, '', () => setLocOpen(false))} /></Suspense>}
       {locView && <Suspense fallback={null}><LocationView loc={locView} onClose={() => setLocView(null)} /></Suspense>}
       {ordView && <OrdinoView o={ordView} onClose={() => setOrdView(null)} />}
-      {pinView && pinnedList.length > 0 && <PinSheet list={pinnedList} me={me} people={people} group={room.kind === 'group'} look={look} textOf={textOf} onClose={() => setPinView(false)} onGo={(m) => goTo(m.id)} onUnpinAll={unpinAll} />}
+      {pinView && pinnedList.length > 0 && <PinSheet list={pinnedList} me={me} people={people} group={room.kind === 'group'} look={look} textOf={textOf} onClose={() => setPinView(false)} onGo={(m) => goTo(m.id)} onUnpin={pin} onUnpinAll={unpinAll} />}
       {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}
       {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}

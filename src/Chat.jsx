@@ -2865,6 +2865,19 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [holdDx, setHoldDx] = useState(0)
   const stopRef = useRef({})
   const scrollRef = useRef(null)
+  // the list's own width for the messages' cards (--media-w), in place of a size container (see styles.css)
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    let last = -1
+    const put = (w) => { const v = Math.round(w); if (v > 0 && v !== last) { last = v; el.style.setProperty('--sw', v + 'px') } }
+    const cs = getComputedStyle(el)
+    put(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver((es) => put(es[0].contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const tagRef = useRef('')
   // the keyboard comes up or goes down (main.jsx roarme-kb-move): the messages keep their distance from the bottom while
   // the page changes height, so the last one rises with the writing box over the keyboard (Alex, 15 Nov)

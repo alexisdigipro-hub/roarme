@@ -3799,6 +3799,26 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       c.querySelectorAll('.held, .pressing').forEach((n) => n.classList.remove('held', 'pressing'))
       c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))
       c.querySelectorAll('video, audio').forEach((v) => { v.removeAttribute('autoplay'); v.muted = true })
+      // a copied <video> starts empty, so the lifted message showed a grey box where its video was (Alex, 17 Dec 2026):
+      // the copy takes a still of the frame on screen, or, where that cannot be read, goes to the same moment itself
+      const vids = row.querySelectorAll('video'), cvs = c.querySelectorAll('video')
+      vids.forEach((v, n) => {
+        const cv = cvs[n]
+        if (!cv) return
+        try {
+          if (v.readyState < 2 || !v.videoWidth) throw new Error('no frame yet')
+          const k = Math.min(1, 720 / v.videoWidth)
+          const can = document.createElement('canvas')
+          can.width = Math.round(v.videoWidth * k); can.height = Math.round(v.videoHeight * k)
+          can.getContext('2d').drawImage(v, 0, 0, can.width, can.height)
+          cv.setAttribute('poster', can.toDataURL('image/jpeg', 0.8))
+          cv.removeAttribute('src'); cv.preload = 'none'
+        } catch {
+          const at = v.currentTime || 0.5
+          cv.preload = 'auto'
+          cv.addEventListener('loadedmetadata', () => { try { cv.currentTime = at } catch { /* stays at its start */ } }, { once: true })
+        }
+      })
       c.style.paddingLeft = cs.paddingLeft
       c.style.paddingRight = cs.paddingRight
       c.style.margin = '0'

@@ -9585,7 +9585,8 @@ html[data-lite] .room-head > .round.now-mini { animation: none; }
 /* Hashtags of a plain group, a trial only the admin sees (Alex, 16 Dec 2026): a slim capsule under the chat's head,
    the folders' own kind of bar; it slides sideways when the hashtags do not fit */
 html:root:root:root:root .ch-tabs.ht-tabs { padding: 4px 12px 2px; }
-@media (max-width: 760px) { html:root:root:root:root .ch-tabs.ht-tabs { padding: 4px 20px 2px; } }
+/* its ends stand in line with the head's round buttons above it (Alex, 17 Dec 2026): the head's own 10px */
+@media (max-width: 760px) { html:root:root:root:root .ch-tabs.ht-tabs { padding: 4px 10px 2px; } }
 html:root:root:root:root .ch-tabs.ht-tabs .ht-seg { display: flex; width: 100%; max-width: 100%; min-width: 0; padding: 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 html:root:root:root:root .ch-tabs.ht-tabs .ht-seg::-webkit-scrollbar { display: none; }
 html:root:root:root:root .ch-tabs.ht-tabs .ht-seg > button { flex: 1 1 0; min-width: max-content; justify-content: center; height: 22px; padding: 0 11px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }

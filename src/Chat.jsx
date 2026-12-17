@@ -2964,6 +2964,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [pinRows, setPinRows] = useState([])
   const [pinView, setPinView] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false) // the page that writes a Notice (Alex, 17 Dec)
+  const [noticeEdit, setNoticeEdit] = useState(null) // one's own Notice being changed
   const [schedOpen, setSchedOpen] = useState(false)
   useEffect(() => {
     if (!backToPf.current) return undefined
@@ -4689,7 +4690,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
-                      : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} />
+                      : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} edited={!!m.edited_at} />
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
                       : ord ? <OrdinoCard o={ord} onView={() => hands.current.setOrdView(ord)} />
                       : m.file?.poll ? <Suspense fallback={<div className="poll pl-wait"><b>Poll</b></div>}><PollCard id={m.id} me={me.id} people={people} canStop={room.kind === 'group' && room.role === 'admin'} onError={(t) => setErr(t)} /></Suspense>
@@ -5208,6 +5209,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                   setCopyEdit({ m, cap: '', files: [new File([b], m.file?.name || 'photo.jpg', { type: m.file?.type || b.type || 'image/jpeg' })] })
                 } catch (er) { setErr(errText(er)) }
               }}>{I.edit}<span>Edit</span></button>}
+              {menu.m.user_id === me.id && menu.m.file?.post && !menu.m.deleted_at && <button type="button" onClick={() => { setNoticeEdit(menu.m); setMenu(null) }}>{I.edit}<span>Edit</span></button>}
               {canEdit(menu.m) && !menu.m.file?.event && !menu.m.file?.location && !menu.m.file?.roartransfer && <button type="button" onClick={() => { setEditing(menu.m); setText(textOf(menu.m)); setMenu(null) }}>{I.edit}<span>Edit</span></button>}
               <button type="button" onClick={() => pin(menu.m)}>{I.pin}<span>{pinnedSet.has(menu.m.id) ? 'Unpin' : 'Pin'}</span></button>
               {inThemeLab(me) && <button type="button" onClick={() => { setRemindFor(menu.m); setMenu(null) }}>{I.bell}<span>Remind Me</span></button>}
@@ -5302,6 +5304,16 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {locView && <Suspense fallback={null}><LocationView loc={locView} onClose={() => setLocView(null)} /></Suspense>}
       {ordView && <OrdinoView o={ordView} onClose={() => setOrdView(null)} />}
       {pinView && pinnedList.length > 0 && <PinSheet list={pinnedList} me={me} people={people} group={room.kind === 'group'} look={look} textOf={textOf} onClose={() => setPinView(false)} onGo={(m) => goTo(m.id)} onUnpin={pin} onUnpinAll={unpinAll} />}
+      {noticeEdit && <NoticeWriter initial={noticeEdit.file?.post?.b || []} onClose={() => setNoticeEdit(null)} onSend={async ({ text, blocks }) => {
+        // one's own Notice changed: its words and its blocks through roar_edit_notice (supabase/notice-edit.sql)
+        const post = { v: 1, b: blocks }, id = noticeEdit.id
+        const { error } = await supabase.rpc('roar_edit_notice', { msg: id, b: text, post })
+        if (error) { setErr(errText(error)); return false }
+        const stamp = new Date().toISOString()
+        setMsgs((list) => list.map((x) => (x.id === id ? { ...x, body: text, file: { ...x.file, post }, edited_at: stamp } : x)))
+        setNoticeEdit(null)
+        return true
+      }} />}
       {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}
       {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}

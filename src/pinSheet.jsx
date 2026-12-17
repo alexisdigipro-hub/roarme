@@ -1,0 +1,87 @@
+// The pinned messages of a chat as a sheet that rises from the foot (Alex, 17 Dec 2026, from Telegram's, sample
+// https://claude.ai/artifact/B1JsvJNaoLf6JwYc9aFubo): the pins as messages on the chat's own wallpaper, a day line
+// between days, a round arrow beside each that goes to it in the chat, Unpin all at the foot, a search at the top.
+import { createPortal } from 'react-dom'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { dayLabel, fold, nameOf, picLink, thumbOf, timeOf } from './lib.js'
+import { I, calm, colorOf } from './ui.jsx'
+import { formatText } from './format.jsx'
+import { sure } from './sure.jsx'
+
+const GO = <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+
+function PinPic({ file }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => { let alive = true; picLink(thumbOf(file)).then((u) => { if (alive && u) setUrl(u) }, () => {}); return () => { alive = false } }, [file])
+  return url ? <img className="pns-pic" src={url} alt="" draggable={false} /> : <span className="pns-pic pns-pic-wait" />
+}
+
+export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, onGo, onUnpinAll }) {
+  const [out, setOut] = useState(false)
+  const [q, setQ] = useState(null) // null while the search is shut
+  const [drag, setDrag] = useState(0)
+  const box = useRef(null), d0 = useRef(null), gone = useRef(false)
+  const close = (then) => {
+    if (gone.current) return
+    gone.current = true; setOut(true)
+    setTimeout(() => { onClose(); then?.() }, calm() ? 0 : 240)
+  }
+  const sorted = useMemo(() => [...list].sort((a, b) => (a.created_at < b.created_at ? -1 : 1)), [list])
+  const shown = q ? sorted.filter((m) => fold(textOf(m)).includes(fold(q.trim()))) : sorted
+  useLayoutEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [])
+  useEffect(() => { if (!list.length) close() }) // the last pin was taken off
+  useEffect(() => {
+    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (q !== null) setQ(null); else close() } }
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  })
+  // pulled down by its head
+  const tStart = (e) => { if (e.target.closest('button, input')) return; d0.current = e.touches[0].clientY }
+  const tMove = (e) => { if (d0.current == null) return; setDrag(Math.max(0, e.touches[0].clientY - d0.current)) }
+  const tEnd = () => { if (d0.current == null) return; d0.current = null; if (drag > 90) close(); else setDrag(0) }
+  const n = list.length
+  return createPortal(
+    <div className={`pns-back${out ? ' out' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+      <div className="pns" role="dialog" aria-label="Pinned messages" style={drag ? { translate: `0 ${drag}px`, transition: 'none' } : undefined}>
+        <div className="room-view ctx-wall pns-wall" data-bg={look['data-bg']} data-img={look['data-img']} data-own={look['data-own']} data-wop={look['data-wop']} style={look.style}>
+          <div className="pns-head" onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd}>
+            <button type="button" className="pns-rb" onClick={() => close()} aria-label="Close" title="Close">{I.x}</button>
+            <span className="pns-mid">
+              {q === null
+                ? <span className="pns-title">{n === 1 ? '1 pinned message' : `${n} pinned messages`}</span>
+                : <label className="pns-find">{I.search}<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pinned" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Search pinned" /></label>}
+            </span>
+            <button type="button" className="pns-rb" onClick={() => setQ(q === null ? '' : null)} aria-label={q === null ? 'Search' : 'Close the search'} title={q === null ? 'Search' : 'Close the search'}>{q === null ? I.search : I.x}</button>
+          </div>
+          <div className="pns-list" ref={box}>
+            {!shown.length && <p className="muted pns-none">Nothing found.</p>}
+            {shown.map((m, i) => {
+              const mine = m.user_id === me.id, day = dayLabel(m.created_at)
+              const newDay = i === 0 || day !== dayLabel(shown[i - 1].created_at)
+              return (
+                <Fragment key={m.id}>
+                  {newDay && <div className="pns-day"><span>{day}</span></div>}
+                  <div className={`pns-row${mine ? ' mine' : ''}`}>
+                    <div className={`peek-msg${mine ? ' mine' : ''}`}>
+                      {group && !mine && <b style={{ color: colorOf(m.user_id) }}>{nameOf(people[m.user_id])}</b>}
+                      {m.kind === 'image' && m.file && <PinPic file={m.file} />}
+                      {(m.kind !== 'image' || m.body) && <span>{m.kind === 'text' ? formatText(m.body) : textOf(m)}</span>}
+                      <small>{timeOf(m.created_at)}</small>
+                    </div>
+                    <button type="button" className="pns-go" onClick={() => close(() => onGo(m))} aria-label="Show in Chat" title="Show in Chat">{GO}</button>
+                  </div>
+                </Fragment>
+              )
+            })}
+          </div>
+          {n > 1 && q === null && (
+            <div className="pns-foot">
+              <button type="button" className="pns-unpin" onClick={async () => { if (await sure('Unpin all the messages? They stay in the chat.', 'Unpin')) { close(); onUnpinAll() } }}>Unpin all</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}

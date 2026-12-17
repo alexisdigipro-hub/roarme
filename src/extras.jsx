@@ -282,6 +282,7 @@ const AS_I = {
   location: asSolid('M12 2.2a7.6 7.6 0 0 1 7.6 7.6c0 5.3-6.1 11.2-6.9 11.9a1 1 0 0 1-1.4 0c-.8-.7-6.9-6.6-6.9-11.9A7.6 7.6 0 0 1 12 2.2zM12 6.9a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z'),
   audio: asSolid('M19.5 3.2v12.3a3.2 3.2 0 1 1-1.8-2.9V7.4l-8.4 1.9v8.3a3.2 3.2 0 1 1-1.8-2.9V6.3c0-.6.4-1.1 1-1.2l9.8-2.3c.6-.1 1.2.3 1.2.9z'),
   contact: asSolid('M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 21a9 9 0 0 1 18 0z'),
+  notice: asSolid('M14.500 4.300a1 1 0 0 1 1.500.900v13.600a1 1 0 0 1-1.500.900L8.200 16H5.500A2.500 2.500 0 0 1 3 13.500v-3A2.500 2.500 0 0 1 5.500 8h2.700zM18.300 8.600a1 1 0 0 1 1.400.200 5.300 5.300 0 0 1 0 6.400 1 1 0 0 1-1.600-1.200 3.300 3.300 0 0 0 0-4 1 1 0 0 1 .2-1.400z'),
   poll: asSolid('M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM7.6 11.2a1.1 1.1 0 0 0-1.1 1.1v4.2a1.1 1.1 0 0 0 2.2 0v-4.2a1.1 1.1 0 0 0-1.1-1.1zM12 6.8a1.1 1.1 0 0 0-1.1 1.1v8.6a1.1 1.1 0 0 0 2.2 0V7.9A1.1 1.1 0 0 0 12 6.8zM16.4 13.4a1.1 1.1 0 0 0-1.1 1.1v2a1.1 1.1 0 0 0 2.2 0v-2a1.1 1.1 0 0 0-1.1-1.1z'),
   more: asSolid('M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM12 7a1 1 0 0 0-1 1v3H8a1 1 0 0 0 0 2h3v3a1 1 0 0 0 2 0v-3h3a1 1 0 0 0 0-2h-3V8a1 1 0 0 0-1-1z'),
   camera: asSolid('M9.2 4h5.6c.5 0 1 .3 1.3.7l1 1.6H19a2.5 2.5 0 0 1 2.5 2.5v8.7A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5V8.8A2.5 2.5 0 0 1 5 6.3h1.9l1-1.6c.3-.4.8-.7 1.3-.7zM12 8.6a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z'),
@@ -772,7 +773,7 @@ function useSnapSheet(sheetRef, bodyRef, onClose, on) {
   return [snap, (s) => go.current(s)]
 }
 
-export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onTransfer, onLocation, onLive, onPoll, onMoji, transferSlot, contacts, onContact }) {
+export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onTransfer, onLocation, onLive, onPoll, onMoji, onNotice, transferSlot, contacts, onContact }) {
   const [files, setFiles] = useState(initial)
   const [caption, setCaption] = useState('')
   // the Gallery tab (and the camera) sends photos and videos made lighter; the File tab sends anything exactly as it is,
@@ -913,11 +914,11 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     onLocation && ['location', 'Location', AS_I.location],
     ['audio', 'Audio', AS_I.audio],
     // on a computer Contact and Poll are tabs of their own, no More (Alex, 21 Nov); the sheet is wider for them
-    ...(wideBar ? [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onMoji && ['moji', 'RoarMoji', AS_I.moji]] : []),
+    ...(wideBar ? [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onNotice && ['notice', 'Notice', AS_I.notice], onMoji && ['moji', 'RoarMoji', AS_I.moji]] : []),
   ].filter(Boolean)
-  const MORE = wideBar ? [] : [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onMoji && ['moji', 'RoarMoji', AS_I.moji]].filter(Boolean)
+  const MORE = wideBar ? [] : [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onNotice && ['notice', 'Notice', AS_I.notice], onMoji && ['moji', 'RoarMoji', AS_I.moji]].filter(Boolean)
   const NAMES = [...TABS, ...MORE]
-  const go = (k) => { if (k === 'camera') { camera(); return } setLibRaw(false); setLibPicked([]); setFsel([]); setTab(k) }
+  const go = (k) => { if (k === 'notice') { onNotice(); return } if (k === 'camera') { camera(); return } setLibRaw(false); setLibPicked([]); setFsel([]); setTab(k) }
   // RoarTransfer opens in the sheet's body when its tab is chosen
   useEffect(() => { if (tab === 'transfer' && !files.length) onTransfer?.() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
@@ -1082,7 +1083,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           <>
             <button type="button" className="scrim" aria-label="Close" onClick={() => setMoreOpen(false)} />
             <div className="menu asx-more">
-              {MORE.map(([k, label, ico]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => { setMoreOpen(false); setTab(k) }}>{ico}<span>{label}</span></button>)}
+              {MORE.map(([k, label, ico]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => { setMoreOpen(false); if (k === 'notice') onNotice(); else setTab(k) }}>{ico}<span>{label}</span></button>)}
             </div>
           </>
         )}

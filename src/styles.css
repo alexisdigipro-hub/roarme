@@ -9600,7 +9600,7 @@ html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg.lens::befo
 
 /* the pinned bar as the hashtag bar's own flat strip (Alex, 17 Dec, version B of the pinned bar samples, after C for an
    hour): one 28px line, a small pin at the left that opens all the pins, the words, "2/3" at the right */
-html:root:root:root:root .room-view > .pinbar.pin-b { box-sizing: border-box; height: 28px; padding: 0 12px 0 4px; gap: 3px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root:root:root:root .room-view > .pinbar.pin-b { box-sizing: border-box; height: 34px; padding: 0 12px 0 4px; gap: 3px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .pinbar.pin-b .pinbar-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; line-height: 1; animation: pin-step .26s cubic-bezier(.25, 1.35, .45, 1) both; }
 .pinbar.pin-b .pinbar-n { flex: none; margin-left: 6px; font-size: 11px; font-weight: 600; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
 @keyframes pin-step { from { opacity: 0; translate: 0 6px; } }
@@ -9608,3 +9608,92 @@ html:root:root:root:root .room-view > .pinbar.pin-b > .pinbar-ico { flex: none; 
 html:root:root:root:root .room-view > .pinbar.pin-b > .pinbar-ico > svg { width: 13px; height: 13px; background: none; box-shadow: none; }
 html[data-lite] .pinbar.pin-b .pinbar-tx { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pinbar.pin-b .pinbar-tx { animation: none; } }
+
+/* the pins as a sheet that rises from the foot (Alex, 17 Dec; pinSheet.jsx) */
+.pns-back { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .3); animation: pns-veil .3s ease both; }
+.pns { position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 10px); display: flex; border-radius: 30px 30px 0 0; overflow: hidden; background: var(--bg, #f2f2f6); color: var(--text); box-shadow: 0 -10px 40px rgba(0, 0, 0, .25); animation: pns-up .4s cubic-bezier(.2, .9, .25, 1) both; transition: translate .3s cubic-bezier(.2, .9, .25, 1); }
+@media (min-width: 761px) { .pns { width: min(560px, 94vw); margin: 0 auto; top: 6vh; } }
+.pns-back.out { animation: pns-veil .24s ease reverse both; }
+.pns-back.out .pns { animation: pns-down .24s ease-in both; }
+@keyframes pns-veil { from { opacity: 0; } }
+@keyframes pns-up { from { transform: translateY(104%); } }
+@keyframes pns-down { to { transform: translateY(104%); } }
+html:root .pns > .pns-wall { flex: 1; min-width: 0; width: auto; height: auto; min-height: 0; position: relative; display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+.pns-head { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 10px 20px; touch-action: none; background: linear-gradient(color-mix(in srgb, var(--bg, #f2f2f6) 88%, transparent), transparent); }
+.pns-mid { flex: 1; min-width: 0; display: flex; justify-content: center; }
+html:root:root:root:root .pns .pns-rb { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--pns-glass); box-shadow: var(--pns-rim); cursor: pointer; }
+html:root:root:root:root .pns .pns-rb > svg { width: 20px; height: 20px; background: none; box-shadow: none; }
+.pns { --pns-glass: rgba(255, 255, 255, .82); --pns-rim: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 6px 18px rgba(40, 40, 60, .12); --pns-line: rgba(0, 0, 0, .12); }
+html[data-mode='dark'] .pns { --pns-glass: rgba(58, 58, 64, .86); --pns-rim: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .35); --pns-line: rgba(255, 255, 255, .14); }
+.pns-title { height: 44px; padding: 0 20px; border-radius: 22px; display: grid; place-items: center; font-size: 15.5px; font-weight: 600; background: var(--pns-glass); box-shadow: var(--pns-rim); white-space: nowrap; }
+.pns-find { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px; background: var(--pns-glass); box-shadow: var(--pns-rim); color: var(--muted); }
+.pns-find svg { flex: none; width: 18px; height: 18px; }
+.pns-find input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 16px; }
+.pns-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 76px 12px calc(env(safe-area-inset-bottom, 0px) + 84px); display: flex; flex-direction: column; gap: 6px; }
+.pns-list > :first-child { margin-top: auto; }
+.pns-day { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; font-size: 11px; font-weight: 500; color: var(--muted); }
+.pns-day::before, .pns-day::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--pns-line)); }
+.pns-day::after { transform: scaleX(-1); }
+.pns-row { display: flex; align-items: center; gap: 8px; }
+.pns-row.mine { flex-direction: row-reverse; }
+.pns-row > .peek-msg { align-self: auto; max-width: 76%; min-width: 0; }
+.pns-pic { display: block; width: 100%; max-width: 220px; max-height: 260px; object-fit: cover; border-radius: 10px; margin: 2px 0; }
+.pns-pic-wait { height: 140px; width: 200px; background: color-mix(in srgb, currentColor 10%, transparent); }
+html:root:root:root:root .pns .pns-go { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--halo, var(--accent)); background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; }
+.pns-none { margin: auto; text-align: center; }
+.pns-foot { position: absolute; z-index: 3; inset: auto 0 0; display: flex; justify-content: center; padding: 20px 10px calc(env(safe-area-inset-bottom, 0px) + 14px); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg, #f2f2f6) 88%, transparent)); }
+html:root:root:root:root .pns .pns-unpin { pointer-events: auto; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--pns-glass); box-shadow: var(--pns-rim); cursor: pointer; }
+.pns-rb:active, .pns-go:active, .pns-unpin:active { scale: .94; }
+html[data-lite] .pns, html[data-lite] .pns-back { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pns, .pns-back, .pns-back.out .pns { animation: none; } }
+
+/* Notice (Alex, 17 Dec; notice.jsx): no bubble, edge to edge in line with the bars above, straight on the wallpaper */
+html:root:root:root:root .msg.nt-msg { display: block; padding-left: 0 !important; padding-right: 0 !important; margin-left: var(--nt-out, 0px); margin-right: var(--nt-out, 0px); max-width: none; }
+html:root:root:root:root .msg.nt-msg > :is(.who-ava, .av-gap) { display: none; }
+html:root:root:root:root .msg.nt-msg > .bubble-col { display: block; width: auto; max-width: none !important; margin: 0; }
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] .msg.nt-msg.nt-msg.nt-msg .bubble.nt-b.nt-b.nt-b.nt-b { background-color: transparent !important; background-image: none !important; display: block; width: auto; max-width: none; margin: 4px 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--text) !important; overflow: visible; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .msg.nt-msg.nt-msg .bubble.nt-b.nt-b.nt-b::before, html:root:root:root:root:root:root:root:root:root:root:root:root .msg.nt-msg.nt-msg .bubble.nt-b.nt-b.nt-b::after { display: none !important; }
+html:root:root:root:root .msg.nt-msg .bubble.nt-b > :is(.who, .meta) { display: none !important; }
+html:root:root:root:root .msg.nt-msg .bubble.nt-b > .rx.rx-in { float: none; display: flex; justify-content: center; margin: 6px 0 0; }
+.ntv-wrap { display: block; }
+.ntv-line { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.ntv-line::before, .ntv-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 16%, transparent) 30%, color-mix(in srgb, var(--text) 16%, transparent)); }
+.ntv-line::after { transform: scaleX(-1); }
+.ntv-line.ntv-by { font-size: 11px; font-weight: 500; letter-spacing: .02em; text-transform: none; }
+.ntv-line.ntv-by b { font-weight: 600; }
+.ntv { display: block; font-size: var(--fs, 14.5px); line-height: 1.5; overflow-wrap: anywhere; text-align: left; }
+.ntv-wrap > .ntv { padding: 12px 2px; }
+.ntv h3 { margin: 0 0 6px; font-size: calc(var(--fs, 14.5px) * 1.45); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.ntv p { margin: 0 0 6px; }
+.ntv ul, .ntv ol { margin: 0 0 6px; padding-left: 22px; list-style-position: outside; }
+.ntv ul { list-style-type: disc; } .ntv ol { list-style-type: decimal; }
+.ntv li { margin: 2px 0; display: list-item; }
+.ntv li.ntv-al, .ntv li[style*='text-align'] { list-style-position: inside; }
+.ntv hr { height: 1px; border: 0; margin: 10px 0; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.ntv > :last-child { margin-bottom: 0; }
+/* the page that writes one */
+.bw.ntw { padding-left: 10px; padding-right: 10px; }
+.ntw-top { flex: none; display: flex; align-items: center; gap: 8px; }
+.ntw-top > b { flex: 1; text-align: center; font-size: 15.5px; font-weight: 600; }
+html:root:root:root:root .ntw .ntw-send { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 22px; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; color: var(--halo-ink, #fff) !important; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))) !important; box-shadow: none; }
+html:root:root:root:root .ntw .ntw-send:disabled { opacity: .4; cursor: default; }
+.ntw-area { flex: 1; min-height: 0; overflow-y: auto; margin: 12px 0 10px; padding: 4px 6px; outline: none; font-size: 16px; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; cursor: text; }
+.ntw-area:empty::before { content: attr(data-ph); color: var(--muted); }
+.ntw-area h3 { font-size: 23px; }
+.ntw-tools { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 5px; border-radius: 20px; background: var(--pns-glass, rgba(255, 255, 255, .9)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent), 0 6px 18px rgba(40, 40, 60, .1); }
+html[data-mode='dark'] .ntw-tools { background: rgba(48, 48, 53, .95); }
+html:root:root:root:root .ntw .ntw-tools > button { height: 38px; min-width: 0; padding: 0; border: 0; border-radius: 13px; display: grid; place-items: center; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: none; box-shadow: none; cursor: pointer; }
+html:root:root:root:root .ntw .ntw-tools > button.on { color: var(--halo-ink, #fff); background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); }
+html:root:root:root:root .ntw .ntw-tools > button > svg { width: 19px; height: 19px; background: none; box-shadow: none; }
+@media (max-width: 760px) { .msg.nt-msg { --nt-out: -12px; } }
+
+/* the player's bar under the folders stands as far from them as they stand from the head, 12px (Alex, 17 Dec) */
+html:root:root:root:root:root .nowbar.under-tabs { margin: -4px 0 6px; }
+
+/* a project's three chats on a phone: the bar as wide as the head's row, a little lower and a little higher up (Alex, 17 Dec) */
+@media (max-width: 760px) {
+  html:root:root:root:root:root .ch-tabs:not(.ht-tabs) { padding: 5px 10px 2px; }
+  html:root:root:root:root:root .ch-tabs:not(.ht-tabs) > .ch-box { display: flex; width: 100%; }
+  html:root:root:root:root:root .ch-tabs:not(.ht-tabs) .ch-seg { display: flex; width: 100%; max-width: 100%; }
+  html:root:root:root:root:root .ch-tabs:not(.ht-tabs) .ch-seg > button { flex: 1 1 0; min-width: max-content; justify-content: center; height: 28px; }
+}

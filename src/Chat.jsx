@@ -2605,6 +2605,10 @@ function sameMsgs(prev, got) {
   return all && !extra.length ? prev : [...out, ...extra]
 }
 // the three chats and their stage colours (Pre orange, Production red, Post violet; version A of the sample, Alex 22 Nov)
+// hashtags of a plain group (trial): #word of 2 to 24 letters, digits or _, at most ten a group
+const TAG_MAX = 10
+const tagsIn = (t) => [...new Set((String(t).match(/(?:^|[\s(])#[\p{L}\p{N}_]{2,24}/gu) || []).map((x) => x.trim().replace(/^\(/, '').slice(1).toLowerCase()))]
+
 const CHANS = [['pre', 'Pre Production', '#d48806'], ['prod', 'Production', '#e5483f'], ['post', 'Post Production', '#7b4dff']]
 
 // A day in a chat is a thin line that fades out at both ends (Alex, 9 Dec, A of the Day Lines sample): a tap opens it
@@ -2859,6 +2863,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [holdDx, setHoldDx] = useState(0)
   const stopRef = useRef({})
   const scrollRef = useRef(null)
+  const tagRef = useRef('')
   // the keyboard comes up or goes down (main.jsx roarme-kb-move): the messages keep their distance from the bottom while
   // the page changes height, so the last one rises with the writing box over the keyboard (Alex, 15 Nov)
   useEffect(() => {
@@ -3169,7 +3174,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     requestAnimationFrame(() => { const el = inputRef.current; if (el) { el.focus(); el.selectionStart = el.selectionEnd = before.length; setCaret(before.length) } })
   }
   const send = async ({ quiet = false, level = 0, align = boxAlign } = {}) => {
-    const body = prefs.autoEmoji ? swapEmoji(text.trim()) : text.trim()
+    const typed = prefs.autoEmoji ? swapEmoji(text.trim()) : text.trim()
+    // written while a hashtag is chosen, a message takes that hashtag by itself
+    const body = typed && tagRef.current && !editing && !tagsIn(typed).includes(tagRef.current) ? `${typed} #${tagRef.current}` : typed
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
     if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Notifications and Sounds > Sound When Sending (30 Nov)
@@ -4138,9 +4145,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // a link message with its picture under it keeps to one line: its words fade out under the time when they do not fit (Alex, 5 Dec 2026)
   const fitText = (el) => { if (el) requestAnimationFrame(() => el.classList.toggle('cut', el.scrollWidth > el.clientWidth + 1)) }
   const withMentions = (s) => {
-    const parts = String(s).split(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
+    const parts = String(s).split(tagKey ? /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24}|#[\p{L}\p{N}_]{2,24})/gu : /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
-      if (!(i % 2)) return tmlWord(p, true, mojify) // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (!(i % 2)) return tmlWord(p, true, mojify)
+      if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
       const url = tail ? p.slice(0, -tail.length) : p
@@ -4249,8 +4257,34 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // 22 Nov: "when it becomes a project, no materials stay in the chat, only the conversations"); a caption stays as words
   // what the Pro panel took away for me leaves the chat at once too
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id) setHidden((h) => new Set([...h, e.detail.id])) }; window.addEventListener('roarme-hide', f); return () => window.removeEventListener('roarme-hide', f) }, [room.room_id])
+  // Hashtags in a plain group, a trial only the admin sees (Alex, 16 Dec 2026): the first ten #words written in the
+  // chat stand in a slim bar under the head; a tap shows only that hashtag's messages, a second tap (or ALL) all again
+  const tagsOn = inThemeLab(me) && room.kind === 'group' && !room.project
+  const roomTags = useMemo(() => {
+    if (!tagsOn) return []
+    const out = []
+    for (const m of msgs) {
+      if (m.deleted_at || m.sealed || hidden.has(m.id) || !m.body || m.body.indexOf('#') < 0) continue
+      for (const t of tagsIn(m.body)) if (!out.includes(t) && out.length < TAG_MAX) out.push(t)
+    }
+    return out
+  }, [tagsOn, msgs, hidden])
+  const tagKey = roomTags.join(' ')
+  const [tagPick, setTagPick] = useState('')
+  const tag = tagPick && roomTags.includes(tagPick) ? tagPick : ''
+  tagRef.current = tag
+  const pickTag = (t) => { haptic(6); setTagPick((was) => (was === t ? '' : t)) }
+  useEffect(() => { setTagPick('') }, [room.room_id])
+  useLayoutEffect(() => {
+    if (!tagsOn) return
+    const el = scrollRef.current
+    if (el) { stick.current = true; el.scrollTop = el.scrollHeight }
+    const nav = el?.closest('.room-view')?.querySelector('.ht-seg')
+    const b = nav?.querySelector('button.on')
+    if (b && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' })
+  }, [tag]) // eslint-disable-line react-hooks/exhaustive-deps
   const shownMsgs = useMemo(() => {
-    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || (m.channel || 'pre') === chan))
+    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || (m.channel || 'pre') === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag))))
     if (!assetsAside) return base
     // the small lines are off unless turned on in the project's settings (Alex, 22 Nov: "I don't want them shown, but a setting")
     const notes = !!prefs.proNotes
@@ -4267,7 +4301,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       if ((m.kind === 'image' || m.kind === 'file') && (m.body || '').trim()) out.push({ ...m, kind: 'text', file: null, asideAsset: true })
     }
     return out
-  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join()])
+  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag])
   // photos and videos in a row from one person stand as one collage (Alex, 15 Dec 2026): the group is worked out here, and
   // whether it shows as a collage or one by one is kept on its first message (roar_messages.collage, null = collage), so
   // whoever presses the small button changes it for everyone in the chat
@@ -4517,7 +4551,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const rolesLook = JSON.stringify(roles) // a new list on every redraw of the app, the same roles
   const msgList = useMemo(() => {
     const c = rowCache.current
-    const look = [peopleLook, !!picked, prefs, rolesLook, room.kind, room.room_id, title, autoDl, me, ownerId]
+    const look = [peopleLook, !!picked, prefs, rolesLook, room.kind, room.room_id, title, autoDl, me, ownerId, tagKey]
     if (!c.look || look.some((x, i) => x !== c.look[i])) { c.look = look; c.rows = new Map() }
     const hits = find ? new Set(found) : null
     const rows = new Map()
@@ -4784,6 +4818,14 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         </div>
       )}
 
+      {tagsOn && roomTags.length > 0 && find === null && !picked && (
+        <div className="ch-tabs ht-tabs" role="tablist" aria-label="Hashtags of this group">
+          <Lens as="nav" className="seg ch-seg ht-seg" dep={`${tag}|${tagKey}`}>
+            <button type="button" role="tab" aria-selected={!tag} className={tag ? '' : 'on'} onClick={() => { haptic(6); setTagPick('') }}>ALL</button>
+            {roomTags.map((t) => <button key={t} type="button" role="tab" aria-selected={tag === t} className={tag === t ? 'on' : ''} onClick={() => pickTag(t)}>#{t.toUpperCase()}</button>)}
+          </Lens>
+        </div>
+      )}
       {chans && chans.length > 1 && find === null && (
         <div className="ch-tabs" role="tablist" aria-label="Chats of the project">
           {/* version A of the sample (Alex, 22 Nov): a glass capsule, a lens that travels, each chat's stage colour as a dot */}

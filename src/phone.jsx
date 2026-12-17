@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, errText, nameOf, supabase } from './lib.js'
 import { Avatar, I, Modal } from './ui.jsx'
+import { choose } from './sure.jsx'
 
 /* Sign in with a phone number and find friends from the phone's contacts (Alex, 14 Nov, before the App Store;
    supabase/contacts-find.sql). The phone number is the first way in once Supabase's phone sign-in is on (phoneAuthOn reads
@@ -119,10 +120,30 @@ function keepFound(uid, v) {
 // the RoarMe people the phone's contacts were found to be, by hash (kept by friendsFromContacts); {} when never asked
 export function keptPhoneHits(uid) { return readFound(uid)?.hits || {} }
 
+/* Consent before anything about the contacts leaves the phone (App Review, 17 Dec 2026, guideline 5.1.2): RoarMe's own
+   question comes before the iPhone's permission and before the first codes go to the server; it says what is sent and
+   what it is used for. Kept per account on the device (roarme-contacts-ok: 'yes' | 'no'). A no is asked again only
+   when the person starts it themselves. */
+const OK_KEY = 'roarme-contacts-ok'
+export const contactsConsent = () => { try { return localStorage.getItem(OK_KEY) || '' } catch { return '' } }
+let consentAsk = null
+export function askContacts() {
+  if (contactsConsent() === 'yes') return Promise.resolve(true)
+  if (consentAsk) return consentAsk
+  consentAsk = choose({ icon: 'cloud', title: 'Find your contacts on RoarMe?',
+    text: 'RoarMe turns the phone numbers and emails of your contacts into one-way codes on your phone and sends only those codes to our server, to check which of your contacts are on RoarMe. Names never leave your phone and the codes are not kept.',
+    choices: [{ v: 'no', label: 'Not Now' }, { v: 'yes', label: 'Allow', main: true }] })
+    .then((a) => { try { localStorage.setItem(OK_KEY, a === 'yes' ? 'yes' : 'no') } catch { /* private */ } return a === 'yes' })
+    .finally(() => { consentAsk = null })
+  return consentAsk
+}
+const declined = () => { const e = new Error('You have not allowed RoarMe to check your contacts.'); e.declined = true; return e }
+
 // reads the address book, asks which emails and numbers are on RoarMe; returns who is and who could be invited
 export async function friendsFromContacts() {
   const P = contactsPlugin()
   if (!P) throw new Error('Your contacts can be read only in the RoarMe app for iPhone.')
+  if (!(await askContacts())) throw declined()
   const perm = await P.requestPermissions()
   if (perm?.contacts !== 'granted' && perm?.contacts !== 'limited') throw new Error('RoarMe may not read your contacts. Allow it in the iPhone\'s Settings > RoarMe > Contacts.')
   const { data: { user } } = await supabase.auth.getUser()
@@ -266,7 +287,10 @@ export function PhoneContactsTail({ q = '' }) {
   useEffect(() => {
     if (!on || st.list || st.busy) return
     setSt({ busy: true, list: null })
-    friendsFromContacts().then((r) => { lastFriends = { at: Date.now(), r }; setSt({ busy: false, list: r.invite }) }).catch((e) => setSt({ busy: false, list: [], err: errText(e) }))
+    friendsFromContacts().then((r) => { lastFriends = { at: Date.now(), r }; setSt({ busy: false, list: r.invite }) }).catch((e) => {
+      if (e?.declined) { try { localStorage.removeItem(SHOW_KEY) } catch { /* private */ } setSt({ busy: false, list: null }); setOn(false); return }
+      setSt({ busy: false, list: [], err: errText(e) })
+    })
   }, [on]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!contactsAvailable()) return null
   if (!on) return <div className="pct"><button type="button" className="pill-btn pct-show" onClick={() => { try { localStorage.setItem(SHOW_KEY, '1') } catch { /* private */ } setOn(true) }}>Show Contacts From Your Phone</button></div>

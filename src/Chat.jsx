@@ -3799,6 +3799,26 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       c.querySelectorAll('.held, .pressing').forEach((n) => n.classList.remove('held', 'pressing'))
       c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))
       c.querySelectorAll('video, audio').forEach((v) => { v.removeAttribute('autoplay'); v.muted = true })
+      // a copied <video> starts empty, so the lifted message showed a grey box where its video was (Alex, 17 Dec 2026):
+      // the copy takes a still of the frame on screen, or, where that cannot be read, goes to the same moment itself
+      const vids = row.querySelectorAll('video'), cvs = c.querySelectorAll('video')
+      vids.forEach((v, n) => {
+        const cv = cvs[n]
+        if (!cv) return
+        try {
+          if (v.readyState < 2 || !v.videoWidth) throw new Error('no frame yet')
+          const k = Math.min(1, 720 / v.videoWidth)
+          const can = document.createElement('canvas')
+          can.width = Math.round(v.videoWidth * k); can.height = Math.round(v.videoHeight * k)
+          can.getContext('2d').drawImage(v, 0, 0, can.width, can.height)
+          cv.setAttribute('poster', can.toDataURL('image/jpeg', 0.8))
+          cv.removeAttribute('src'); cv.preload = 'none'
+        } catch {
+          const at = v.currentTime || 0.5
+          cv.preload = 'auto'
+          cv.addEventListener('loadedmetadata', () => { try { cv.currentTime = at } catch { /* stays at its start */ } }, { once: true })
+        }
+      })
       c.style.paddingLeft = cs.paddingLeft
       c.style.paddingRight = cs.paddingRight
       c.style.margin = '0'
@@ -4133,7 +4153,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // the full-screen viewer pages through the chat's photos and videos (a video opens there too, Alex, 21 Nov)
   const photos = useMemo(() => msgs.filter((m) => !m.deleted_at && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))), [msgs])
   const openPhoto = async (m) => {
-    const items = await Promise.all(photos.map(async (x) => ({ url: (/^video\//.test(x.file?.type || '') ? vidNow(x.file) : picNow(x.file)) || await fileLink(x.file), type: x.file?.type, name: x.file?.name, who: x.user_id === me.id ? 'You' : nameOf(people[x.user_id]), at: x.created_at, m: x })))
+    const items = await Promise.all(photos.map(async (x) => ({ url: (/^video\//.test(x.file?.type || '') ? vidNow(x.file) : picNow(x.file)) || await fileLink(x.file), type: x.file?.type, name: x.file?.name, thumb: x.kind === 'image' && x.file?.thumb && !picNow(x.file) ? picNow(thumbOf(x.file)) : '', who: x.user_id === me.id ? 'You' : nameOf(people[x.user_id]), at: x.created_at, m: x })))
     setViewer({ items, index: Math.max(0, photos.findIndex((x) => x.id === m.id)) })
   }
   // @username in a message, lit up
@@ -4147,8 +4167,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const withMentions = (s) => {
     const parts = String(s).split(tagKey ? /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24}|#[\p{L}\p{N}_]{2,24})/gu : /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
-      if (!(i % 2)) return tmlWord(p, true, mojify)
-      if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (!(i % 2)) return tmlWord(p, true, mojify) // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
       const url = tail ? p.slice(0, -tail.length) : p
@@ -5203,10 +5223,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               )}
               <hr />
               {menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => { report({ message: menu.m }); setMenu(null) }}>{I.flag}<span>Report</span></button>}
-              <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Me` : 'Delete for Me'}</span></button>
+              <button type="button" onClick={() => hideForMe(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for Me` : 'Delete for Me'}</span></button>
               {(() => { const g = cgOf.get(menu.m.id); return g && g.items.length > 1 && cgShown(g) ? <button type="button" className="danger" onClick={() => deletePack(g.items)}>{I.trash}<span>{`Delete ${g.items.length} Files`}</span></button> : null })()}
-              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Everyone` : 'Delete for Everyone'}</span></button>}
-              {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete This ${packOf(menu.m)} for Everyone` : 'Delete for Everyone'}</span></button>}
+              {menu.m.user_id === me.id && <button type="button" className="danger" onClick={async () => { if ((await sure('Delete this message for everyone?'))) remove([menu.m]); setMenu(null) }}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for All` : 'Delete for Everyone'}</span></button>}
+              {admin && menu.m.user_id && menu.m.user_id !== me.id && menu.m.kind !== 'system' && <button type="button" className="danger" onClick={() => adminRemove(menu.m)}>{I.trash}<span>{packOf(menu.m) ? `Delete ${packOf(menu.m)} for All` : 'Delete for Everyone'}</span></button>}
               {menu.m.user_id && menu.m.user_id !== me.id && (askedByMe.has(menu.m.id)
                 ? <button type="button" disabled>{I.timer}<span>Waiting for {nameOf(people[menu.m.user_id])}</span></button>
                 : <button type="button" className="danger" onClick={() => askDelete(menu.m)}>{I.trash}<span>Ask to Delete</span></button>)}

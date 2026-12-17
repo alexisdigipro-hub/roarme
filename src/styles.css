@@ -9751,3 +9751,12 @@ html:root:root .room-view > .pns.pns-page.out { animation: pns-side-out .24s eas
 .pns-page .pns-list { padding-left: 22px; padding-right: 22px; -webkit-mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); }
 html[data-lite] .pns.pns-page { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { html:root:root .room-view > .pns.pns-page { animation: none; } }
+
+/* B&W (Alex, 17 Dec 2026, sample https://claude.ai/artifact/JYSjBMw2VESAzsB9EqS9YM): the monochrome look, accent 'h-bw'
+   (prefs.js applyLook puts data-bw on <html>). Onyx's black and white pair for buttons, counts and chosen things; one's
+   own messages a light grey by Day and a dark grey by Night; senders' names and initials in grey. The Online dot, the
+   red heart and people's photos keep their colours. */
+html[data-bw] { --my-bubble: #e3e3e7 !important; --my-bubble-ink: #111113 !important; }
+html[data-bw][data-mode='dark'] { --my-bubble: #3a3a3e !important; --my-bubble-ink: #fff !important; }
+html[data-bw] .av-init { --ia: #a2a2a8 !important; --ib: #6c6c72 !important; }
+html[data-bw] .msg .who { --who: color-mix(in srgb, var(--text) 62%, transparent) !important; color: color-mix(in srgb, var(--text) 62%, transparent) !important; }

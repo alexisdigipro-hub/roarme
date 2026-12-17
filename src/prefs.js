@@ -68,6 +68,7 @@ export const DEFAULTS = {
   listShape: 'panel', // the chat list: one sheet of glass ('panel'), or each chat a capsule ('pill') or a card ('card'); Alex, 13 Nov
   contactShape: 'plain', // Contacts: each person a capsule ('pill') or a card with soft corners ('card'; Alex, 13 Nov)
   listPanelGrain: false, // a fine grain over the panel
+  bwBack: '', // the wallpaper worn before B&W was picked, put back when another colour is chosen (17 Dec)
   frost: false, // the Frost theme (Alex, 14 Nov): frosted glass capsules on a taupe wall, its own palette; only Day and Night is chosen
   uiText: 100, // 85 to 130 (%): the size of all of RoarMe's letters (Alex, 13 Nov); the messages' own size is textSize
   accentOpacity: 100, // 30 to 100: how solid the accent colour's fill is (your messages, the coloured buttons)
@@ -331,6 +332,8 @@ export const HALO_ACCENTS = [
   ['h-stone', 'Stone', '#8a7f73', '#d9cfc4', ['#efe8e0', '#cfc3b6'], '#3a2f26'],
   ['h-umber', 'Umber', '#3a2f26', '#c7b6a6', ['#6b5a4b', '#3a2f26'], '#fffaf4'],
   ['h-onyx', 'Onyx', '#1b1b20', '#c9c9d2', ['#4a4a55', '#0e0e12'], '#ffffff'],
+  // B&W (Alex, 17 Dec 2026): the monochrome look. Onyx's pair, and html[data-bw] takes every other colour away (end of styles.css)
+  ['h-bw', 'B&W', '#1b1b20', '#c9c9d2', ['#4a4a55', '#0e0e12'], '#ffffff'],
   ['h-fire', 'Fire', '#E2572B', '#ff8a5c', ['#f6b73c', '#d92d3a'], '#ffffff'],
   // four new ones (Alex, 22 Nov: "and four more we do not have")
   ['h-mint', 'Mint', '#14B89A', '#5ee0c6', ['#3fd9bb', '#0c9c82'], '#ffffff'],
@@ -390,6 +393,7 @@ export function applyLook(p0) {
     : { ...p0 }
   // Frost is round capsules only (Alex, 14 Nov: "only capsule")
   if (frost) r.dataset.frost = '1'; else delete r.dataset.frost
+  if (!frost && p.accent === 'h-bw') r.dataset.bw = '1'; else delete r.dataset.bw
   delete r.dataset.frostShape
   const hex = (/^#[0-9a-f]{6}$/i.test(p.accentHex || '') && p.accentHex) || ACCENTS.find(([k]) => k === p.accent)?.[2]
   if (hex) { r.style.setProperty('--accent', hex); r.style.setProperty('--accent-2', hex); r.style.setProperty('--accent-ink', inkOn(hex)) } else { ['--accent', '--accent-2', '--accent-ink'].forEach((v) => r.style.removeProperty(v)) }

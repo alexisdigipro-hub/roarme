@@ -2945,6 +2945,7 @@ export const EL = {
   "Delete Video for Me": "Video für mich löschen",
   "Delete Photo for All": "Foto für alle löschen",
   "Delete Video for All": "Video für alle löschen",
+  "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
 }
 
 export const PAT = [

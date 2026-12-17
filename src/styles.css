@@ -9697,3 +9697,11 @@ html:root:root:root:root:root .nowbar.under-tabs { margin: -4px 0 6px; }
   html:root:root:root:root:root .ch-tabs:not(.ht-tabs) .ch-seg { display: flex; width: 100%; max-width: 100%; }
   html:root:root:root:root:root .ch-tabs:not(.ht-tabs) .ch-seg > button { flex: 1 1 0; min-width: max-content; justify-content: center; height: 28px; }
 }
+
+/* one gap under a chat's head on a phone, the hashtag bar's 10px, for whatever stands first under it: the pinned bar,
+   the player's bar, a project's three chats (Alex, 17 Dec) */
+@media (max-width: 760px) {
+  html:root:root:root:root:root .room-view > .room-head + .pinbar { margin-top: 4px; }
+  html:root:root:root:root:root .room-view > .room-head + .nowbar { margin-top: 4px !important; }
+  html:root:root:root:root:root:root .ch-tabs:not(.ht-tabs) { padding-top: 4px; }
+}

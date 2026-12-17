@@ -9737,3 +9737,15 @@ html:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg > but
 html:root:root:root:root:root:root:root:root:root .room-view > .pinbar.pin-b { border-radius: 999px !important; padding-left: 6px !important; padding-right: 14px !important; }
 html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs { padding-bottom: 0 !important; }
 html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs + .pinbar.pin-b { margin-top: 8px !important; }
+
+/* The pins on a computer: a page in the chat's own pane, from the right, on the chat's own ground (Alex, 17 Dec 2026). */
+html:root:root .room-view > .pns.pns-page { position: absolute; inset: 0; left: 0; right: 0; width: auto; max-width: none; margin: 0; translate: none; z-index: 20; top: 0; border-radius: inherit; background: none; box-shadow: none; overflow: hidden; animation: pns-side .32s cubic-bezier(.2, .9, .25, 1) both; }
+html:root:root .room-view > .pns.pns-page.out { animation: pns-side-out .24s ease-in both; }
+@keyframes pns-side { from { transform: translateX(60px); opacity: 0; } }
+@keyframes pns-side-out { to { transform: translateX(60px); opacity: 0; } }
+.room-view:has(> .pns-page) { overflow: clip; }
+.room-view:has(> .pns-page) > :not(.pns-page) { opacity: 0 !important; pointer-events: none !important; transition: opacity .16s ease; }
+.pns-page .pns-head, .pns-page .pns-foot { background: none; }
+.pns-page .pns-list { padding-left: 22px; padding-right: 22px; -webkit-mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); mask-image: linear-gradient(transparent 50px, #000 86px, #000 calc(100% - 90px), transparent calc(100% - 46px)); }
+html[data-lite] .pns.pns-page { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html:root:root .room-view > .pns.pns-page { animation: none; } }

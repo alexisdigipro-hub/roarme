@@ -54,7 +54,7 @@ import { UpdateCard } from './update.jsx'
 import { useFolderSync } from './folderSync.js'
 import { usePrefSync } from './prefSync.js'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, shareVcf, entryText, keptBook, loadBook, saveEntry, sortKey, maybeAskSync, offerPhone, syncFromPhone } from './book.jsx'
-import { PhoneContactsTail, PhoneFriends, contactsAvailable, phoneFriendsKept, phoneFriendsFound } from './phone.jsx'
+import { PhoneContactsTail, PhoneFriends, contactsAvailable, contactsConsent, phoneFriendsKept, phoneFriendsFound } from './phone.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
 // Archived as three binders (Alex, 23 Nov, from a picture of three ring binders)
@@ -6116,10 +6116,12 @@ function NewChat({ me, onClose, onOpen, find = false }) {
   // Find People (Alex, 6 Dec: Find on RoarMe and Find Friends From Contacts made one): under the search, inside the iPhone
   // app, the phone's contacts who are already on RoarMe
   const fromPhone = find && contactsAvailable()
-  const [pf, setPf] = useState(() => (fromPhone ? (phoneFriendsKept() ? { busy: false, list: phoneFriendsKept().found } : { busy: true, list: [] }) : null))
+  // nothing of the contacts is looked at before the person says yes (App Review, 17 Dec): until then a button asks
+  const [pf, setPf] = useState(() => (fromPhone ? (contactsConsent() !== 'yes' ? { busy: false, list: [], ask: true } : phoneFriendsKept() ? { busy: false, list: phoneFriendsKept().found } : { busy: true, list: [] }) : null))
+  const lookPhone = () => phoneFriendsFound().then((r) => setPf({ busy: false, list: r.found || [] })).catch((e) => setPf(e?.declined ? { busy: false, list: [], ask: true } : { busy: false, list: [], err: errText(e) }))
   useEffect(() => {
     if (!fromPhone || !pf?.busy) return
-    phoneFriendsFound().then((r) => setPf({ busy: false, list: r.found || [] })).catch((e) => setPf({ busy: false, list: [], err: errText(e) }))
+    lookPhone()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const t = q.trim()
   const hitIds = new Set(hits.map((p) => p.id))
@@ -6142,7 +6144,8 @@ function NewChat({ me, onClose, onOpen, find = false }) {
           <p className="phone-sec">From Your Contacts</p>
           {pf.busy && <p className="muted">Looking through your contacts…</p>}
           {pf.err && <p className="auth-err">{pf.err}</p>}
-          {!pf.busy && !pf.err && !pf.list.length && <p className="muted">None of your contacts is on RoarMe yet</p>}
+          {pf.ask && <div className="pct"><button type="button" className="pill-btn pct-show" onClick={() => { setPf({ busy: true, list: [] }); lookPhone() }}>Find From Your Contacts</button></div>}
+          {!pf.ask && !pf.busy && !pf.err && !pf.list.length && <p className="muted">None of your contacts is on RoarMe yet</p>}
           <div className="people">
             {phoneList.map((p) => <PersonRow key={p.id} p={{ ...p, display_name: p.contactName || p.display_name }} onClick={() => open(p)} />)}
           </div>

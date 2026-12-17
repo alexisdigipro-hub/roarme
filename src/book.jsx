@@ -742,7 +742,11 @@ export function BookIO({ me, book, groups, onDone, onClose, toast }) {
     } catch (x) { setErr(errText(x)); setBusy('') }
   }
   const fromFile = async (f) => { if (!f) return; setErr(''); try { run(parseVcf(await f.text())) } catch (x) { setErr(errText(x)) } }
-  const fromPhone = async () => { setErr(''); setBusy('Reading your contacts'); try { await run(await readPhoneContacts()) } catch (x) { setErr(errText(x)); setBusy('') } }
+  const fromPhone = async () => {
+    // consent before the contacts go up (App Review, 17 Dec 2026)
+    const a = await choose({ icon: 'cloud', title: 'Import your iPhone contacts?', text: 'Your iPhone contacts are uploaded to our server and kept in your Roar Account, where only you see them. You can delete them at any time.', choices: [{ v: 'no', label: 'Not Now' }, { v: 'yes', label: 'Import', main: true }] })
+    if (a !== 'yes') return
+    setErr(''); setBusy('Reading your contacts'); try { await run(await readPhoneContacts()) } catch (x) { setErr(errText(x)); setBusy('') } }
   const out = group ? book.filter((e) => e.groups?.includes(group)) : book
   return (
     <Modal title="Import and Export" onClose={onClose}>
@@ -858,7 +862,7 @@ export async function maybeAskSync(me) {
   if (!(await allowed(P))) return
   asking = true
   try {
-    const a = await choose({ icon: 'cloud', title: 'Keep your contacts in your Roar Account?', text: 'They stay up to date from your phone and show in RoarMe and ROARMAIL. Only you see them.',
+    const a = await choose({ icon: 'cloud', title: 'Keep your contacts in your Roar Account?', text: 'Your iPhone contacts are uploaded to our server and kept in your Roar Account, so you have them in RoarMe and ROARMAIL on every device. Only you see them. You can turn this off or remove them in Settings > Contacts.',
       choices: [{ v: 'no', label: 'Not Now' }, { v: 'yes', label: 'Keep in Sync', main: true }] })
     setSync({ asked: true, on: a === 'yes' })
     if (a === 'yes') syncFromPhone(me, { force: true }).catch(() => {})

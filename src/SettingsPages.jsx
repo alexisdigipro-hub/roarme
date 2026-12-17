@@ -1124,6 +1124,13 @@ function AppTextSize({ p }) {
 
 function Appearance({ p, toast, me, setMe }) {
   const [accentPick, setAccentPick] = useState(false)
+  // B&W wears a plain white (black by Night) wallpaper; the one worn before comes back with any other colour (17 Dec)
+  const pickAccent = (patch) => {
+    const toBw = patch.accent === 'h-bw', wasBw = p.accent === 'h-bw'
+    if (toBw && !wasBw) setPrefs({ ...patch, bwBack: p.background || '', background: 'white' })
+    else if (!toBw && wasBw) setPrefs({ ...patch, background: p.bwBack || DEFAULTS.background, bwBack: '' })
+    else setPrefs(patch)
+  }
   // one page, no tabs (Alex, 22 Nov, version A of https://claude.ai/artifact/C7LfJgv4JLwTeQh9iJdekw): one preview on top
   // shows everything changed under it, then three small boxes, Colour, Messages and App
   const look = wallLook(p.background, useWalls(true), p.wallStrength)
@@ -1157,12 +1164,12 @@ function Appearance({ p, toast, me, setMe }) {
             <div className="set-row set-col apx-colour">
               <span className="apx-cap">Colour</span>
               <div className="accents halo-accents">
-                <button type="button" className={`acc acc-halo${!HALO_ACCENTS.some(([k]) => k === p.accent) && !(p.accent === 'h-custom' && p.accentHex) ? ' on' : ''}`} style={{ '--c': '#f47318', background: 'linear-gradient(135deg, #ff9a3c, #f47318)' }} title="Orange" onClick={() => setPrefs({ accent: '', accentHex: '' })}><small>Orange</small></button>
-                {HALO_ACCENTS.map(([k, l, c, , [x, y]]) => <button key={k} type="button" className={`acc acc-halo${p.accent === k ? ' on' : ''}`} style={{ '--c': c, background: `linear-gradient(135deg, ${x}, ${y})` }} title={l} onClick={() => setPrefs({ accent: k, accentHex: '' })}><small>{l}</small></button>)}
+                <button type="button" className={`acc acc-halo${!HALO_ACCENTS.some(([k]) => k === p.accent) && !(p.accent === 'h-custom' && p.accentHex) ? ' on' : ''}`} style={{ '--c': '#f47318', background: 'linear-gradient(135deg, #ff9a3c, #f47318)' }} title="Orange" onClick={() => pickAccent({ accent: '', accentHex: '' })}><small>Orange</small></button>
+                {HALO_ACCENTS.map(([k, l, c, , [x, y]]) => <button key={k} type="button" className={`acc acc-halo${p.accent === k ? ' on' : ''}`} style={{ '--c': c, background: k === 'h-bw' ? 'linear-gradient(135deg, #ffffff 50%, #111113 50%)' : `linear-gradient(135deg, ${x}, ${y})` }} title={l} onClick={() => pickAccent({ accent: k, accentHex: '' })}><small>{l}</small></button>)}
                 {/* more plain colours on a computer (Alex, 22 Nov: "spread them on the desktop, and many more, just as basic") */}
-                {MORE_COLOURS.map((h) => <button key={h} type="button" className={`acc acc-halo acc-more${p.accent === 'h-custom' && (p.accentHex || '').toLowerCase() === h ? ' on' : ''}`} style={{ '--c': h, background: h }} title={h.toUpperCase()} onClick={() => setPrefs({ accent: 'h-custom', accentHex: h })} />)}
+                {MORE_COLOURS.map((h) => <button key={h} type="button" className={`acc acc-halo acc-more${p.accent === 'h-custom' && (p.accentHex || '').toLowerCase() === h ? ' on' : ''}`} style={{ '--c': h, background: h }} title={h.toUpperCase()} onClick={() => pickAccent({ accent: 'h-custom', accentHex: h })} />)}
                 <button type="button" className={`acc acc-halo acc-any${p.accent === 'h-custom' && p.accentHex && !(window.matchMedia?.('(min-width: 761px) and (pointer: fine)').matches && MORE_COLOURS.includes(p.accentHex.toLowerCase())) ? ' on' : ''}`} style={p.accent === 'h-custom' && p.accentHex ? { '--c': p.accentHex, background: p.accentHex } : { '--c': '#8a8a96' }} title="Any colour" onClick={() => setAccentPick(true)}><small>Any colour</small></button>
-                {accentPick && <ColorPick title="Colour" value={p.accent === 'h-custom' && p.accentHex ? p.accentHex.toUpperCase() : '#3AA7E8'} onSet={(h) => setPrefs({ accent: 'h-custom', accentHex: h })} onClose={() => setAccentPick(false)} />}
+                {accentPick && <ColorPick title="Colour" value={p.accent === 'h-custom' && p.accentHex ? p.accentHex.toUpperCase() : '#3AA7E8'} onSet={(h) => pickAccent({ accent: 'h-custom', accentHex: h })} onClose={() => setAccentPick(false)} />}
               </div>
             </div>
           </Box>

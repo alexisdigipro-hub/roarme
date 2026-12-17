@@ -22,6 +22,7 @@ export const NEWS = [
         "The pinned messages open as a sheet that rises from the foot: the pins as messages, an arrow beside each that takes you to it in the chat, a search at the top.",
         "Notice: a message with no bubble that runs across the whole chat, with a title, bold, lists and alignment. Find it under + > More > Notice.",
         "Hashtags: write #word in any chat and a bar under the name gathers them, up to ten. Tap one to see only its messages, tap it again to see all.",
+        "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.",
       ] },
     ],
   },

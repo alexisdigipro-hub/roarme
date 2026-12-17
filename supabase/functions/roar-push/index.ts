@@ -271,7 +271,7 @@ async function notify(id: string) {
       title: group ? room?.title || 'Group' : nm,
       body: t.preview ? (group ? `${nm}${t.mention ? ' mentioned you' : ''}: ${text}` : text).slice(0, 180) : t.mention ? `${nm} mentioned you` : 'New message',
       room: m.room_id,
-      tag: `room-${m.room_id}`,
+      tag: `msg-${m.id}`, // one per message: the same tag for a whole chat made each new message wipe the one before it (17 Dec)
       count: t.unread,
       badge: noBadge.has(t.endpoint) ? 0 : badges.has(t.user_id) ? Math.max(1, badges.get(t.user_id) || 0) : undefined,
       silent: !!own?.silent || dnd.has(t.user_id) || quiet,

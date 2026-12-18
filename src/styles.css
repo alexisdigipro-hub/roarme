@@ -9773,16 +9773,6 @@ html:root:root:root:root:root .pns .pns-go { width: 40px; height: 40px; backgrou
 html:root:root:root:root:root .pns .pns-go.pns-off { color: #e5483f; }
 .pns-acts { gap: 8px; }
 
-/* Where the pinned chats end (Alex, 18 Dec 2026: "the line that parts the pinned from the rest a little different, a
-   little stronger"): that one line runs the whole row, from under the picture too, 1.5px, twice as strong, fading
-   only at its very ends. Chat.jsx gives a pinned chat's row the class pinned. */
-html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pinned)::before {
-  left: 0 !important; right: 0 !important; top: 0 !important; height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 24%, transparent) 8%, color-mix(in srgb, var(--text) 24%, transparent) 92%, transparent) !important;
-}
-/* the line stays inside its row (rows are content-visibility auto on a phone and clip what lies outside) */
-html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pinned) { margin-top: 7px; }
-@media (max-width: 760px) { html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pinned) { padding-top: 9px; } }
 
 /* The pin is a tack with a flat head, tilted in its own drawing (Alex, 18 Dec 2026, "6" of the pin sample): nothing
    turns it any more. */

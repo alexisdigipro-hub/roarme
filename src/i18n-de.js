@@ -2947,6 +2947,7 @@ export const EL = {
   "Delete Video for All": "Video für alle löschen",
   "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Angepinnte Nachrichten: keine Leiste mehr unter dem Chatnamen. Ein runder Pin oben öffnet sie, und die zwei Tasten neben jedem Pin sind größer.",
   "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.": "Chat zur Seite wischen: Die Tasten sind runde Symbole in kräftigeren Farben, und die am Rand dehnt sich beim Ziehen.",
+  "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.": "Schnellere Chats: Deine 15 neuesten Chats und ihre kleinen Bilder werden vorab geladen und auf dem Gerät behalten, sodass ein Chat sofort da ist.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Rechtschreibung: Tippe im Schreibfeld auf ein rot unterstrichenes Wort, darüber erscheinen die richtigen Schreibweisen. Tippe eine an, um das Wort zu korrigieren.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
 }

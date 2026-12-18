@@ -18,6 +18,7 @@ export const NEWS = [
     date: '18 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.",
         "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.",
       ] },
       { title: 'On a phone', items: [

@@ -9802,3 +9802,10 @@ html:root:root:root:root:root .room-head > .round.pin-mini > svg { width: 21px; 
 .tp-line.man > b { font-weight: 650; }
 .tp-line.man > b > u { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--halo, var(--accent)); vertical-align: middle; text-decoration: none; }
 .tp-line.man.bare { gap: 0; }
+
+/* The pins sheet stands on the chat's ground exactly as the chat shows it (Alex, 18 Dec 2026, a brown blurred ground
+   behind his pins: "make it as the messages normally are"). The sheet's own reset had taken away the inset shadow that
+   lays the page's colour over a wallpaper at less than full strength (Wallpaper Strength), so the wallpaper showed at
+   100%. It is put back, in the chat's own colours. */
+html:root:root .pns > .pns-wall[data-wop] { box-shadow: inset 0 0 0 200vmax color-mix(in srgb, #f0f0f5 calc((1 - var(--wop, 1)) * 100%), transparent); }
+html:root:root[data-mode='dark'] .pns > .pns-wall[data-wop] { box-shadow: inset 0 0 0 200vmax color-mix(in srgb, #121214 calc((1 - var(--wop, 1)) * 100%), transparent); }

@@ -2676,7 +2676,13 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   }, [room.room_id, room.project])
   useEffect(() => {
     loadTopics()
-    const ch = supabase.channel(`topics-${room.room_id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'roar_topics', filter: `room_id=eq.${room.room_id}` }, () => loadTopics()).subscribe()
+    // a deleted row comes over the live link as its id alone, so a filter on the chat never matches it and the
+    // other person's bar kept a topic that was gone (Alex, 18 Dec 2026): deletes are heard without the filter
+    const ch = supabase.channel(`topics-${room.room_id}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'roar_topics', filter: `room_id=eq.${room.room_id}` }, () => loadTopics())
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'roar_topics', filter: `room_id=eq.${room.room_id}` }, () => loadTopics())
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'roar_topics' }, () => loadTopics())
+      .subscribe((st) => { if (st === 'SUBSCRIBED') loadTopics() })
     const wake = () => { if (!document.hidden) loadTopics() }
     document.addEventListener('visibilitychange', wake); window.addEventListener('roarme-wake', wake)
     return () => { supabase.removeChannel(ch); document.removeEventListener('visibilitychange', wake); window.removeEventListener('roarme-wake', wake) }

@@ -2629,6 +2629,14 @@ const CHANS = [['pre', 'Pre Production', '#d48806'], ['prod', 'Production', '#e5
 
 // A day in a chat is a thin line that fades out at both ends (Alex, 9 Dec, A of the Day Lines sample): a tap opens it
 // in the middle and shows the day for 2.5 s; a tap on the word while it shows opens the chat's calendar.
+/* Topics (Alex, 18 Dec 2026, A of https://claude.ai/artifact/GH6Nbkij3djM8Q7S5LGjnH). A text message of only "---", or
+   "--- A title", is drawn as a line across the chat with the title in its middle, for everyone. And where three hours
+   or more pass between two messages of the same day, a quiet line says how many. */
+const topicOf = (m) => {
+  if (!m || (m.kind && m.kind !== 'text') || m.deleted_at || m.sealed || m.file?.post || m.reply_to) return null
+  const x = /^-{3,}[ \t]*([^\n]{0,60})$/.exec(String(m.body || '').trim())
+  return x ? { t: x[1].trim() } : null
+}
 function DayLine({ label, onCal }) {
   const [on, setOn] = useState(false)
   const t = useRef(0)
@@ -4661,6 +4669,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const wide = wideIds.has(m.id)
           const hit = find && found.includes(m.id)
           // one of a collage's photos that is not its first: only a place to go to (the collage stands on the first)
+          const topic = topicOf(m)
+          // hours gone by since the message before, on the same day (not while searching or showing one hashtag)
+          const gapH = !newDay && prev && !find && !tag && !topic ? Math.floor((new Date(m.created_at) - new Date(prev.created_at)) / 3.6e6) : 0
           const cg = cgOf.get(m.id)
           const cgOn = !!cg && cgShown(cg)
           const cgLead = !!cg && cg.lead.id === m.id
@@ -4713,7 +4724,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           return (
             <div key={m.id} id={`m-${m.id}`}>
               {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
-              <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${m.file?.post && !m.deleted_at ? ' nt-msg' : ''}`}
+              {gapH >= 3 && <div className="tp-line auto" aria-hidden="true"><i /><b>{`${gapH} hours later`}</b><i /></div>}
+              <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-msg' : ''}${topic ? ' tp-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
                 onClickCapture={picked ? (e) => { e.preventDefault(); e.stopPropagation(); setPicked((l) => (l.includes(m.id) ? l.filter((x) => x !== m.id) : [...l, m.id])) } : undefined}
@@ -4723,11 +4735,12 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${m.file?.post && !m.deleted_at ? ' nt-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
+                      : topic ? <span className={`tp-line man${topic.t ? '' : ' bare'}`}><i />{topic.t && <b><u />{topic.t}</b>}<i /></span>
                       : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} edited={!!m.edited_at} />
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
                       : ord ? <OrdinoCard o={ord} onView={() => hands.current.setOrdView(ord)} />
@@ -4749,7 +4762,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !m.file?.post && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
@@ -5307,6 +5320,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         onLive={sendLive}
         onPoll={sendPoll}
         onNotice={sealOn ? undefined : () => { setAttach(null); setNoticeOpen(true) }}
+        onDivider={() => { setAttach(null); setText((t) => (t.trim() ? t : '--- ')); setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) { /* none */ } } }, 60) }}
         onMoji={!MOJI_ON ? undefined : (k) => { const x = mojiSend(k); if (x) sendCard(x.body, x.file, '', () => setAttach(null)) }}
         contacts={shareable} onContact={(p) => sendCard(nameOf(p), { contact: { id: p.id, username: p.username, name: nameOf(p), avatar: p.avatar_url || '' } }, '', () => setAttach(null))} />}
       {transferOpen && (

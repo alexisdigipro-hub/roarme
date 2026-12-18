@@ -2487,6 +2487,7 @@ export const EL = {
   "The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.": "Die grünere Wahl ist auch die größere: Ein 1-Tages-Link liegt kürzer auf unseren Servern und fasst bis 50 GB.",
   "Files stay 3 days, then they are removed; the list keeps them. Opens and downloads count the people who used a download link.": "Dateien bleiben 3 Tage, dann werden sie entfernt; die Liste behält sie. Öffnungen und Downloads zählen die Leute, die einen Link genutzt haben.",
   "Category": "Kategorie",
+  "Divider": "Trenner",
   "Notice": "Hinweis",
   "Centre": "Mitte",
   "Document": "Dokument",
@@ -2950,11 +2951,13 @@ export const EL = {
   "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.": "Schnellere Chats: Deine 15 neuesten Chats und ihre kleinen Bilder werden vorab geladen und auf dem Gerät behalten, sodass ein Chat sofort da ist.",
   "Smoother all round: the lists of Contacts and Calls, the chat list when you leave a chat, the attach sheet's tabs, Select and Edit now come in with a short motion, and windows rise without the small bounce back.": "Überall flüssiger: Die Listen von Kontakten und Anrufen, die Chatliste beim Verlassen eines Chats, die Tabs im Anhang, Auswählen und Bearbeiten erscheinen jetzt mit einer kurzen Bewegung, und Fenster steigen ohne Zurückfedern auf.",
   "Menus, windows and pages now leave with a short motion instead of vanishing, and the call screen, the lock's keys and the PDF viewer come in with one.": "Menüs, Fenster und Seiten verschwinden jetzt mit einer kurzen Bewegung statt schlagartig, und der Anrufbildschirm, die Tasten der Sperre und die PDF-Ansicht erscheinen mit einer.",
+  "Topics in a chat: send --- or --- and a title to draw a line across the chat with the title on it. A quiet line also shows by itself when hours pass between messages.": "Themen im Chat: Sende --- oder --- und einen Titel, um eine Linie mit dem Titel durch den Chat zu ziehen. Eine dezente Linie erscheint auch von selbst, wenn zwischen Nachrichten Stunden vergehen.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Rechtschreibung: Tippe im Schreibfeld auf ein rot unterstrichenes Wort, darüber erscheinen die richtigen Schreibweisen. Tippe eine an, um das Wort zu korrigieren.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
 }
 
 export const PAT = [
+  ["^(\\d+) hours later$", "$1 Std. später"],
   ["^Call (\\d+) People$", "$1 Personen anrufen"],
   ["^Calling (\\d+) more people$", "$1 weitere Personen werden angerufen"],
   ["^Chat with (.+)$", "Chat mit $1"],

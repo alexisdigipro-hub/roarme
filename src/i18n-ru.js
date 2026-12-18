@@ -2487,6 +2487,7 @@ export const EL = {
   "The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.": "Самый экологичный вариант — и самый большой: ссылка на 1 день меньше хранится на наших серверах и вмещает до 50 ГБ.",
   "Files stay 3 days, then they are removed; the list keeps them. Opens and downloads count the people who used a download link.": "Файлы хранятся 3 дня, затем удаляются; список их сохраняет. Открытия и скачивания считают тех, кто воспользовался ссылкой.",
   "Category": "Категория",
+  "Divider": "Разделитель",
   "Notice": "Уведомление",
   "Centre": "Центр",
   "Document": "Документ",
@@ -2950,11 +2951,13 @@ export const EL = {
   "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.": "Чаты быстрее: 15 последних чатов и их маленькие фото загружаются заранее и хранятся на устройстве, так что чат открывается сразу.",
   "Smoother all round: the lists of Contacts and Calls, the chat list when you leave a chat, the attach sheet's tabs, Select and Edit now come in with a short motion, and windows rise without the small bounce back.": "Плавнее везде: списки Контактов и Звонков, список чатов при выходе из чата, вкладки вложений, Выбор и Правка теперь появляются с короткой анимацией, а окна поднимаются без отскока.",
   "Menus, windows and pages now leave with a short motion instead of vanishing, and the call screen, the lock's keys and the PDF viewer come in with one.": "Меню, окна и страницы теперь уходят с короткой анимацией, а не исчезают, а экран звонка, клавиши блокировки и просмотр PDF появляются плавно.",
+  "Topics in a chat: send --- or --- and a title to draw a line across the chat with the title on it. A quiet line also shows by itself when hours pass between messages.": "Темы в чате: отправьте --- или --- и заголовок, и в чате появится линия с этим заголовком. Тихая линия появляется и сама, когда между сообщениями проходят часы.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Орфография: коснитесь слова с красной линией в поле ввода, и над ним появятся верные варианты. Коснитесь одного, чтобы исправить.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: чёрно-белое оформление без единого цвета. Настройки > Оформление > Цвет.",
 }
 
 export const PAT = [
+  ["^(\\d+) hours later$", "$1 ч спустя"],
   ["^Call (\\d+) People$", "Позвонить: $1"],
   ["^Calling (\\d+) more people$", "Звоним ещё $1 людям"],
   ["^Chat with (.+)$", "Чат с $1"],

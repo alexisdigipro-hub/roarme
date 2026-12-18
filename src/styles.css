@@ -9788,3 +9788,17 @@ html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pi
    turns it any more. */
 html:root .pin-mark svg, html:root:root:root:root:root .room-head > .round.pin-mini > svg { transform: none; }
 html:root:root:root:root:root .room-head > .round.pin-mini > svg { width: 21px; height: 21px; }
+
+/* Topics in a chat (Alex, 18 Dec 2026, version A of the dividers sample): a hairline fading at both ends with words in
+   its middle. .tp-line.auto: "4 hours later", small and quiet, where three hours or more pass within a day.
+   .tp-line.man: a "--- Title" message, the title stronger with a dot of the accent; with no title, the line alone.
+   The message itself wears the Notice's bare row (nt-msg / nt-b), so its menu, reply and delete work as on any. */
+.tp-line { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 10px 0 8px; padding: 0 6px; color: var(--muted); font-size: calc(var(--fs, 14px) * .78); user-select: none; -webkit-user-select: none; }
+.tp-line > i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 22%, transparent)); }
+.tp-line > i:last-child { transform: scaleX(-1); }
+.tp-line > b { flex: none; max-width: 76%; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-line.man { margin: 14px 0 10px; color: var(--text); font-size: calc(var(--fs, 14px) * .95); }
+.tp-line.man > i { height: 1.5px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 30%, transparent)); }
+.tp-line.man > b { font-weight: 650; }
+.tp-line.man > b > u { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--halo, var(--accent)); vertical-align: middle; text-decoration: none; }
+.tp-line.man.bare { gap: 0; }

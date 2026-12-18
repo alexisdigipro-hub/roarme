@@ -2945,6 +2945,7 @@ export const EL = {
   "Delete Video for Me": "Video für mich löschen",
   "Delete Photo for All": "Foto für alle löschen",
   "Delete Video for All": "Video für alle löschen",
+  "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Rechtschreibung: Tippe im Schreibfeld auf ein rot unterstrichenes Wort, darüber erscheinen die richtigen Schreibweisen. Tippe eine an, um das Wort zu korrigieren.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
 }
 

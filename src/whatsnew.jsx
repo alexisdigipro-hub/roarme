@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-18',
+    date: '18 December 2026',
+    sections: [
+      { title: 'On a phone', items: [
+        "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-17',
     date: '17 December 2026',
     sections: [

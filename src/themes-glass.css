@@ -1332,3 +1332,10 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .toast.mo-out {
   html[data-glass]:not([data-still]):not([data-lite]) .rmx.rmx-rd { animation: mo-push .28s cubic-bezier(.2, .85, .25, 1) backwards; }
   html[data-glass]:not([data-still]):not([data-lite]) .rmx:is(.rmx-fl, .rmx-ml) { animation: mo-through .24s cubic-bezier(.2, .85, .25, 1) backwards; }
 }
+
+/* A slid chat's buttons come out from under the chat itself (Alex, 18 Dec 2026, a screenshot: the half-shown button was
+   cut by a straight edge a little way off the chat, "a white frame that steps on the purple; only the outline of what
+   we slide should show"). The buttons' box no longer clips: they lie whole under the row, and the slid chat, now a
+   solid capsule above them, uncovers them with its own round end. */
+html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts { overflow: visible !important; z-index: 0; }
+html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .rooms .room.slid { position: relative; z-index: 1; background: color-mix(in srgb, var(--text) 9%, var(--bg, #f2f2f6)) !important; }

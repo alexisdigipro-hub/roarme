@@ -1,0 +1,18 @@
+name: spell probe
+on:
+  push:
+    branches: ['claude/spell-probe-*']
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sw_vers
+          for l in "" el el_GR Greek; do
+            for w in σχηματα καλοκερι teh; do
+              echo "== [$l] $w"; time osascript -l JavaScript desktop/spell-probe.js "$w" $l || echo "FAILED"
+            done
+          done
+          osascript -l JavaScript -e 'ObjC.import("AppKit"); ObjC.deepUnwrap($.NSSpellChecker.sharedSpellChecker.availableLanguages).join(" ")'

@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoarMe</title>
 <script>
-  // roarme.app/username is a person's link (Alex, 22 Nov): GitHub Pages has no page there and serves this one, which
-  // hands the name on to RoarMe as ?u=username (signs up if needed, then their chat opens). Anything else goes home.
+  // roarme.app/username is a person's link (Alex, 22 Nov): GitHub Pages has no page there and serves this one. Since
+  // 18 Dec (Meta took the jump from a missing page to the sign-in for phishing) it goes to the person's own page,
+  // /u/?n=username, which says who and what and waits for a tap. Anything else goes home.
   (function () {
     var seg = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
-    var to = /^[a-z0-9_]{3,32}$/.test(seg) ? '/?u=' + seg : '/'
+    var to = /^[a-z0-9_]{3,32}$/.test(seg) ? '/u/?n=' + seg : '/'
     location.replace(to + location.hash)
   })()
 </script>

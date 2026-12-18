@@ -11,6 +11,7 @@
     <image:image><image:loc>https://roarme.app/screens/desk-chat.webp</image:loc></image:image>
     <image:image><image:loc>https://roarme.app/screens/desk-pro-overview.webp</image:loc></image:image>
   </url>
-  <url><loc>https://roarme.app/app/?legal=privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://roarme.app/app/?legal=terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://roarme.app/download/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://roarme.app/privacy/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://roarme.app/terms/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

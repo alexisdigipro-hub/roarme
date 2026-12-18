@@ -48,6 +48,7 @@ jobs:
           cp dist/app/sw.js dist/sw.js
           cp -r dist/app/transfer dist/transfer
           cp -r landing/. dist/
+          node scripts/legal-pages.mjs dist
           ls -la dist dist/app | head -40
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

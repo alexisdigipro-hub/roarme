@@ -2,17 +2,93 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["U56B8UZ9SQ.com.themadlions.roarme"],
+        "appIDs": [
+          "U56B8UZ9SQ.com.themadlions.roarme"
+        ],
         "components": [
-          { "?": { "token_hash": "*" }, "comment": "the Confirm and sign-in links from RoarMe's emails open the app" },
-          { "/": "/transfer", "exclude": true, "comment": "the transfer page stays on the web" },
-          { "/": "/admin", "exclude": true, "comment": "the admin page stays on the web" },
-          { "/": "/admin/*", "exclude": true },
-          { "/": "/app", "exclude": true, "comment": "the web app (roarme.app/app/) stays on the web" },
-          { "/": "/app/*", "exclude": true },
-          { "/": "/*/*", "exclude": true, "comment": "nothing deeper than one name" },
-          { "/": "/*.*", "exclude": true, "comment": "files (scripts, pictures, pages) stay on the web" },
-          { "/": "/?*", "comment": "a person's link, roarme.app/username, opens the app and their chat" }
+          {
+            "?": {
+              "token_hash": "*"
+            },
+            "comment": "the Confirm and sign-in links from RoarMe's emails open the app"
+          },
+          {
+            "/": "/u/",
+            "?": {
+              "n": "*"
+            },
+            "comment": "a person's page, roarme.app/u/?n=username, opens the app and their chat"
+          },
+          {
+            "/": "/privacy",
+            "exclude": true,
+            "comment": "the plain pages stay on the web"
+          },
+          {
+            "/": "/privacy/*",
+            "exclude": true
+          },
+          {
+            "/": "/terms",
+            "exclude": true
+          },
+          {
+            "/": "/terms/*",
+            "exclude": true
+          },
+          {
+            "/": "/download",
+            "exclude": true
+          },
+          {
+            "/": "/download/*",
+            "exclude": true
+          },
+          {
+            "/": "/u",
+            "exclude": true
+          },
+          {
+            "/": "/u/*",
+            "exclude": true
+          },
+          {
+            "/": "/transfer",
+            "exclude": true,
+            "comment": "the transfer page stays on the web"
+          },
+          {
+            "/": "/admin",
+            "exclude": true,
+            "comment": "the admin page stays on the web"
+          },
+          {
+            "/": "/admin/*",
+            "exclude": true
+          },
+          {
+            "/": "/app",
+            "exclude": true,
+            "comment": "the web app (roarme.app/app/) stays on the web"
+          },
+          {
+            "/": "/app/*",
+            "exclude": true
+          },
+          {
+            "/": "/*/*",
+            "exclude": true,
+            "comment": "nothing deeper than one name"
+          },
+          {
+            "/": "/*.*",
+            "exclude": true,
+            "comment": "files (scripts, pictures, pages) stay on the web"
+          },
+          {
+            "/": "/?*",
+            "comment": "a person's link, roarme.app/username, opens the app and their chat"
+          }
         ]
       }
     ]

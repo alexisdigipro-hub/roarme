@@ -2050,7 +2050,7 @@ export default function Chat({ me, setMe }) {
           <>
             {/* no search over ROARMAIL: a pull down there does not bring it (Alex, 25 Nov) */}
             <div className={`search-wrap${(searchOpen || q.trim()) && !(mailOn && folder === 'mail') ? ' open' : ''}`}><div>
-              <label className="search">{I.search}<input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search (⌘K)" tabIndex={searchOpen ? 0 : -1}
+              <label className="search">{I.search}<input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" tabIndex={searchOpen ? 0 : -1}
                 onBlur={() => { if (!q.trim()) setTimeout(() => setSearchOpen(false), 1200) }}
                 onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur(); setSearchOpen(false) } }} /></label>
             </div></div>

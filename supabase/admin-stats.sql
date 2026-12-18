@@ -53,6 +53,8 @@ begin
       'active_yesterday', (select count(*) from people where last_seen >= y0 and last_seen < d0),
       'active_7', (select count(*) from people where last_seen >= now() - interval '7 days'),
       'active_30', (select count(*) from people where last_seen >= now() - interval '30 days'),
+      'hours', (select jsonb_agg(coalesce(c.n, 0) order by h) from generate_series(0, 23) h
+                left join (select extract(hour from created_at at time zone z)::int hh, count(*) n from people where created_at >= d0 group by 1) c on c.hh = h),
       'gone', (select count(*) from people where has_profile and (last_seen is null or last_seen < now() - interval '30 days')),
       'series', (select jsonb_agg(jsonb_build_array(dayz.dd, coalesce(c.n, 0)) order by dayz.dd) from dayz
                  left join (select (created_at at time zone z)::date dd, count(*) n from people where created_at >= t0 group by 1) c on c.dd = dayz.dd)),
@@ -62,6 +64,8 @@ begin
       'before', (select count(*) from msgs where created_at >= p0 and created_at < t0),
       'today', (select count(*) from msgs where created_at >= d0),
       'writers', (select count(distinct user_id) from msgs where created_at >= t0),
+      'hours', (select jsonb_agg(coalesce(c.n, 0) order by h) from generate_series(0, 23) h
+                left join (select extract(hour from created_at at time zone z)::int hh, count(*) n from msgs where created_at >= d0 group by 1) c on c.hh = h),
       'kinds', (select coalesce(jsonb_agg(jsonb_build_array(k, n) order by n desc), '[]'::jsonb) from (select k, count(*) n from msgs where created_at >= t0 group by 1) x),
       'series', (select jsonb_agg(jsonb_build_array(dayz.dd, coalesce(c.n, 0)) order by dayz.dd) from dayz
                  left join (select (created_at at time zone z)::date dd, count(*) n from msgs where created_at >= t0 group by 1) c on c.dd = dayz.dd)),
@@ -84,7 +88,19 @@ begin
       'files', (select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects where bucket_id = 'roar-files'),
       'photos', (select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects where bucket_id in ('roar-avatars', 'roar-walls')),
       'objects', (select count(*) from storage.objects where bucket_id in ('roar-files', 'roar-avatars', 'roar-walls')),
-      'db', pg_database_size(current_database())),
+      'db', pg_database_size(current_database()),
+      'all', (select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects),
+      'buckets', (select coalesce(jsonb_agg(jsonb_build_array(bucket_id, b, n) order by b desc), '[]'::jsonb) from
+                  (select bucket_id, coalesce(sum((metadata->>'size')::bigint), 0) b, count(*) n from storage.objects group by 1) x),
+      'kinds', (select coalesce(jsonb_agg(jsonb_build_array(k, b, n) order by b desc), '[]'::jsonb) from
+                (select case when mt like 'image/%' then 'Photos' when mt like 'video/%' then 'Videos' when mt like 'audio/%' then 'Sound'
+                    when mt = 'application/pdf' then 'PDF' else 'Other files' end k, sum(sz) b, count(*) n
+                 from (select coalesce(metadata->>'mimetype', '') mt, coalesce((metadata->>'size')::bigint, 0) sz from storage.objects
+                       where bucket_id in ('roar-files', 'roar-avatars', 'roar-walls')) o group by 1) x),
+      'tables', (select coalesce(jsonb_agg(jsonb_build_array(nm, b) order by b desc), '[]'::jsonb) from
+                 (select n.nspname || '.' || c.relname nm, pg_total_relation_size(c.oid) b from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                  where c.relkind = 'r' and n.nspname in ('public', 'auth', 'storage', 'cron') order by 2 desc limit 10) x),
+      'added', (select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects where bucket_id in ('roar-files', 'roar-avatars', 'roar-walls') and created_at >= t0)),
     'health', jsonb_build_object(
       'errors_new', (select count(*) from roar_app_errors where not coalesce(seen, false)),
       'reports_waiting', (select count(*) from roar_reports where handled_at is null),
@@ -102,3 +118,69 @@ begin
 end $$;
 revoke all on function roar_admin_stats(int, text) from public, anon;
 grant execute on function roar_admin_stats(int, text) to authenticated;
+
+-- The people behind the numbers (Alex, 18 Dec 2026: "I want to tap the number and see which profiles these are, and more
+-- about each user; what is this 'no profile yet'"). Every real account with what we know of it: who, how they signed up,
+-- when they were last here, their devices and how much they use RoarMe. Counts only, never a message's words. Admins only.
+create or replace function roar_admin_people(days int default 30, tz text default 'Europe/Athens')
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  d int := least(greatest(coalesce(days, 30), 1), 365);
+  z text := coalesce(nullif(tz, ''), 'UTC');
+  today date; t0 timestamptz; d0 timestamptz;
+  out jsonb;
+begin
+  if not roar_is_admin() then raise exception 'not allowed'; end if;
+  begin perform now() at time zone z; exception when others then z := 'UTC'; end;
+  today := (now() at time zone z)::date;
+  d0 := (today::timestamp) at time zone z;
+  t0 := ((today - (d - 1))::timestamp) at time zone z;
+  with msgs as (
+    select m.user_id, count(*) n, count(*) filter (where m.created_at >= t0) r, count(*) filter (where m.created_at >= d0) t, max(m.created_at) last
+    from roar_messages m
+    where m.kind <> 'system' and m.only_for is null and not (coalesce(m.file, '{}'::jsonb) ? 'imported') group by 1
+  ), mem as (
+    select mb.user_id, count(*) filter (where r.kind = 'direct' and coalesce(r.direct_key, '') not like 'saved:%') direct,
+           count(*) filter (where r.kind = 'group') groups
+    from roar_members mb join roar_rooms r on r.id = mb.room_id group by 1
+  ), cl as (
+    select x.u, count(*) n, count(*) filter (where x.s >= t0) r from (
+      select caller u, started_at s from roar_calls union all select callee, started_at from roar_calls) x group by 1
+  ), sto as (                                             -- what each person keeps on the server, every Roar app together
+    select coalesce(o.owner::text, o.owner_id) u, coalesce(sum((o.metadata->>'size')::bigint), 0) b, count(*) n,
+           coalesce(sum((o.metadata->>'size')::bigint) filter (where o.bucket_id in ('roar-files', 'roar-avatars', 'roar-walls')), 0) rb,
+           coalesce(sum((o.metadata->>'size')::bigint) filter (where o.created_at >= t0), 0) nb
+    from storage.objects o group by 1
+  ), dev as (
+    select s.user_id, string_agg(distinct case when s.endpoint like 'https://api.push.apple.com/%' then 'iPhone app'
+        when coalesce(s.ua, '') like '%Electron%' then 'Computer app'
+        when coalesce(s.ua, '') ~ '(iPhone|iPad|Android)' then 'Web on a phone' else 'Web on a computer' end, ', ') k
+    from roar_push_subs s group by 1
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', u.id, 'email', u.email, 'name', p.display_name, 'username', p.username, 'avatar', p.avatar_url, 'bio', p.bio,
+      'joined', u.created_at, 'confirmed', u.email_confirmed_at, 'signin', u.last_sign_in_at,
+      'via', coalesce(u.raw_app_meta_data->>'provider', 'email'), 'phone', (u.phone is not null and u.phone <> ''),
+      'profile', (p.id is not null), 'seen', p.last_seen, 'online', coalesce(p.active_until > now(), false),
+      'presence', p.presence, 'projects_on', coalesce(p.pro_on, false),
+      'device', dev.k,
+      'messages', coalesce(msgs.n, 0), 'messages_range', coalesce(msgs.r, 0), 'messages_today', coalesce(msgs.t, 0), 'last_message', msgs.last,
+      'direct', coalesce(mem.direct, 0), 'groups', coalesce(mem.groups, 0),
+      'calls', coalesce(cl.n, 0), 'calls_range', coalesce(cl.r, 0),
+      'contacts', (select count(*) from roar_book b where b.owner = u.id),
+      'reported', (select count(*) from roar_reports rp where rp.reported = u.id),
+      'blocked_by', (select count(*) from roar_blocks bl where bl.blocked = u.id),
+      'suspended', exists (select 1 from roar_suspended s where s.user_id = u.id),
+      'bytes', coalesce(sto.b, 0), 'bytes_roarme', coalesce(sto.rb, 0), 'bytes_range', coalesce(sto.nb, 0), 'files', coalesce(sto.n, 0),
+      'new', u.created_at >= t0, 'new_today', u.created_at >= d0,
+      'active_today', coalesce(p.last_seen >= d0, false)
+    ) order by u.created_at desc), '[]'::jsonb)
+  from (select * from auth.users where coalesce(email, '') not like '%@roarme.invalid' order by created_at desc limit 2000) u
+  left join roar_profiles p on p.id = u.id
+  left join msgs on msgs.user_id = u.id left join mem on mem.user_id = u.id
+  left join cl on cl.u = u.id left join dev on dev.user_id = u.id left join sto on sto.u = u.id::text
+  into out;
+  return out;
+end $$;
+revoke all on function roar_admin_people(int, text) from public, anon;
+grant execute on function roar_admin_people(int, text) to authenticated;

@@ -28,7 +28,11 @@ body { background: var(--bg); color: var(--fg); font-family: Inter, system-ui, s
 .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
 .seg button { font: 600 13px Inter, sans-serif; color: var(--soft); background: none; border: 0; height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+button.card { font: inherit; color: inherit; text-align: left; border: 0; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+button.card:hover { transform: translateY(-1px); box-shadow: var(--shadow), 0 0 0 2px var(--acc-soft); }
+button.card:active { transform: scale(.985); }
+.kpi i { float: right; color: var(--soft); font-style: normal; font-size: 16px; line-height: 1; }
 .card { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
 .kpi small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); }
 .kpi b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
@@ -47,14 +51,37 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .row:first-child { border-top: 0; }
 .row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+button.row { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); font: inherit; font-size: 13.5px; color: inherit; cursor: pointer; text-align: left; border-radius: 0; }
+button.row:first-child { border-top: 0; }
+button.row:hover span { color: var(--acc); }
+button.row b::after { content: '›'; color: var(--soft); margin-left: 8px; font-weight: 400; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
 .tw { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
 th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); padding: 0 10px 8px 0; }
 td { padding: 9px 10px 9px 0; border-top: 1px solid var(--line); white-space: nowrap; }
 .av { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--chip); font-size: 10.5px; font-weight: 700; margin-right: 9px; vertical-align: middle; }
+.ptools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.ptools input { flex: 1 1 220px; min-width: 0; height: 38px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--fg); font: 500 14px Inter, sans-serif; padding: 0 16px; outline: 0; }
+.ptools input:focus { border-color: var(--acc); }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills button { font: 600 12.5px Inter, sans-serif; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--chip); color: var(--fg); cursor: pointer; }
+.pills button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.pills button em { font-style: normal; opacity: .6; margin-left: 5px; }
+tr.p { cursor: pointer; }
+tr.p:hover td { background: var(--chip); }
+tr.p td:first-child { border-radius: 10px 0 0 10px; padding-left: 6px; } tr.p td:last-child { border-radius: 0 10px 10px 0; }
+tr.d td { white-space: normal; padding: 4px 0 16px; border-top: 0; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fact { background: var(--chip); border-radius: 12px; padding: 9px 12px; min-width: 0; }
+.fact small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin-bottom: 3px; }
+.fact span { display: block; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.why { background: var(--acc-soft); border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.sel { -webkit-user-select: all; user-select: all; }
+.chip.warn { background: color-mix(in srgb, var(--warn) 20%, transparent); } .chip.bad { background: color-mix(in srgb, var(--bad) 18%, transparent); }
 .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 600; }
-@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c8, .c6, .c4, .c3 { grid-column: span 12; } }
+@media (max-width: 980px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c8, .c6, .c4, .c3 { grid-column: span 12; } }
 
 .gate { max-width: 420px; margin: 18vh auto 0; text-align: center; }
 .gate .wm { font-size: 30px; }
@@ -80,7 +107,7 @@ td { padding: 9px 10px 9px 0; border-top: 1px solid var(--line); white-space: no
     <span class="live"><i></i><span id="on"></span></span>
     <span class="stamp" id="stamp"></span>
     <button class="round" id="again" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-    <div class="seg" role="group" aria-label="Range"><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button><button data-d="365" aria-pressed="false">Year</button></div>
+    <div class="seg" role="group" aria-label="Range"><button data-d="1" aria-pressed="false">Today</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button><button data-d="365" aria-pressed="false">Year</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid">
@@ -91,9 +118,16 @@ td { padding: 9px 10px 9px 0; border-top: 1px solid var(--line); white-space: no
     <div class="card c3"><h2>Chats</h2><p class="sub">All time</p><div class="rows" id="chats"></div></div>
     <div class="card c3"><h2>Calls</h2><p class="sub">In the range</p><div class="rows" id="calls"></div></div>
     <div class="card c3"><h2>Devices</h2><p class="sub">People with notifications on, by device</p><div id="dev"></div></div>
-    <div class="card c3"><h2>Storage</h2><p class="sub">Files and database</p><div class="rows" id="sto"></div></div>
-    <div class="card c4"><h2>Health</h2><p class="sub">What needs a look</p><div class="rows" id="health"></div></div>
-    <div class="card c8"><h2>Newest sign-ups</h2><p class="sub">The latest 25 accounts</p><div class="tw"><table><thead><tr><th>Person</th><th>Joined</th><th>Last seen</th><th>Device</th><th>Messages</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+    <div class="card c3"><h2>Health</h2><p class="sub">What needs a look</p><div class="rows" id="health"></div></div>
+    <div class="card c4"><h2>Server space</h2><p class="sub">Everything kept on the server, all Roar apps</p><div class="rows" id="sto"></div></div>
+    <div class="card c4"><h2>RoarMe files by kind</h2><p class="sub">Chat files, pictures and wallpapers</p><div id="skinds"></div></div>
+    <div class="card c4"><h2>Files by app</h2><p class="sub">RoarTransfer's own transfers live at Cloudflare and are not counted here</p><div id="sapps"></div></div>
+    <div class="card c6"><h2>Who uses the most space</h2><p class="sub">Files each person keeps on the server · tap one to see the person</p><div id="stop"></div></div>
+    <div class="card c6"><h2>Database, the biggest tables</h2><p class="sub" id="sdb"></p><div id="stab"></div></div>
+    <div class="card c12" id="people"><h2>People</h2><p class="sub" id="psub"></p>
+      <div class="ptools"><input id="q" type="search" placeholder="Search name, @username or email" autocomplete="off" spellcheck="false"><div class="pills" id="pills"></div></div>
+      <div class="tw"><table><thead><tr><th>Person</th><th>Joined</th><th>Last seen</th><th>Device</th><th>Messages</th><th>Chats</th><th>Calls</th><th>Space</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="empty" id="pnone" hidden>Nobody here.</div></div>
   </div>
   </div>
 </div>
@@ -105,7 +139,7 @@ const $ = (id) => document.getElementById(id);
 const N = (n) => Number(n || 0).toLocaleString('en-GB');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let days = 30, last = null, busy = false;
+let days = 30, last = null, ppl = [], busy = false, flt = 'all', opened = '', q = '';
 function gate(msg, btn) { $('page').hidden = true; $('gate').hidden = false; $('gmsg').textContent = msg; $('gbtn').textContent = btn || 'Open RoarMe'; }
 function kept() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.access_token ? s : null; } catch { return null; } }
 async function token() {
@@ -119,12 +153,15 @@ async function token() {
   try { localStorage.setItem(STORE, JSON.stringify(n)); } catch { /* private window */ }
   return n.access_token;
 }
-function size(b) { b = Number(b || 0); return b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : Math.round(b / 1024) + ' KB'; }
+function size(b) { b = Number(b || 0); return b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 10485760 ? Math.round(b / 1048576) + ' MB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : b ? Math.max(1, Math.round(b / 1024)) + ' KB' : '0'; }
+const when = (t) => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'never';
+const APPS = { 'roar-files': 'RoarMe chat files', 'roar-avatars': 'RoarMe pictures', 'roar-walls': 'RoarMe wallpapers', 'roarlist-images': 'RoarList', 'roartransfer-brand': 'RoarTransfer MyBrand', 'roardino-people': 'Roardino', 'roardino-chat': 'Roardino chat', 'roarwriter-boards': 'RoarWriter' };
+const VIA = { email: 'Email and password', google: 'Google', apple: 'Apple', phone: 'Phone' };
 function ago(t) { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000; if (s < 0) return 'now'; if (s < 90) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; if (s < 172800) return 'yesterday'; return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: s > 31536000 ? 'numeric' : undefined }); }
-function chart(el, series, kind) {
+function chart(el, series, kind, what) {
   const data = series.map((x) => x[1]), n = data.length, W = 760, H = 210, L = 38, B = 22, max = Math.max(1, ...data) * 1.12;
-  const y = (v) => H - B - (v / max) * (H - B - 8), bw = (W - L) / n, word = kind === 'bars' ? 'sign-ups' : 'messages';
-  const day = (i) => new Date(series[i][0] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const y = (v) => H - B - (v / max) * (H - B - 8), bw = (W - L) / n, word = what || (kind === 'bars' ? 'sign-ups' : 'messages');
+  const day = (i) => typeof series[i][0] === 'number' ? String(series[i][0]).padStart(2, '0') + ':00' : new Date(series[i][0] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${word} per day">`;
   for (let g = 0; g <= 3; g++) { const v = max * g / 3, yy = y(v); s += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="${css('--line')}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="${css('--soft')}">${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)}</text>`; }
   if (kind === 'bars') data.forEach((v, i) => { s += `<rect x="${L + i * bw + bw * .18}" y="${y(v)}" width="${bw * .64}" height="${Math.max(0, H - B - y(v))}" rx="${Math.min(3, bw * .3)}" fill="${css('--acc')}"><title>${day(i)}: ${v} ${word}</title></rect>`; });
@@ -132,32 +169,66 @@ function chart(el, series, kind) {
   [0, Math.floor(n / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).forEach((i) => { s += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="11" fill="${css('--soft')}">${day(i)}</text>`; });
   el.innerHTML = s + '</svg>';
 }
-const rows = (id, list) => $(id).innerHTML = list.map(([a, b, c]) => `<div class="row"><span>${c ? `<i class="dot" style="background:var(${c})"></i>` : ''}${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-function bars(id, list) { const sum = list.reduce((x, y) => x + y[1], 0), t = Math.max(1, ...list.map((x) => x[1])); $(id).innerHTML = list.length ? list.map(([a, v]) => `<div class="bar"><span>${esc(a)}</span><i><u style="width:${v / t * 100}%"></u></i><span>${N(v)} · ${sum ? Math.round(v / sum * 100) : 0}%</span></div>`).join('') : '<div class="empty">Nothing in this range.</div>'; }
+const rows = (id, list) => $(id).innerHTML = list.map(([a, b, c, f]) => { const inn = `<span>${c ? `<i class="dot" style="background:var(${c})"></i>` : ''}${esc(a)}</span><b>${esc(b)}</b>`; return f ? `<button class="row" data-f="${f}">${inn}</button>` : `<div class="row">${inn}</div>`; }).join('');
+function bars(id, list, fmt) { fmt = fmt || N; const sum = list.reduce((x, y) => x + y[1], 0), t = Math.max(1, ...list.map((x) => x[1])); $(id).innerHTML = list.length ? list.map(([a, v, x]) => `<div class="bar"${x && x.id ? ` data-p="${esc(x.id)}" style="cursor:pointer"` : ''}><span style="overflow:hidden;text-overflow:ellipsis" title="${esc(a)}">${esc(a)}</span><i><u style="width:${v / t * 100}%"></u></i><span>${fmt(v)} · ${sum ? Math.round(v / sum * 100) : 0}%</span></div>`).join('') : '<div class="empty">Nothing here.</div>'; }
+const label = (p) => p.name || (p.username ? '@' + p.username : '') || p.email || 'No profile yet';
+const FILTERS = [['all', 'All', () => true], ['new', 'New', (p) => p.new], ['today', 'Active today', (p) => p.active_today || p.online], ['online', 'Online', (p) => p.online], ['wrote', 'Wrote', (p) => p.messages_range > 0], ['called', 'Called', (p) => p.calls_range > 0], ['space', 'Most space', (p) => p.bytes > 0], ['week', 'Active 7 days', (p) => p.seen && Date.now() - new Date(p.seen) < 7 * 864e5], ['month', 'Active 30 days', (p) => p.seen && Date.now() - new Date(p.seen) < 30 * 864e5], ['gone', 'Away 30 days', (p) => p.profile && (!p.seen || Date.now() - new Date(p.seen) >= 30 * 864e5)], ['noprofile', 'No profile yet', (p) => !p.profile], ['suspended', 'Suspended', (p) => p.suspended]];
+function detail(p) {
+  const f = (a, b) => `<div class="fact"><small>${a}</small><span>${b}</span></div>`;
+  const why = !p.profile ? `<div class="why"><b>No profile yet</b> means this person made an account with this email${p.confirmed ? ' and confirmed it' : ' but has not confirmed the email'}, and then stopped before choosing a username. Nobody can find or message them, and they show nowhere in RoarMe.</div>` : '';
+  return why + '<div class="facts">' + [
+    f('Email', `<span class="sel">${esc(p.email || '–')}</span>`), f('Username', p.username ? '@' + esc(p.username) : '–'), f('Signs in with', esc(VIA[p.via] || p.via)), f('Email confirmed', p.confirmed ? esc(when(p.confirmed)) : 'Not yet'),
+    f('Joined', esc(when(p.joined))), f('Last sign-in', esc(when(p.signin))), f('Last seen', p.online ? 'Online now' : esc(when(p.seen))), f('Last message', esc(when(p.last_message))),
+    f('Messages', `${N(p.messages)} all time · ${N(p.messages_range)} in range · ${N(p.messages_today)} today`), f('Chats', `${N(p.direct)} direct · ${N(p.groups)} groups`), f('Calls', `${N(p.calls)} all time · ${N(p.calls_range)} in range`), f('Contacts saved', N(p.contacts)),
+    f('Space on the server', `${size(p.bytes)} in ${N(p.files)} files`), f('Of it in RoarMe', size(p.bytes_roarme)), f('Added in range', size(p.bytes_range)), f('Devices with notifications', esc(p.device || 'None')),
+    f('Phone number', p.phone ? 'Yes' : 'No'), f('PROjects', p.projects_on ? 'On' : 'Off'), f('Reported', N(p.reported) + ' times'), f('Blocked by', N(p.blocked_by) + ' people'),
+    p.bio ? f('Bio', esc(p.bio)) : '', f('Account id', `<span class="sel" style="font-weight:500;font-size:12px">${esc(p.id)}</span>`),
+  ].join('') + '</div>';
+}
+function people() {
+  const words = q.trim().toLowerCase(), fn = (FILTERS.find((x) => x[0] === flt) || FILTERS[0])[2];
+  let list = ppl.filter(fn).filter((p) => !words || [p.name, p.username, p.email].some((x) => (x || '').toLowerCase().includes(words)));
+  if (flt === 'space') list = list.slice().sort((a, b) => b.bytes - a.bytes); else if (flt === 'wrote') list = list.slice().sort((a, b) => b.messages_range - a.messages_range); else if (flt === 'called') list = list.slice().sort((a, b) => b.calls_range - a.calls_range); else if (flt === 'today' || flt === 'online' || flt === 'week' || flt === 'month') list = list.slice().sort((a, b) => new Date(b.seen || 0) - new Date(a.seen || 0));
+  $('pills').innerHTML = FILTERS.map(([k, w, f]) => { const n = ppl.filter(f).length; return n || k === flt || k === 'all' ? `<button data-f="${k}" aria-pressed="${k === flt}">${w}<em>${n}</em></button>` : ''; }).join('');
+  $('psub').textContent = `${N(list.length)} of ${N(ppl.length)} accounts · tap a person for everything we know`;
+  $('pnone').hidden = !!list.length;
+  $('tb').innerHTML = list.map((p) => { const nm = label(p), ini = nm.replace(/^@/, '').split(/\s+/).map((x) => x[0] || '').join('').slice(0, 2).toUpperCase();
+    const pic = p.avatar && /^https:\/\//.test(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(ini);
+    const tags = (!p.profile ? ' <span class="chip warn">No profile yet</span>' : '') + (p.suspended ? ' <span class="chip bad">Suspended</span>' : '') + (p.new_today ? ' <span class="chip">New today</span>' : '');
+    return `<tr class="p" data-p="${esc(p.id)}"><td><span class="av">${pic}</span>${esc(nm)}${p.name && p.username ? ` <span style="color:var(--soft)">@${esc(p.username)}</span>` : ''}${tags}</td><td>${esc(ago(p.joined))}</td><td>${p.online ? '<span class="up">online</span>' : esc(p.seen ? ago(p.seen) : '–')}</td><td>${p.device ? `<span class="chip">${esc(p.device)}</span>` : '<span style="color:var(--soft)">–</span>'}</td><td>${N(p.messages)}${p.messages_range ? ` <span class="up">+${N(p.messages_range)}</span>` : ''}</td><td>${N(p.direct + p.groups)}</td><td>${N(p.calls)}</td><td>${size(p.bytes)}</td></tr>` + (opened === p.id ? `<tr class="d"><td colspan="8">${detail(p)}</td></tr>` : ''); }).join('');
+}
+function show(f, id) { if (f) flt = f; if (id) { opened = id; flt = FILTERS.some((x) => x[0] === flt && x[2](ppl.find((p) => p.id === id) || {})) ? flt : 'all'; q = ''; $('q').value = ''; } people(); const el = id ? document.querySelector(`tr.p[data-p="${CSS.escape(id)}"]`) : $('people'); if (el) el.scrollIntoView({ behavior: 'smooth', block: id ? 'center' : 'start' }); }
 function pc(a, b, word) { if (!b) return `<em class="flat">${a ? 'none before' : 'no change'}</em>`; const p = Math.round((a - b) / b * 100); return `<em class="${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}">${p > 0 ? '+' : ''}${p}% ${word}</em>`; }
 function draw(j) {
   const u = j.users, m = j.messages, c = j.calls, h = j.health, st = j.storage, d = j.days;
   $('on').textContent = `${N(u.online)} online now`;
   $('stamp').textContent = 'Updated ' + new Date(j.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const one = d === 1, span = one ? 'today' : `in the last ${d} days`, tot = Number(st.all) + Number(st.db);
   $('kpis').innerHTML = [
-    ['All users', N(u.all), `<em class="flat">${N(u.new_today)} new today</em>`],
-    ['New sign-ups', N(u.new), pc(u.new, u.new_before, 'vs before')],
-    ['Active today', N(u.active_today), pc(u.active_today, u.active_yesterday, 'vs yesterday')],
-    ['Messages', N(m.range), pc(m.range, m.before, 'vs before')],
-    ['Calls', N(c.all), `<em class="flat">${c.all ? Math.round(c.answered / c.all * 100) + '% answered' : 'none yet'}</em>`],
-  ].map(([a, b, x]) => `<div class="card kpi"><small>${a}</small><b>${b}</b>${x}</div>`).join('');
-  const sg = u.series.map((x) => x[1]), ms = m.series.map((x) => x[1]);
-  $('s1').textContent = `${N(u.new)} in the last ${d} days · best day ${Math.max(0, ...sg)}`;
-  $('s2').textContent = `${N(m.range)} in the last ${d} days · ${N(Math.round(m.range / d))} a day · ${N(m.writers)} people wrote · ${N(m.all)} all time`;
-  chart($('ch1'), u.series, 'bars'); chart($('ch2'), m.series, 'line');
-  rows('act', [['Today', N(u.active_today)], ['Last 7 days', N(u.active_7)], ['Last 30 days', N(u.active_30)], ['Away over 30 days', N(u.gone)], ['Signed up, no profile yet', N(u.all - u.with_profile)]]);
+    ['All users', N(u.all), `<em class="flat">${N(u.new_today)} new today</em>`, 'all'],
+    [one ? 'New today' : 'New sign-ups', N(u.new), pc(u.new, u.new_before, one ? 'vs yesterday' : 'vs before'), 'new'],
+    ['Active today', N(u.active_today), pc(u.active_today, u.active_yesterday, 'vs yesterday'), 'today'],
+    [one ? 'Messages today' : 'Messages', N(m.range), pc(m.range, m.before, one ? 'vs yesterday' : 'vs before'), 'wrote'],
+    [one ? 'Calls today' : 'Calls', N(c.all), `<em class="flat">${c.all ? Math.round(c.answered / c.all * 100) + '% answered' : 'none yet'}</em>`, 'called'],
+    ['Server space', size(tot), `<em class="flat">${size(st.added)} added ${one ? 'today' : 'in range'}</em>`, 'space'],
+  ].map(([a, b, x, f]) => `<button class="card kpi" data-f="${f}"><small>${a}<i>›</i></small><b>${b}</b>${x}</button>`).join('');
+  const us = one ? u.hours.map((v, i) => [i, v]) : u.series, mss = one ? m.hours.map((v, i) => [i, v]) : m.series;
+  $('s1').textContent = one ? `${N(u.new)} today, hour by hour` : `${N(u.new)} ${span} · best day ${Math.max(0, ...u.series.map((x) => x[1]))}`;
+  $('s2').textContent = one ? `${N(m.range)} today, hour by hour · ${N(m.writers)} people wrote · ${N(m.all)} all time` : `${N(m.range)} ${span} · ${N(Math.round(m.range / d))} a day · ${N(m.writers)} people wrote · ${N(m.all)} all time`;
+  chart($('ch1'), us, 'bars'); chart($('ch2'), mss, one ? 'bars' : 'line', 'messages');
+  rows('act', [['Online now', N(u.online), '', 'online'], ['Today', N(u.active_today), '', 'today'], ['Last 7 days', N(u.active_7), '', 'week'], ['Last 30 days', N(u.active_30), '', 'month'], ['Away over 30 days', N(u.gone), '', 'gone'], ['Signed up, no profile yet', N(u.all - u.with_profile), '', 'noprofile']]);
   bars('kinds', m.kinds);
-  rows('chats', [['Direct chats', N(j.chats.direct)], ['Groups', N(j.chats.groups)], ['PROjects', N(j.chats.projects)], [`Active in ${d} days`, N(j.chats.active)], [`New in ${d} days`, N(j.chats.new)]]);
+  rows('chats', [['Direct chats', N(j.chats.direct)], ['Groups', N(j.chats.groups)], ['PROjects', N(j.chats.projects)], [one ? 'Active today' : `Active in ${d} days`, N(j.chats.active)], [one ? 'New today' : `New in ${d} days`, N(j.chats.new)]]);
   rows('calls', [['Voice', N(c.voice)], ['Video', N(c.video)], ['Answered', N(c.answered)], ['Group calls', N(c.group)], ['Minutes talked', N(c.minutes)]]);
   bars('dev', j.devices);
-  rows('sto', [['Chat files', size(st.files)], ['Photos and wallpapers', size(st.photos)], ['Files kept', N(st.objects)], ['Database', size(st.db)]]);
-  rows('health', [['New device errors', N(h.errors_new), h.errors_new ? '--warn' : '--good'], ['Reports waiting', N(h.reports_waiting), h.reports_waiting ? '--bad' : '--good'], ['Suspended accounts', N(h.suspended), '--soft'], ['Blocks between people', N(h.blocks), '--soft'], ['Last backup', h.backup_at ? ago(h.backup_at) : 'never', h.backup_at && Date.now() - new Date(h.backup_at) < 36 * 3600e3 ? '--good' : '--bad']]);
-  $('tb').innerHTML = j.newest.map((p) => { const nm = p.name || p.username || 'No profile yet', ini = nm.split(/\s+/).map((x) => x[0] || '').join('').slice(0, 2).toUpperCase(); return `<tr><td><span class="av">${esc(ini)}</span>${esc(nm)}${p.username ? ` <span style="color:var(--soft)">@${esc(p.username)}</span>` : ''}</td><td>${esc(ago(p.joined))}</td><td>${p.online ? '<span class="up">online</span>' : esc(p.profile ? ago(p.seen) : '–')}</td><td>${p.device ? `<span class="chip">${esc(p.device)}</span>` : '<span style="color:var(--soft)">–</span>'}</td><td>${N(p.messages)}</td></tr>`; }).join('');
+  rows('sto', [['Everything', size(tot)], ['Files, all apps', size(st.all)], ['Database', size(st.db)], ['RoarMe chat files', size(st.files)], ['RoarMe pictures and wallpapers', size(st.photos)], ['RoarMe files kept', N(st.objects)], [one ? 'RoarMe files added today' : `RoarMe files added in ${d} days`, size(st.added)]]);
+  bars('skinds', (st.kinds || []).map(([k, b, n]) => [`${k} (${N(n)})`, Number(b)]), size);
+  bars('sapps', (st.buckets || []).map(([k, b, n]) => [`${APPS[k] || k} (${N(n)})`, Number(b)]), size);
+  bars('stab', (st.tables || []).map(([k, b]) => [k.replace(/^public\./, ''), Number(b)]), size);
+  $('sdb').textContent = `The database is ${size(st.db)} in all`;
+  bars('stop', ppl.filter((p) => p.bytes > 0).sort((a, b) => b.bytes - a.bytes).slice(0, 8).map((p) => [label(p), Number(p.bytes), p]), size);
+  rows('health', [['New device errors', N(h.errors_new), h.errors_new ? '--warn' : '--good'], ['Reports waiting', N(h.reports_waiting), h.reports_waiting ? '--bad' : '--good'], ['Suspended accounts', N(h.suspended), '--soft', 'suspended'], ['Blocks between people', N(h.blocks), '--soft'], ['Last backup', h.backup_at ? ago(h.backup_at) : 'never', h.backup_at && Date.now() - new Date(h.backup_at) < 36 * 3600e3 ? '--good' : '--bad']]);
+  people();
   document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d === days)));
 }
 async function load() {
@@ -166,14 +237,23 @@ async function load() {
     const t = await token();
     if (!t) return gate('Sign in to RoarMe on this browser first, then come back to this page.', 'Sign in to RoarMe');
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Athens';
-    const r = await fetch(URL0 + '/rest/v1/rpc/roar_admin_stats', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ days, tz }) });
+    const ask = (fn) => fetch(URL0 + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ days, tz }) });
+    const [r, r2] = await Promise.all([ask('roar_admin_stats'), ask('roar_admin_people')]);
     if (!r.ok) { const e = await r.json().catch(() => ({})); if (/not allowed/i.test(e.message || '') || r.status === 401 || r.status === 403) return gate("This page is for RoarMe's admins only. If you are one and use two-step sign-in, open RoarMe, enter your code and come back."); throw new Error(e.message || 'The numbers did not come (' + r.status + ').'); }
+    if (r2.ok) ppl = (await r2.json()) || [];
     last = await r.json(); $('gate').hidden = true; $('page').hidden = false; $('err').hidden = true; draw(last);
   } catch (e) { if (last) { $('err').hidden = false; $('err').textContent = 'Could not refresh: ' + (e.message || e); } else gate('No connection, or the numbers did not come. Try again in a moment.', 'Open RoarMe'); }
   finally { busy = false; $('again').classList.remove('spin'); }
 }
 document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { days = +b.dataset.d; load(); });
 $('again').onclick = load;
+$('q').oninput = (e) => { q = e.target.value; people(); };
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-f]'); if (f) return show(f.dataset.f);
+  const b = e.target.closest('.bar[data-p]'); if (b) return show('', b.dataset.p);
+  if (e.target.closest('.sel')) return;
+  const p = e.target.closest('tr.p'); if (p) { opened = opened === p.dataset.p ? '' : p.dataset.p; people(); }
+});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => last && draw(last));
 setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });

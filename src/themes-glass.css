@@ -1242,3 +1242,18 @@ html:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts butto
 .row-acts .ra-mute { --ca: #a78bff; --cb: #5b3df5; }
 .row-acts .ra-del { --ca: #ff7a6b; --cb: #e8123f; }
 .row-acts .ra-arch { --ca: #3fe0b0; --cb: #0a9d86; }
+
+/* A slid chat, second pass (Alex, 18 Dec 2026, his phone: "a white frame round the slid message, not nice; the icons
+   2px smaller, their glows fall on each other and are cut"): the slid row has no rim, outline or shadow at all (the
+   press's split-colour rim stayed on it); the buttons are 50px and their glow is small and tight, so it ends inside
+   the row and never reaches the next button. Chat.jsx rowW = 198 / 136. */
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .rooms .room.slid,
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .rooms-pager .rooms > .room.slid { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .rooms .room.slid::after { box-shadow: none !important; border: 0 !important; opacity: 0 !important; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.right .ra-in { min-width: 198px; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.left .ra-in { min-width: 136px; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button { flex: 0 0 50px !important; width: 50px !important; height: 50px; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.right button:last-child,
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.left button:first-child { flex: 1 0 50px !important; width: auto !important; }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button i { height: 50px; border-radius: 25px; box-shadow: 0 3px 6px -3px var(--cb), inset 0 1px 0 rgba(255, 255, 255, .38); }
+html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button:active i { box-shadow: 0 2px 4px -3px var(--cb), inset 0 1px 0 rgba(255, 255, 255, .38); }

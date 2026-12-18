@@ -18,6 +18,9 @@ export const NEWS = [
     date: '18 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Topics: a topic with messages you have not read yet shows in the accent colour, with its count.",
+        "Writing: the formatting bar over the box no longer hides the last message.",
+        "Battery: on a computer you show as a small computer beside your name instead of a battery, and on a phone your battery as before.",
         "Voice messages: tap 1x beside the time to hear them at 1.5x or 2x. The speed is kept for every voice message.",
         "Topics: split any chat into separate conversations. Tap the + under the chat's name, give the topic a name and it becomes a tab; everyone in the chat sees it. Hold a tab to rename or delete it. They take the place of hashtags.",
         "Dividers: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.",

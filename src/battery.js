@@ -17,6 +17,10 @@ async function readBattery() {
     } catch { /* no Device plugin in this build */ }
     return null
   }
+  // a computer shows a computer, not its battery (Alex, 18 Dec 2026: "it shows my battery at 100% because I send from the
+  // PC; a small iMac when I am on the computer, the battery when on the phone"): level and charging go empty, the time stays
+  const phone = window.matchMedia?.('(pointer: coarse)').matches && window.matchMedia('(max-width: 900px)').matches
+  if (!phone) return { level: null, charging: null }
   if (!navigator.getBattery) return null
   try { const b = await navigator.getBattery(); return { level: Math.round(b.level * 100), charging: !!b.charging, b } } catch { return null }
 }
@@ -31,7 +35,7 @@ export function startBattery(me) {
     const r = await readBattery()
     if (!r) return
     const now = Date.now()
-    if (Math.abs(r.level - last.level) < 5 && now - last.at < 5 * 60e3 && r.charging === last.charging) return
+    if ((r.level === null) === (last.level === null) && (r.level === null || Math.abs(r.level - last.level) < 5) && now - last.at < 5 * 60e3 && r.charging === last.charging) return
     last = { level: r.level, charging: r.charging, at: now }
     await supabase.from('roar_profiles').update({ battery_level: r.level, battery_charging: r.charging, battery_at: new Date(now).toISOString() }).eq('id', me.id)
     if (r.b && !watched) { watched = r.b; ['levelchange', 'chargingchange'].forEach((e) => r.b.addEventListener(e, send)) }
@@ -55,4 +59,8 @@ export function stopBattery() {
 export function batteryText(p) {
   if (p?.battery_level == null || !p.battery_at || Date.now() - new Date(p.battery_at).getTime() > 3600e3) return ''
   return `${p.battery_charging ? '⚡' : '🔋'} ${p.battery_level}%`
+}
+/* on a computer now: the time written in the last hour with no level (a computer writes none) */
+export function onComputer(p) {
+  return !!(p && p.battery_level == null && p.battery_at && Date.now() - new Date(p.battery_at).getTime() <= 3600e3)
 }

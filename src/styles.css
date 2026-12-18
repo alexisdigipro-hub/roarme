@@ -9885,3 +9885,15 @@ html:root:root:root:root .voice .voice-rate {
 html:root:root:root:root .voice .voice-rate.on { background: color-mix(in srgb, currentColor 22%, transparent); }
 html:root:root:root:root .voice .voice-rate:active { scale: .9; }
 @media (prefers-reduced-motion: reduce) { html:root:root:root:root .voice .voice-rate { animation: none; } }
+
+/* A topic with messages not read yet wears the accent (Alex, 18 Dec 2026): its word in the accent and its count a small
+   pill of the messages' colour pair with their ink, until the topic is opened. */
+html:root:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg > button.tp-new:not(.on) { color: var(--halo); font-weight: 700; }
+html:root:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg > button.tp-new sup {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 5px; border-radius: 8px; vertical-align: 1px;
+  background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); font-size: 10px; font-weight: 700; line-height: 1; top: 0;
+}
+
+/* the iMac beside the name while the other person is on a computer (Alex, 18 Dec 2026) */
+.head-text strong .head-batt.head-pc { padding: 2px 6px; }
+.head-text strong .head-batt.head-pc svg { display: block; }

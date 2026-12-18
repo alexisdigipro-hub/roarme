@@ -1194,3 +1194,13 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
 @media (prefers-reduced-motion: no-preference) {
   html:root:root:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .modal-back:not(.as-page) > .modal:has(> .modal-body > .cc) { animation: cc-rise .38s cubic-bezier(.2, .9, .25, 1) backwards !important; }
 }
+
+/* On a computer a message's menu opens with the chat left as it is behind it (Alex, 18 Dec 2026: "when this comes out
+   the chat need not blur on the desktop"): no blur and no grey veil with a mouse; a phone keeps the soft screen. */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .scrim.msg-veil { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+/* and there the reactions bar over the menu is 15% smaller, all of it (Alex, 18 Dec 2026) */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .msg-menu > .rx-pick { zoom: .85; }
+}

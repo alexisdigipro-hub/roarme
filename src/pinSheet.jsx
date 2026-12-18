@@ -9,7 +9,7 @@ import { formatText } from './format.jsx'
 import { sure } from './sure.jsx'
 
 // a pin with a line through it: take this one pin off
-const UNPIN = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8M4.500 4.500l15 15" /></svg>
+const UNPIN = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M8.500 3.500h7" /><path d="M9.500 3.500v6.200L6.800 14.500h10.400L14.500 9.700V3.500" /><path d="M12 14.500v6.500" /></g><path d="M4.500 4.500l15 15" /></svg>
 const GO = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
 function PinPic({ file }) {

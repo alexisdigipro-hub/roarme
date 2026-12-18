@@ -63,7 +63,8 @@ export const I = {
   mic: svg(<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>),
   translate: svg(<><path d="M4 5h8M8 3v2M6 5c0 4 2.5 7 5 8M10 5c-.5 3-2.5 6-6 8" /><path d="m13 21 4-9 4 9M14.5 18h5" /></>, 16),
   link: svg(<><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>, 16),
-  pin: svg(<path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8" />, 16),
+  // the pin (Alex, 18 Dec 2026, 6 of the pin sample: a tack with a flat head, tilted in the drawing itself)
+  pin: svg(<g transform="rotate(40 12 12)"><path d="M8.500 3.500h7" /><path d="M9.500 3.500v6.200L6.800 14.500h10.400L14.500 9.700V3.500" /><path d="M12 14.500v6.500" /></g>, 16),
   forward: svg(<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v4" />, 16),
   select: svg(<><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.5 2.5L16 9.5" /></>, 16),
   tick1: <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 8.5 3 3 7-7" /></svg>,

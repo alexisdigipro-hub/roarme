@@ -9783,3 +9783,8 @@ html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pi
 /* the line stays inside its row (rows are content-visibility auto on a phone and clip what lies outside) */
 html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pinned) { margin-top: 7px; }
 @media (max-width: 760px) { html:root:root:root:root:root:root:root:root .rooms .room.pinned + .room:not(.pinned) { padding-top: 9px; } }
+
+/* The pin is a tack with a flat head, tilted in its own drawing (Alex, 18 Dec 2026, "6" of the pin sample): nothing
+   turns it any more. */
+html:root .pin-mark svg, html:root:root:root:root:root .room-head > .round.pin-mini > svg { transform: none; }
+html:root:root:root:root:root .room-head > .round.pin-mini > svg { width: 21px; height: 21px; }

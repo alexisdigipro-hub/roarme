@@ -2630,8 +2630,8 @@ const CHANS = [['pre', 'Pre Production', '#d48806'], ['prod', 'Production', '#e5
 // A day in a chat is a thin line that fades out at both ends (Alex, 9 Dec, A of the Day Lines sample): a tap opens it
 // in the middle and shows the day for 2.5 s; a tap on the word while it shows opens the chat's calendar.
 /* Topics (Alex, 18 Dec 2026, A of https://claude.ai/artifact/GH6Nbkij3djM8Q7S5LGjnH). A text message of only "---", or
-   "--- A title", is drawn as a line across the chat with the title in its middle, for everyone. And where three hours
-   or more pass between two messages of the same day, a quiet line says how many. */
+   "--- A title", is drawn as a line across the chat with the title in its middle, for everyone. (A line by itself
+   where hours pass between messages was built the same day and taken out: he did not want it.) */
 const topicOf = (m) => {
   if (!m || (m.kind && m.kind !== 'text') || m.deleted_at || m.sealed || m.file?.post || m.reply_to) return null
   const x = /^-{3,}[ \t]*([^\n]{0,60})$/.exec(String(m.body || '').trim())
@@ -4670,8 +4670,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           const hit = find && found.includes(m.id)
           // one of a collage's photos that is not its first: only a place to go to (the collage stands on the first)
           const topic = topicOf(m)
-          // hours gone by since the message before, on the same day (not while searching or showing one hashtag)
-          const gapH = !newDay && prev && !find && !tag && !topic ? Math.floor((new Date(m.created_at) - new Date(prev.created_at)) / 3.6e6) : 0
           const cg = cgOf.get(m.id)
           const cgOn = !!cg && cgShown(cg)
           const cgLead = !!cg && cg.lead.id === m.id
@@ -4724,7 +4722,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           return (
             <div key={m.id} id={`m-${m.id}`}>
               {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
-              {gapH >= 3 && <div className="tp-line auto" aria-hidden="true"><i /><b>{`${gapH} hours later`}</b><i /></div>}
               <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-msg' : ''}${topic ? ' tp-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)

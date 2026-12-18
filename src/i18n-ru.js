@@ -2945,6 +2945,7 @@ export const EL = {
   "Delete Video for Me": "Видео: удалить у себя",
   "Delete Photo for All": "Фото: удалить у всех",
   "Delete Video for All": "Видео: удалить у всех",
+  "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Закреплённые: полосы под названием чата больше нет. Круглая кнопка сверху открывает их, а две кнопки рядом с каждым сообщением стали крупнее.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Орфография: коснитесь слова с красной линией в поле ввода, и над ним появятся верные варианты. Коснитесь одного, чтобы исправить.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: чёрно-белое оформление без единого цвета. Настройки > Оформление > Цвет.",
 }

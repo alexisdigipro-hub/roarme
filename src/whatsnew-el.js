@@ -158,6 +158,7 @@ export const NEWS_EL = {
   "The pinned bar is one slim line under the chat's name: tap it to open all the pinned messages.": "Η μπάρα των καρφιτσωμένων είναι μία λεπτή γραμμή κάτω από το όνομα: πάτα τη για να ανοίξεις όλα τα καρφιτσωμένα.",
   "The player's bar can step aside the same way: hold it or slide it up and it becomes a small round button at the top. Tap it to bring the bar back.": "Η μπάρα του player μαζεύει με τον ίδιο τρόπο: κράτα τη πατημένη ή σύρε τη προς τα πάνω και γίνεται ένα μικρό στρογγυλό κουμπί πάνω. Πάτα το για να γυρίσει.",
   "A sound file sent as a file plays in the chat like any song, and holding a file opens its menu.": "Ένα αρχείο ήχου που στέλνεις ως αρχείο παίζει στο chat σαν τραγούδι, και το παρατεταμένο πάτημα σε αρχείο ανοίγει το μενού του.",
+  "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Καρφιτσωμένα: δεν υπάρχει πια μπάρα κάτω από το όνομα του chat. Ένα στρογγυλό pin πάνω τα ανοίγει, και τα δύο κουμπιά δίπλα σε κάθε pin είναι μεγαλύτερα.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Ορθογραφία: πάτα μια λέξη με κόκκινη γραμμή στο κουτί γραφής και από πάνω βγαίνουν οι σωστές. Πάτα μία και η λέξη διορθώνεται.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: μια ασπρόμαυρη όψη χωρίς κανένα χρώμα. Θα τη βρεις στις Ρυθμίσεις > Εμφάνιση > Χρώμα.",
 }

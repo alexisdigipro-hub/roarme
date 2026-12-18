@@ -1243,7 +1243,7 @@ export default function Chat({ me, setMe }) {
     if (o?.el) {
       o.el.style.transition = 'transform .28s cubic-bezier(.22,1,.36,1)'; o.el.style.transform = ''
       const acts = o.el.parentElement?.querySelector('.row-acts')
-      if (acts) { acts.style.transition = 'width .28s cubic-bezier(.22,1,.36,1)'; acts.style.width = '0px' }
+      if (acts) { acts.style.transition = 'width .28s cubic-bezier(.22,1,.36,1), --m .28s cubic-bezier(.22,1,.36,1)'; acts.style.width = '0px'; acts.style.setProperty('--m', 0) }
     }
     setTimeout(() => { o?.el?.classList.remove('slid'); if (!rowNow.current) setRowActs(null) }, 280)
   }
@@ -1357,7 +1357,7 @@ export default function Chat({ me, setMe }) {
         const step = a > g.w * ROW_FAR ? 2 : a >= W ? 1 : 0
         if (step !== (g.step || 0)) { if (step > (g.step || 0)) haptic(step === 2 ? 12 : 6); g.step = step }
         const acts = g.rowEl.parentElement?.querySelector('.row-acts')
-        if (acts) { acts.style.transition = 'none'; acts.style.width = `${m}px` }
+        if (acts) { acts.style.transition = 'none'; acts.style.width = `${m}px`; acts.style.setProperty('--m', Math.round(m)) } // --m: how far out, which grows each button in turn (themes-glass.css)
         return
       }
       if (g.lock !== 'x') return
@@ -1395,7 +1395,7 @@ export default function Chat({ me, setMe }) {
           rowEl.style.transition = 'transform .3s cubic-bezier(.25,1.45,.45,1)'
           rowEl.style.transform = `translate3d(${Math.sign(dx) * W}px,0,0)`
           const acts = rowEl.parentElement?.querySelector('.row-acts')
-          if (acts) { acts.style.transition = 'width .3s cubic-bezier(.25,1.45,.45,1)'; acts.style.width = `${W}px` }
+          if (acts) { acts.style.transition = 'width .3s cubic-bezier(.25,1.45,.45,1), --m .3s cubic-bezier(.22,1,.36,1)'; acts.style.width = `${W}px`; acts.style.setProperty('--m', W) }
           rowNow.current = { el: rowEl, id: rowEl.dataset.rid }
         } else { rowNow.current = { el: rowEl }; shutRow() }
         return

@@ -9760,3 +9760,8 @@ html[data-bw] { --my-bubble: #e3e3e7 !important; --my-bubble-ink: #111113 !impor
 html[data-bw][data-mode='dark'] { --my-bubble: #3a3a3e !important; --my-bubble-ink: #fff !important; }
 html[data-bw] .av-init { --ia: #a2a2a8 !important; --ib: #6c6c72 !important; }
 html[data-bw] .msg .who { --who: color-mix(in srgb, var(--text) 62%, transparent) !important; color: color-mix(in srgb, var(--text) 62%, transparent) !important; }
+
+/* the right spellings of a word in our Cut · Copy · Paste capsule inside the iPhone app (Alex, 18 Dec 2026): they stand
+   first, in the accent; the capsule never grows past the screen, it slides sideways inside instead */
+html:root:root:root .clip-row { max-width: min(330px, calc(100vw - 28px)); overflow-x: auto; overscroll-behavior-x: contain; }
+html:root:root:root:root .clip-row button.clip-fix { color: var(--halo); font-weight: 650; }

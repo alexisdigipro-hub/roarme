@@ -3938,6 +3938,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     if (!n) setMenuUp(false); else if (!o || o.a !== n.a || o.b !== n.b) setMenuUp(!barTap.current && !inApp())
     selNow.current = n
     setSel(n)
+    if (n && (!o || o.a !== n.a || o.b !== n.b)) spellRef.current?.(n.a, n.b)
     // the phone's own menu may still come up with a choice of words: our own stands, the phone's is told to go
     if (n && ownMenuRef.current) { clipNativeRef.current?.('hide').catch(() => {}); setTimeout(() => clipNativeRef.current?.('hide').catch(() => {}), 250) }
   }
@@ -3957,6 +3958,39 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const ownMenu = inApp()
   ownMenuRef.current = ownMenu
   clipNativeRef.current = clipNative
+  // the right spellings of the word under the cursor, or of the one chosen word, from the iPhone's own dictionary
+  // (RoarMenu.spell; Alex, 18 Dec 2026): they stand first in our capsule, and a tap puts the word right
+  const [fix, setFix] = useState(null)
+  const spellAsk = useRef(0)
+  const spellRef = useRef(null)
+  const spellAt = (a, b) => {
+    const my = ++spellAsk.current
+    if (!ownMenu || !prefs.spell) { setFix(null); return }
+    const t = inputRef.current?.value ?? ''
+    const L = /[\p{L}\p{M}'’]/u
+    let s = a, e = b
+    if (b > a) { if (![...t.slice(a, b)].every((c) => L.test(c))) { setFix(null); return } }
+    else { while (s > 0 && L.test(t[s - 1])) s--; while (e < t.length && L.test(t[e])) e++ }
+    const word = t.slice(s, e)
+    if (word.length < 2) { setFix(null); return }
+    clipNative('spell', { word }).then((r) => {
+      if (my !== spellAsk.current) return
+      const guesses = (r?.wrong && Array.isArray(r.guesses) ? r.guesses : []).filter((g) => typeof g === 'string' && g && g !== word).slice(0, 2)
+      if (!guesses.length) { setFix(null); return }
+      setFix({ a: s, b: e, word, guesses })
+      if (b === a) setPasteUp(true)
+    }).catch(() => { if (my === spellAsk.current) setFix(null) })
+  }
+  spellRef.current = spellAt
+  const fixWith = (g) => {
+    const el = inputRef.current, f = fix
+    if (!el || !f || text.slice(f.a, f.b) !== f.word) { setFix(null); return }
+    haptic(6)
+    setFix(null); setPasteUp(false)
+    setText(text.slice(0, f.a) + g + text.slice(f.b))
+    requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = f.a + g.length; readSel(el) })
+  }
+  const fixBtns = fix ? fix.guesses.map((g) => <button key={g} type="button" className="clip-fix" onClick={() => fixWith(g)}>{g}</button>) : null
   const clip = async (what) => {
     const el = inputRef.current
     if (!el) return
@@ -5067,6 +5101,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
               {ownMenu && pasteUp && !sel && !(text && !sealOn && ((barOn && boxIn) || fmtOpen)) && (
                 <span className="clip-row clip-solo" role="menu" aria-label="Edit" onMouseDown={(e) => e.preventDefault()}>
+                  {fixBtns}
                   <button type="button" onClick={() => { setPasteUp(false); clip('paste') }}>Paste</button>
                 </span>
               )}
@@ -5087,6 +5122,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                   </span>
                   {ownMenu && (sel || pasteUp) && (
                     <span className="clip-row" role="menu" aria-label="Edit">
+                      {fixBtns}
                       {sel && <button type="button" onClick={() => clip('cut')}>Cut</button>}
                       {sel && <button type="button" onClick={() => clip('copy')}>Copy</button>}
                       <button type="button" onClick={() => { setPasteUp(false); clip('paste') }}>Paste</button>
@@ -5105,10 +5141,10 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                 </span>
               )}
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
-                onChange={(e) => { setPasteUp(false); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v) }} onKeyDown={onKey}
+                onChange={(e) => { setPasteUp(false); spellAsk.current++; setFix(null); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v); if (e.currentTarget.selectionStart === e.currentTarget.selectionEnd) spellAt(e.currentTarget.selectionStart, e.currentTarget.selectionEnd) }} onKeyDown={onKey}
                 onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) { haptic(12); setPasteUp(true) } }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
                 onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
-                onBlur={() => { setSel(null); setPasteUp(false); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
+                onBlur={() => { setSel(null); setPasteUp(false); spellAsk.current++; setFix(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
                 onPaste={(e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); if (sealOn) setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); else setAttach(f) } }}

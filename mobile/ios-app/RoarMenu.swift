@@ -89,6 +89,7 @@ public class RoarMenuPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "copy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "paste", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spell", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func set(_ call: CAPPluginCall) {
@@ -116,5 +117,42 @@ public class RoarMenuPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func paste(_ call: CAPPluginCall) {
         DispatchQueue.main.async { call.resolve(["text": UIPasteboard.general.string ?? ""]) }
+    }
+
+    // the right spellings of one word, from the iPhone's own dictionary (Alex, 18 Dec 2026: "when you hold a word with the
+    // red line, it should give the corrected one"): Greek and Cyrillic words in their own language, the rest in the
+    // person's own languages; a word right in any of those is right. Nothing leaves the phone.
+    @objc func spell(_ call: CAPPluginCall) {
+        let word = call.getString("word") ?? ""
+        DispatchQueue.main.async {
+            let ns = word as NSString
+            let none: [String: Any] = ["wrong": false, "guesses": [String]()]
+            guard ns.length > 1, ns.length < 60 else { call.resolve(none); return }
+            let have = UITextChecker.availableLanguages
+            func pick(_ p: String) -> String? { have.first { $0.lowercased().hasPrefix(p) } }
+            let greek = word.unicodeScalars.contains { (0x0370...0x03FF).contains($0.value) || (0x1F00...0x1FFF).contains($0.value) }
+            let cyr = word.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+            var langs: [String] = []
+            if greek { if let l = pick("el") { langs = [l] } }
+            else if cyr { if let l = pick("ru") { langs = [l] } }
+            else {
+                for l in Locale.preferredLanguages {
+                    let code = String(l.prefix(2)).lowercased()
+                    if code == "el" || code == "ru" { continue }
+                    if let f = pick(code), !langs.contains(f) { langs.append(f) }
+                }
+                if langs.isEmpty, let f = pick("en") { langs = [f] }
+            }
+            guard !langs.isEmpty else { call.resolve(none); return }
+            let ch = UITextChecker()
+            let all = NSRange(location: 0, length: ns.length)
+            var guesses: [String] = []
+            for l in langs {
+                let r = ch.rangeOfMisspelledWord(in: word, range: all, startingAt: 0, wrap: false, language: l)
+                if r.location == NSNotFound { call.resolve(none); return }
+                if guesses.isEmpty { guesses = ch.guesses(forWordRange: all, in: word, language: l) ?? [] }
+            }
+            call.resolve(["wrong": true, "guesses": Array(guesses.prefix(3))])
+        }
     }
 }

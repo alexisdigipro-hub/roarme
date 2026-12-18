@@ -789,7 +789,7 @@ export function RecentCalls({ me, people, loadPeople, onCall, onInfo, empty = nu
     <div className={`recent-calls${editing ? ' editing' : ''}`}>
       <div className="hits-head calls-head"><span>{filter === 'missed' ? 'Missed Calls' : 'Recent Calls'}</span></div>
       {/* the chat list's rows (Alex, 21 Oct): its picture size, gaps and lines */}
-      <div className="rooms contacts-list calls-list">
+      <div className="rooms contacts-list calls-list" key={filter || 'all'}>
       {shown.map((r) => {
         const out = r.caller === me.id
         const other = people[out ? r.callee : r.caller] || { id: out ? r.callee : r.caller, display_name: '…' }

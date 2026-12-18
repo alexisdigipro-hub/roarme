@@ -17,7 +17,11 @@ function sweep() {
   for (const [sel, cls, test] of FLAGS) {
     for (const el of document.querySelectorAll(sel)) {
       const on = test(el)
-      if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on)
+      if (el.classList.contains(cls) !== on) {
+        el.classList.toggle(cls, on)
+        // a chat just closed: the list comes back in from the left on a phone (from-room, 18 Dec 2026; themes-glass.css)
+        if (cls === 'h-room' && !on && sel === '.app') { el.classList.add('from-room'); setTimeout(() => el.classList.remove('from-room'), 420) }
+      }
     }
   }
 }

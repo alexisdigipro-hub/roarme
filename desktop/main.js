@@ -316,12 +316,36 @@ ipcMain.handle('roar:set', (_e, key, value) => {
 // The right click (Alex, 5 Dec 2026: "I chose the words and the right click shows nothing, no Copy, no Paste"):
 // Electron gives no menu of its own, so every window gets one: spelling suggestions, Cut, Copy, Paste and
 // Select All in a field; Copy for chosen words; Copy Link and Open Link for a link.
+// On a Mac the page's spell checker asks macOS for guesses with no language, and macOS then answers nothing for a
+// Greek word (Alex, 18 Dec 2026: "it gives no corrected words"; asked of a real Mac: none with no language or 'el',
+// "σχήματα" with el_GR). So a Greek or Cyrillic word with no guesses is asked again of macOS's own checker, in its
+// language, through osascript (about a tenth of a second; nothing leaves the computer).
+const MAC_GUESS = `ObjC.import('AppKit')
+function run(argv) {
+  var w = argv[0], c = $.NSSpellChecker.sharedSpellChecker
+  var g = c.guessesForWordRangeInStringLanguageInSpellDocumentWithTag($.NSMakeRange(0, w.length), $(w), $(argv[1]), 0)
+  if (!g || g.isNil()) return ''
+  return ObjC.deepUnwrap(g).slice(0, 5).join('\\n')
+}`
+const macGuesses = (word) => new Promise((done) => {
+  const lang = /[\u0370-\u03ff\u1f00-\u1fff]/.test(word) ? 'el_GR' : /[\u0400-\u04ff]/.test(word) ? 'ru' : ''
+  if (process.platform !== 'darwin' || process.mas || !lang || word.length > 60) return done([])
+  try {
+    require('child_process').execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', MAC_GUESS, word, lang], { timeout: 1500 }, (err, out) => {
+      done(err ? [] : String(out || '').split('\n').map((x) => x.trim()).filter((x) => x && x !== word).slice(0, 5))
+    })
+  } catch { done([]) }
+})
+
 app.on('web-contents-created', (_e, wc) => {
-  wc.on('context-menu', (_ev, p) => {
+  wc.on('context-menu', async (_ev, p) => {
     const t = []
     const ed = p.isEditable
     if (ed && p.misspelledWord) {
-      for (const w of (p.dictionarySuggestions || []).slice(0, 5)) t.push({ label: w, click: () => wc.replaceMisspelling(w) })
+      let sugg = (p.dictionarySuggestions || []).slice(0, 5)
+      if (!sugg.length) sugg = await macGuesses(p.misspelledWord)
+      if (wc.isDestroyed()) return
+      for (const w of sugg) t.push({ label: w, click: () => wc.replaceMisspelling(w) })
       t.push({ label: 'Add to Dictionary', click: () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord) })
       t.push({ type: 'separator' })
     }

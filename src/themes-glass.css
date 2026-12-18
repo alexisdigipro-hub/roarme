@@ -1344,7 +1344,9 @@ html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .room
    button at the edge whole, the next one small and faint until there is room for it). Chat.jsx's pager writes --m on
    .row-acts, how many pixels the chat is out; a button whose place starts --o pixels from the edge goes from 35% and
    see-through to whole over the next 56 pixels. Registered as a number so it can glide when the row lands or shuts. */
-@property --m { syntax: '<number>'; inherits: true; initial-value: 0; }
-html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button { --o: 12; scale: clamp(.35, calc(.35 + .65 * (var(--m) - var(--o)) / 56), 1); opacity: clamp(0, calc((var(--m) - var(--o)) / 56), 1); }
+/* the number is --rm, never --m: --m is the picture every masked sign wears (.ic-mask), and registering it as a
+   number turned the Calls handset into a plain square (Alex's screenshot, 18 Dec 2026) */
+@property --rm { syntax: '<number>'; inherits: true; initial-value: 0; }
+html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button { --o: 12; scale: clamp(.35, calc(.35 + .65 * (var(--rm) - var(--o)) / 56), 1); opacity: clamp(0, calc((var(--rm) - var(--o)) / 56), 1); }
 html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.right button:nth-last-child(2), html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.left button:nth-child(2) { --o: 74; }
 html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.right button:nth-last-child(3), html:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.left button:nth-child(3) { --o: 136; }

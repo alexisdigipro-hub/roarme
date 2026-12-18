@@ -2486,6 +2486,7 @@ export const EL = {
   "The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.": "Η πιο πράσινη επιλογή είναι και η μεγαλύτερη: σύνδεσμος 1 ημέρας μένει λιγότερο στους servers μας και χωράει έως 50 GB.",
   "Files stay 3 days, then they are removed; the list keeps them. Opens and downloads count the people who used a download link.": "Τα αρχεία μένουν 3 μέρες και μετά αφαιρούνται· η λίστα τα κρατά. Ανοίγματα και λήψεις μετρούν όσους χρησιμοποίησαν σύνδεσμο.",
   "Category": "Κατηγορία",
+  "Divider": "Διαχωριστικό",
   "Notice": "Ειδοποίηση",
   "Centre": "Κέντρο",
   "Document": "Έγγραφο",

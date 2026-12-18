@@ -28,6 +28,17 @@ body { background: var(--bg); color: var(--fg); font-family: Inter, system-ui, s
 .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
 .seg button { font: 600 13px Inter, sans-serif; color: var(--soft); background: none; border: 0; height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.dayb { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+.dayb button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.dayb button:hover:not(:disabled) { background: var(--chip); } .dayb button:disabled { opacity: .3; cursor: default; }
+.dayb button svg { width: 16px; height: 16px; }
+.dayb label { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; font: 600 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.dayb label:hover { background: var(--chip); } .dayb label svg { width: 15px; height: 15px; color: var(--soft); }
+.dayb input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.dayb input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.dayb .now { width: auto; padding: 0 12px; border-radius: 999px; background: var(--acc); color: #fff; font: 600 12.5px Inter, sans-serif; }
+.dayb .now:hover { background: var(--acc) !important; }
+.pastn { background: var(--acc-soft); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; }
 .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 button.card { font: inherit; color: inherit; text-align: left; border: 0; cursor: pointer; transition: transform .12s, box-shadow .12s; }
 button.card:hover { transform: translateY(-1px); box-shadow: var(--shadow), 0 0 0 2px var(--acc-soft); }
@@ -107,8 +118,10 @@ tr.d td { white-space: normal; padding: 4px 0 16px; border-top: 0; }
     <span class="live"><i></i><span id="on"></span></span>
     <span class="stamp" id="stamp"></span>
     <button class="round" id="again" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-    <div class="seg" role="group" aria-label="Range"><button data-d="1" aria-pressed="false">Today</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button><button data-d="365" aria-pressed="false">Year</button></div>
+    <div class="dayb" role="group" aria-label="Day"><button id="dprev" title="The day before" aria-label="The day before"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><label title="Pick a day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="dlab">Today</span><input type="date" id="dpick" aria-label="Pick a day"></label><button id="dnext" title="The day after" aria-label="The day after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="now" id="dnow" hidden>Back to Today</button></div>
+    <div class="seg" role="group" aria-label="Range"><button data-d="1" aria-pressed="false">1 day</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90" aria-pressed="false">90 days</button><button data-d="365" aria-pressed="false">Year</button></div>
   </div>
+  <div class="pastn" id="pastn" hidden></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid">
     <div class="card c8"><h2>New sign-ups</h2><p class="sub" id="s1"></p><div id="ch1"></div></div>
@@ -139,7 +152,11 @@ const $ = (id) => document.getElementById(id);
 const N = (n) => Number(n || 0).toLocaleString('en-GB');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let days = 30, last = null, ppl = [], busy = false, flt = 'all', opened = '', q = '';
+let days = 30, last = null, ppl = [], busy = false, flt = 'all', opened = '', q = '', upto = '';
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const nice = (s, long) => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+function setDay(v) { const t = iso(new Date()); upto = !v || v >= t ? '' : v; load(); }
+function step(n) { const d = new Date((upto || iso(new Date())) + 'T12:00:00'); d.setDate(d.getDate() + n); days = 1; setDay(iso(d)); }
 function gate(msg, btn) { $('page').hidden = true; $('gate').hidden = false; $('gmsg').textContent = msg; $('gbtn').textContent = btn || 'Open RoarMe'; }
 function kept() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.access_token ? s : null; } catch { return null; } }
 async function token() {
@@ -172,14 +189,14 @@ function chart(el, series, kind, what) {
 const rows = (id, list) => $(id).innerHTML = list.map(([a, b, c, f]) => { const inn = `<span>${c ? `<i class="dot" style="background:var(${c})"></i>` : ''}${esc(a)}</span><b>${esc(b)}</b>`; return f ? `<button class="row" data-f="${f}">${inn}</button>` : `<div class="row">${inn}</div>`; }).join('');
 function bars(id, list, fmt) { fmt = fmt || N; const sum = list.reduce((x, y) => x + y[1], 0), t = Math.max(1, ...list.map((x) => x[1])); $(id).innerHTML = list.length ? list.map(([a, v, x]) => `<div class="bar"${x && x.id ? ` data-p="${esc(x.id)}" style="cursor:pointer"` : ''}><span style="overflow:hidden;text-overflow:ellipsis" title="${esc(a)}">${esc(a)}</span><i><u style="width:${v / t * 100}%"></u></i><span>${fmt(v)} · ${sum ? Math.round(v / sum * 100) : 0}%</span></div>`).join('') : '<div class="empty">Nothing here.</div>'; }
 const label = (p) => p.name || (p.username ? '@' + p.username : '') || p.email || 'No profile yet';
-const FILTERS = [['all', 'All', () => true], ['new', 'New', (p) => p.new], ['today', 'Active today', (p) => p.active_today || p.online], ['online', 'Online', (p) => p.online], ['wrote', 'Wrote', (p) => p.messages_range > 0], ['called', 'Called', (p) => p.calls_range > 0], ['space', 'Most space', (p) => p.bytes > 0], ['week', 'Active 7 days', (p) => p.seen && Date.now() - new Date(p.seen) < 7 * 864e5], ['month', 'Active 30 days', (p) => p.seen && Date.now() - new Date(p.seen) < 30 * 864e5], ['gone', 'Away 30 days', (p) => p.profile && (!p.seen || Date.now() - new Date(p.seen) >= 30 * 864e5)], ['noprofile', 'No profile yet', (p) => !p.profile], ['suspended', 'Suspended', (p) => p.suspended]];
+const FILTERS = [['all', 'All', () => true], ['new', 'New', (p) => p.new], ['today', 'Active that day', (p) => p.active_today || p.online], ['online', 'Online', (p) => p.online], ['wrote', 'Wrote', (p) => p.messages_range > 0], ['called', 'Called', (p) => p.calls_range > 0], ['space', 'Most space', (p) => p.bytes > 0], ['week', 'Active 7 days', (p) => p.seen && Date.now() - new Date(p.seen) < 7 * 864e5], ['month', 'Active 30 days', (p) => p.seen && Date.now() - new Date(p.seen) < 30 * 864e5], ['gone', 'Away 30 days', (p) => p.profile && (!p.seen || Date.now() - new Date(p.seen) >= 30 * 864e5)], ['noprofile', 'No profile yet', (p) => !p.profile], ['suspended', 'Suspended', (p) => p.suspended]];
 function detail(p) {
   const f = (a, b) => `<div class="fact"><small>${a}</small><span>${b}</span></div>`;
   const why = !p.profile ? `<div class="why"><b>No profile yet</b> means this person made an account with this email${p.confirmed ? ' and confirmed it' : ' but has not confirmed the email'}, and then stopped before choosing a username. Nobody can find or message them, and they show nowhere in RoarMe.</div>` : '';
   return why + '<div class="facts">' + [
     f('Email', `<span class="sel">${esc(p.email || '–')}</span>`), f('Username', p.username ? '@' + esc(p.username) : '–'), f('Signs in with', esc(VIA[p.via] || p.via)), f('Email confirmed', p.confirmed ? esc(when(p.confirmed)) : 'Not yet'),
     f('Joined', esc(when(p.joined))), f('Last sign-in', esc(when(p.signin))), f('Last seen', p.online ? 'Online now' : esc(when(p.seen))), f('Last message', esc(when(p.last_message))),
-    f('Messages', `${N(p.messages)} all time · ${N(p.messages_range)} in range · ${N(p.messages_today)} today`), f('Chats', `${N(p.direct)} direct · ${N(p.groups)} groups`), f('Calls', `${N(p.calls)} all time · ${N(p.calls_range)} in range`), f('Contacts saved', N(p.contacts)),
+    f('Messages', `${N(p.messages)} all time · ${N(p.messages_range)} in range · ${N(p.messages_today)} ${last && last.past ? 'that day' : 'today'}`), f('Chats', `${N(p.direct)} direct · ${N(p.groups)} groups`), f('Calls', `${N(p.calls)} all time · ${N(p.calls_range)} in range`), f('Contacts saved', N(p.contacts)),
     f('Space on the server', `${size(p.bytes)} in ${N(p.files)} files`), f('Of it in RoarMe', size(p.bytes_roarme)), f('Added in range', size(p.bytes_range)), f('Devices with notifications', esc(p.device || 'None')),
     f('Phone number', p.phone ? 'Yes' : 'No'), f('PROjects', p.projects_on ? 'On' : 'Off'), f('Reported', N(p.reported) + ' times'), f('Blocked by', N(p.blocked_by) + ' people'),
     p.bio ? f('Bio', esc(p.bio)) : '', f('Account id', `<span class="sel" style="font-weight:500;font-size:12px">${esc(p.id)}</span>`),
@@ -189,12 +206,12 @@ function people() {
   const words = q.trim().toLowerCase(), fn = (FILTERS.find((x) => x[0] === flt) || FILTERS[0])[2];
   let list = ppl.filter(fn).filter((p) => !words || [p.name, p.username, p.email].some((x) => (x || '').toLowerCase().includes(words)));
   if (flt === 'space') list = list.slice().sort((a, b) => b.bytes - a.bytes); else if (flt === 'wrote') list = list.slice().sort((a, b) => b.messages_range - a.messages_range); else if (flt === 'called') list = list.slice().sort((a, b) => b.calls_range - a.calls_range); else if (flt === 'today' || flt === 'online' || flt === 'week' || flt === 'month') list = list.slice().sort((a, b) => new Date(b.seen || 0) - new Date(a.seen || 0));
-  $('pills').innerHTML = FILTERS.map(([k, w, f]) => { const n = ppl.filter(f).length; return n || k === flt || k === 'all' ? `<button data-f="${k}" aria-pressed="${k === flt}">${w}<em>${n}</em></button>` : ''; }).join('');
+  $('pills').innerHTML = FILTERS.map(([k, w, f]) => { const n = ppl.filter(f).length; if (k === 'today' && !(last && last.past)) w = 'Active today'; return n || k === flt || k === 'all' ? `<button data-f="${k}" aria-pressed="${k === flt}">${w}<em>${n}</em></button>` : ''; }).join('');
   $('psub').textContent = `${N(list.length)} of ${N(ppl.length)} accounts · tap a person for everything we know`;
   $('pnone').hidden = !!list.length;
   $('tb').innerHTML = list.map((p) => { const nm = label(p), ini = nm.replace(/^@/, '').split(/\s+/).map((x) => x[0] || '').join('').slice(0, 2).toUpperCase();
     const pic = p.avatar && /^https:\/\//.test(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(ini);
-    const tags = (!p.profile ? ' <span class="chip warn">No profile yet</span>' : '') + (p.suspended ? ' <span class="chip bad">Suspended</span>' : '') + (p.new_today ? ' <span class="chip">New today</span>' : '');
+    const tags = (!p.profile ? ' <span class="chip warn">No profile yet</span>' : '') + (p.suspended ? ' <span class="chip bad">Suspended</span>' : '') + (p.new_today ? ` <span class="chip">${last && last.past ? 'New that day' : 'New today'}</span>` : '');
     return `<tr class="p" data-p="${esc(p.id)}"><td><span class="av">${pic}</span>${esc(nm)}${p.name && p.username ? ` <span style="color:var(--soft)">@${esc(p.username)}</span>` : ''}${tags}</td><td>${esc(ago(p.joined))}</td><td>${p.online ? '<span class="up">online</span>' : esc(p.seen ? ago(p.seen) : '–')}</td><td>${p.device ? `<span class="chip">${esc(p.device)}</span>` : '<span style="color:var(--soft)">–</span>'}</td><td>${N(p.messages)}${p.messages_range ? ` <span class="up">+${N(p.messages_range)}</span>` : ''}</td><td>${N(p.direct + p.groups)}</td><td>${N(p.calls)}</td><td>${size(p.bytes)}</td></tr>` + (opened === p.id ? `<tr class="d"><td colspan="8">${detail(p)}</td></tr>` : ''); }).join('');
 }
 function show(f, id) { if (f) flt = f; if (id) { opened = id; flt = FILTERS.some((x) => x[0] === flt && x[2](ppl.find((p) => p.id === id) || {})) ? flt : 'all'; q = ''; $('q').value = ''; } people(); const el = id ? document.querySelector(`tr.p[data-p="${CSS.escape(id)}"]`) : $('people'); if (el) el.scrollIntoView({ behavior: 'smooth', block: id ? 'center' : 'start' }); }
@@ -203,25 +220,28 @@ function draw(j) {
   const u = j.users, m = j.messages, c = j.calls, h = j.health, st = j.storage, d = j.days;
   $('on').textContent = `${N(u.online)} online now`;
   $('stamp').textContent = 'Updated ' + new Date(j.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const one = d === 1, span = one ? 'today' : `in the last ${d} days`, tot = Number(st.all) + Number(st.db);
+  const past = !!j.past, dayw = past ? 'on ' + nice(j.day) : 'today', yw = past ? 'vs the day before' : 'vs yesterday';
+  const one = d === 1, span = one ? dayw : past ? `in the ${d} days to ${nice(j.day)}` : `in the last ${d} days`, tot = Number(st.all) + Number(st.db);
+  $('dlab').textContent = past ? nice(j.day) : 'Today'; $('dpick').value = j.day; $('dpick').max = iso(new Date()); $('dnext').disabled = !past; $('dnow').hidden = !past;
+  $('pastn').hidden = !past; if (past) $('pastn').textContent = `You are looking at ${one ? nice(j.day, true) : 'the ' + d + ' days up to ' + nice(j.day, true)}. Sign-ups, messages, calls and new chats are exact for that time. "Active" counts who wrote or called then, or whose last visit was that day. Online now, devices, storage and health always show the present.`;
   $('kpis').innerHTML = [
-    ['All users', N(u.all), `<em class="flat">${N(u.new_today)} new today</em>`, 'all'],
-    [one ? 'New today' : 'New sign-ups', N(u.new), pc(u.new, u.new_before, one ? 'vs yesterday' : 'vs before'), 'new'],
-    ['Active today', N(u.active_today), pc(u.active_today, u.active_yesterday, 'vs yesterday'), 'today'],
-    [one ? 'Messages today' : 'Messages', N(m.range), pc(m.range, m.before, one ? 'vs yesterday' : 'vs before'), 'wrote'],
-    [one ? 'Calls today' : 'Calls', N(c.all), `<em class="flat">${c.all ? Math.round(c.answered / c.all * 100) + '% answered' : 'none yet'}</em>`, 'called'],
-    ['Server space', size(tot), `<em class="flat">${size(st.added)} added ${one ? 'today' : 'in range'}</em>`, 'space'],
+    [past ? 'Users by then' : 'All users', N(u.all), `<em class="flat">${N(u.new_today)} new ${past ? 'that day' : 'today'}</em>`, 'all'],
+    [one ? (past ? 'New that day' : 'New today') : 'New sign-ups', N(u.new), pc(u.new, u.new_before, one ? yw : 'vs before'), 'new'],
+    [past ? 'Active that day' : 'Active today', N(u.active_today), pc(u.active_today, u.active_yesterday, yw), 'today'],
+    [one ? (past ? 'Messages that day' : 'Messages today') : 'Messages', N(m.range), pc(m.range, m.before, one ? yw : 'vs before'), 'wrote'],
+    [one ? (past ? 'Calls that day' : 'Calls today') : 'Calls', N(c.all), `<em class="flat">${c.all ? Math.round(c.answered / c.all * 100) + '% answered' : 'none'}</em>`, 'called'],
+    ['Server space', size(tot), `<em class="flat">${size(st.added)} added ${one ? (past ? 'that day' : 'today') : 'in range'}</em>`, 'space'],
   ].map(([a, b, x, f]) => `<button class="card kpi" data-f="${f}"><small>${a}<i>›</i></small><b>${b}</b>${x}</button>`).join('');
   const us = one ? u.hours.map((v, i) => [i, v]) : u.series, mss = one ? m.hours.map((v, i) => [i, v]) : m.series;
-  $('s1').textContent = one ? `${N(u.new)} today, hour by hour` : `${N(u.new)} ${span} · best day ${Math.max(0, ...u.series.map((x) => x[1]))}`;
-  $('s2').textContent = one ? `${N(m.range)} today, hour by hour · ${N(m.writers)} people wrote · ${N(m.all)} all time` : `${N(m.range)} ${span} · ${N(Math.round(m.range / d))} a day · ${N(m.writers)} people wrote · ${N(m.all)} all time`;
+  $('s1').textContent = one ? `${N(u.new)} ${dayw}, hour by hour` : `${N(u.new)} ${span} · best day ${Math.max(0, ...u.series.map((x) => x[1]))}`;
+  $('s2').textContent = one ? `${N(m.range)} ${dayw}, hour by hour · ${N(m.writers)} people wrote · ${N(m.all)} ${past ? 'by then' : 'all time'}` : `${N(m.range)} ${span} · ${N(Math.round(m.range / d))} a day · ${N(m.writers)} people wrote · ${N(m.all)} all time`;
   chart($('ch1'), us, 'bars'); chart($('ch2'), mss, one ? 'bars' : 'line', 'messages');
-  rows('act', [['Online now', N(u.online), '', 'online'], ['Today', N(u.active_today), '', 'today'], ['Last 7 days', N(u.active_7), '', 'week'], ['Last 30 days', N(u.active_30), '', 'month'], ['Away over 30 days', N(u.gone), '', 'gone'], ['Signed up, no profile yet', N(u.all - u.with_profile), '', 'noprofile']]);
+  rows('act', [['Online now', N(u.online), '', 'online'], [past ? nice(j.day) : 'Today', N(u.active_today), '', 'today'], ['Last 7 days', N(u.active_7), '', 'week'], ['Last 30 days', N(u.active_30), '', 'month'], ['Away over 30 days', N(u.gone), '', 'gone'], ['Signed up, no profile yet', N(u.all - u.with_profile), '', 'noprofile']]);
   bars('kinds', m.kinds);
-  rows('chats', [['Direct chats', N(j.chats.direct)], ['Groups', N(j.chats.groups)], ['PROjects', N(j.chats.projects)], [one ? 'Active today' : `Active in ${d} days`, N(j.chats.active)], [one ? 'New today' : `New in ${d} days`, N(j.chats.new)]]);
+  rows('chats', [['Direct chats', N(j.chats.direct)], ['Groups', N(j.chats.groups)], ['PROjects', N(j.chats.projects)], [one ? (past ? 'Active that day' : 'Active today') : `Active in ${d} days`, N(j.chats.active)], [one ? (past ? 'New that day' : 'New today') : `New in ${d} days`, N(j.chats.new)]]);
   rows('calls', [['Voice', N(c.voice)], ['Video', N(c.video)], ['Answered', N(c.answered)], ['Group calls', N(c.group)], ['Minutes talked', N(c.minutes)]]);
   bars('dev', j.devices);
-  rows('sto', [['Everything', size(tot)], ['Files, all apps', size(st.all)], ['Database', size(st.db)], ['RoarMe chat files', size(st.files)], ['RoarMe pictures and wallpapers', size(st.photos)], ['RoarMe files kept', N(st.objects)], [one ? 'RoarMe files added today' : `RoarMe files added in ${d} days`, size(st.added)]]);
+  rows('sto', [['Everything', size(tot)], ['Files, all apps', size(st.all)], ['Database', size(st.db)], ['RoarMe chat files', size(st.files)], ['RoarMe pictures and wallpapers', size(st.photos)], ['RoarMe files kept', N(st.objects)], [one ? (past ? 'RoarMe files added that day' : 'RoarMe files added today') : `RoarMe files added in ${d} days`, size(st.added)]]);
   bars('skinds', (st.kinds || []).map(([k, b, n]) => [`${k} (${N(n)})`, Number(b)]), size);
   bars('sapps', (st.buckets || []).map(([k, b, n]) => [`${APPS[k] || k} (${N(n)})`, Number(b)]), size);
   bars('stab', (st.tables || []).map(([k, b]) => [k.replace(/^public\./, ''), Number(b)]), size);
@@ -237,7 +257,7 @@ async function load() {
     const t = await token();
     if (!t) return gate('Sign in to RoarMe on this browser first, then come back to this page.', 'Sign in to RoarMe');
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Athens';
-    const ask = (fn) => fetch(URL0 + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ days, tz }) });
+    const ask = (fn) => fetch(URL0 + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ days, tz, upto: upto || null }) });
     const [r, r2] = await Promise.all([ask('roar_admin_stats'), ask('roar_admin_people')]);
     if (!r.ok) { const e = await r.json().catch(() => ({})); if (/not allowed/i.test(e.message || '') || r.status === 401 || r.status === 403) return gate("This page is for RoarMe's admins only. If you are one and use two-step sign-in, open RoarMe, enter your code and come back."); throw new Error(e.message || 'The numbers did not come (' + r.status + ').'); }
     if (r2.ok) ppl = (await r2.json()) || [];
@@ -247,6 +267,8 @@ async function load() {
 }
 document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { days = +b.dataset.d; load(); });
 $('again').onclick = load;
+$('dprev').onclick = () => step(-1); $('dnext').onclick = () => step(1); $('dnow').onclick = () => setDay('');
+$('dpick').onchange = (e) => { if (e.target.value) { days = 1; setDay(e.target.value); } };
 $('q').oninput = (e) => { q = e.target.value; people(); };
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-f]'); if (f) return show(f.dataset.f);

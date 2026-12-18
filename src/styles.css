@@ -9873,3 +9873,15 @@ html:root:root:root:root:root .sure.tp-card .tp-ed-del {
   font: 600 14.5px/1 inherit; color: #e5483f; background: rgba(229, 72, 63, .1);
 }
 html:root:root:root:root:root[data-mode='dark'] .sure.tp-card .tp-ed-del { color: #ff6961; background: rgba(255, 105, 97, .14); }
+
+/* A voice message's speed pill (Alex, 18 Dec 2026): 1x / 1.5x / 2x after the time, a small capsule in the message's
+   own ink, a little stronger once it is not 1x. */
+html:root:root:root:root .voice .voice-rate {
+  flex: none; height: 22px; min-width: 34px; padding: 0 7px; border: 0; border-radius: 11px; box-shadow: none;
+  background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; backdrop-filter: none; -webkit-backdrop-filter: none;
+  font: 600 11.5px/22px var(--font, inherit); font-variant-numeric: tabular-nums; letter-spacing: 0; cursor: pointer;
+  animation: mo-rise .22s cubic-bezier(.2, .85, .25, 1);
+}
+html:root:root:root:root .voice .voice-rate.on { background: color-mix(in srgb, currentColor 22%, transparent); }
+html:root:root:root:root .voice .voice-rate:active { scale: .9; }
+@media (prefers-reduced-motion: reduce) { html:root:root:root:root .voice .voice-rate { animation: none; } }

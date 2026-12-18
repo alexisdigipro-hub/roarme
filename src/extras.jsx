@@ -1189,9 +1189,26 @@ function usePeaks(file, url) {
   return peaks || calmPeaks(key)
 }
 
+/* A voice message's speed (Alex, 18 Dec 2026, from Instagram's: "1.5x, 2x, for whoever wants to hear it faster"):
+   1x, 1.5x, 2x round again, kept on the device for every voice message (localStorage roarme-voice-rate), the
+   voice's own pitch kept. The pill shows while one plays or has been started, and always once it is not 1x. */
+const VOICE_RATES = [1, 1.5, 2]
+const voiceRate = () => { try { const r = Number(localStorage.getItem('roarme-voice-rate')); return VOICE_RATES.includes(r) ? r : 1 } catch { return 1 } }
 export function AudioNote({ file }) {
   const [url, setUrl] = useState(() => vidNow(file)) // a voice message kept on the device (lib.js vidLink), at once
   const [playing, setPlaying] = useState(false)
+  const [rate, setRate] = useState(voiceRate)
+  useEffect(() => {
+    const on = (e) => setRate(e.detail)
+    window.addEventListener('roarme-voice-rate', on)
+    return () => window.removeEventListener('roarme-voice-rate', on)
+  }, [])
+  const nextRate = (e) => {
+    e.stopPropagation()
+    const r = VOICE_RATES[(VOICE_RATES.indexOf(rate) + 1) % VOICE_RATES.length]
+    try { localStorage.setItem('roarme-voice-rate', String(r)) } catch { /* private window */ }
+    window.dispatchEvent(new CustomEvent('roarme-voice-rate', { detail: r }))
+  }
   const [at, setAt] = useState(0)
   const a = useRef(null)
   useEffect(() => { let alive = true; vidLink(file).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [file?.path])
@@ -1201,6 +1218,7 @@ export function AudioNote({ file }) {
     window.addEventListener('roarme-play', stop)
     return () => window.removeEventListener('roarme-play', stop)
   }, [])
+  useEffect(() => { const el = a.current; if (el) { el.playbackRate = rate; el.preservesPitch = true } }, [rate, url])
   const dur = file?.dur || a.current?.duration || 0
   const peaks = usePeaks(file, url)
   return (
@@ -1210,7 +1228,8 @@ export function AudioNote({ file }) {
         {peaks.map((v, i) => <i key={i} className={dur && (i + 0.5) / peaks.length <= at / dur ? 'on' : ''} style={{ height: `${Math.round(v * 100)}%` }} />)}
       </span>
       <small>{mmss(playing || at ? at : dur)}</small>
-      {url && <audio ref={a} src={url} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setAt(0) }} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
+      {(playing || at > 0 || rate !== 1) && <button type="button" className={`voice-rate${rate !== 1 ? ' on' : ''}`} onClick={nextRate} title="Playback speed" aria-label={`Playback speed ${rate}x`}>{rate}x</button>}
+      {url && <audio ref={a} src={url} preload="metadata" onPlay={(e) => { e.currentTarget.playbackRate = rate; setPlaying(true) }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setAt(0) }} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
     </span>
   )
 }

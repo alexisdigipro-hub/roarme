@@ -391,6 +391,12 @@ export default function Chat({ me, setMe }) {
   // the search box hides and comes out when the list is pulled down at its top (Alex, 17 Oct), as on the iPhone
   const [searchOpen, setSearchOpen] = useState(false)
   useEffect(() => { if (folder === 'mail') { setSearchOpen(false); setQ('') } }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the search pulled into sight goes away by itself after 3 s unless one has gone into it to write (Alex, 18 Dec 2026)
+  useEffect(() => {
+    if (!searchOpen || q.trim()) return undefined
+    const t = setTimeout(() => { if (document.activeElement !== searchRef.current) setSearchOpen(false) }, 3000)
+    return () => clearTimeout(t)
+  }, [searchOpen, q])
   const listAtTop = (e) => (e.target.closest?.('.rooms')?.scrollTop || 0) <= 0
   const searchBusy = () => !!q.trim() || document.activeElement === searchRef.current
   const onListWheel = (e) => {

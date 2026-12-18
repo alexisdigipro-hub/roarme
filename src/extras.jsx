@@ -282,6 +282,7 @@ const AS_I = {
   location: asSolid('M12 2.2a7.6 7.6 0 0 1 7.6 7.6c0 5.3-6.1 11.2-6.9 11.9a1 1 0 0 1-1.4 0c-.8-.7-6.9-6.6-6.9-11.9A7.6 7.6 0 0 1 12 2.2zM12 6.9a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z'),
   audio: asSolid('M19.5 3.2v12.3a3.2 3.2 0 1 1-1.8-2.9V7.4l-8.4 1.9v8.3a3.2 3.2 0 1 1-1.8-2.9V6.3c0-.6.4-1.1 1-1.2l9.8-2.3c.6-.1 1.2.3 1.2.9z'),
   contact: asSolid('M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 21a9 9 0 0 1 18 0z'),
+  topic: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3" /><path d="M6 8V6.500A2.500 2.500 0 0 1 8.500 4h3A2.500 2.500 0 0 1 14 6.500V8" /><path d="M12 12v4M10 14h4" /></svg>,
   divider: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 12h5M16 12h5" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><path d="M7 6h10M7 18h10" opacity=".45" /></svg>,
   notice: asSolid('M14.500 4.300a1 1 0 0 1 1.500.900v13.600a1 1 0 0 1-1.500.900L8.200 16H5.500A2.500 2.500 0 0 1 3 13.500v-3A2.500 2.500 0 0 1 5.500 8h2.700zM18.300 8.600a1 1 0 0 1 1.400.200 5.300 5.300 0 0 1 0 6.400 1 1 0 0 1-1.600-1.200 3.300 3.300 0 0 0 0-4 1 1 0 0 1 .2-1.400z'),
   poll: asSolid('M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM7.6 11.2a1.1 1.1 0 0 0-1.1 1.1v4.2a1.1 1.1 0 0 0 2.2 0v-4.2a1.1 1.1 0 0 0-1.1-1.1zM12 6.8a1.1 1.1 0 0 0-1.1 1.1v8.6a1.1 1.1 0 0 0 2.2 0V7.9A1.1 1.1 0 0 0 12 6.8zM16.4 13.4a1.1 1.1 0 0 0-1.1 1.1v2a1.1 1.1 0 0 0 2.2 0v-2a1.1 1.1 0 0 0-1.1-1.1z'),
@@ -774,7 +775,7 @@ function useSnapSheet(sheetRef, bodyRef, onClose, on) {
   return [snap, (s) => go.current(s)]
 }
 
-export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onTransfer, onLocation, onLive, onPoll, onMoji, onNotice, onDivider, transferSlot, contacts, onContact }) {
+export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onTransfer, onLocation, onLive, onPoll, onMoji, onNotice, onDivider, onTopic, transferSlot, contacts, onContact }) {
   const [files, setFiles] = useState(initial)
   const [caption, setCaption] = useState('')
   // the Gallery tab (and the camera) sends photos and videos made lighter; the File tab sends anything exactly as it is,
@@ -919,7 +920,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   ].filter(Boolean)
   const MORE = wideBar ? [] : [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onNotice && ['notice', 'Notice', AS_I.notice], onDivider && ['divider', 'Divider', AS_I.divider], onMoji && ['moji', 'RoarMoji', AS_I.moji]].filter(Boolean)
   const NAMES = [...TABS, ...MORE]
-  const go = (k) => { if (k === 'notice') { onNotice(); return } if (k === 'divider') { onDivider(); return } if (k === 'camera') { camera(); return } setLibRaw(false); setLibPicked([]); setFsel([]); setTab(k) }
+  const go = (k) => { if (k === 'notice') { onNotice(); return } if (k === 'divider') { onDivider(); return } if (k === 'topic') { onTopic(); return } if (k === 'camera') { camera(); return } setLibRaw(false); setLibPicked([]); setFsel([]); setTab(k) }
   // RoarTransfer opens in the sheet's body when its tab is chosen
   useEffect(() => { if (tab === 'transfer' && !files.length) onTransfer?.() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
@@ -1084,7 +1085,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           <>
             <button type="button" className="scrim" aria-label="Close" onClick={() => setMoreOpen(false)} />
             <div className="menu asx-more">
-              {MORE.map(([k, label, ico]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => { setMoreOpen(false); if (k === 'notice') onNotice(); else if (k === 'divider') onDivider(); else setTab(k) }}>{ico}<span>{label}</span></button>)}
+              {MORE.map(([k, label, ico]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => { setMoreOpen(false); if (k === 'notice') onNotice(); else if (k === 'divider') onDivider(); else if (k === 'topic') onTopic(); else setTab(k) }}>{ico}<span>{label}</span></button>)}
             </div>
           </>
         )}

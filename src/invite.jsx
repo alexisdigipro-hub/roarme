@@ -14,7 +14,9 @@ const NAME = /^[a-z0-9_]{3,32}$/
 // in Safari (Alex, 19 Nov: "I paste it in Safari and it goes nowhere")
 // and since 22 Nov just the name after the address, roarme.app/username (Alex: "plain username for everyone");
 // public/404.html turns such an address into ?u=username, and the old ?u= links keep working
-export const inviteLink = (username) => `${appUrl()}${username}`
+// and since 18 Dec roarme.app/u/?n=username, a real page that answers 200 with its own preview (Meta restricted
+// roarme.app: a missing page that jumps to a sign-in looks like phishing to its crawler); landing/u/index.html
+export const inviteLink = (username) => `${appUrl()}u/?n=${username}`
 
 /* a person's link handed to the iPhone app (roarme.app/username or ?u=username): kept as the pending invite, and the
    chat is told to open it now (Chat.jsx listens to roarme-invite) */
@@ -23,7 +25,7 @@ export function takeInviteUrl(url) {
   try { u = new URL(url) } catch { return false }
   if (u.searchParams.get('token_hash')) return false
   const seg = u.pathname.replace(/^\/+|\/+$/g, '')
-  const name = (u.searchParams.get('u') || (seg && !seg.includes('/') ? seg : '')).toLowerCase()
+  const name = (u.searchParams.get('u') || u.searchParams.get('n') || (seg && !seg.includes('/') ? seg : '')).toLowerCase()
   if (!NAME.test(name)) return false
   try { localStorage.setItem(KEY, name) } catch { return false }
   window.dispatchEvent(new CustomEvent('roarme-invite'))

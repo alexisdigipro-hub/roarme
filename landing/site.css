@@ -1,0 +1,44 @@
+/* The plain pages of roarme.app (Alex, 18 Dec 2026): Privacy Policy, Terms, Download and a person's link (/u/).
+   The landing page's own colours and buttons, no script needed to read them. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@300;700&display=swap');
+:root { --bg: #f4f2ee; --paper: #fff; --ink: #16161a; --soft: #67666d; --line: rgba(22, 22, 26, .1); --blue: #3aa7e8; --blue-d: #1d8fd4;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121214; --paper: #1c1c1f; --ink: #f2f2f5; --soft: #a3a3ad; --line: rgba(255, 255, 255, .12); color-scheme: dark; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); min-height: 100vh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+a { color: var(--blue-d); }
+.top { width: 100%; max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+.mark { font: 300 24px/1 'Jost', var(--sans); letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.mark b { font-weight: 700; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--blue); color: #fff; font: 600 15px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; }
+.pill:hover { background: var(--blue-d); }
+.pill.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.paper { width: 100%; max-width: 760px; margin: 8px auto 40px; background: var(--paper); border-radius: 28px; padding: clamp(24px, 5vw, 56px); box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .25); }
+.paper h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; text-wrap: balance; }
+.paper h2 { font-size: 19px; margin: 32px 0 8px; }
+.paper p { margin: 0 0 12px; max-width: 68ch; }
+.paper .date { color: var(--soft); font-size: 14px; }
+.paper .lead { font-size: 18px; margin: 20px 0 8px; }
+.paper .ask { margin-top: 32px; }
+.site-foot { width: 100%; max-width: 760px; margin: auto auto 0; padding: 24px 0 32px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; color: var(--soft); font-size: 14px; text-align: center; }
+.site-foot nav { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.site-foot a { color: var(--soft); }
+/* a person's link and Download */
+.center { text-align: center; }
+.card { width: 100%; max-width: 440px; margin: 6vh auto 40px; background: var(--paper); border-radius: 28px; padding: 36px 28px; text-align: center; box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .25); }
+.card .icon { width: 84px; height: 84px; border-radius: 22px; display: block; margin: 0 auto 18px; }
+.card h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+.card p { color: var(--soft); margin: 0 0 22px; }
+.card .acts { display: flex; flex-direction: column; gap: 10px; }
+.dl { width: 100%; max-width: 900px; margin: 8px auto 40px; }
+.dl h1 { font-size: clamp(30px, 5vw, 44px); margin: 12px 0 6px; text-align: center; letter-spacing: -.02em; }
+.dl > p { text-align: center; color: var(--soft); margin: 0 0 28px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.dl-card { background: var(--paper); border-radius: 24px; padding: 26px; box-shadow: 0 16px 40px -30px rgba(0, 0, 0, .3); display: flex; flex-direction: column; gap: 6px; }
+.dl-card h2 { margin: 0; font-size: 20px; }
+.dl-card p { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
+.dl-card .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.dl-card .soon { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 22px; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
+.dl .note { text-align: center; color: var(--soft); font-size: 14px; margin-top: 22px; }

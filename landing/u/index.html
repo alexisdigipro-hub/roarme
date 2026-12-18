@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- A person's link, roarme.app/u/?n=username (Alex, 18 Dec 2026, after Meta restricted roarme.app): a real page that
+     answers 200 with its own preview, says plainly who and what, and goes nowhere by itself. Open RoarMe carries the
+     name to the app (?u=), which opens the chat with that person, signing up first if needed. -->
+<title>Chat on RoarMe</title>
+<meta name="description" content="Someone invited you to chat on RoarMe, a free messenger for chats, calls and files by The Mad Lions.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoarMe">
+<meta property="og:title" content="Chat with me on RoarMe">
+<meta property="og:description" content="A free messenger for chats, calls and files. Just an @name, no phone number needed.">
+<meta property="og:image" content="https://roarme.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><a class="mark" href="/">ROAR<b>ME</b></a></header>
+<main class="card">
+  <img class="icon" src="/icon-512.png" alt="RoarMe" width="84" height="84">
+  <h1 id="who">Chat with me on RoarMe</h1>
+  <p>RoarMe is a free messenger for chats, voice and video calls and files. You need just an @name, no phone number.</p>
+  <div class="acts">
+    <a class="pill" id="open" href="/app/">Open RoarMe</a>
+    <a class="pill quiet" href="/">What is RoarMe?</a>
+  </div>
+</main>
+<footer class="site-foot"><span>RoarMe by The Mad Lions · Athens, Greece</span><a href="mailto:support@roarme.app">support@roarme.app</a><nav><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/download/">Download</a></nav></footer>
+<script>
+  (function () {
+    var n = (new URLSearchParams(location.search).get('n') || '').toLowerCase()
+    if (!/^[a-z0-9_]{3,32}$/.test(n)) return
+    document.getElementById('who').textContent = 'Chat with @' + n + ' on RoarMe'
+    document.title = '@' + n + ' on RoarMe'
+    document.getElementById('open').href = '/app/?u=' + encodeURIComponent(n)
+  })()
+</script>
+</body>
+</html>

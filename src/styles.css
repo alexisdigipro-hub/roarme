@@ -9832,3 +9832,25 @@ html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.tp-
 }
 html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-none > .tp-add.tp-ghost > svg { width: 13px; height: 13px; }
 @media (hover: hover) { html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-none > .tp-add.tp-ghost:hover { opacity: .9; } }
+
+/* Topics: the + lives inside the bar's own capsule (Alex, 18 Dec 2026: "the bar together with the +, so its width lines
+   up with the bar above"): the capsule's look moves to the row itself, the tabs' nav is bare inside it, and the + is
+   a bare 28px round at its right end. */
+html:root:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs.tp-has {
+  box-sizing: border-box; height: 34px; padding: 2px !important; gap: 2px; border-radius: 999px;
+  margin-left: 10px; margin-right: 10px;
+  background: color-mix(in srgb, #fff 74%, var(--bg, #f2f2f6)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .9));
+  box-shadow: 0 4px 14px rgba(60, 60, 100, .1), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .room-view > .ch-tabs.ht-tabs.tp-has {
+  background: color-mix(in srgb, rgb(84, 84, 90) 46%, var(--bg, #121214)); border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+html:root:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs.tp-has > .ht-seg,
+html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.ht-tabs.tp-has > .ht-seg {
+  background: none !important; border: 0 !important; box-shadow: none !important; height: 28px !important; padding: 0 !important;
+}
+html:root:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs.tp-has > .tp-add,
+html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.tp-tabs.tp-has > .tp-add {
+  width: 28px; height: 28px; background: none; border: 0; box-shadow: none; opacity: .7;
+}

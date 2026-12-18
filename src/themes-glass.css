@@ -1294,3 +1294,41 @@ html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts 
     html[data-glass]:not([data-still]):not([data-lite]) .app.from-room > .side { animation: mo-back .3s cubic-bezier(.2, .85, .25, 1) backwards; }
   }
 }
+
+/* MOTION PASS, second wave (Alex, 18 Dec 2026: "do the rest too"). Leaving: src/exits.js keeps a copy (.mo-out) of a
+   closed menu, window, page or notice for a moment and these rules take it away: a menu draws back, a window fades and
+   sinks a little, a page slides off to the right, a notice lifts. The copy plays no entrance of its own. Entrances for
+   the screens the first walk did not reach: the call screen and its buttons, a group call's bar, card and tiles, the
+   lock's keys, the PDF viewer, the QR scanner, the $ windows, the project viewer, a mail and the mail's pages, the
+   song's line in a project chat. */
+@keyframes mo-out-menu { to { opacity: 0; scale: .94; } }
+@keyframes mo-out-win { to { opacity: 0; scale: .985; translate: 0 10px; } }
+@keyframes mo-out-page { to { translate: 100% 0; } }
+@keyframes mo-out-note { to { opacity: 0; translate: 0 -8px; } }
+@keyframes mo-push { from { opacity: .3; transform: translateX(34px); } }
+html:root:root:root:root:root:root:root:root:root:root:root:root .mo-out, html:root:root:root:root:root:root:root:root:root:root:root:root .mo-out * { animation: none !important; transition: none !important; pointer-events: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu, .sub-fly, .call-hold-pop).mo-out { animation: mo-out-menu .18s cubic-bezier(.4, 0, .7, .4) forwards !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root :is(.modal-back, .cx-pick-back, .pdfv).mo-out { animation: mo-out-win .19s cubic-bezier(.4, 0, .7, .4) forwards !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .modal-back.as-page.mo-out { animation: mo-out-page .26s cubic-bezier(.5, 0, .75, .4) forwards !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .toast.mo-out { animation: mo-out-note .18s ease-in forwards !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-glass]:not([data-still]):not([data-lite]) .cx { animation: mo-through .28s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.cx-row3, .cx-pair, .cx-two, .cx-vbar) > * { animation: mo-pop .26s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.cx-row3, .cx-pair, .cx-two, .cx-vbar) > :nth-child(2) { animation-delay: .04s; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.cx-row3, .cx-pair, .cx-two, .cx-vbar) > :nth-child(3) { animation-delay: .08s; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.cx-row3, .cx-pair, .cx-two, .cx-vbar) > :nth-child(n + 4) { animation-delay: .12s; }
+  html[data-glass]:not([data-still]):not([data-lite]) .cx-end { animation: mo-pop .26s cubic-bezier(.2, .85, .25, 1) .14s backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .cx-pick { animation: mo-win .26s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .gc-bar, html[data-glass]:not([data-still]):not([data-lite]) .ch-np { animation: mo-drop .24s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .gc-card, html[data-glass]:not([data-still]):not([data-lite]) .gc-grid > * { animation: mo-pop .26s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > * { animation: mo-pop .24s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(3n + 2) { animation-delay: .03s; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(3n) { animation-delay: .06s; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 4) { animation-duration: .28s; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 7) { animation-duration: .32s; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 10) { animation-duration: .36s; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.pdfv, .pay-win) { animation: mo-win .28s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) :is(.qrs, .prv) { animation: mo-through .26s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .rmx.rmx-rd { animation: mo-push .28s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .rmx:is(.rmx-fl, .rmx-ml) { animation: mo-through .24s cubic-bezier(.2, .85, .25, 1) backwards; }
+}

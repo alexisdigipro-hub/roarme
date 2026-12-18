@@ -1204,3 +1204,17 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
 @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
   html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .msg-menu > .rx-pick { zoom: .85; }
 }
+
+/* A chat comes in without a shudder (Alex, 18 Dec 2026: "when I go into a chat it gives a small jolt, like a flicker of
+   the bubbles"): the whole chat slid in 22px, ran 3px past its place and came back (jl-side), which showed as every
+   bubble jerking sideways. It now glides in once and stops where it belongs, no way back. */
+@keyframes rv-glide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .room-view { animation: rv-glide .22s cubic-bezier(.2, .8, .3, 1) backwards; }
+}
+/* On a phone the whole chat slides in from the right, as a page (Alex, 18 Dec 2026: "when you go into the
+   conversation, the whole chat slides to the left"): from the screen's right edge to its place, once, no fade. */
+@keyframes rv-push { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  html:root:root:root[data-glass][data-skin='halo']:not([data-still]):not([data-lite]) .room-view { animation: rv-push .3s cubic-bezier(.2, .85, .25, 1) backwards; }
+}

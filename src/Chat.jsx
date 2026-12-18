@@ -4737,7 +4737,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
-                      : topic ? <span className={`tp-line man${topic.t ? '' : ' bare'}`}><i />{topic.t && <b><u />{topic.t}</b>}<i /></span>
+                      : topic ? <span className={`tp-line man${topic.t ? '' : ' bare'}`}><i />{topic.t && <b><u />{topic.t}<u /></b>}<i /></span>
                       : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} edited={!!m.edited_at} />
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
                       : ord ? <OrdinoCard o={ord} onView={() => hands.current.setOrdView(ord)} />

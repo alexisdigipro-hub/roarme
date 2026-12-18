@@ -9809,3 +9809,6 @@ html:root:root:root:root:root .room-head > .round.pin-mini > svg { width: 21px; 
    100%. It is put back, in the chat's own colours. */
 html:root:root .pns > .pns-wall[data-wop] { box-shadow: inset 0 0 0 200vmax color-mix(in srgb, #f0f0f5 calc((1 - var(--wop, 1)) * 100%), transparent); }
 html:root:root[data-mode='dark'] .pns > .pns-wall[data-wop] { box-shadow: inset 0 0 0 200vmax color-mix(in srgb, #121214 calc((1 - var(--wop, 1)) * 100%), transparent); }
+
+/* a dot each side of a divider's title, so it is even (Alex, 18 Dec 2026: "symmetry, we said, everywhere") */
+.tp-line.man > b > u:last-child { margin-right: 0; margin-left: 7px; }

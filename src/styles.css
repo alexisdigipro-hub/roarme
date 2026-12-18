@@ -9897,3 +9897,36 @@ html:root:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg 
 /* the iMac beside the name while the other person is on a computer (Alex, 18 Dec 2026) */
 .head-text strong .head-batt.head-pc { padding: 2px 6px; }
 .head-text strong .head-batt.head-pc svg { display: block; }
+
+/* My Profile, version C (Alex, 18 Dec 2026, https://claude.ai/artifact/WEspDwkT7RcF7tKJv2naSs): no boxes, the picture at
+   the left, the fields as lines with a small label, Sign Out and Save at the foot */
+html:root:root .side-settings.mpf { display: flex; flex-direction: column; gap: 0; padding: 4px 6px 24px; max-width: 560px; margin: 0 auto; width: 100%; box-sizing: border-box }
+html:root:root .mpf .mpf-top { display: flex; align-items: center; gap: 16px; margin: 10px 0 18px }
+html:root:root .mpf .mpf-ava { flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .45) }
+html:root:root .mpf .mpf-ava:active { transform: scale(.96) }
+html:root:root .mpf .mpf-who { min-width: 0; display: flex; flex-direction: column; align-items: flex-start }
+html:root:root .mpf .mpf-who > b { font-size: 21px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+html:root:root .mpf .mpf-who > span { color: var(--muted); font-size: 13.5px; margin: 2px 0 8px }
+html:root:root .mpf .mpf-lk { display: flex; gap: 6px; flex-wrap: wrap }
+html:root:root .mpf .mpf-pill { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+html:root:root .mpf .mpf-pill:active { transform: scale(.96) }
+html:root:root .mpf .mpf-pill.red { color: #ff6961 }
+html[data-mode='light']:root:root .mpf .mpf-pill.red { color: #e5483f }
+html:root:root .mpf .mpf-f { display: block; padding: 10px 0 11px; border-bottom: 1px solid color-mix(in srgb, var(--text) 9%, transparent); margin: 0 }
+html:root:root .mpf .mpf-f > span { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin: 0 0 3px }
+html:root:root .mpf .mpf-f input, html:root:root .mpf .mpf-f textarea, html:root:root .mpf .mpf-f select { width: 100%; min-width: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; font-size: 16.5px; outline: 0; padding: 0; margin: 0; height: auto; -webkit-appearance: none; appearance: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+html:root:root .mpf .mpf-f textarea { resize: none; min-height: 44px; line-height: 1.4 }
+html:root:root .mpf .mpf-f input::placeholder, html:root:root .mpf .mpf-f textarea::placeholder { color: color-mix(in srgb, var(--text) 38%, transparent) }
+html:root:root .mpf .mpf-row { display: flex; align-items: center; gap: 6px }
+html:root:root .mpf .mpf-row > i { font-style: normal; color: var(--muted); font-size: 16.5px }
+html:root:root .mpf .mpf-bd { gap: 14px }
+html:root:root .mpf .mpf-bd > select { width: auto; flex: none; cursor: pointer; field-sizing: content }
+html:root:root .mpf .mpf-bd > input { width: 5ch; flex: none }
+html:root:root .mpf .mpf-sg { display: flex; width: max-content; margin: 8px 0 0; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 999px; padding: 3px }
+html:root:root .mpf .mpf-sg > button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; height: 28px; padding: 0 12px; border-radius: 999px; cursor: pointer; box-shadow: none }
+html:root:root .mpf .mpf-sg > button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .14) }
+html:root:root .mpf .mpf-hint { color: var(--muted); font-size: 12px; margin: 8px 0 22px; text-align: left }
+html:root:root .mpf .mpf-foot { display: flex; gap: 10px }
+html:root:root .mpf .mpf-foot > .mpf-pill { flex: 1; height: 46px; border-radius: 23px; font-size: 15px }
+html:root:root .mpf .mpf-foot > .mpf-pill.go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; border-color: transparent; opacity: .4; transition: opacity .2s }
+html:root:root .mpf .mpf-foot > .mpf-pill.go.lit { opacity: 1 }

@@ -6593,11 +6593,47 @@ function Settings({ me, setMe, onClose, inline = false }) {
   )
   const acts = <><button type="button" className="btn btn-danger" onClick={() => supabase.auth.signOut()}>Sign out</button><button type="button" className="btn btn-main" onClick={saveAll} disabled={busy}>{busy ? '…' : saved ? 'Saved' : 'Save'}</button></>
   if (inline) {
+    // My Profile as version C of the sample (Alex, 18 Dec 2026): the picture at the left with the name, @username and two
+    // small pills, the fields as plain lines with a small label over each, Sign Out and Save side by side at the foot;
+    // Save lights once something changed
+    const dirty = name !== (me.display_name || '') || username !== (me.username || '') || bio !== (me.bio || '')
+      || String(bd.d) !== String(me.birth_day || '') || String(bd.m) !== String(me.birth_month || '') || String(bd.y) !== String(me.birth_year || '') || bd.vis !== (me.birthday_vis || 'contacts')
     return (
-      <div className="side-settings">
-        <h3>Your profile</h3>
-        {fields}
-        <div className="side-settings-acts">{acts}</div>
+      <div className="side-settings mpf">
+        <div className="mpf-top">
+          <button type="button" className="mpf-ava" onClick={() => pickPhoto(picRef)} aria-label="Change Photo"><Avatar src={me.avatar_url} name={nameOf(me)} size={84} /></button>
+          <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
+          {cropFile && <CropModal file={cropFile} title="Your photo" onDone={pickPic} onClose={() => setCropFile(null)} />}
+          <div className="mpf-who">
+            <b>{name.trim() || nameOf(me)}</b>
+            <span>@{username}</span>
+            <div className="mpf-lk">
+              <button type="button" className="mpf-pill" onClick={() => pickPhoto(picRef)}>Change Photo</button>
+              {me.avatar_url && <button type="button" className="mpf-pill red" onClick={async () => { if ((await sure('Remove your profile photo?'))) save({ avatar_url: '' }) }}>Remove</button>}
+            </div>
+          </div>
+        </div>
+        <label className="mpf-f"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on your messages" /></label>
+        <label className="mpf-f"><span>Username</span><div className="mpf-row"><i>@</i><input value={username} onChange={(e) => setUsername(cleanUsername(e.target.value))} autoCapitalize="none" autoCorrect="off" spellCheck={false} /></div></label>
+        <label className="mpf-f"><span>About</span><textarea rows={2} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A line about you" /></label>
+        <div className="mpf-f">
+          <span>Birthday</span>
+          <div className="mpf-row mpf-bd">
+            <select value={bd.d} onChange={(e) => setBd({ ...bd, d: e.target.value })} aria-label="Day"><option value="">Day</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+            <select value={bd.m} onChange={(e) => setBd({ ...bd, m: e.target.value })} aria-label="Month"><option value="">Month</option>{BD_MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
+            <input inputMode="numeric" maxLength={4} value={bd.y} onChange={(e) => setBd({ ...bd, y: e.target.value.replace(/\D/g, '') })} placeholder="Year" aria-label="Year (only you see it)" />
+          </div>
+          <div className="mpf-sg">
+            <button type="button" className={bd.vis === 'contacts' ? 'on' : ''} onClick={() => setBd({ ...bd, vis: 'contacts' })}>My Contacts</button>
+            <button type="button" className={bd.vis === 'nobody' ? 'on' : ''} onClick={() => setBd({ ...bd, vis: 'nobody' })}>Nobody</button>
+          </div>
+        </div>
+        <p className="mpf-hint">Your contacts get a reminder on the day. The year is only for you.</p>
+        {err && <p className="auth-err">{err}</p>}
+        <div className="mpf-foot">
+          <button type="button" className="mpf-pill red" onClick={() => supabase.auth.signOut()}>Sign Out</button>
+          <button type="button" className={`mpf-pill go${dirty ? ' lit' : ''}`} onClick={saveAll} disabled={busy}>{busy ? '…' : saved && !dirty ? 'Saved' : 'Save'}</button>
+        </div>
       </div>
     )
   }

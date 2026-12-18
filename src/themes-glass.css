@@ -1257,3 +1257,40 @@ html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.
 html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts.left button:first-child { flex: 1 0 50px !important; width: auto !important; }
 html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button i { height: 50px; border-radius: 25px; box-shadow: 0 3px 6px -3px var(--cb), inset 0 1px 0 rgba(255, 255, 255, .38); }
 html:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .row-acts button:active i { box-shadow: 0 2px 4px -3px var(--cb), inset 0 1px 0 rgba(255, 255, 255, .38); }
+
+/* MOTION PASS (Alex, 18 Dec 2026: "all over the app: where there is no animation put one, where there is an old one
+   make it fresher", with his Motion Library, hub.themadlions.com/motion). Found by walking the app in Chromium and
+   recording what came into the page with no animation running. One family, mo-*: transform and opacity only, .2 to
+   .3 s on cubic-bezier(.2, .85, .25, 1), nothing runs past its place. Off with Power Saving and reduced motion.
+   New: the lists of Contacts and Calls as their tab is chosen (Shared Axis), the chat list coming back from the left
+   when a chat closes on a phone (Push, .app.from-room from hasFlags.js), All | Missed in Calls, the buttons of the
+   list's Edit and of Select, Settings' search results, the attach sheet's panes and its head as a tab changes (Fade
+   Through), the hashtag bar. Refreshed: windows rise and settle with no bounce back (jl-up went 4px past its place),
+   the list's own rows and Settings' menu on the same curve. */
+@keyframes mo-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mo-through { from { opacity: 0; transform: scale(.975); } }
+@keyframes mo-pop { from { opacity: 0; transform: scale(.82); } }
+@keyframes mo-drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes mo-win { from { opacity: 0; transform: translateY(18px) scale(.975); } }
+@keyframes mo-back { from { opacity: .4; transform: translateX(-28%); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='halo']:not([data-still]):not([data-lite]) .modal { animation: mo-win .3s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .side-scroll.contacts,
+  html[data-glass]:not([data-still]):not([data-lite]) .side-scroll.calls { animation: mo-rise .26s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .calls-list { animation: mo-through .22s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .lib-side,
+  html[data-glass]:not([data-still]):not([data-lite]) .set-found { animation: mo-rise .22s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .as-body > :is(.asf, .as-tiles, .as-card, .cp-list, .mj-pick),
+  html[data-glass]:not([data-still]):not([data-lite]) .as-head > :is(b, .as-trmark) { animation: mo-through .22s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .as-head .pl-send,
+  html[data-glass]:not([data-still]):not([data-lite]) .side-head > .pill-btn:not(.head-edit),
+  html[data-glass]:not([data-still]):not([data-lite]) .foot > button:not([class*='foot-']),
+  html[data-glass]:not([data-still]):not([data-lite]) .pick-bar > * { animation: mo-pop .22s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .side-brand > .wordmark,
+  html[data-glass]:not([data-still]):not([data-lite]) .side-head > .plus-wrap,
+  html[data-glass]:not([data-still]):not([data-lite]) .side-head > .side-acts { animation: mo-through .22s cubic-bezier(.2, .85, .25, 1) backwards; }
+  html[data-glass]:not([data-still]):not([data-lite]) .room-view > .ch-tabs.ht-tabs { animation: mo-drop .24s cubic-bezier(.2, .85, .25, 1) backwards; }
+  @media (max-width: 760px) {
+    html[data-glass]:not([data-still]):not([data-lite]) .app.from-room > .side { animation: mo-back .3s cubic-bezier(.2, .85, .25, 1) backwards; }
+  }
+}

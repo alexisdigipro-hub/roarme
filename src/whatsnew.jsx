@@ -18,6 +18,7 @@ export const NEWS = [
     date: '18 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "My Profile: a cleaner page, your picture beside your name and the fields as plain lines. Save lights up once you change something.",
         "Reactions: when someone reacts to your message, you get a notification, unless the chat is muted.",
         "Topics: a topic with messages you have not read yet shows in the accent colour, with its count.",
         "Writing: the formatting bar over the box no longer hides the last message.",

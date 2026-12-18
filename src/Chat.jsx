@@ -5421,13 +5421,20 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           done(error)
         }
         return (
-          <Modal title={isNew ? 'New Topic' : 'Topic'} onClose={() => setTopicEd(null)} foot={<><button type="button" className="btn" onClick={() => setTopicEd(null)}>Cancel</button><button type="button" className="btn btn-main" disabled={!ttl || topicBusy} onClick={save}>{isNew ? 'Create' : 'Save'}</button></>}>
-            <div className="tp-ed">
-              <label className="search tp-ed-name"><input autoFocus value={topicEd.title} maxLength={32} placeholder="Topic name" aria-label="Topic name" autoComplete="off" onChange={(e) => setTopicEd((t) => ({ ...t, title: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } }} /></label>
-              <p className="muted tp-ed-hint">{isNew ? 'A separate chat inside this one. Everyone here sees it.' : 'Its messages stay in General if you delete it.'}</p>
-              {!isNew && <button type="button" className="btn danger tp-ed-del" onClick={drop}>Delete Topic</button>}
-            </div>
-          </Modal>
+          createPortal(
+            <div className="sure-back tp-back" onMouseDown={(e) => { if (e.target === e.currentTarget) setTopicEd(null) }}>
+              <div className="sure tp-card" role="dialog" aria-modal="true" aria-label={tr(isNew ? 'New Topic' : 'Topic')}>
+                <span className="sure-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h7A2.500 2.500 0 0 1 16 6.500v4A2.500 2.500 0 0 1 13.500 13H9l-3 2.600V13A2.500 2.500 0 0 1 4 10.500z" /><path d="M19 9.500a2 2 0 0 1 1 1.700v4a2 2 0 0 1-2 2v2.300L15.300 17.200H12" /></svg></span>
+                <b className="sure-title">{isNew ? 'New Topic' : 'Topic'}</b>
+                <p className="sure-text">{isNew ? 'A separate chat inside this one. Everyone here sees it.' : 'Its messages stay in General if you delete it.'}</p>
+                <input className="tp-ed-name" autoFocus value={topicEd.title} maxLength={32} placeholder={tr('Topic name')} aria-label={tr('Topic name')} autoComplete="off" autoCorrect="off" onChange={(e) => setTopicEd((t) => ({ ...t, title: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } if (e.key === 'Escape') setTopicEd(null) }} />
+                <div className="sure-acts">
+                  <button type="button" className="sure-no" onClick={() => setTopicEd(null)}>Cancel</button>
+                  <button type="button" className="sure-go" disabled={!ttl || topicBusy} onClick={save}>{isNew ? 'Create' : 'Save'}</button>
+                </div>
+                {!isNew && <button type="button" className="tp-ed-del" onClick={drop}>Delete Topic</button>}
+              </div>
+            </div>, document.body)
         )
       })()}
       {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}

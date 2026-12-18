@@ -21,6 +21,7 @@ export const NEWS = [
         "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.",
       ] },
       { title: 'On a phone', items: [
+        "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.",
         "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.",
       ] },
     ],

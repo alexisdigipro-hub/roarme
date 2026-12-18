@@ -1332,7 +1332,7 @@ export default function Chat({ me, setMe }) {
         const rs = dx < 0 ? 'right' : 'left'
         if (rs !== g.rs) { g.rs = rs; setRowActs((a) => (a ? { ...a, side: rs } : a)) }
         const W = rowW(rs)
-        const a = Math.abs(dx), m = a > W ? W + (a - W) * 0.25 : a
+        const a = Math.abs(dx), m = a > W ? W + (a - W) * 0.6 : a // past its place the button at the edge stretches with the finger
         const now = Date.now()
         g.v = (x - g.lx) / Math.max(1, now - g.lt)
         g.lx = x; g.lt = now
@@ -2572,7 +2572,7 @@ const LOCK_OPEN = svg(<><rect x="5" y="10.5" width="14" height="10" rx="2.6" /><
 const DOTS3 = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.8" /><circle cx="12" cy="12" r="2.8" /><circle cx="19" cy="12" r="2.8" /></svg>
 const WHEEL_COPIES = 5, WHEEL_MID = 2 // the folder wheel at the foot: copies of the folders in a row, the middle one the real one
 // how far a chat slides open: two buttons on the left (Unread, Pin), three on the right (Mute, Delete, Archive)
-const rowW = (side) => (side === 'right' ? 228 : 156)
+const rowW = (side) => (side === 'right' ? 204 : 142) // 52px round buttons, 12px between, 12px at each end (18 Dec 2026)
 const ROW_FAR = 0.52 // of the list's width: a slide on a chat longer than this turns the folder instead of opening the buttons
 const REORDER = svg(<><rect x="3" y="4" width="18" height="6" rx="2" /><path d="M5 15v4M12 15v4M19 15v4M3.5 15h17" /></>, 16)
 const OFFICIAL = <i className="official" title="Official RoarMe account" aria-label="Official">{svg(<><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8L3.3 15.2l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z" fill="currentColor" stroke="none" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2.2" /></>, 15)}</i>

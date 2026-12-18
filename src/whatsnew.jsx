@@ -18,7 +18,8 @@ export const NEWS = [
     date: '18 December 2026',
     sections: [
       { title: 'Everywhere', items: [
-        "Topics in a chat: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.",
+        "Topics: split any chat into separate conversations. Tap the + under the chat's name, give the topic a name and it becomes a tab; everyone in the chat sees it. Hold a tab to rename or delete it. They take the place of hashtags.",
+        "Dividers: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.",
         "Menus, windows and pages now leave with a short motion instead of vanishing, and the call screen, the lock's keys and the PDF viewer come in with one.",
         "Smoother all round: the lists of Contacts and Calls, the chat list when you leave a chat, the attach sheet's tabs, Select and Edit now come in with a short motion, and windows rise without the small bounce back.",
         "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.",

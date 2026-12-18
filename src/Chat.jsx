@@ -2663,7 +2663,32 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
   // group's admins gave them (roar_my_rooms channels; the server holds it, supabase/project-channels.sql). A new message goes
   // into the tab that is open: the server reads roar_members.cur_channel, which is set here as a tab is chosen
-  const chans = room.kind === 'group' && room.project && Array.isArray(room.channels) && room.channels.length ? room.channels : null
+  const projChans = room.kind === 'group' && room.project && Array.isArray(room.channels) && room.channels.length ? room.channels : null
+  /* Topics (Alex, 18 Dec 2026: "instead of the hashtags, tabs: more than one chat inside a chat, made from the +; all
+     see them all", in groups and in chats of two): any chat that is not a PROject can hold topics beside General
+     (supabase/topics.sql: roar_topics; a message's topic is roar_messages.channel 't:<id>', none = General, and a
+     channel that names no topic any more reads as General). They ride on the PROjects' own tab logic below. */
+  const [topics, setTopics] = useState(() => lsGet(`topics-${room.room_id}`) || [])
+  const loadTopics = useCallback(async () => {
+    if (room.project) return
+    const { data, error } = await supabase.from('roar_topics').select('id, title, pos').eq('room_id', room.room_id).order('pos').order('created_at')
+    if (!error && data) { setTopics(data); lsSet(`topics-${room.room_id}`, data) }
+  }, [room.room_id, room.project])
+  useEffect(() => {
+    loadTopics()
+    const ch = supabase.channel(`topics-${room.room_id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'roar_topics', filter: `room_id=eq.${room.room_id}` }, () => loadTopics()).subscribe()
+    const wake = () => { if (!document.hidden) loadTopics() }
+    document.addEventListener('visibilitychange', wake); window.addEventListener('roarme-wake', wake)
+    return () => { supabase.removeChannel(ch); document.removeEventListener('visibilitychange', wake); window.removeEventListener('roarme-wake', wake) }
+  }, [loadTopics, room.room_id])
+  const tabList = projChans ? CHANS.filter(([k]) => projChans.includes(k)) : !room.project && topics.length ? [['', 'General', ''], ...topics.map((t) => [`t:${t.id}`, t.title, ''])] : null
+  const chans = tabList ? tabList.map((x) => x[0]) : null
+  const chanOf = (m) => (projChans ? m.channel || 'pre' : m.channel && chans?.includes(m.channel) ? m.channel : '')
+  const topicsMine = room.kind !== 'group' || room.role === 'admin' // who renames and removes: a group's admins, or either of two
+  const [topicEd, setTopicEd] = useState(null) // { id?, title } while the New Topic / Topic window is open
+  const [topicBusy, setTopicBusy] = useState(false)
+  const topicHold = useRef({ t: 0, at: 0 })
+  const newTopic = () => { if (topics.length >= 8) toast('A chat can have up to 8 topics.'); else setTopicEd({ title: '' }) }
   // what was sent from the project's Workspace shows in the chat; each person may fold one into a dot (Alex, 22 Nov)
   const [dots, setDots] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(`roarme-dots-${room.room_id}`) || '[]')) } catch { return new Set() } })
   const flipDot = (id) => setDots((d) => { const n = new Set(d); if (n.has(id)) n.delete(id); else n.add(id); try { localStorage.setItem(`roarme-dots-${room.room_id}`, JSON.stringify([...n].slice(-500))) } catch { /* private window */ } return n })
@@ -2672,9 +2697,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const chan = chans ? (chans.includes(chanPick) ? chanPick : chans[0]) : null
   const chanSwipeOn = !!(chans && chans.length > 1) && window.matchMedia('(max-width: 760px)').matches
   useEffect(() => {
-    if (!chan) return
+    if (chan === null) return
     try { localStorage.setItem(`roarme-chan-${room.room_id}`, chan) } catch { /* private window */ }
-    supabase.from('roar_members').update({ cur_channel: chan }).eq('room_id', room.room_id).eq('user_id', me.id).then(() => {})
+    supabase.from('roar_members').update({ cur_channel: chan || null }).eq('room_id', room.room_id).eq('user_id', me.id).then(() => {})
   }, [chan, room.room_id, me.id])
   const [rawMsgs, setMsgs] = useState(() => keptMsgs(room.room_id) || []) // the chat's last messages kept on the device show at once (cache.js)
   // Encrypted Chat (Alex, 17 Oct): whether it is on here, and the messages with the locked ones opened on this device
@@ -4319,7 +4344,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   // the song's bar put away the same way (Alex, 16 Dec 2026): for every chat, on this device
   const [nowShut, setNowShut] = useState(() => { try { return localStorage.getItem('roarme-now-shut') === '1' } catch (e) { return false } })
   const foldNow = (v) => { haptic(v ? 12 : 6); setNowShut(v); try { if (v) localStorage.setItem('roarme-now-shut', '1'); else localStorage.removeItem('roarme-now-shut') } catch (e) { /* not kept */ } }
-  const nowBarHere = find === null && !(chans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches)
+  const nowBarHere = find === null && !(projChans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches)
   // photos, videos, voice, files and transfers, for the Files tab of the pinned window (Alex, 20 Oct)
   const isPinFile = (m) => m.kind === 'image' || m.kind === 'file' || m.kind === 'voice'
   // a deleted message simply goes, with nothing left in its place (Alex, 16 Oct)
@@ -4329,7 +4354,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id) setHidden((h) => new Set([...h, e.detail.id])) }; window.addEventListener('roarme-hide', f); return () => window.removeEventListener('roarme-hide', f) }, [room.room_id])
   // Hashtags in a plain group, a trial only the admin sees (Alex, 16 Dec 2026): the first ten #words written in the
   // chat stand in a slim bar under the head; a tap shows only that hashtag's messages, a second tap (or ALL) all again
-  const tagsOn = !room.project
+  const tagsOn = false // no hashtags anywhere (Alex, 18 Dec 2026: "take the hashtags out completely, everywhere"); Topics took their place
   const roomTags = useMemo(() => {
     if (!tagsOn) return []
     const out = []
@@ -4354,7 +4379,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     if (b && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' })
   }, [tag]) // eslint-disable-line react-hooks/exhaustive-deps
   const shownMsgs = useMemo(() => {
-    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || (m.channel || 'pre') === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag))))
+    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || chanOf(m) === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag))))
     if (!assetsAside) return base
     // the small lines are off unless turned on in the project's settings (Alex, 22 Nov: "I don't want them shown, but a setting")
     const notes = !!prefs.proNotes
@@ -4793,8 +4818,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y
         if (Date.now() - s0.at > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return
         // slide through the project's chats, then to the project or back to the list (Alex, 22 Nov: "swipe right and left everywhere")
-        const list = CHANS.map(([k]) => k).filter((k) => chans.includes(k)), i = list.indexOf(chan)
-        if (dx < 0) { if (i < list.length - 1) setChan(list[i + 1]); else window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } })) }
+        const list = chans, i = list.indexOf(chan)
+        if (dx < 0) { if (i < list.length - 1) setChan(list[i + 1]); else if (projChans) window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } })) }
         else if (i > 0) setChan(list[i - 1])
         else onBack?.()
       } : undefined}
@@ -4898,13 +4923,37 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
           </Lens>
         </div>
       )}
-      {chans && chans.length > 1 && find === null && (
+      {!projChans && !room.project && !chans && !sealOn && find === null && !picked && (
+        <div className="ch-tabs ht-tabs tp-tabs tp-none">
+          <button type="button" className="tp-add tp-ghost" aria-label={tr('New Topic')} title={tr('New Topic')} onClick={newTopic}>{I.plus}</button>
+        </div>
+      )}
+      {!projChans && chans && find === null && !picked && (
+        <div className="ch-tabs ht-tabs tp-tabs tp-has" role="tablist" aria-label="Topics of this chat">
+          <Lens as="nav" className="seg ch-seg ht-seg" dep={`${chan}|${chans.join()}|${topics.map((t) => t.title).join()}`}>
+            {tabList.map(([k, l]) => {
+              const n = chan === k ? 0 : msgs.filter((m) => chanOf(m) === k && m.user_id !== me.id && !m.deleted_at && room.last_read_at && m.created_at > room.last_read_at).length
+              const edit = () => { if (k && topicsMine) { haptic(12); topicHold.current.at = Date.now(); setTopicEd({ id: k.slice(2), title: l }) } }
+              const arm = () => { if (k && topicsMine) { haptic(12); topicHold.current.held = true; topicHold.current.at = Date.now() } }
+              const lift = () => { clearTimeout(topicHold.current.t); if (topicHold.current.held) { topicHold.current.held = false; topicHold.current.at = Date.now(); setTimeout(() => setTopicEd({ id: k.slice(2), title: l }), 60) } }
+              return <button key={k || 'general'} type="button" role="tab" aria-selected={chan === k} className={chan === k ? 'on' : ''}
+                onClick={() => { if (Date.now() - topicHold.current.at > 700) setChan(k) }}
+                onContextMenu={(e) => { e.preventDefault(); if (!topicHold.current.held) edit() }}
+                onPointerDown={(e) => { clearTimeout(topicHold.current.t); if (e.pointerType !== 'mouse') { const x = e.clientX, y = e.clientY; topicHold.current.x = x; topicHold.current.y = y; topicHold.current.held = false; topicHold.current.t = setTimeout(arm, 480) } }}
+                onPointerMove={(e) => { if (Math.abs(e.clientX - (topicHold.current.x || 0)) > 8 || Math.abs(e.clientY - (topicHold.current.y || 0)) > 8) clearTimeout(topicHold.current.t) }}
+                onPointerUp={lift} onPointerCancel={() => { clearTimeout(topicHold.current.t); topicHold.current.held = false }}>{k ? l : 'General'}{n > 0 && <sup>{n > 99 ? '99+' : n}</sup>}</button>
+            })}
+          </Lens>
+          {!sealOn && <button type="button" className="tp-add" aria-label={tr('New Topic')} title={tr('New Topic')} onClick={newTopic}>{I.plus}</button>}
+        </div>
+      )}
+      {projChans && chans.length > 1 && find === null && (
         <div className="ch-tabs" role="tablist" aria-label="Chats of the project">
           {/* version A of the sample (Alex, 22 Nov): a glass capsule, a lens that travels, each chat's stage colour as a dot */}
           <span className="ch-box">
           <Lens className="seg ch-seg" dep={chan}>
             {CHANS.filter(([k]) => chans.includes(k)).map(([k, l, c]) => {
-              const n = chan === k ? 0 : msgs.filter((m) => (m.channel || 'pre') === k && m.user_id !== me.id && !m.deleted_at && room.last_read_at && m.created_at > room.last_read_at).length
+              const n = chan === k ? 0 : msgs.filter((m) => chanOf(m) === k && m.user_id !== me.id && !m.deleted_at && room.last_read_at && m.created_at > room.last_read_at).length
               return <button key={k} type="button" role="tab" aria-selected={chan === k} className={chan === k ? 'on' : ''} style={{ '--c': c }} onClick={() => setChan(k)}><i className="ch-dot" />{l}{n > 0 && <sup>{n > 99 ? '99+' : n}</sup>}</button>
             })}
           </Lens>
@@ -5356,6 +5405,31 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         setNoticeEdit(null)
         return true
       }} />}
+      {topicEd && (() => {
+        const ttl = topicEd.title.trim(), isNew = !topicEd.id
+        const done = (err) => { setTopicBusy(false); if (err) { toast(errText(err)); return } setTopicEd(null); loadTopics() }
+        const save = async () => {
+          if (!ttl || topicBusy) return
+          setTopicBusy(true)
+          if (isNew) { const { data, error } = await supabase.rpc('roar_topic_create', { r: room.room_id, t: ttl }); if (!error && data) { await loadTopics(); setChan(`t:${data}`) } done(error) } else { const { error } = await supabase.rpc('roar_topic_rename', { tid: topicEd.id, t: ttl }); done(error) }
+        }
+        const drop = async () => {
+          if (!(await sure('Delete this topic? Its messages stay, in General.', 'Delete'))) return
+          setTopicBusy(true)
+          const { error } = await supabase.rpc('roar_topic_delete', { tid: topicEd.id })
+          if (!error && chan === `t:${topicEd.id}`) setChan('')
+          done(error)
+        }
+        return (
+          <Modal title={isNew ? 'New Topic' : 'Topic'} onClose={() => setTopicEd(null)} foot={<><button type="button" className="btn" onClick={() => setTopicEd(null)}>Cancel</button><button type="button" className="btn btn-main" disabled={!ttl || topicBusy} onClick={save}>{isNew ? 'Create' : 'Save'}</button></>}>
+            <div className="tp-ed">
+              <label className="search tp-ed-name"><input autoFocus value={topicEd.title} maxLength={32} placeholder="Topic name" aria-label="Topic name" autoComplete="off" onChange={(e) => setTopicEd((t) => ({ ...t, title: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } }} /></label>
+              <p className="muted tp-ed-hint">{isNew ? 'A separate chat inside this one. Everyone here sees it.' : 'Its messages stay in General if you delete it.'}</p>
+              {!isNew && <button type="button" className="btn danger tp-ed-del" onClick={drop}>Delete Topic</button>}
+            </div>
+          </Modal>
+        )
+      })()}
       {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}
       {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}

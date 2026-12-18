@@ -9802,3 +9802,33 @@ html:root:root[data-mode='dark'] .pns > .pns-wall[data-wop] { box-shadow: inset 
 
 /* a dot each side of a divider's title, so it is even (Alex, 18 Dec 2026: "symmetry, we said, everywhere") */
 .tp-line.man > b > u:last-child { margin-right: 0; margin-left: 7px; }
+
+/* Topics (Alex, 18 Dec 2026): the bar is the hashtags' own (.ch-tabs.ht-tabs), names as written, an unread count on a
+   topic that is not open; the New Topic / Topic window is one field, a line and, for a topic there is, Delete Topic. */
+html:root:root:root:root:root .ch-tabs.ht-tabs.tp-tabs .ht-seg > button { text-transform: none; letter-spacing: .01em; font-size: 12px; gap: 4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tp-ed { display: flex; flex-direction: column; gap: 12px; }
+.tp-ed-name { width: 100%; box-sizing: border-box; }
+.tp-ed-name input { font-size: 16px; }
+.tp-ed-hint { margin: 0; text-align: center; font-size: 13px; }
+.tp-ed-del { align-self: center; }
+
+/* Topics' + (Alex, 18 Dec 2026: "a plus at the right, as a browser's new tab; while there is no topic yet, fainter"):
+   with topics a round button in the bar's own glass at its right end; with none, the bar is one faint slim capsule
+   holding only the plus, so it does not catch the eye. */
+html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs.tp-has { display: flex; align-items: center; gap: 8px; }
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-has > .ht-seg { flex: 1 1 0; min-width: 0; }
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs > .tp-add {
+  flex: none; width: 34px; height: 34px; padding: 0; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  color: var(--text); background: color-mix(in srgb, #fff 74%, var(--bg, #f2f2f6)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .9));
+  box-shadow: 0 4px 14px rgba(60, 60, 100, .1), inset 0 1px 0 rgba(255, 255, 255, .95); transition: scale .12s, opacity .2s;
+}
+html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.tp-tabs > .tp-add { background: color-mix(in srgb, rgb(84, 84, 90) 46%, var(--bg, #121214)); border-color: rgba(255, 255, 255, .14); box-shadow: 0 4px 14px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .16); }
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs > .tp-add > svg { width: 16px; height: 16px; }
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs > .tp-add:active { scale: .92; }
+html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs.tp-none { display: flex; }
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-none > .tp-add.tp-ghost,
+html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.tp-none > .tp-add.tp-ghost {
+  flex: 1 1 auto; width: auto; height: 22px; background: color-mix(in srgb, var(--text) 5%, transparent); border-color: transparent; box-shadow: none; opacity: .45;
+}
+html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-none > .tp-add.tp-ghost > svg { width: 13px; height: 13px; }
+@media (hover: hover) { html:root:root:root:root:root:root:root:root:root .ch-tabs.tp-none > .tp-add.tp-ghost:hover { opacity: .9; } }

@@ -4277,50 +4277,25 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     }, () => {})
     return () => { off = true }
   }, [room.room_id, room.kind, room.project, assetsAside])
-  /* the pinned bar put away into a small pin in the head (Alex, 15 Dec 2026: a hold or a slide up on it; a tap on the
-     small pin brings it back); kept per chat on this device, with the pin it was put away on, so a newer pin shows a dot.
-     Not in PROjects. */
-  const pinFoldOk = !room.project && !assetsAside
+  /* no pinned bar (Alex, 18 Dec 2026: "take the bar out completely, only the round button at the top; a tap shows the
+     pins"): a round pin in the chat's head whenever the chat has pins, in every chat. roarme-pin-shut keeps, per chat on
+     this device, the newest pin seen, so a newer one shows a red dot until the pins are opened. */
   const [pinShut, setPinShut] = useState(() => pinShutOf(room.room_id))
-  const pinMin = pinFoldOk && !!pinned && pinShut !== null
-  const pinNew = pinMin && pinShut !== pinned.id
-  const foldPin = (v) => {
-    haptic(v ? 12 : 6)
-    if (v) { // the page moves up under the finger: the tap that ends the hold must not land on a message
-      const eat = (e) => { e.stopPropagation(); e.preventDefault() }
-      document.addEventListener('click', eat, true)
-      setTimeout(() => document.removeEventListener('click', eat, true), 450)
-    }
-    const next = v ? pinned?.id || '' : null
-    setPinShut(next)
+  const pinSeen = (id) => {
+    setPinShut(id)
     try {
       const all = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')
-      if (next === null) delete all[room.room_id]; else all[room.room_id] = next
+      all[room.room_id] = id
       localStorage.setItem('roarme-pin-shut', JSON.stringify(all))
     } catch (e) { /* not kept */ }
   }
+  const pinNew = !!pinned && pinShut !== null && pinShut !== pinned.id
+  useEffect(() => { if (pinned && pinShut === null) pinSeen(pinned.id) }, [pinned?.id]) // eslint-disable-line
+  const openPins = () => { haptic(6); if (pinned) pinSeen(pinned.id); setPinView(true) }
   // the song's bar put away the same way (Alex, 16 Dec 2026): for every chat, on this device
   const [nowShut, setNowShut] = useState(() => { try { return localStorage.getItem('roarme-now-shut') === '1' } catch (e) { return false } })
   const foldNow = (v) => { haptic(v ? 12 : 6); setNowShut(v); try { if (v) localStorage.setItem('roarme-now-shut', '1'); else localStorage.removeItem('roarme-now-shut') } catch (e) { /* not kept */ } }
   const nowBarHere = find === null && !(chans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches)
-  const pinTouch = useRef({ t: 0, x: 0, y: 0, at: 0 })
-  const pinDown = (e) => {
-    if (!pinFoldOk) return
-    const pt = e.touches ? e.touches[0] : e
-    const st = pinTouch.current
-    st.x = pt.clientX; st.y = pt.clientY
-    clearTimeout(st.t)
-    st.t = setTimeout(() => { st.at = Date.now(); foldPin(true) }, 460)
-  }
-  const pinMove = (e) => {
-    if (!pinFoldOk) return
-    const pt = e.touches ? e.touches[0] : e
-    const st = pinTouch.current
-    const dx = pt.clientX - st.x, dy = pt.clientY - st.y
-    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(st.t)
-    if (e.touches && dy < -24 && Math.abs(dy) > Math.abs(dx) * 1.3 && Date.now() - st.at > 600) { st.at = Date.now(); foldPin(true) }
-  }
-  const pinUp = () => clearTimeout(pinTouch.current.t)
   // photos, videos, voice, files and transfers, for the Files tab of the pinned window (Alex, 20 Oct)
   const isPinFile = (m) => m.kind === 'image' || m.kind === 'file' || m.kind === 'voice'
   // a deleted message simply goes, with nothing left in its place (Alex, 16 Oct)
@@ -4819,7 +4794,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
             {/* a project on a computer: a round glass button (a window with its right panel, as Safari's sidebar sign; Alex, 22 Nov: "no colour, glass") shows or hides the Workspace at the right (Alex, 22 Nov: the name opens the profile again) */}
             {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M14.5 5v14" />{wsOpen && <path className="ws-fill" d="M14.5 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3z" />}</>)}</button>}
             {nowBarHere && nowShut && !picked && <NowMini onShow={() => foldNow(false)} />}
-            {pinMin && !picked && <button type="button" className="round pin-mini" onClick={() => foldPin(false)} aria-label="Show the pinned message" title="Show the pinned message">{I.pin}{pinNew && <i />}</button>}
+            {pinned && !picked && <button type="button" className="round pin-mini" onClick={openPins} aria-label="Pinned messages" title="Pinned messages">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
               <button type="button" className="head-ava" onClick={() => (isSavedRoom(room, me.id) ? onInfo() : setCallsOpen(true))} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
@@ -4916,15 +4891,6 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {/* the song that is playing: under the chat's head, in the flow (Alex, 18 Nov, from Telegram's); a tap on its name
           goes to the chat it came from */}
       {nowBarHere && !nowShut && <NowPlaying className="in-room" onFold={() => foldNow(true)} onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
-      {pinned && !picked && !pinMin && (
-        <div className="pinbar pin-b" role="button" tabIndex={0} onClick={() => { if (Date.now() - pinTouch.current.at > 700) setPinView(true) }} title="All pinned messages"
-          onTouchStart={pinDown} onTouchMove={pinMove} onTouchEnd={pinUp} onTouchCancel={pinUp} onMouseDown={pinDown} onMouseMove={pinMove} onMouseUp={pinUp} onMouseLeave={pinUp}
-          onContextMenu={(e) => { if (pinFoldOk) { e.preventDefault(); clearTimeout(pinTouch.current.t); if (Date.now() - pinTouch.current.at > 600) { pinTouch.current.at = Date.now(); foldPin(true) } } }}>
-          <span className="pinbar-ico" aria-hidden="true">{I.pin}</span>
-          <span key={pinned.id} className="pinbar-tx">{textOf(pinned)}</span>
-          {pinnedList.length > 1 && <span className="pinbar-n">{pinnedList.length}</span>}
-        </div>
-      )}
 
       <i className="top-haze" aria-hidden="true"><b /><b /><b /></i>
       <div className={`scroll${picked ? ' picking' : ''}`} ref={scrollRef} onScroll={onScroll}>

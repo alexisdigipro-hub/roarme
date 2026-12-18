@@ -2945,6 +2945,7 @@ export const EL = {
   "Delete Video for Me": "Video für mich löschen",
   "Delete Photo for All": "Foto für alle löschen",
   "Delete Video for All": "Video für alle löschen",
+  "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Angepinnte Nachrichten: keine Leiste mehr unter dem Chatnamen. Ein runder Pin oben öffnet sie, und die zwei Tasten neben jedem Pin sind größer.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Rechtschreibung: Tippe im Schreibfeld auf ein rot unterstrichenes Wort, darüber erscheinen die richtigen Schreibweisen. Tippe eine an, um das Wort zu korrigieren.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
 }

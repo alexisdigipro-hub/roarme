@@ -17,6 +17,9 @@ export const NEWS = [
     id: '2026-12-18',
     date: '18 December 2026',
     sections: [
+      { title: 'Everywhere', items: [
+        "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.",
+      ] },
       { title: 'On a phone', items: [
         "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.",
       ] },

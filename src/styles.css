@@ -9765,3 +9765,10 @@ html[data-bw] .msg .who { --who: color-mix(in srgb, var(--text) 62%, transparent
    first, in the accent; the capsule never grows past the screen, it slides sideways inside instead */
 html:root:root:root .clip-row { max-width: min(330px, calc(100vw - 28px)); overflow-x: auto; overscroll-behavior-x: contain; }
 html:root:root:root:root .clip-row button.clip-fix { color: var(--halo); font-weight: 650; }
+
+/* The pins (Alex, 18 Dec 2026): no bar under the head, the round pin in the head is always there while the chat has pins
+   (no entrance of its own); in the pins sheet the two buttons beside each pin are 40px white glass with 21px signs. */
+html:root:root:root:root .room-head > .round.pin-mini { animation: none; }
+html:root:root:root:root:root .pns .pns-go { width: 40px; height: 40px; background: var(--pns-glass); box-shadow: var(--pns-rim); }
+html:root:root:root:root:root .pns .pns-go.pns-off { color: #e5483f; }
+.pns-acts { gap: 8px; }

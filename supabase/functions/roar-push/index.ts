@@ -10,6 +10,8 @@
 //   POST {call} + x-roar-hook   a call to someone (supabase/call-push.sql, Alex, 30 Nov: "the call does not ring"):
 //                               tell the callee's devices at once, with the ring sound and Apple's time-sensitive level
 //   POST {callEnd} + x-roar-hook   the caller gave up (supabase/callkit.sql): the call on the callee's lock screen goes
+//   POST {reaction: {message, by}} + x-roar-hook   someone reacted to a message (supabase/reaction-push.sql, Alex,
+//                               18 Dec 2026): tell its author, unless the chat is muted, they block the reactor or RoarMe is in front of them
 //   POST {mail} + x-live-key   a new mail seen by RoarMail Live's Inbox watch: tell its owner's devices
 //   POST {test: true} + the user's sign-in   Settings > Send Test: after 5 seconds (time to close RoarMe) a test
 //                                            notification to each of that person's devices, and what each push service said
@@ -455,6 +457,53 @@ async function callEnd(id: string) {
   return { sent: await voipAll(c.callee, { callId: c.id, cancel: true }) }
 }
 
+// a reaction (Alex, 18 Dec 2026: "when someone reacts to a message, a notification"): to the message's author, as
+// "Name reacted ❤️ to: words" (in a group "Name reacted ❤️: words" under the group's name); not in a muted chat, not
+// from someone they block, not while RoarMe is in front of them; quiet on Do Not Disturb. One per message and person,
+// so a changed reaction replaces the one before.
+async function reaction(mid: string, by: string) {
+  const { data: m } = await sb.from('roar_messages').select('id, room_id, user_id, kind, body, file, deleted_at').eq('id', mid).maybeSingle()
+  if (!m || m.deleted_at || m.user_id === by) return { sent: 0 }
+  const author = m.user_id
+  const [{ data: rx }, { data: mem }, { data: block }, { data: prof }, { data: subs }, { data: room }, { data: who }, { data: mine }] = await Promise.all([
+    sb.from('roar_reactions').select('emoji').eq('message_id', mid).eq('user_id', by).maybeSingle(),
+    sb.from('roar_members').select('*').eq('room_id', m.room_id).eq('user_id', author).maybeSingle(),
+    sb.from('roar_blocks').select('blocker').eq('blocker', author).eq('blocked', by).maybeSingle(),
+    sb.from('roar_profiles').select('*').eq('id', author).maybeSingle(),
+    sb.from('roar_push_subs').select('*').eq('user_id', author),
+    sb.from('roar_rooms').select('kind, title').eq('id', m.room_id).maybeSingle(),
+    sb.from('roar_profiles').select('display_name, username, avatar_url, privacy').eq('id', by).maybeSingle(),
+    sb.from('roar_contacts').select('nickname, photo_url').eq('owner', author).eq('person', by).maybeSingle(),
+  ])
+  if (!rx?.emoji || !mem || block || !subs?.length) return { sent: 0 }
+  if (mem.muted && (!mem.muted_until || new Date(mem.muted_until).getTime() > Date.now())) return { sent: 0 }
+  if (prof?.active_until && new Date(prof.active_until).getTime() > Date.now()) return { sent: 0 }
+  { const { data: paused } = await sb.rpc('roar_proj_paused', { r: m.room_id }); if (paused === true) return { sent: 0 } }
+  const nm = mine?.nickname?.trim() || who?.display_name || (who?.username ? `@${who.username}` : 'Someone')
+  const pic = mine?.photo_url || (who?.privacy?.photo && who.privacy.photo !== 'everybody' ? '' : who?.avatar_url || '')
+  const group = room?.kind === 'group'
+  const what = preview(m).slice(0, 120)
+  const quiet = prof?.presence === 'dnd' || !!mem.silent
+  let sent = 0
+  const gone: string[] = []
+  await Promise.all(subs.map(async (t) => {
+    const words = t.preview === false ? '' : what
+    const note = {
+      title: group ? room?.title || 'Group' : nm,
+      body: (group ? `${nm} reacted ${rx.emoji}${words ? `: ${words}` : ' to your message'}` : `Reacted ${rx.emoji}${words ? ` to: ${words}` : ' to your message'}`).slice(0, 180),
+      room: m.room_id, tag: `rx-${mid}-${by}`, silent: quiet, passive: quiet,
+      sender: { id: by, name: nm, avatar: pic, ...(group ? { group: room?.title || 'Group' } : {}) },
+    }
+    try {
+      const x = await push({ ...t, sound: quiet ? 'off' : mem.sound || t.sound }, note)
+      if (x.ok) sent++
+      else if (x.status === 404 || x.status === 410) gone.push(t.endpoint)
+    } catch (e) { console.log('push failed', String(e)) }
+  }))
+  if (gone.length) await sb.from('roar_push_subs').delete().in('endpoint', gone)
+  return { sent }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method === 'GET') return json({ key: (await getConf()).public_key })
@@ -470,6 +519,10 @@ Deno.serve(async (req) => {
   const c = await getConf()
   if (req.headers.get('x-roar-hook') !== String(c.hook_token)) return json({ error: 'not allowed' }, 403)
   if (typeof body?.callEnd === 'string') return /^[0-9a-f-]{36}$/i.test(body.callEnd) ? json(await callEnd(body.callEnd)) : json({ error: 'no call' }, 400)
+  if (body?.reaction && typeof body.reaction === 'object') {
+    const ok = (v: unknown) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
+    return ok(body.reaction.message) && ok(body.reaction.by) ? json(await reaction(body.reaction.message, body.reaction.by)) : json({ error: 'no reaction' }, 400)
+  }
   if (typeof body?.call === 'string') return /^[0-9a-f-]{36}$/i.test(body.call) ? json(await call(body.call)) : json({ error: 'no call' }, 400)
   if (typeof body?.reminder === 'string') return /^[0-9a-f-]{36}$/i.test(body.reminder) ? json(await remind(body.reminder)) : json({ error: 'no reminder' }, 400)
   if (typeof body?.capsule === 'string') {

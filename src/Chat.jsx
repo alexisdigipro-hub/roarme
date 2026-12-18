@@ -46,6 +46,7 @@ import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './schedu
 import { MiniNow, NowMini, NowPlaying, PlayerSheet, player } from './player.jsx'
 import { PayButton } from './pay.jsx'
 import { fixKept, keepMsgs, keptMsgs, lsGet, lsSet, readMsgs } from './cache.js'
+import { warmChats } from './prefetch.js'
 import { onTyping, sendTyping, watchTyping } from './typing.js'
 import { MAX_ACCOUNTS, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge } from './push.js'
@@ -201,6 +202,13 @@ export default function Chat({ me, setMe }) {
   useEffect(() => { loadBlocks() }, [loadBlocks])
   const unblock = async (id) => { await supabase.from('roar_blocks').delete().eq('blocked', id); loadBlocks(); toast('Unblocked') }
   const [activeId, setActiveId] = useState(() => POP_ROOM || stayGet('chat', ''))
+  // the newest chats' messages and small pictures, fetched ahead and kept on the device (prefetch.js)
+  useEffect(() => {
+    const t = setTimeout(() => warmChats(rooms, activeId), 1500)
+    const wake = () => { if (!document.hidden) warmChats(rooms, activeId) }
+    document.addEventListener('visibilitychange', wake)
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', wake) }
+  }, [rooms, activeId])
   // the groups whose Workspace stands in a window of its own (desktop apps, src/wsPop.js): the main window leaves it out
   const [poppedWs, setPoppedWs] = useState([])
   useEffect(() => wsWatch(setPoppedWs), [])
@@ -2742,7 +2750,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [calOpen, setCalOpen] = useState(false)
   const afterClear = (n, everyone) => {
     supabase.from('roar_msg_hides').select('message_id').eq('room_id', room.room_id).then(({ data }) => { if (data) setHidden(new Set(data.map((x) => x.message_id))) })
-    load().then((got) => setMsgs((prev) => sameMsgs(prev, got)))
+    load().then((got) => { if (got) setMsgs((prev) => sameMsgs(prev, got)) })
     toast(`${n} ${n > 1 ? 'days' : 'day'} cleared${everyone ? ' for both' : ' for you'}`)
   }
   const [asks, setAsks] = useState([])
@@ -2920,7 +2928,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const load = useCallback(async (before) => {
     let req = supabase.from('roar_messages').select('*').eq('room_id', room.room_id).order('created_at', { ascending: false }).limit(PAGE)
     if (before) req = req.lt('created_at', before)
-    const { data } = await req
+    const { data, error } = await req
+    if (error && !before) return null // no answer (offline): what is on screen stays (18 Dec 2026: a kept chat went empty with no connection)
     const got = (data || []).reverse()
     setMore(got.length === PAGE)
     return got
@@ -2936,6 +2945,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const born = performance.now()
     let wait = 0
     load().then((got) => {
+      if (!got) return
       fresh = true
       const put = () => { if (alive) setMsgs((prev) => sameMsgs(prev, got)) }
       const left = 360 - (performance.now() - born)
@@ -2951,7 +2961,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     const wake = () => {
       if (document.hidden || Date.now() - last < 1500) return
       last = Date.now()
-      load().then((got) => setMsgs((prev) => sameMsgs(prev, got)))
+      load().then((got) => { if (got) setMsgs((prev) => sameMsgs(prev, got)) })
       loadReacts(); loadReads()
     }
     document.addEventListener('visibilitychange', wake)
@@ -2966,7 +2976,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     if (!lastAt) return
     const newest = rawMsgs.length ? rawMsgs[rawMsgs.length - 1].created_at : ''
     if (newest && new Date(newest).getTime() >= new Date(lastAt).getTime()) return
-    const t = setTimeout(() => { load().then((got) => setMsgs((prev) => sameMsgs(prev, got))); loadReacts(); loadReads() }, 600)
+    const t = setTimeout(() => { load().then((got) => { if (got) setMsgs((prev) => sameMsgs(prev, got)) }); loadReacts(); loadReads() }, 600)
     return () => clearTimeout(t)
   }, [lastAt, load]) // eslint-disable-line react-hooks/exhaustive-deps
   // what the chat shows is kept on the device for next time (its last 60)

@@ -70,7 +70,9 @@ const TelegramImport = lazy(() => import('./tgImport.jsx').then((m) => ({ defaul
 const PollCard = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollCard })))
 const LOC_WAIT = <span className="locc"><span className="locc-map" /></span>
 import { resumeLive, startLive } from './live.js'
-import { startBattery, stopBattery, batteryText } from './battery.js'
+import { startBattery, stopBattery, batteryText, onComputer } from './battery.js'
+// an iMac, beside the name in a chat's head while the other person is on a computer (Alex, 18 Dec 2026)
+const PC_I = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2.2" /><path d="M3 13.5h18M10 16.5l-.8 3.5h5.6l-.8-3.5" /></svg>
 import { taskNotice, useTasks } from './taskCore.js'
 import { markName, nameHas, useNameMarks } from './fancy.jsx'
 import { POP_ROOM, wsDock, wsFocus, wsWatch } from './wsPop.js'
@@ -4107,6 +4109,20 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [boxAlign, setBoxAlign] = useState('left')
   const [boxIn, setBoxIn] = useState(false)
   const barHold = useRef(0)
+  /* room for the Formatting Bar (18 Dec 2026, a colleague's screenshot: "when I go to write the last message does not show,
+     the bar is over it, it needs a little space"): while the bar stands over the box the message list gets the bar's
+     own height more at its foot, and a chat at its newest stays at its newest, so the last message is just over the bar. */
+  const fmtShown = !!(text && !sealOn && ((barOn && boxIn) || fmtOpen || sel))
+  useLayoutEffect(() => {
+    const sc = scrollRef.current
+    if (!sc) return
+    const near = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 80
+    if (!fmtShown) { if (sc.style.paddingBottom) { sc.style.paddingBottom = ''; } return }
+    const bar = sc.closest('.room-view')?.querySelector('.compose-box > .fmt-full')
+    const h = bar ? bar.offsetHeight : 40
+    sc.style.paddingBottom = `${12 + h + 10}px`
+    if (stick.current || near) sc.scrollTop = sc.scrollHeight
+  }, [fmtShown])
   const hist = useRef({ past: [text], at: 0, t: 0, skip: false })
   useEffect(() => {
     const h = hist.current
@@ -4839,7 +4855,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               {/* the profile picture, large, tilted and faint, behind the name (Alex, 17 Oct) */}
               {(room.kind === 'group' ? room.avatar_url : other?.avatar_url) && <i className="head-bg" aria-hidden="true" style={{ backgroundImage: `url("${room.kind === 'group' ? room.avatar_url : other?.avatar_url}")` }} />}
               <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} online={dotOf(other)} />
-              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
+              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}{room.kind !== 'group' && onComputer(other) && <i className="head-batt head-pc" title="On a computer" aria-label="On a computer">{PC_I}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
             </button>
             <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>
             <button type="button" className="round head-video" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>
@@ -4942,7 +4958,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               const edit = () => { if (k && topicsMine) { haptic(12); topicHold.current.at = Date.now(); setTopicEd({ id: k.slice(2), title: l }) } }
               const arm = () => { if (k && topicsMine) { haptic(12); topicHold.current.held = true; topicHold.current.at = Date.now() } }
               const lift = () => { clearTimeout(topicHold.current.t); if (topicHold.current.held) { topicHold.current.held = false; topicHold.current.at = Date.now(); setTimeout(() => setTopicEd({ id: k.slice(2), title: l }), 60) } }
-              return <button key={k || 'general'} type="button" role="tab" aria-selected={chan === k} className={chan === k ? 'on' : ''}
+              return <button key={k || 'general'} type="button" role="tab" aria-selected={chan === k} className={`${chan === k ? 'on' : ''}${n > 0 ? ' tp-new' : ''}`}
                 onClick={() => { if (Date.now() - topicHold.current.at > 700) setChan(k) }}
                 onContextMenu={(e) => { e.preventDefault(); if (!topicHold.current.held) edit() }}
                 onPointerDown={(e) => { clearTimeout(topicHold.current.t); if (e.pointerType !== 'mouse') { const x = e.clientX, y = e.clientY; topicHold.current.x = x; topicHold.current.y = y; topicHold.current.held = false; topicHold.current.t = setTimeout(arm, 480) } }}

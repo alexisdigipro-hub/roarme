@@ -1200,3 +1200,7 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
 @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
   html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .scrim.msg-veil { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+/* and there the reactions bar over the menu is 15% smaller, all of it (Alex, 18 Dec 2026) */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .msg-menu > .rx-pick { zoom: .85; }
+}

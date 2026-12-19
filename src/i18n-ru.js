@@ -2958,6 +2958,7 @@ export const EL = {
   "Delete Video for All": "Видео: удалить у всех",
   "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Закреплённые: полосы под названием чата больше нет. Круглая кнопка сверху открывает их, а две кнопки рядом с каждым сообщением стали крупнее.",
   "Search: pull the chat list down and the search drops in as a drop of glass.": "Поиск: потяните список чатов вниз, и поиск опустится как капля стекла.",
+  "Player: inside a chat it is a slim bar as tall as the Topics bar, with only the song's title, and its X right under the Topics +.": "Плеер: в чате это тонкая полоса высотой с полосу тем, только с названием песни, и его X прямо под + тем.",
   "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.": "Вибрация: лёгкий отклик, когда свайп меняет папку, страницу, вкладку или фото, и когда окно закрывается свайпом.",
   "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.": "Список чатов: свайп в середине экрана меняет папку. Чтобы открыть кнопки чата, начните свайп у правого или левого края экрана.",
   "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.": "Свайп по чату вбок: кнопки стали круглыми значками более ярких цветов, а крайняя растягивается, пока вы тянете.",

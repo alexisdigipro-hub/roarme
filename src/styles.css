@@ -9993,3 +9993,5 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
   html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
 }
+/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"); the player itself stays as it is. */
+html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-top: -8.1px !important; }

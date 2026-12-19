@@ -20,7 +20,6 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         "Topics: hold a message and choose Move to Topic to put it in another topic of the chat, or pick several with Select and move them together. Forward now lists this chat's topics too.",
         "Songs in a chat: drag anywhere on the song's card, left or right, to move through it. You no longer have to hit the thin line.",
-        "The + in a chat: Media sends photos and videos lighter, Uncompressed sends files exactly as they are. Nothing is in two places any more.",
         "Big player: a new look, in a soft colour taken from the song's cover. Tap the pen on the cover to change the song's name, artist and photo. Everyone in the chat sees the change.",
       ] },
       { title: 'On a phone', items: [

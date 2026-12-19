@@ -136,6 +136,11 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
       return
     }
     if (G.moved) return
+    // on a computer a click beside the photo or video closes it (Alex, 19 Dec 2026)
+    if (e.pointerType === 'mouse') {
+      const r = e.currentTarget.querySelector('img, video')?.getBoundingClientRect()
+      if (r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { onClose(); return }
+    }
     // a video: one tap shows or hides the bars, at once
     if (isVid) { setBars((b) => !b); setMenu(false); return }
     // a tap: a second one soon after zooms in or out where it fell, a single one hides or shows the bars

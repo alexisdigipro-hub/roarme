@@ -5,7 +5,7 @@ import { POP_ROOM, wsCan, wsDock, wsOpen } from './wsPop.js'
 import { createPortal } from 'react-dom'
 import { Avatar, CropModal, I, Lens, Modal } from './ui.jsx'
 import { AUDIO_EXT, mmss, player, shapeOf, usePlayer, useWave } from './player.jsx'
-import { useSongMeta } from './songMeta.js'
+import { useSongMeta, copySongMeta } from './songMeta.js'
 import { errText, fileLink, haptic, nameOf, picLink, shrinkImage, supabase } from './lib.js'
 import { hubCall, hubLink, hubMe, hubPull, hubSoon, hubState } from './hub.jsx'
 import { HubCalendar } from './hubCal.jsx'
@@ -1896,6 +1896,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
         const to = `${id}/${uid()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
         const { error } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.path, to)
         if (error) { bad = error; continue }
+        await copySongMeta(room.room_id, file.path, id, to)
         file = { ...file, path: to }
       }
       const { error } = await supabase.from('roar_messages').insert({ room_id: id, user_id: me.id, kind: m.kind || 'file', body: m.body || '', file: id === room.room_id ? { ...(file || {}), fromPanel: true } : file, ...(chan && id === room.room_id ? { channel: chan } : {}) })

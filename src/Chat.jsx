@@ -9,6 +9,7 @@ import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo,
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
 import { TRANSFER_BUCKET, USERNAME_RE, thumbOf, videoPoster, cleanUsername, tusUpload, uploadWithProgress, dayLabel, errText, fileLink, fmtBytes, lastSeenText, listTime, nameOf, onlineNow, dotOf, statusOf, shrinkImage, supabase, timeOf, haptic, isIPhone, fold, foldHas, foldKeep, foldRx, appUrl, picLink, picNow, vidNow, vidLink } from './lib.js'
+import { copySongMeta } from './songMeta.js'
 import { Avatar, CropModal, FOOT_I, I, Lens, Modal, OnTop, Wordmark, burst, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, ProChip, ProPanel, asideTab, isAsset, isDelivered, ordinoOf, proOk, useProjects, wsAllPatch } from './pro.jsx'
 import { Moji, MOJI_ON, isSticker, mojify, mojiCount, mojiOf, mojiSend } from './moji.jsx'
@@ -2305,7 +2306,7 @@ export default function Chat({ me, setMe }) {
       <GroupCallHost me={me} people={people} rooms={rooms} toast={toast} />
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
       {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}
-      {songShare && <ShareSong file={songShare.file} pre={songShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setSongShare(null)}
+      {songShare && <ShareSong file={songShare.file} srcRoom={songShare.roomId} pre={songShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setSongShare(null)}
         onNewGroup={() => { songHold.current = songShare; setSongShare(null); player.close(); setGroupWith(null); setModal('newgroup') }}
         onShowChat={songShare.roomId ? () => { const id = songShare.roomId; setSongShare(null); player.close(); window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id })) } : null} />}
       <ReminderCards me={me} rooms={rooms} titleOf={titleOf} onOpen={libChat}
@@ -5507,6 +5508,7 @@ async function sendContactTo({ entry: e, person: p }, roomId, meId) {
 
 async function copyMessageTo(m, roomId, meId) {
   let file = m.file || null
+  const from = file?.path
   if (file?.path) {
     const to = `${roomId}/${crypto.randomUUID()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
     const { error } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.path, to)
@@ -5518,7 +5520,9 @@ async function copyMessageTo(m, roomId, meId) {
       file = { ...file, thumb: tErr ? undefined : tTo }
     }
   }
-  return supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file }).select().single()
+  const res = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file }).select().single()
+  if (!res.error && from && file?.path !== from) await copySongMeta(m.room_id, from, roomId, file.path)
+  return res
 }
 
 /* Share a song from the big player (Alex, 18 Nov, from Telegram's Share with): a sheet over the player with the chats
@@ -5582,7 +5586,7 @@ function AddToCall({ me, rooms, titleOf, otherOf, peer, video, toast, onClose })
   )
 }
 
-function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut, title, onSent }) {
+function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut, title, onSent }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(pre || [])
   const [busy, setBusy] = useState('') // 'send' | 'out'
@@ -5599,7 +5603,7 @@ function ShareSong({ file, pre, me, rooms, titleOf, toast, onClose, onNewGroup, 
     setBusy('send'); setErr('')
     let n = 0
     for (const id of picked) {
-      const { error } = sendOne ? await sendOne(id) : await copyMessageTo({ kind: 'file', body: '', file }, id, me.id)
+      const { error } = sendOne ? await sendOne(id) : await copyMessageTo({ kind: 'file', body: '', file, room_id: srcRoom }, id, me.id)
       if (error) setErr(errText(error)); else n += 1
     }
     setBusy('')
@@ -5744,6 +5748,7 @@ function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
       }
       const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file })
       if (error) bad = error
+      else if (m.file?.path && file?.path && file.path !== m.file.path) await copySongMeta(m.room_id, m.file.path, roomId, file.path)
     }
     return { error: bad }
   }

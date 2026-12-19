@@ -10099,3 +10099,16 @@ html:is([data-lite], [data-still]) .bpx :is(.bpx-artw, .bpx-title, .bpx-win), ht
 /* The round chevron beside a song's download opens the big player (Alex, 19 Dec 2026, B of the sample
    https://claude.ai/artifact/TG92D7ReVzpnY8uu41VEd7); the two signs stand 2px apart. */
 .music .music-open + .music-dl { margin-left: -10px; }
+
+/* Move to Topic and Forward into a topic (Alex, 19 Dec 2026, from the sample https://claude.ai/artifact/HtSusS7N9XFNxozp1mwDH8) */
+.mv-mark { font-style: normal; opacity: .85; }
+.sub-fly .mv-here { opacity: .45; }
+.mv-veil { position: fixed; inset: 0; z-index: 60; }
+.sub-fly .mv-cap { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .55; padding: 8px 18px 4px; }
+.rps-tps { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.rps-sec { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .55; }
+.rps-tprow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+html:root:root:root:root .rps .rps-tp { height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; box-shadow: none; cursor: pointer; }
+html:root:root:root:root .rps .rps-tp.on { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; }
+html:root:root:root:root .rps .rps-tp:disabled { opacity: .35; cursor: default; }
+.rps-tpfor { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }

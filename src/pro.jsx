@@ -5,6 +5,7 @@ import { POP_ROOM, wsCan, wsDock, wsOpen } from './wsPop.js'
 import { createPortal } from 'react-dom'
 import { Avatar, CropModal, I, Lens, Modal } from './ui.jsx'
 import { AUDIO_EXT, mmss, player, shapeOf, usePlayer, useWave } from './player.jsx'
+import { useSongMeta } from './songMeta.js'
 import { errText, fileLink, haptic, nameOf, picLink, shrinkImage, supabase } from './lib.js'
 import { hubCall, hubLink, hubMe, hubPull, hubSoon, hubState } from './hub.jsx'
 import { HubCalendar } from './hubCal.jsx'
@@ -1318,15 +1319,17 @@ function SongBar({ m, from, roomId, who, onSendHere, onSendTo, onDrop }) {
   const frac = mine && p.dur ? p.at / p.dur : 0
   const real = useWave(m.file, 240)
   const peaks = real || shapeOf(key)
-  const name = (m.file.name || 'Audio').replace(AUDIO_EXT, '')
+  const sm = useSongMeta(roomId, m.file.path || '')
+  const file0 = (m.file.name || 'Audio').replace(AUDIO_EXT, '')
+  const name = sm?.title || file0
   const ext = ((m.file.name || '').match(AUDIO_EXT) || [])[1]?.toUpperCase() || 'AUDIO'
-  const go = () => { if (url) player.toggle({ key, url, title: name, from, roomId, file: m.file }) }
+  const go = () => { if (url) player.toggle({ key, url, title: file0, from, roomId, file: m.file }) }
   const seek = (e) => { if (!mine || !p.dur) { go(); return } const r = e.currentTarget.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
   return (
     <div className={`prw-song${playing ? ' on' : ''}`}>
       <button type="button" className="prw-song-play" onClick={go} disabled={!url} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg> : <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>}</button>
       <span className="prw-song-mid">
-        <span className="prw-song-top"><b>{name}</b><small>{ext} · {sizeText(m.file.size)}{who ? ` · ${who}` : ''}</small></span>
+        <span className="prw-song-top"><b>{name}</b><small>{sm?.artist ? `${sm.artist} · ` : ''}{ext} · {sizeText(m.file.size)}{who ? ` · ${who}` : ''}</small></span>
         <span className="prw-wave fine" onClick={seek} role="slider" aria-label="Position" aria-valuenow={Math.round(frac * 100)} tabIndex={0}>
           <FineWave peaks={peaks} frac={frac} />
         </span>

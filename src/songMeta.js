@@ -1,0 +1,51 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { supabase } from './lib.js'
+
+/* A song's own name, artist and cover (Alex, 19 Dec 2026: "anyone changes it, everyone sees it at once"): one row of
+   roar_song_meta per song of a chat (room, the file's path), read once per chat and kept live through Realtime.
+   The cover is a public picture in roar-avatars/<who set it>/songcover-*.jpg. */
+const metas = new Map() // `${room}|${path}` -> { title, artist, cover }
+const loaded = new Map() // room -> channel
+const subs = new Set()
+let ver = 0
+const bump = () => { ver++; subs.forEach((fn) => fn()) }
+const put = (r) => { if (r?.room_id && r.path) { metas.set(`${r.room_id}|${r.path}`, { title: r.title || '', artist: r.artist || '', cover: r.cover || '' }); bump() } }
+
+export function loadSongMeta(room) {
+  if (!room || loaded.has(room)) return
+  const ch = supabase.channel(`songmeta-${room}-${Date.now()}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'roar_song_meta', filter: `room_id=eq.${room}` }, (p) => put(p.new))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'roar_song_meta', filter: `room_id=eq.${room}` }, (p) => put(p.new))
+    .subscribe()
+  loaded.set(room, ch)
+  supabase.from('roar_song_meta').select('room_id, path, title, artist, cover').eq('room_id', room).then(({ data }) => { (data || []).forEach((r) => metas.set(`${r.room_id}|${r.path}`, { title: r.title || '', artist: r.artist || '', cover: r.cover || '' })); if (data?.length) bump() })
+}
+
+export const songMeta = (room, path) => (room && path ? metas.get(`${room}|${path}`) || null : null)
+export function useSongMeta(room, path) {
+  useEffect(() => { loadSongMeta(room) }, [room])
+  useSyncExternalStore((fn) => { subs.add(fn); return () => subs.delete(fn) }, () => ver)
+  return songMeta(room, path)
+}
+export const onSongMeta = (fn) => { subs.add(fn); return () => subs.delete(fn) }
+
+export async function saveSongMeta(room, path, { title, artist, cover }) {
+  const { data: { session } } = await supabase.auth.getSession()
+  const me = session?.user?.id
+  if (!me || !room || !path) return 'Not signed in'
+  const row = { room_id: room, path, title: (title || '').trim().slice(0, 120) || null, artist: (artist || '').trim().slice(0, 120) || null, cover: cover || null, updated_by: me, updated_at: new Date().toISOString() }
+  const { error } = await supabase.from('roar_song_meta').upsert(row, { onConflict: 'room_id,path' })
+  if (error) return error.message || 'Could not save'
+  put(row)
+  return ''
+}
+
+export async function uploadSongCover(file) {
+  const { data: { session } } = await supabase.auth.getSession()
+  const me = session?.user?.id
+  if (!me) throw new Error('Not signed in')
+  const path = `${me}/songcover-${Date.now()}.jpg`
+  const up = await supabase.storage.from('roar-avatars').upload(path, file, { contentType: 'image/jpeg' })
+  if (up.error) throw up.error
+  return supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl
+}

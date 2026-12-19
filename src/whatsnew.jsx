@@ -17,11 +17,14 @@ export const NEWS = [
     id: '2026-12-19',
     date: '19 December 2026',
     sections: [
+      { title: 'Everywhere', items: [
+        "Big player: a new look, in a soft colour taken from the song's cover. Tap the pen on the cover to change the song's name, artist and photo. Everyone in the chat sees the change.",
+      ] },
       { title: 'On a phone', items: [
         "Search: pull the chat list down and the search drops in as a drop of glass.",
         "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.",
         "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.",
-        "Player: inside a chat it is a slim bar as tall as the Topics bar, with only the song's title, and its X right under the Topics +.",
+        "Player: inside a chat it waits as a round button in the chat's head. A tap opens the big player.",
       ] },
     ],
   },

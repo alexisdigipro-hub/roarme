@@ -2958,7 +2958,8 @@ export const EL = {
   "Delete Video for All": "Видео: удалить у всех",
   "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Закреплённые: полосы под названием чата больше нет. Круглая кнопка сверху открывает их, а две кнопки рядом с каждым сообщением стали крупнее.",
   "Search: pull the chat list down and the search drops in as a drop of glass.": "Поиск: потяните список чатов вниз, и поиск опустится как капля стекла.",
-  "Player: inside a chat it is a slim bar as tall as the Topics bar, with only the song's title, and its X right under the Topics +.": "Плеер: в чате это тонкая полоса высотой с полосу тем, только с названием песни, и его X прямо под + тем.",
+  "Player: inside a chat it waits as a round button in the chat's head. A tap opens the big player.": "Плеер: в чате он ждёт круглой кнопкой в шапке. Нажатие открывает большой плеер.",
+  "Big player: a new look, in a soft colour taken from the song's cover. Tap the pen on the cover to change the song's name, artist and photo. Everyone in the chat sees the change.": "Большой плеер: новый вид, в мягком цвете обложки песни. Нажмите карандаш на обложке, чтобы изменить название, исполнителя и фото. Изменение увидят все в чате.",
   "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.": "Вибрация: лёгкий отклик, когда свайп меняет папку, страницу, вкладку или фото, и когда окно закрывается свайпом.",
   "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.": "Список чатов: свайп в середине экрана меняет папку. Чтобы открыть кнопки чата, начните свайп у правого или левого края экрана.",
   "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.": "Свайп по чату вбок: кнопки стали круглыми значками более ярких цветов, а крайняя растягивается, пока вы тянете.",
@@ -2977,6 +2978,13 @@ export const EL = {
   "Dividers: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.": "Разделители: отправьте --- или --- и заголовок, и в чате появится линия с этим заголовком. Есть и в + > Ещё > Разделитель.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Орфография: коснитесь слова с красной линией в поле ввода, и над ним появятся верные варианты. Коснитесь одного, чтобы исправить.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: чёрно-белое оформление без единого цвета. Настройки > Оформление > Цвет.",
+  "Edit Song": "Изменить",
+  "Song cover": "Обложка",
+  "Artist": "Исполнитель",
+  "Add Photo": "Добавить фото",
+  "Everyone in the chat sees the change.": "Изменение увидят все в чате.",
+  "Could not upload the photo": "Не удалось загрузить фото",
+  "Couldn't save. Try again.": "Не сохранилось. Попробуйте ещё раз.",
 }
 
 export const PAT = [

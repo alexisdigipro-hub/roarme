@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { I, calm, useSwipeClose } from './ui.jsx'
+import { CropModal, I, calm, useSwipeClose } from './ui.jsx'
+import { useTint } from './look.jsx'
+import { pickPhoto } from './photoPick.jsx'
+import { loadSongMeta, onSongMeta, saveSongMeta, songMeta, uploadSongCover, useSongMeta } from './songMeta.js'
 import { fileLink, fmtBytes, supabase } from './lib.js'
 
 /* One music player for the whole app (Alex, 17 Oct): a song started in a chat keeps playing when you move to another
@@ -45,7 +48,8 @@ function lockShow() {
   const m = ms()
   if (!m) return
   try {
-    m.metadata = new window.MediaMetadata({ title: state.title || 'Audio', artist: state.from || 'RoarMe', album: 'RoarMe', artwork: [{ src: `${import.meta.env.BASE_URL}icon-512.png`, sizes: '512x512', type: 'image/png' }] })
+    const sm = songMeta(state.roomId, state.file?.path)
+    m.metadata = new window.MediaMetadata({ title: sm?.title || state.title || 'Audio', artist: sm?.artist || state.from || 'RoarMe', album: sm?.artist ? state.from || 'RoarMe' : 'RoarMe', artwork: sm?.cover ? [{ src: sm.cover, sizes: '1600x1600', type: 'image/jpeg' }] : [{ src: `${import.meta.env.BASE_URL}icon-512.png`, sizes: '512x512', type: 'image/png' }] })
     const on = (a, fn) => { try { m.setActionHandler(a, fn) } catch { /* not on this device */ } }
     on('play', () => player.resume())
     on('pause', () => player.pause())
@@ -67,6 +71,7 @@ function lockPos() {
 
 /* the songs of a chat, newest first; asked once per chat while a song of it is on */
 async function loadQueue(roomId) {
+  loadSongMeta(roomId)
   if (!roomId || queueFor === roomId) return
   queueFor = roomId
   const { data } = await supabase.from('roar_messages').select('id, kind, file, created_at, user_id').eq('room_id', roomId).eq('kind', 'file').is('deleted_at', null).order('created_at', { ascending: false }).limit(400)
@@ -282,6 +287,8 @@ export const player = {
   jump(t) { if (audio && state.dur) { audio.currentTime = Math.max(0, Math.min(state.dur - 0.2, t)); set({ at: audio.currentTime }) } },
 }
 
+let lockMeta = ''
+onSongMeta(() => { if (!state.key) return; const sm = songMeta(state.roomId, state.file?.path); const k = sm ? `${sm.title}|${sm.artist}|${sm.cover}` : ''; if (k !== lockMeta) { lockMeta = k; lockShow() } })
 export const usePlayer = () => useSyncExternalStore(player.subscribe, player.get)
 export const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`
 
@@ -291,12 +298,13 @@ export const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s 
 // https://claude.ai/artifact/TKsbgdiEY6V71wmpETL1YU); only in PROjects, the other chats keep NowPlaying
 export function MiniNow() {
   const p = usePlayer()
+  const sm = useSongMeta(p.roomId, p.file?.path || '')
   if (!p.key) return null
   const seek = (e) => { const r = e.currentTarget.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
   return (
     <span className={`ch-np${p.playing ? ' on' : ''}`}>
       <button type="button" className="ch-np-pp" onClick={() => (p.playing ? player.pause() : player.resume())} aria-label={p.playing ? 'Pause' : 'Play'}>{p.playing ? I.pause : I.play}</button>
-      <button type="button" className="ch-np-t" onClick={() => player.open()} title="Open Player">{p.title}</button>
+      <button type="button" className="ch-np-t" onClick={() => player.open()} title="Open Player">{sm?.title || p.title}</button>
       <small>{mmss(p.at)}</small>
       <button type="button" className="ch-np-x" onClick={() => player.stop()} aria-label="Stop">{I.x}</button>
       <span className="ch-np-line" onClick={seek} role="slider" aria-label="Position" aria-valuenow={Math.round(p.at)}><i style={{ width: `${p.dur ? Math.min(100, (p.at / p.dur) * 100) : 0}%` }} /></span>
@@ -308,6 +316,7 @@ const NOTE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 export function NowPlaying({ onOpen, className = '', onFold }) {
   const p = usePlayer()
   const st = useRef({ t: 0, x: 0, y: 0, at: 0 }).current
+  const sm = useSongMeta(p.roomId, p.file?.path || '')
   if (!p.key) return null
   const seek = (e) => { const r = e.currentTarget.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
   const fold = () => {
@@ -334,7 +343,7 @@ export function NowPlaying({ onOpen, className = '', onFold }) {
       <button type="button" className="nowbar-btn" onClick={() => (p.playing ? player.pause() : player.resume())} aria-label={p.playing ? 'Pause' : 'Play'} title={p.playing ? 'Pause' : 'Play'}>{p.playing ? I.pause : I.play}</button>
       <button type="button" className="nowbar-main" onClick={() => player.open()} title="Open Player">
         <span className="nowbar-eq" aria-hidden="true"><i /><i /><i /></span>
-        <span className="nowbar-text" key={p.key}><b>{p.title}</b><small>{p.bad ? 'Cannot play here' : p.from || 'Now playing'}</small></span>
+        <span className="nowbar-text" key={p.key}><b>{sm?.title || p.title}</b><small>{p.bad ? 'Cannot play here' : sm?.artist || p.from || 'Now playing'}</small></span>
       </button>
       <small className="nowbar-time">{mmss(p.at)}{p.dur ? ` / ${mmss(p.dur)}` : ''}</small>
       <button type="button" className="nowbar-x" onClick={() => player.stop()} aria-label="Stop" title="Stop">{I.x}</button>
@@ -374,6 +383,66 @@ const dayOf = (iso) => { try { const d = new Date(iso); return d.toLocaleDateStr
 const FLAT = Array.from({ length: WAVE }, () => 0.3)
 
 /* the big player: what is on, a line to move through it, the buttons, and the chat's songs under them */
+/* The big player, new look (Alex, 19 Dec 2026, from a picture he sent, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU):
+   the page takes a soft colour from the song's cover (else the accent), the cover large in the middle with a pen at its
+   corner (Edit Song), the name and artist, a thin line to move through it, the five buttons with play in round glass,
+   and a glass capsule with the sleep timer, 15 s back, speed, 15 s on and a note. ⋯ holds Edit Song, Share, Show in Chat. */
+const PEN_I = ln(<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />, 18)
+const DOTS_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+const tintCss = (t) => {
+  if (!t) return {}
+  const [h, s0] = t, s = Math.min(s0, 0.55) * 70
+  return {
+    '--bpx-tn': `linear-gradient(170deg, hsl(${Math.round(h)} ${s.toFixed(0)}% 34%), hsl(${Math.round(h)} ${s.toFixed(0)}% 15%))`,
+    '--bpx-td': `linear-gradient(170deg, hsl(${Math.round(h)} ${s.toFixed(0)}% 89%), hsl(${Math.round(h)} ${s.toFixed(0)}% 79%))`,
+    '--bpx-dn': `hsl(${Math.round(h)} ${s.toFixed(0)}% 8% / .85)`,
+    '--bpx-dd': `hsl(${Math.round(h)} ${s.toFixed(0)}% 70% / .5)`,
+  }
+}
+function SongEdit({ roomId, path, title, meta, onClose }) {
+  const [name, setName] = useState(meta?.title || title || '')
+  const [artist, setArtist] = useState(meta?.artist || '')
+  const [cover, setCover] = useState(meta?.cover || '')
+  const [crop, setCrop] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const pick = useRef(null)
+  const upload = async (f) => {
+    setCrop(null)
+    if (!f) return
+    setBusy(true); setErr('')
+    try { setCover(await uploadSongCover(f)) } catch { setErr('Could not upload the photo') }
+    setBusy(false)
+  }
+  const save = async () => {
+    if (busy) return
+    setBusy(true); setErr('')
+    const e = await saveSongMeta(roomId, path, { title: name, artist, cover })
+    setBusy(false)
+    if (e) setErr("Couldn't save. Try again."); else onClose()
+  }
+  return (
+    <>
+      <div className="bpx-veil" onClick={onClose} />
+      <div className="bpx-win" role="dialog" aria-label="Edit Song">
+        <h3>Edit Song</h3>
+        <span className={`bpx-wcov${cover ? '' : ' none'}`} style={cover ? { backgroundImage: `url("${cover}")` } : undefined} />
+        <span className="bpx-wacts">
+          <button type="button" className="bpx-sm" disabled={busy} onClick={() => pickPhoto(pick)}>{cover ? 'Change Photo' : 'Add Photo'}</button>
+          {cover && <button type="button" className="bpx-sm red" disabled={busy} onClick={() => setCover('')}>Remove</button>}
+        </span>
+        <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCrop(f) }} />
+        <label className="bpx-fld"><small>Name</small><input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder={title} autoComplete="off" autoCorrect="off" spellCheck={false} /></label>
+        <label className="bpx-fld"><small>Artist</small><input value={artist} maxLength={120} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" autoComplete="off" autoCorrect="off" spellCheck={false} /></label>
+        {err && <small className="bpx-err">{err}</small>}
+        <span className="bpx-wbtns"><button type="button" onClick={onClose}>Cancel</button><button type="button" className="go" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></span>
+        <small className="bpx-who">Everyone in the chat sees the change.</small>
+      </div>
+      {crop && <CropModal file={crop} wide={1} title="Song cover" onDone={upload} onClose={() => setCrop(null)} />}
+    </>
+  )
+}
+
 export function PlayerSheet({ onOpen, onShare }) {
   const p = usePlayer()
   const box = useRef(null)
@@ -392,13 +461,17 @@ export function PlayerSheet({ onOpen, onShare }) {
   // every hook stands before the early return below: one after it made React fail and the page went white when the
   // player opened (18 Nov)
   const nowFile = p.file || p.queue.find((q) => q.key === p.key)?.file || null
-  // the song's shape, asked once the window is open
   useEffect(() => { if (open && nowFile) player.wave(nowFile) }, [open, p.key, nowFile?.path])
   const [pop, setPop] = useState('') // 'sleep' | 'note' | ''
   const [noteText, setNoteText] = useState('')
   const [noteAt, setNoteAt] = useState(0)
   const [sending, setSending] = useState(false)
-  useEffect(() => { if (!open) setPop('') }, [open])
+  const [menu, setMenu] = useState(false)
+  const [editing, setEditing] = useState(false)
+  useEffect(() => { if (!open) { setPop(''); setMenu(false); setEditing(false) } }, [open])
+  const meta = useSongMeta(p.roomId, nowFile?.path || '')
+  const cover = meta?.cover || ''
+  const tint = useTint(cover || null)
   if (!open) return null
   const frac = p.dur ? Math.min(1, p.at / p.dur) : 0
   const at = (e) => { const r = line.current.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
@@ -406,83 +479,108 @@ export function PlayerSheet({ onOpen, onShare }) {
   const move = (e) => { if (drag.current) at(e) }
   const up = () => { drag.current = false }
   const many = p.queue.length > 1
-  const peaks = p.peaks || FLAT
   const goChat = () => { const id = p.roomId; player.close(); if (id) onOpen?.(id) }
   const item = p.queue.find((q) => q.key === p.key)
   const sentBy = item ? [item.byName && `Sent by ${item.byName}`, item.at && dayOf(item.at)].filter(Boolean).join(' · ') : ''
   const sleepLeft = typeof p.sleep === 'number' ? Math.max(1, Math.ceil((p.sleep - Date.now()) / 60000)) : 0
   const openNote = () => { setNoteAt(Math.floor(p.at)); setNoteText(''); setPop(pop === 'note' ? '' : 'note') }
   const sendNote = async () => { if (sending || !noteText.trim()) return; setSending(true); const ok = await player.note(noteText, noteAt); setSending(false); if (ok) { setNoteText(''); setPop('') } }
+  const canEdit = !!(p.roomId && nowFile?.path)
+  const title = meta?.title || p.title
+  const edit = () => { setMenu(false); if (canEdit) setEditing(true) }
   return createPortal(
-    <div className={`rpl-back${p.big === 'out' ? ' out' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) player.close() }}>
-      <div ref={box} className={`rpl${p.playing ? ' on' : ''}`} role="dialog" aria-label="Player">
-        <div className="rpl-head" data-grab="">
-          <button type="button" className="rpl-round" onClick={() => player.close()} aria-label="Close" title="Close">{RPL_I.down}</button>
-          <button type="button" className="rpl-from" onClick={goChat} disabled={!p.roomId} title="Show in Chat"><small>Playing from</small><b>{p.from || 'RoarMe'}</b></button>
-          <button type="button" className="rpl-round" onClick={() => nowFile && onShare?.(nowFile, p.roomId)} disabled={!nowFile} aria-label="Share" title="Share">{RPL_I.share}</button>
-        </div>
-        <div className="rpl-art" aria-hidden="true" key={p.key}>
-          <i className="rpl-glow a" /><i className="rpl-glow b" /><i className="rpl-glow c" />
-          <span className="rpl-bars">{[0, 1, 2, 3, 4, 5, 6].map((n) => <i key={n} style={{ '--n': n }} />)}</span>
-        </div>
-        <div className="rpl-title" key={p.key}><b>{p.title}</b><small>{p.bad ? 'Cannot play here' : many ? `${p.queue.findIndex((q) => q.key === p.key) + 1} of ${p.queue.length}` : 'Now playing'}</small>{sentBy && <small className="rpl-by">{sentBy}</small>}</div>
-        <div className="rpl-seek">
-          <span ref={line} className="rpl-wave" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.dur)} aria-valuenow={Math.round(p.at)}>
-            {peaks.map((v, i) => <i key={i} className={(i + 0.5) / WAVE <= frac ? 'on' : undefined} style={{ '--h': v }} />)}
-            {p.dur > 0 && p.notes.map((n) => <b key={n.id} className="rpl-mark" style={{ left: `${Math.min(100, (n.t / p.dur) * 100)}%` }} />)}
-          </span>
-          <span className="rpl-times"><small>{mmss(p.at)}</small><small>{p.dur ? `-${mmss(p.dur - p.at)}` : '–:––'}</small></span>
-        </div>
-        <div className="rpl-ctl">
-          <button type="button" className={`rpl-opt${p.shuffle ? ' on' : ''}`} onClick={() => player.shuffle()} aria-pressed={p.shuffle} aria-label="Shuffle" title="Shuffle"><i className="rpl-sign" key={p.shuffle ? 'a' : 'b'}>{RPL_I.shuffle}</i></button>
-          <button type="button" className="rpl-skip prev" onClick={() => player.prev()} aria-label="Previous" title="Previous">{RPL_I.prev}</button>
-          <button type="button" className="rpl-play" onClick={() => (p.playing ? player.pause() : player.resume())} aria-label={p.playing ? 'Pause' : 'Play'} title={p.playing ? 'Pause' : 'Play'}><i className="rpl-sign" key={p.playing ? 'a' : 'b'}>{p.playing ? RPL_I.pause : RPL_I.play}</i></button>
-          <button type="button" className="rpl-skip next" onClick={() => player.next()} disabled={!many} aria-label="Next" title="Next">{RPL_I.next}</button>
-          <button type="button" className={`rpl-opt${p.repeat !== 'off' ? ' on' : ''}`} onClick={() => player.repeat()} aria-label={p.repeat === 'one' ? 'Repeat One' : p.repeat === 'all' ? 'Repeat All' : 'Repeat'} title={p.repeat === 'one' ? 'Repeat One' : p.repeat === 'all' ? 'Repeat All' : 'Repeat'}><i className="rpl-sign" key={p.repeat}>{RPL_I.repeat}</i>{p.repeat === 'one' && <em>1</em>}</button>
-        </div>
-        <div className="rpl-more">
-          <button type="button" className={`rpl-tool${p.sleep ? ' on' : ''}`} onClick={() => setPop(pop === 'sleep' ? '' : 'sleep')} aria-label="Sleep Timer" title="Sleep Timer">{RPL_I.moon}{p.sleep && <em>{p.sleep === 'end' ? 'End' : `${sleepLeft}m`}</em>}</button>
-          <button type="button" className="rpl-jump" onClick={() => player.skip(-15)} aria-label="Back 15 Seconds" title="Back 15 Seconds">{RPL_I.back15}<em>15</em></button>
-          <button type="button" className={`rpl-rate${p.rate !== 1 ? ' on' : ''}`} onClick={() => player.speed()} aria-label={`Speed ${p.rate}x`} title="Speed"><b key={p.rate}>{p.rate}x</b></button>
-          <button type="button" className="rpl-jump" onClick={() => player.skip(15)} aria-label="Forward 15 Seconds" title="Forward 15 Seconds">{RPL_I.fwd15}<em>15</em></button>
-          <button type="button" className={`rpl-tool${pop === 'note' ? ' on' : ''}`} onClick={openNote} disabled={!item?.id} aria-label="Add a Note Here" title="Add a Note Here">{RPL_I.note}</button>
-        </div>
-        {pop === 'sleep' && (
-          <div className="rpl-pop" role="menu">
-            <small className="rpl-label">Stop Playing In</small>
-            {SLEEP.map(([v, l]) => <button type="button" key={v} className={`rpl-pick${(v === 'end' ? p.sleep === 'end' : false) ? ' on' : ''}`} onClick={() => { player.sleep(v); setPop('') }}>{l}</button>)}
-            {p.sleep && <button type="button" className="rpl-pick off" onClick={() => { player.sleep(null); setPop('') }}>Turn Off</button>}
+    <div className={`rpl-back bpx-back${p.big === 'out' ? ' out' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) player.close() }}>
+      <div ref={box} className={`rpl bpx${p.playing ? ' on' : ''}${cover ? ' has-cov' : ''}`} role="dialog" aria-label="Player" style={tintCss(tint)}>
+        <div className="bpx-bg" style={cover ? { '--bpx-cov': `url("${cover}")` } : undefined} aria-hidden="true" />
+        <div className="bpx-in">
+          <div className="bpx-head" data-grab="">
+            <button type="button" className="bpx-ib" onClick={() => player.close()} aria-label="Close" title="Close">{RPL_I.down}</button>
+            <button type="button" className="bpx-from" onClick={goChat} disabled={!p.roomId} title="Show in Chat"><small>Playing from</small><b>{p.from || 'RoarMe'}</b></button>
+            <button type="button" className="bpx-ib" onClick={() => setMenu(true)} aria-label="More" title="More">{DOTS_I}</button>
           </div>
-        )}
-        {pop === 'note' && (
-          <form className="rpl-notebox" onSubmit={(e) => { e.preventDefault(); sendNote() }}>
-            <span className="rpl-at">{mmss(noteAt)}</span>
-            <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={500} placeholder="A note at this moment" />
-            <button type="submit" className="rpl-note-send" disabled={sending || !noteText.trim()} aria-label="Send Note">{RPL_I.send}</button>
-          </form>
-        )}
-        {p.notes.length > 0 && (
-          <div className="rpl-notes">
-            <small className="rpl-label">Notes</small>
-            {p.notes.map((n) => (
-              <button type="button" key={n.id} className="rpl-nrow" onClick={() => player.jump(n.t)}>
-                <span className="rpl-at">{mmss(n.t)}</span>
-                <span className="rpl-ntext"><b>{n.text}</b>{n.by && <small>{n.by}</small>}</span>
-              </button>
-            ))}
+          <div className="bpx-artw" key={p.key}>
+            <button type="button" className={`bpx-art${cover ? '' : ' none'}`} style={cover ? { backgroundImage: `url("${cover}")` } : undefined} onClick={edit} disabled={!canEdit} aria-label="Edit Song">
+              {!cover && <span className="rpl-bars">{[0, 1, 2, 3, 4, 5, 6].map((n) => <i key={n} style={{ '--n': n }} />)}</span>}
+            </button>
+            {canEdit && <button type="button" className="bpx-pen" onClick={edit} aria-label="Edit Song" title="Edit Song">{PEN_I}</button>}
           </div>
-        )}
-        {many && (
-          <div className="rpl-list">
-            <small className="rpl-label">Songs in this chat</small>
-            {p.queue.map((q) => (
-              <button type="button" key={q.key} className={`rpl-row${q.key === p.key ? ' on' : ''}`} onClick={() => player.play(q)}>
-                <i className="rpl-dot" key={q.key === p.key ? 'on' : 'off'}>{q.key === p.key && p.playing ? <span className="rpl-eq"><i /><i /><i /></span> : I.play}</i>
-                <span className="rpl-name"><b>{q.title}</b><small>{(((q.file?.name || '').match(AUDIO_EXT) || [])[1] || 'audio').toUpperCase()} · {fmtBytes(q.file?.size)}</small></span>
-              </button>
-            ))}
+          <div className="bpx-title" key={`t${p.key}`}>
+            <b>{title}</b>
+            <small>{p.bad ? 'Cannot play here' : meta?.artist || (many ? `${p.queue.findIndex((q) => q.key === p.key) + 1} of ${p.queue.length}` : 'Now playing')}</small>
+            {sentBy && <small className="bpx-by">{sentBy}</small>}
           </div>
+          <div className="bpx-seek">
+            <span ref={line} className="bpx-line" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.dur)} aria-valuenow={Math.round(p.at)} style={{ '--f': frac }}>
+              <i /><b />
+              {p.dur > 0 && p.notes.map((n) => <em key={n.id} style={{ left: `${Math.min(100, (n.t / p.dur) * 100)}%` }} />)}
+            </span>
+            <span className="bpx-times"><small>{mmss(p.at)}</small><small>{p.dur ? `-${mmss(p.dur - p.at)}` : '–:––'}</small></span>
+          </div>
+          <div className="bpx-ctl">
+            <button type="button" className={`bpx-ib${p.shuffle ? ' lit' : ''}`} onClick={() => player.shuffle()} aria-pressed={p.shuffle} aria-label="Shuffle" title="Shuffle"><i className="rpl-sign" key={p.shuffle ? 'a' : 'b'}>{RPL_I.shuffle}</i></button>
+            <button type="button" className="bpx-ib bpx-sk" onClick={() => player.prev()} aria-label="Previous" title="Previous">{RPL_I.prev}</button>
+            <button type="button" className="bpx-play" onClick={() => (p.playing ? player.pause() : player.resume())} aria-label={p.playing ? 'Pause' : 'Play'} title={p.playing ? 'Pause' : 'Play'}><i className="rpl-sign" key={p.playing ? 'a' : 'b'}>{p.playing ? RPL_I.pause : RPL_I.play}</i></button>
+            <button type="button" className="bpx-ib bpx-sk" onClick={() => player.next()} disabled={!many} aria-label="Next" title="Next">{RPL_I.next}</button>
+            <button type="button" className={`bpx-ib${p.repeat !== 'off' ? ' lit' : ''}`} onClick={() => player.repeat()} aria-label={p.repeat === 'one' ? 'Repeat One' : p.repeat === 'all' ? 'Repeat All' : 'Repeat'} title={p.repeat === 'one' ? 'Repeat One' : p.repeat === 'all' ? 'Repeat All' : 'Repeat'}><i className="rpl-sign" key={p.repeat}>{RPL_I.repeat}</i>{p.repeat === 'one' && <em className="bpx-one">1</em>}</button>
+          </div>
+          <div className="bpx-tools">
+            <button type="button" className={`bpx-ib${p.sleep ? ' lit' : ''}`} onClick={() => setPop(pop === 'sleep' ? '' : 'sleep')} aria-label="Sleep Timer" title="Sleep Timer">{RPL_I.moon}{p.sleep && <em className="bpx-tag">{p.sleep === 'end' ? 'End' : `${sleepLeft}m`}</em>}</button>
+            <button type="button" className="bpx-ib bpx-jump" onClick={() => player.skip(-15)} aria-label="Back 15 Seconds" title="Back 15 Seconds">{RPL_I.back15}<em>15</em></button>
+            <button type="button" className={`bpx-ib bpx-rate${p.rate !== 1 ? ' lit' : ''}`} onClick={() => player.speed()} aria-label={`Speed ${p.rate}x`} title="Speed"><b key={p.rate}>{p.rate}x</b></button>
+            <button type="button" className="bpx-ib bpx-jump" onClick={() => player.skip(15)} aria-label="Forward 15 Seconds" title="Forward 15 Seconds">{RPL_I.fwd15}<em>15</em></button>
+            <button type="button" className={`bpx-ib${pop === 'note' ? ' lit' : ''}`} onClick={openNote} disabled={!item?.id} aria-label="Add a Note Here" title="Add a Note Here">{RPL_I.note}</button>
+          </div>
+          {pop === 'sleep' && (
+            <div className="rpl-pop" role="menu">
+              <small className="rpl-label">Stop Playing In</small>
+              {SLEEP.map(([v, l]) => <button type="button" key={v} className={`rpl-pick${(v === 'end' ? p.sleep === 'end' : false) ? ' on' : ''}`} onClick={() => { player.sleep(v); setPop('') }}>{l}</button>)}
+              {p.sleep && <button type="button" className="rpl-pick off" onClick={() => { player.sleep(null); setPop('') }}>Turn Off</button>}
+            </div>
+          )}
+          {pop === 'note' && (
+            <form className="rpl-notebox" onSubmit={(e) => { e.preventDefault(); sendNote() }}>
+              <span className="rpl-at">{mmss(noteAt)}</span>
+              <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={500} placeholder="A note at this moment" />
+              <button type="submit" className="rpl-note-send" disabled={sending || !noteText.trim()} aria-label="Send Note">{RPL_I.send}</button>
+            </form>
+          )}
+          {p.notes.length > 0 && (
+            <div className="rpl-notes">
+              <small className="rpl-label">Notes</small>
+              {p.notes.map((n) => (
+                <button type="button" key={n.id} className="rpl-nrow" onClick={() => player.jump(n.t)}>
+                  <span className="rpl-at">{mmss(n.t)}</span>
+                  <span className="rpl-ntext"><b>{n.text}</b>{n.by && <small>{n.by}</small>}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {many && (
+            <div className="rpl-list">
+              <small className="rpl-label">Songs in this chat</small>
+              {p.queue.map((q) => {
+                const qm = songMeta(p.roomId, q.file?.path)
+                return (
+                  <button type="button" key={q.key} className={`rpl-row${q.key === p.key ? ' on' : ''}`} onClick={() => player.play(q)}>
+                    <i className={`rpl-dot${qm?.cover ? ' cov' : ''}`} key={q.key === p.key ? 'on' : 'off'} style={qm?.cover ? { backgroundImage: `url("${qm.cover}")` } : undefined}>{q.key === p.key && p.playing ? <span className="rpl-eq"><i /><i /><i /></span> : I.play}</i>
+                    <span className="rpl-name"><b>{qm?.title || q.title}</b><small>{qm?.artist || `${(((q.file?.name || '').match(AUDIO_EXT) || [])[1] || 'audio').toUpperCase()} · ${fmtBytes(q.file?.size)}`}</small></span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+        {menu && (
+          <>
+            <div className="bpx-veil clear" onClick={() => setMenu(false)} />
+            <div className="menu bpx-menu" role="menu">
+              {canEdit && <button type="button" onClick={edit}>{PEN_I}<span>Edit Song</span></button>}
+              <button type="button" disabled={!nowFile} onClick={() => { setMenu(false); if (nowFile) onShare?.(nowFile, p.roomId) }}>{RPL_I.share}<span>Share</span></button>
+              <button type="button" disabled={!p.roomId} onClick={() => { setMenu(false); goChat() }}>{RPL_I.chat}<span>Show in Chat</span></button>
+            </div>
+          </>
         )}
+        {editing && <SongEdit roomId={p.roomId} path={nowFile?.path} title={p.title} meta={meta} onClose={() => setEditing(false)} />}
       </div>
     </div>,
     document.body,

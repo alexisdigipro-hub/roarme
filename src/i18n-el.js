@@ -2827,4 +2827,11 @@ export const EL = {
   "Delete Video for Me": "Σβήσε βίντεο για μένα",
   "Delete Photo for All": "Σβήσε φωτό για όλους",
   "Delete Video for All": "Σβήσε βίντεο για όλους",
+  "Edit Song": "Επεξεργασία",
+  "Song cover": "Εξώφυλλο",
+  "Artist": "Καλλιτέχνης",
+  "Add Photo": "Προσθήκη φωτογραφίας",
+  "Everyone in the chat sees the change.": "Την αλλαγή τη βλέπουν όλοι στη συζήτηση.",
+  "Could not upload the photo": "Η φωτογραφία δεν ανέβηκε",
+  "Couldn't save. Try again.": "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
 }

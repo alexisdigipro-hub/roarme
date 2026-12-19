@@ -10112,3 +10112,17 @@ html:root:root:root:root .rps .rps-tp { height: 32px; padding: 0 14px; border-ra
 html:root:root:root:root .rps .rps-tp.on { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; }
 html:root:root:root:root .rps .rps-tp:disabled { opacity: .35; cursor: default; }
 .rps-tpfor { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+
+/* files dragged over a chat on a computer: three places to drop them (Alex, 19 Dec 2026, version A) */
+.dz3 { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 12px; padding: 14px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; animation: dz3-in .18s ease both; }
+@keyframes dz3-in { from { opacity: 0; } }
+.dz3-z { flex: 1; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 28px; border-radius: 22px; border: 2px dashed color-mix(in srgb, var(--text) 18%, transparent); background: color-mix(in srgb, var(--bg) 70%, #fff 30%); color: var(--text); transition: background .16s, border-color .16s, transform .2s cubic-bezier(.2, .85, .25, 1); }
+html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #fff 18%); }
+.dz3-z > * { pointer-events: none; }
+.dz3-z > i { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.dz3-z > i svg { width: 23px; height: 23px; }
+.dz3-z > b { font-size: 18px; font-weight: 600; }
+.dz3-z > .rt-mark { transform: scale(1.25); }
+.dz3-z.on { border-style: solid; border-color: var(--halo, #3aa7e8); background: color-mix(in srgb, var(--halo, #3aa7e8) 13%, var(--bg)); transform: scale(1.012); }
+.dz3-z.on > i { background: linear-gradient(170deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)); color: var(--halo-ink, #fff); }
+@media (prefers-reduced-motion: reduce) { .dz3, .dz3-z { animation: none; transition: none; } }

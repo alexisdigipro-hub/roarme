@@ -2667,6 +2667,12 @@ function DayLine({ label, onCal }) {
 }
 
 const OWNERS = new Map()
+const DZ_SVG = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+const DROP_ZONES = [
+  ['file', DZ_SVG(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></>), 'Uncompressed'],
+  ['quick', DZ_SVG(<path d="M13 3 5 14h6l-1 7 8-11h-6z" />), 'Compressed'],
+  ['rt', null, ''],
+]
 const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M9 12h7M13 9l3 3-3 3" /></svg>
 const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
 const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
@@ -2982,6 +2988,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const shareable = useMemo(() => [...new Set((rooms || []).flatMap((r) => r.members || []))].filter((id) => id !== me.id).map((id) => people[id]).filter(Boolean).sort((a, b) => nameOf(a).localeCompare(nameOf(b))), [rooms, people, me.id])
   // a RoarTransfer that is uploading with its window hidden, and how far it has got (Alex, 22 Oct)
   const [transferHidden, setTransferHidden] = useState(false)
+  const [transferInit, setTransferInit] = useState(null)
   const [transferPct, setTransferPct] = useState(0)
   const transferHiddenRef = useRef(false)
   transferHiddenRef.current = transferHidden
@@ -3376,6 +3383,28 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     if (sealOn) { setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); return }
     toast(files.length === 1 ? `Sending ${files[0].name}` : `Sending ${files.length} files`)
     sendFiles(files, '', true)
+  }
+  // files dragged over a chat on a computer: three places to drop them, as Telegram's (Alex, 19 Dec 2026, version A of
+  // https://claude.ai/artifact/YNYY8E478eny6E2oVJpoqh): as a file, quickly, or by RoarTransfer as a link
+  const [dropZ, setDropZ] = useState(null) // null, '' (shown) or the zone under the pointer
+  const dropOff = useRef(0)
+  const dropFine = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches && window.innerWidth > 760
+  const dragOver = (e, z = '') => {
+    e.preventDefault()
+    if (!dropFine() || ![...(e.dataTransfer?.types || [])].includes('Files')) return
+    if (sealOn) return
+    setDropZ((v) => (v === z ? v : z))
+    clearTimeout(dropOff.current)
+    dropOff.current = setTimeout(() => setDropZ(null), 160)
+  }
+  useEffect(() => () => clearTimeout(dropOff.current), [])
+  const dropTo = (files, z) => {
+    clearTimeout(dropOff.current); setDropZ(null)
+    if (!files.length) return
+    if (sealOn) { dropIn(files); return }
+    if (z === 'file') { toast(files.length === 1 ? `Sending ${files[0].name}` : `Sending ${files.length} files`); sendFiles(files, '', false, false, { asFile: true }) }
+    else if (z === 'rt') { setTransferInit({ files }); setTransferHidden(false); setTransferOpen(true) }
+    else dropIn(files)
   }
   const dropRef = useRef(dropIn)
   dropRef.current = dropIn
@@ -4873,7 +4902,17 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         else onBack?.()
       } : undefined}
       className={`room-view${chanSwipeOn ? ' chan-swipe' : ''}${find !== null ? ' finding' : ''}${prefs.compact ? ' compact' : ''}${prefs.frost || wall === (prefs.appBackground || prefs.background) && (!prefs.appBackground || (prefs.appWallStrength ?? prefs.wallStrength) === prefs.wallStrength) ? ' same-wall' : ''}`} data-bg={look['data-bg']} data-img={look['data-img']} data-own={look['data-own']} data-wop={look['data-wop']} style={{ '--fs': `${TEXT_SIZES[prefs.textSize] || 14.5}px`, ...look.style }}
-      onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files?.length) dropIn([...e.dataTransfer.files]); else { const t = e.dataTransfer.getData('text/plain'); if (t) setText((v) => (v ? `${v} ${t}` : t)) } }}>
+      onDragOver={(e) => dragOver(e)} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files?.length) { if (dropZ !== null) dropTo([...e.dataTransfer.files], 'quick'); else dropIn([...e.dataTransfer.files]) } else { const t = e.dataTransfer.getData('text/plain'); if (t) setText((v) => (v ? `${v} ${t}` : t)) } }}>
+      {dropZ !== null && (
+        <div className="dz3">
+          {DROP_ZONES.map(([k, ic, t]) => (
+            <div key={k} className={`dz3-z${dropZ === k ? ' on' : ''}`} onDragOver={(e) => { e.stopPropagation(); dragOver(e, k) }}
+              onDrop={(e) => { e.preventDefault(); e.stopPropagation(); dropTo([...(e.dataTransfer.files || [])], k) }}>
+              {k === 'rt' ? <TransferMark /> : <><i>{ic}</i><b>{t}</b></>}
+            </div>
+          ))}
+        </div>
+      )}
       <header className={`room-head${callsOpen ? ' calls-open' : ''}${assetsAside ? ' has-proj' : ''}`}>
         <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path d="M15 5l-7 7 7 7" />)}</button>
         {(
@@ -5440,8 +5479,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         onMoji={!MOJI_ON ? undefined : (k) => { const x = mojiSend(k); if (x) sendCard(x.body, x.file, '', () => setAttach(null)) }}
         contacts={shareable} onContact={(p) => sendCard(nameOf(p), { contact: { id: p.id, username: p.username, name: nameOf(p), avatar: p.avatar_url || '' } }, '', () => setAttach(null))} />}
       {transferOpen && (
-        <TransferWindow title={title} hidden={transferHidden} slot={transferSlot} onHide={() => { setTransferHidden(true); if (transferSlot) setAttach(null) }} onProgress={setTransferPct}
-          onClose={() => { setTransferOpen(false); setTransferHidden(false); setTransferPct(0); if (transferSlot) setAttach(null) }}
+        <TransferWindow title={title} hidden={transferHidden} slot={transferSlot} initial={transferInit} onHide={() => { setTransferHidden(true); if (transferSlot) setAttach(null) }} onProgress={setTransferPct}
+          onClose={() => { setTransferOpen(false); setTransferHidden(false); setTransferPct(0); setTransferInit(null); if (transferSlot) setAttach(null) }}
           onSent={(r) => {
             // one card in the chat for the whole transfer (its files live on roartransfer.com, in Cloudflare R2)
             const files = r.sent.map((f) => ({ name: f.name, size: f.size, type: f.type, token: f.token }))

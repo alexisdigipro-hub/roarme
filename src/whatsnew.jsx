@@ -28,6 +28,9 @@ export const NEWS = [
         "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.",
         "Player: inside a chat it waits as a round button in the chat's head. A tap opens the big player.",
       ] },
+      { title: 'On a computer', items: [
+        "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.",
+      ] },
     ],
   },
   {

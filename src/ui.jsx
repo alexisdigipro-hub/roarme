@@ -164,7 +164,11 @@ export function useSwipeClose(ref, onClose, axis = 'x', dep = 0) {
     const start = (e) => {
       s = null
       if (e.touches.length !== 1 || e.target.closest(SIDEWAYS) || (axis === 'x' && scrollsSideways(e.target, el))) return
-      if (axis === 'y' && !e.target.closest('[data-grab]')) return
+      if (axis === 'y') {
+        const g = e.target.closest('[data-grab]')
+        // a grab that scrolls (the big player's page) closes only from its top
+        if (!g || g.scrollTop > 2) return
+      }
       s = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: false }
     }
     const move = (e) => {

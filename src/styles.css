@@ -9985,3 +9985,11 @@ html:root:root:root:root .music button.music-dl.busy { opacity: .3; animation: m
 html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .room-head + .ch-tabs.ht-tabs.tp-has { margin-top: 2px !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs + .nowbar.in-room { margin-top: 8px !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .room-head + .nowbar.in-room { margin-top: 2px !important; }
+/* 8px under the head on the other pages too (Alex, 19 Dec 2026: "check the other pages are 8px"), on a phone:
+   the head to the folders, to the pulled-down search and the search to the folders, the head to Contacts' search. */
+@media (max-width: 760px) {
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side .side-head { margin-bottom: -4px !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side .contacts-top { padding-top: 0 !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
+}

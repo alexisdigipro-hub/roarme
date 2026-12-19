@@ -297,6 +297,8 @@ export const EL = {
   'Square': 'Τετράγωνο',
   'Slide to cancel': 'Σύρε για ακύρωση',
   'Video message': 'Βιντεομήνυμα',
+  'Uncompressed': 'Χωρίς συμπίεση',
+  'Compressed': 'Με συμπίεση',
   'Turn the camera': 'Γύρνα την κάμερα',
   'Flash': 'Φλας',
   'Hold to record a video message · tap for voice': 'Κράτα για βιντεομήνυμα · πάτα για φωνή',

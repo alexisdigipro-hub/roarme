@@ -77,8 +77,9 @@ export function CopyLink({ file, className = '', round = false }) {
    (BundleCard). Closing the window while it uploads only hides it: the upload goes on and the card comes when done. */
 // slot (Alex, 15 Nov): a place in the attach sheet to stand in, as Telegram's, instead of a window of its own; when the
 // sheet goes, an upload carries on hidden and an unstarted one closes
-export function TransferWindow({ title, hidden = false, onHide, onClose, onSent, onProgress, slot }) {
-  const [files, setFiles] = useState([])
+export function TransferWindow({ title, hidden = false, onHide, onClose, onSent, onProgress, slot, initial }) {
+  // files dropped on the chat's "Send with RoarTransfer" come in already picked (Alex, 19 Dec 2026)
+  const [files, setFiles] = useState(() => initial?.files || [])
   const [phase, setPhase] = useState('pick')
   const [days, setDays] = useState(1)
   const [name, setName] = useState('')
@@ -101,6 +102,8 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const total = files.reduce((n, f) => n + f.size, 0)
   const tooBig = total > max
   const add = (list) => setFiles((l) => [...l, ...list.filter((f) => !l.some((x) => x.name === f.name && x.size === f.size))])
+  const seenInit = useRef(initial)
+  useEffect(() => { if (initial && initial !== seenInit.current) { seenInit.current = initial; if (phase === 'pick') add(initial.files) } }, [initial]) // eslint-disable-line react-hooks/exhaustive-deps
   // the ring moves on its own while the phone reports nothing (inside the iPhone app the upload says how far it is
   // only now and then; Alex, 24 Nov: it stood at 0%), creeping toward 95% and never ahead of the truth once it speaks
   const [creep, setCreep] = useState(0)

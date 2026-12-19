@@ -10126,9 +10126,3 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 .dz3-z.on { border-style: solid; border-color: var(--halo, #3aa7e8); background: color-mix(in srgb, var(--halo, #3aa7e8) 13%, var(--bg)); transform: scale(1.012); }
 .dz3-z.on > i { background: linear-gradient(170deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)); color: var(--halo-ink, #fff); }
 @media (prefers-reduced-motion: reduce) { .dz3, .dz3-z { animation: none; transition: none; } }
-
-/* the attach sheet's bar on a phone: each tab as wide as its word needs, so Uncompressed is whole (Alex, 19 Dec 2026) */
-@media (max-width: 760px) {
-  html:root:root:root:root:root .as-sheet .as-tabs > button { flex: 1 1 auto !important; padding: 0 3px !important; }
-  html:root:root:root:root:root .as-sheet .as-tabs > button > span { overflow: visible; white-space: nowrap; }
-}

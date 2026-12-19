@@ -2785,7 +2785,6 @@ export const EL = {
   "There is no result.json in this folder. Choose the folder Telegram Desktop made (it is usually called ChatExport and a date).": "Δεν υπάρχει result.json σε αυτόν τον φάκελο. Διάλεξε τον φάκελο που έφτιαξε το Telegram Desktop (συνήθως λέγεται ChatExport με μια ημερομηνία).",
   "No messages were found in this export.": "Δεν βρέθηκαν μηνύματα σε αυτή την εξαγωγή.",
   "Sent as they are, full quality": "Στέλνονται όπως είναι, πλήρης ποιότητα",
-  "Sent lighter, quick to send": "Στέλνονται πιο ελαφριά, γρήγορα",
   "Any file": "Κάθε αρχείο",
   "Library": "Βιβλιοθήκη",
   "Photos, videos": "Φωτό, βίντεο",

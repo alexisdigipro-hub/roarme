@@ -180,6 +180,5 @@ export const NEWS_EL = {
   "Dividers: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.": "Διαχωριστικά: στείλε --- ή --- και έναν τίτλο για να μπει μια γραμμή στο chat με τον τίτλο πάνω της. Υπάρχει και στο + > More > Divider.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Ορθογραφία: πάτα μια λέξη με κόκκινη γραμμή στο κουτί γραφής και από πάνω βγαίνουν οι σωστές. Πάτα μία και η λέξη διορθώνεται.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: μια ασπρόμαυρη όψη χωρίς κανένα χρώμα. Θα τη βρεις στις Ρυθμίσεις > Εμφάνιση > Χρώμα.",
-  "The + in a chat: Media sends photos and videos lighter, Uncompressed sends files exactly as they are. Nothing is in two places any more.": "Το + σε ένα chat: το Πολυμέσα στέλνει φωτογραφίες και βίντεο πιο ελαφριά, το Χωρίς συμπίεση στέλνει αρχεία ακριβώς όπως είναι. Τίποτα δεν είναι πια σε δύο μέρη.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Σύρε αρχεία σε ένα chat και άφησέ τα στο Χωρίς συμπίεση, Με συμπίεση ή RoarTransfer, για να διαλέξεις πώς θα σταλούν.",
 }

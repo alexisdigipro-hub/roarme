@@ -915,10 +915,9 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   // Camera first, then Gallery, Transfer, Location, Audio, and a + at the end that holds Contact and Poll (Alex, 21 Nov)
   const wideBar = !touchOnly && typeof window !== 'undefined' && window.innerWidth >= 761
   // Media (the camera is its first square) · Files · Transfer · Location · Audio · More (Alex, 24 Nov)
-  // Media (lighter; on a phone the camera is its first square) · Uncompressed (files as they are) · Transfer (big) · … (Alex, 19 Dec 2026)
   const TABS = [
     ['gallery', 'Media', AS_I.gallery],
-    ['file', 'Uncompressed', AS_I.file],
+    ['file', 'Files', AS_I.file],
     onTransfer && ['transfer', 'Transfer', AS_I.transfer],
     onLocation && ['location', 'Location', AS_I.location],
     ['audio', 'Audio', AS_I.audio],
@@ -1010,8 +1009,10 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           ) : tab === 'gallery' ? (
             <>
               <div className="as-tiles">
-                <AsTile wide={!touchOnly} icon={I.image} title="Photos and Videos" sub="Sent lighter, quick to send" onClick={() => gal.current?.click()} />
-                {touchOnly && <AsTile icon={I.camera} title="Camera" sub="Take one now" onClick={() => camera()} />}
+                <AsTile icon={I.image} title="Photos and Videos" sub="From your library" onClick={() => gal.current?.click()} />
+                {touchOnly
+                  ? <AsTile icon={I.camera} title="Camera" sub="Take one now" onClick={() => camera()} />
+                  : <AsTile icon={I.file} title="Files" sub="From this computer" onClick={() => doc.current?.click()} />}
               </div>
               {recent?.photos?.length > 0 && (
                 <>
@@ -1028,6 +1029,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
               <div className="asf-tiles">
                 <button type="button" className="asf-tile" onClick={() => doc.current?.click()}><span className="asf-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><b>Files</b><small>Any file</small></button>
                 <button type="button" className="asf-tile" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}><span className="asf-ic">{FT_I.gallery}</span><b>Library</b><small>Photos, videos</small></button>
+                {touchOnly && <button type="button" className="asf-tile" onClick={cameraRaw}><span className="asf-ic">{I.camera}</span><b>Camera</b><small>Photo or video</small></button>}
               </div>
               <div className="asf-limit"><span><b>Up to 50 MB in the chat</b><small>Bigger? RoarTransfer sends up to 3 GB.</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>

@@ -19,6 +19,7 @@ const nameOf = (f) => (f?.name || 'Audio').replace(AUDIO_EXT, '')
    are its list (queue, newest first), with next / previous, repeat (off, all, one) and shuffle; a song that ends goes
    on to the next. `big` is the window being open. */
 let audio = null
+let wantAt = null // a place asked for before the song's length is known
 let state = { key: '', title: '', file: null, from: '', roomId: '', url: '', playing: false, at: 0, dur: 0, bad: false, queue: [], repeat: 'off', shuffle: false, big: false, rate: 1, peaks: null, sleep: null, notes: [], notesFor: '' }
 let queueFor = ''
 const subs = new Set()
@@ -32,7 +33,7 @@ const el = () => {
   audio.addEventListener('pause', () => { set({ playing: false }); lockState() })
   audio.addEventListener('ended', () => { set({ playing: false, at: 0 }); if (state.sleep === 'end') { set({ sleep: null }); return } ended() })
   audio.addEventListener('timeupdate', () => { set({ at: audio.currentTime }); lockPos(); if (state.sleep && state.sleep !== 'end' && Date.now() >= state.sleep) { set({ sleep: null }); audio.pause() } })
-  audio.addEventListener('loadedmetadata', () => set({ dur: audio.duration || 0 }))
+  audio.addEventListener('loadedmetadata', () => { set({ dur: audio.duration || 0 }); if (wantAt != null && audio.duration) { audio.currentTime = wantAt * audio.duration; wantAt = null } })
   audio.addEventListener('error', () => { if (audio.src) set({ playing: false, bad: true }) })
   // a voice message or a video starting elsewhere pauses the music
   window.addEventListener('roarme-play', (e) => { if (e.detail !== audio && !audio.paused) audio.pause() })
@@ -245,6 +246,7 @@ export const player = {
       return
     }
     const sameRoom = roomId && roomId === state.roomId
+    wantAt = null
     set({ key, url, title, file, peaks: null, from, roomId, at: 0, dur: 0, bad: false, playing: false, queue: sameRoom ? state.queue : [], notes: [], notesFor: '' })
     if (sameRoom) loadNotes()
     if (!sameRoom) queueFor = ''
@@ -267,7 +269,8 @@ export const player = {
   close() { if (state.big !== true) return; if (calm()) { set({ big: false }); return } set({ big: 'out' }); setTimeout(() => { if (state.big === 'out') set({ big: false }) }, 230) },
   pause() { if (audio && !audio.paused) audio.pause() },
   resume() { if (audio && audio.paused && state.key) { window.dispatchEvent(new CustomEvent('roarme-play', { detail: audio })); audio.play().catch(() => set({ bad: true })) } },
-  seek(frac) { if (audio && state.dur) audio.currentTime = Math.max(0, Math.min(1, frac)) * state.dur },
+  // before the song has told its length (just started from a drag), the place waits and is taken on loadedmetadata
+  seek(frac) { const f = Math.max(0, Math.min(1, frac)); if (audio && state.dur) { audio.currentTime = f * state.dur; wantAt = null } else wantAt = f },
   stop() { if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load() } queueFor = ''; set({ key: '', title: '', file: null, peaks: null, from: '', roomId: '', url: '', playing: false, at: 0, dur: 0, bad: false, queue: [], big: false, sleep: null, notes: [], notesFor: '' }); lockState() },
   // the sleep timer: minutes from now, 'end' (when this song ends) or null (off)
   sleep(v) { set({ sleep: v === 'end' ? 'end' : v ? Date.now() + v * 60000 : null }) },

@@ -5,7 +5,7 @@ import { POP_ROOM, wsCan, wsDock, wsOpen } from './wsPop.js'
 import { createPortal } from 'react-dom'
 import { Avatar, CropModal, I, Lens, Modal } from './ui.jsx'
 import { AUDIO_EXT, mmss, player, shapeOf, usePlayer, useWave } from './player.jsx'
-import { errText, fileLink, nameOf, picLink, shrinkImage, supabase } from './lib.js'
+import { errText, fileLink, haptic, nameOf, picLink, shrinkImage, supabase } from './lib.js'
 import { hubCall, hubLink, hubMe, hubPull, hubSoon, hubState } from './hub.jsx'
 import { HubCalendar } from './hubCal.jsx'
 import { getPrefs, setPrefs, usePrefs } from './prefs.js'
@@ -2242,7 +2242,8 @@ export function ProPanel(props) {
       const ok = Date.now() - s.t < 600 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6
       s = null
       if (!ok) return
-      if (sideRef.current === 'chat') { if (dx < 0 && !e.target.closest?.('.chan-swipe')) setSide('proj'); return }
+      if (sideRef.current === 'chat') { if (dx < 0 && !e.target.closest?.('.chan-swipe')) { haptic(8); setSide('proj') } return }
+      haptic(8)
       window.dispatchEvent(new CustomEvent('roarme-pro-swipe', { detail: { dir: dx < 0 ? 1 : -1, room: props.room.room_id } }))
     }
     host.addEventListener('touchstart', start, { passive: true })

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { initialsOf } from './lib.js'
+import { haptic, initialsOf } from './lib.js'
 import phoneMask from './icons/phone.png'
 import phoneBold from './icons/phone-bold.png' // the same handset with a thicker line, for the bar at the foot (Alex, 26 Nov)
 import videoMask from './icons/video.png'
@@ -193,6 +193,7 @@ export function useSwipeClose(ref, onClose, axis = 'x', dep = 0) {
       if (!go) { el.style.transform = ''; el.style.opacity = ''; setTimeout(() => { el.style.transition = '' }, 200); return }
       el.style.transform = axis === 'x' ? 'translate3d(100%,0,0)' : 'translate3d(0,100%,0)'
       el.style.opacity = '0'
+      haptic(8)
       setTimeout(() => close.current(), 170)
     }
     el.addEventListener('touchstart', start, { passive: true })
@@ -220,6 +221,7 @@ export function useTabSwipe(ref, keys, current, setCurrent, dep = 0) {
       const i = k.indexOf(c)
       const n = dx < 0 ? i + 1 : i - 1
       if (i < 0 || n < 0 || n >= k.length) return
+      haptic(8)
       set(k[n])
     }
     el.addEventListener('touchstart', start, { passive: true })

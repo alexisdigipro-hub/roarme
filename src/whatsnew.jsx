@@ -20,6 +20,7 @@ export const NEWS = [
       { title: 'On a phone', items: [
         "Search: pull the chat list down and the search drops in as a drop of glass.",
         "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.",
+        "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.",
       ] },
     ],
   },

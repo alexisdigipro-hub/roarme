@@ -128,9 +128,9 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
     if (!G) return
     if (G.mode === 'pinch') { if (t.s < 1.05) setT({ s: 1, x: 0, y: 0 }); return }
     if (G.mode === 'slide' && G.moved) {
-      if (d.y > 110) { onClose(); return }
-      if (d.x < -70 && i < items.length - 1) go(i + 1)
-      else if (d.x > 70 && i > 0) go(i - 1)
+      if (d.y > 110) { haptic(8); onClose(); return }
+      if (d.x < -70 && i < items.length - 1) { haptic(8); go(i + 1) }
+      else if (d.x > 70 && i > 0) { haptic(8); go(i - 1) }
       setD({ x: 0, y: 0 })
       return
     }
@@ -754,7 +754,7 @@ function useSnapSheet(sheetRef, bodyRef, onClose, on) {
       if (!w?.active) return
       const v = (w.h - w.h0) / Math.max(1, Date.now() - w.t0) // up (taller) is positive
       const hh = half()
-      if (w.h < hh - 90 || (v < -0.6 && w.h0 <= hh + 4)) { put(0, true); el.classList.add('asn-out'); setTimeout(onClose, 200); return }
+      if (w.h < hh - 90 || (v < -0.6 && w.h0 <= hh + 4)) { haptic(8); put(0, true); el.classList.add('asn-out'); setTimeout(onClose, 200); return }
       if (v > 0.4) go.current('full')
       else if (v < -0.4) go.current('half')
       else go.current(w.h > (hh + full()) / 2 ? 'full' : 'half')
@@ -1542,7 +1542,7 @@ export function YtViewer({ item, onClose, onShow, onReply, onDelete }) {
   const [off, setOff] = useState({ x: 0, y: 0 })
   const tStart = (e) => { const q = e.touches[0]; touch.current = { x: q.clientX, y: q.clientY } }
   const tMove = (e) => { if (!touch.current) return; const q = e.touches[0], dx = q.clientX - touch.current.x, dy = q.clientY - touch.current.y; if (dy > 0 && dy > Math.abs(dx)) setOff({ x: 0, y: dy }); else if (dx > 0 && dx > Math.abs(dy)) setOff({ x: dx, y: 0 }); else setOff({ x: 0, y: 0 }) }
-  const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) onClose(); else setOff({ x: 0, y: 0 }) }
+  const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) { haptic(8); onClose() } else setOff({ x: 0, y: 0 }) }
   const far = Math.max(off.x, off.y)
   const when = item.at ? new Date(item.at) : null
   const whenText = when ? `${when.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: '2-digit' })} · ${when.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}` : ''
@@ -1626,7 +1626,7 @@ export function Cinema({ item, onClose }) {
     const p = e.touches[0], dx = p.clientX - touch.current.x, dy = p.clientY - touch.current.y
     if (dy > 0 && dy > Math.abs(dx)) setOff({ x: 0, y: dy }); else if (dx > 0 && dx > Math.abs(dy)) setOff({ x: dx, y: 0 }); else setOff({ x: 0, y: 0 })
   }
-  const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) onClose(); else setOff({ x: 0, y: 0 }) }
+  const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) { haptic(8); onClose() } else setOff({ x: 0, y: 0 }) }
   const far = Math.max(off.x, off.y)
   return (
     <div className="cinema" style={far ? { background: `rgba(0,0,0,${Math.max(0.3, 1 - far / 400)})` } : undefined} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}

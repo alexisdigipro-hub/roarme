@@ -464,8 +464,8 @@ export default function Chat({ me, setMe }) {
         main.style.transition = 'transform .18s ease-out, opacity .18s'
         main.style.transform = `translate3d(${w}px,0,0)`
         main.style.opacity = '0.6'
-        setTimeout(() => { backOf(main)?.click(); reset(main, false) }, 170)
-      } else backOf(main)?.click()
+        haptic(8); setTimeout(() => { backOf(main)?.click(); reset(main, false) }, 170)
+      } else { haptic(8); backOf(main)?.click() }
     }
     const cancel = () => { if (s?.on) reset(s.main, true); s = null }
     // capture phase: a page's own touch handlers (tabs that slide, a row) can no longer keep the slide back from seeing it.
@@ -1390,7 +1390,7 @@ export default function Chat({ me, setMe }) {
           const dir = dx < 0 ? 1 : -1
           if (n.folder === 'mail') return
           const id = n.allFolders[n.allFolders.findIndex((f) => f.id === n.folder) + dir]?.id
-          if (id) { setSwipedTo(id); setFolder(id) } else n.goStop(dir)
+          if (id) { haptic(8); setSwipedTo(id); setFolder(id) } else n.goStop(dir)
           return
         }
         if (Math.abs(dx) > 56) {
@@ -1433,6 +1433,7 @@ export default function Chat({ me, setMe }) {
         return
       }
       if (!far) { glide(0, () => setPageDrag(null)); return }
+      haptic(8) // a light tick as the folder changes (Alex, 19 Dec)
       glide(-dir * (w + 8), () => {
         setSwipedTo(id)
         setFolder(id)
@@ -1773,11 +1774,12 @@ export default function Chat({ me, setMe }) {
     const cur = tasksOpen ? 'tasks' : tab === 'media' ? 'settings' : tab === 'chats' && folder === 'mail' && mailOn ? 'mail' : tab
     // Calls' All | Missed come before the pages beside it (Alex, 27 Nov): a slide goes All > Missed > Messages and back
     if (cur === 'calls' && !tasksOpen) {
-      if (dir > 0 && callsFilter === 'all') { setCallsFilter('missed'); return }
-      if (dir < 0 && callsFilter === 'missed') { setCallsFilter('all'); return }
+      if (dir > 0 && callsFilter === 'all') { haptic(8); setCallsFilter('missed'); return }
+      if (dir < 0 && callsFilter === 'missed') { haptic(8); setCallsFilter('all'); return }
     }
     const next = stops[stops.indexOf(cur) + dir]
     if (!next) return
+    haptic(8)
     if (next === 'tasks') { try { localStorage.setItem('roarme-tasks-tab', dir > 0 ? 'all' : 'done') } catch { /* private window */ } showTasks(true); return }
     if (tasksOpen) showTasks(false)
     if (next === 'mail') { setTab('chats'); setFolder('mail'); return }
@@ -4845,6 +4847,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         if (Date.now() - s0.at > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return
         // slide through the project's chats, then to the project or back to the list (Alex, 22 Nov: "swipe right and left everywhere")
         const list = chans, i = list.indexOf(chan)
+        haptic(8)
         if (dx < 0) { if (i < list.length - 1) setChan(list[i + 1]); else if (projChans) window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } })) }
         else if (i > 0) setChan(list[i - 1])
         else onBack?.()

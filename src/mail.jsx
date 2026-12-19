@@ -506,6 +506,7 @@ function useSlide(onRight, onLeft) {
     if (!s || s.lock !== 'x') return
     const fast = Math.abs(s.dx || 0) > 24 && Date.now() - s.t < 300
     if (!(Math.abs(s.dx || 0) > 50 || fast)) return
+    if ((s.dx > 0 && onRight) || (s.dx < 0 && onLeft)) haptic(8)
     if (s.dx > 0 && onRight) onRight(); else if (s.dx < 0 && onLeft) onLeft()
   }
   return {

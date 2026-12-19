@@ -10126,3 +10126,11 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 .dz3-z.on { border-style: solid; border-color: var(--halo, #3aa7e8); background: color-mix(in srgb, var(--halo, #3aa7e8) 13%, var(--bg)); transform: scale(1.012); }
 .dz3-z.on > i { background: linear-gradient(170deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)); color: var(--halo-ink, #fff); }
 @media (prefers-reduced-motion: reduce) { .dz3, .dz3-z { animation: none; transition: none; } }
+
+/* the photo editor on a computer stands as on the phone: the photo large in the middle, the caption, the tools and Send
+   under it in the photo's own width, not stretched across the screen (Alex, 19 Dec 2026: "like the app and its buttons") */
+@media (min-width: 761px) and (pointer: fine) {
+  .phx > .phx-top, .phx .phx-top { left: max(14px, calc(50% - 280px)); right: max(14px, calc(50% - 280px)); }
+  .phx .phx-foot { width: min(560px, 100%); margin: 0 auto; box-sizing: border-box; }
+  .phx .phx-stage { padding-left: max(16px, calc(50% - 300px)); padding-right: max(16px, calc(50% - 300px)); }
+}

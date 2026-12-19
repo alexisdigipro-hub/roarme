@@ -304,6 +304,7 @@ export const EL = {
   "The photos and videos you send will wait here, to send again with a tap.": "Отправленные фото и видео будут ждать здесь — отправишь снова одним касанием.",
   "Square": "Квадрат",
   "Slide to cancel": "Смахни для отмены",
+  "Photos and videos you drop or paste into a chat open in the editor first, and the editor stands in the middle of the screen as on the phone.": "Фото и видео, которые вы перетаскиваете или вставляете в чат, сначала открываются в редакторе, а редактор стоит посередине экрана, как на телефоне.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Перетащите файлы в чат и отпустите их на «Без сжатия», «Со сжатием» или RoarTransfer, чтобы выбрать, как их отправить.",
   "Video message": "Видеосообщение",
   "Uncompressed": "Без сжатия",

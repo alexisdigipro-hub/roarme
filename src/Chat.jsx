@@ -3381,6 +3381,8 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const dropIn = (files) => {
     if (!files.length) return
     if (sealOn) { setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); return }
+    // photos and videos open the editor first, wherever they come from (Alex, 19 Dec 2026: "whenever I open a photo")
+    if (files.every((f) => /^(image|video)\//.test(f.type || ''))) { attachCam.current = false; setAttach(files); return }
     toast(files.length === 1 ? `Sending ${files[0].name}` : `Sending ${files.length} files`)
     sendFiles(files, '', true)
   }

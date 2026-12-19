@@ -1137,17 +1137,52 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   const toggle = (e) => { e.stopPropagation(); if (url) player.toggle({ key, url, title, from, roomId, file }) }
   const seek = (e) => {
     e.stopPropagation()
-    if (!mine || !dur) return
+    if (!mine || !dur || dragAt.current > Date.now() - 350) return
     const r = e.currentTarget.getBoundingClientRect()
     player.seek((e.clientX - r.left) / r.width)
   }
+  // the whole card is the line to drag through the song (Alex, 19 Dec 2026, "1" of the song tile sample): a finger
+  // anywhere on the name, the line or the times, moved sideways, moves the song with it; a vertical move scrolls
+  const [drag, setDrag] = useState(null) // the fraction shown while dragging
+  const dragG = useRef(null)
+  const dragAt = useRef(0)
+  const barRef = useRef(null)
+  const canDrag = mine && dur > 0
+  const dDown = (e) => {
+    if (!canDrag || (e.pointerType === 'mouse' && e.button !== 0)) return
+    dragG.current = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, f: at / dur, on: false, sent: 0 }
+  }
+  const dMove = (e) => {
+    const g = dragG.current
+    if (!g || e.pointerId !== g.id) return
+    const dx = e.clientX - g.x, dy = e.clientY - g.y
+    if (!g.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dy) > Math.abs(dx)) { if (Math.abs(dy) > 10) dragG.current = null; return }
+      g.on = true
+      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* gone */ }
+      haptic(6)
+    }
+    const w = barRef.current?.getBoundingClientRect().width || 200
+    g.f = Math.max(0, Math.min(1, g.f + (e.clientX - g.lx) / w))
+    g.lx = e.clientX
+    setDrag(g.f)
+    const now = Date.now()
+    if (now - g.sent > 150) { g.sent = now; player.seek(g.f) }
+  }
+  const dEnd = (e) => {
+    const g = dragG.current
+    if (!g || e.pointerId !== g.id) return
+    dragG.current = null
+    if (g.on) { dragAt.current = Date.now(); player.seek(g.f); setDrag(null) }
+  }
+  const shownAt = drag != null ? drag * dur : at
   return (
     <span className="music" onClick={(e) => e.stopPropagation()}>
       <button type="button" className={`music-btn${playing ? ' on' : ''}${sm?.cover ? ' cov' : ''}`} style={sm?.cover ? { '--mcov': `url("${sm.cover}")` } : undefined} disabled={!url} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? I.pause : I.play}</button>
-      <span className="music-main">
+      <span className={`music-main${canDrag ? ' seekable' : ''}${drag != null ? ' dragging' : ''}`} onPointerDown={dDown} onPointerMove={dMove} onPointerUp={dEnd} onPointerCancel={dEnd}>
         <span className="music-top"><b title={file?.name}>{sm?.title || title}</b><small>{bad ? 'Cannot play here' : sm?.artist || `${ext} · ${fmtBytes(file?.size)}`}</small></span>
-        <span className="music-bar" onClick={seek}><i style={{ width: `${dur ? Math.min(100, (at / dur) * 100) : 0}%` }} /></span>
-        <span className="music-time"><small>{mmss(at)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
+        <span className="music-bar" ref={barRef} onClick={seek}><i style={{ width: `${dur ? Math.min(100, (shownAt / dur) * 100) : 0}%` }} /></span>
+        <span className="music-time"><small>{mmss(shownAt)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>
       {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); saveSong() }} title="Save" aria-label="Save">{I.download}</button>}
     </span>

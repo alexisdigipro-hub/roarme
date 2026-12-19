@@ -18,6 +18,7 @@ export const NEWS = [
     date: '19 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Songs in a chat: drag anywhere on the song's card, left or right, to move through it. You no longer have to hit the thin line.",
         "Big player: a new look, in a soft colour taken from the song's cover. Tap the pen on the cover to change the song's name, artist and photo. Everyone in the chat sees the change.",
       ] },
       { title: 'On a phone', items: [

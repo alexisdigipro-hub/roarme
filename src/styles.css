@@ -9995,3 +9995,95 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
 }
 /* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"); the player itself stays as it is. */
 html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-top: -8.1px !important; }
+
+/* The big player, new look (Alex, 19 Dec 2026, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU): a page in a soft
+   colour of the cover (player.jsx tintCss: --bpx-tn / --bpx-td, the deep fall at the foot --bpx-dn / --bpx-dd; with no
+   cover the accent), the cover blurred behind, the cover large, a pen at its corner, a thin line, glass play and a glass
+   capsule of tools. White words by Night, a deep ink by Day. bpx-* only here. */
+html:root:root:root:root:root:root:root:root:root:root .rpl.bpx { --bpx-ink: #fff; --bpx-ink2: rgba(255, 255, 255, .7); --bpx-gl: rgba(255, 255, 255, .12); --bpx-rim: rgba(255, 255, 255, .26); --bpx-tr: rgba(255, 255, 255, .22); --text: var(--bpx-ink); --muted: var(--bpx-ink2); padding: 0 !important; background: #1b1b1f !important; border: 0 !important; color: var(--bpx-ink); isolation: isolate; overflow: hidden; }
+html:root:root:root:root:root:root:root:root:root:root[data-mode='light'] .rpl.bpx { --bpx-ink: #1d1a24; --bpx-ink2: rgba(29, 26, 36, .62); --bpx-gl: rgba(255, 255, 255, .45); --bpx-rim: rgba(255, 255, 255, .78); --bpx-tr: rgba(29, 26, 36, .14); background: #f2f2f6 !important; }
+html:root:root:root:root:root:root:root:root:root:root .bpx-back.rpl-back { background: rgba(5, 8, 14, .5); }
+.bpx .bpx-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--bpx-tn, linear-gradient(170deg, color-mix(in srgb, var(--halo-mine, #3aa7e8) 48%, #1a1a20), color-mix(in srgb, var(--halo-mine, #3aa7e8) 16%, #0e0e12))); transition: background .6s ease; }
+html[data-mode='light'] .bpx .bpx-bg { background: var(--bpx-td, linear-gradient(170deg, color-mix(in srgb, var(--halo-mine, #3aa7e8) 20%, #fff), color-mix(in srgb, var(--halo-mine, #3aa7e8) 34%, #eef0f5))); }
+.bpx .bpx-bg::before { content: ""; position: absolute; inset: -70px; background: var(--bpx-cov, none) center / cover; filter: blur(48px) saturate(1.1); opacity: .5; transform: scale(1.15); }
+html[data-mode='light'] .bpx .bpx-bg::before { opacity: .38; }
+.bpx .bpx-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, var(--bpx-dn, rgba(0, 0, 0, .45)) 100%); }
+html[data-mode='light'] .bpx .bpx-bg::after { background: linear-gradient(180deg, transparent 45%, var(--bpx-dd, rgba(255, 255, 255, .35)) 100%); }
+.bpx .bpx-in { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 22px 20px; scrollbar-width: none; }
+@media (max-width: 760px) { .bpx .bpx-in { padding: calc(env(safe-area-inset-top, 0px) + 8px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px); } }
+.bpx .bpx-in > * { flex: none; }
+.bpx .bpx-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; width: 100%; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-ib { position: relative; display: grid; place-items: center; width: 42px !important; height: 42px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--bpx-ink) !important; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1), opacity .2s; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-ib:active { transform: scale(.86); }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-ib:disabled { opacity: .35; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-ib.lit { color: var(--bpx-ink) !important; background: var(--bpx-tr) !important; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-from { justify-self: center; display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; padding: 0 8px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--bpx-ink) !important; line-height: 1.2; cursor: pointer; }
+.bpx .bpx-from small { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--bpx-ink2); }
+.bpx .bpx-from b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 500; }
+.bpx .bpx-artw { position: relative; width: min(310px, 84%); margin: 26px 0 24px; animation: rpl-art-in .42s cubic-bezier(.25, 1.35, .45, 1) both; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-art { position: relative; display: block; width: 100% !important; height: auto !important; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0 !important; border-radius: 30px; background: center / cover no-repeat; box-shadow: 0 0 0 1px var(--bpx-rim), 0 30px 50px -22px rgba(0, 0, 0, .55) !important; cursor: pointer; transform: scale(.94); transition: transform .5s cubic-bezier(.25, 1.3, .45, 1); }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-art.none { background: linear-gradient(165deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)); }
+html:root:root:root:root:root:root:root:root:root:root .bpx.on button.bpx-art { transform: none; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-art:disabled { opacity: 1; cursor: default; }
+.bpx:not(.on) .rpl-bars i { animation-play-state: paused; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-pen { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 38px !important; height: 38px !important; padding: 0; border: 0 !important; border-radius: 50%; background: rgba(0, 0, 0, .42) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25) !important; color: #fff !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-pen:active { transform: scale(.86); }
+.bpx .bpx-title { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-width: 0; text-align: center; animation: rpl-rise .3s cubic-bezier(.25, 1.2, .45, 1) both; }
+.bpx .bpx-title b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 23px; font-weight: 700; letter-spacing: -.01em; }
+.bpx .bpx-title small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15.5px; color: var(--bpx-ink2); }
+.bpx .bpx-title small.bpx-by { font-size: 11.5px; opacity: .8; }
+.bpx .bpx-seek { width: 100%; margin-top: 22px; }
+.bpx .bpx-line { position: relative; display: block; height: 22px; cursor: pointer; touch-action: none; }
+.bpx .bpx-line::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--bpx-tr); }
+.bpx .bpx-line > i { position: absolute; left: 0; top: 9px; height: 4px; width: calc(var(--f) * 100%); border-radius: 2px; background: var(--bpx-ink); }
+.bpx .bpx-line > b { position: absolute; left: calc(var(--f) * 100%); top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bpx-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.bpx .bpx-line > em { position: absolute; top: 15px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--bpx-ink); opacity: .8; }
+.bpx .bpx-times { display: flex; justify-content: space-between; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bpx .bpx-times small { font-size: 12px; color: var(--bpx-ink2); }
+.bpx .bpx-ctl { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 16px; }
+.bpx .bpx-ctl .bpx-sk svg { width: 32px; height: 32px; }
+.bpx .bpx-one { position: absolute; top: 5px; right: 6px; font: 700 9px/1 inherit; font-style: normal; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-play { display: grid; place-items: center; width: 78px !important; height: 78px !important; padding: 0; border: 0 !important; border-radius: 50%; background: var(--bpx-gl) !important; box-shadow: inset 0 0 0 1px var(--bpx-rim), inset 0 12px 22px -14px rgba(255, 255, 255, .55), 0 14px 30px -14px rgba(0, 0, 0, .45) !important; color: var(--bpx-ink) !important; -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-play:active { transform: scale(.9); }
+.bpx .bpx-play svg { width: 32px; height: 32px; }
+.bpx .bpx-tools { display: flex; align-items: center; justify-content: space-around; width: 100%; height: 56px; margin-top: 22px; border-radius: 28px; background: var(--bpx-gl); box-shadow: inset 0 0 0 1px var(--bpx-rim), 0 10px 24px -16px rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; }
+.bpx .bpx-tools svg { width: 24px; height: 24px; }
+.bpx .bpx-jump em { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-40%); font-size: 7.5px; font-weight: 700; font-style: normal; line-height: 1; text-align: center; }
+.bpx .bpx-rate b { font-size: 14px; font-weight: 700; }
+.bpx .bpx-tag { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 700; font-style: normal; white-space: nowrap; }
+.bpx .rpl-pop, .bpx .rpl-notebox { width: 100%; margin-top: 12px; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .rpl-list { flex: none; overflow: visible; width: calc(100% + 20px); margin: 18px -10px 0; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .rpl-notes { width: 100%; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .rpl-dot.cov { background: center / cover no-repeat; color: #fff; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .rpl-row.on .rpl-dot.cov { box-shadow: 0 0 0 2px var(--bpx-ink); }
+@media (max-height: 760px) { .bpx .bpx-artw { width: min(240px, 64%); margin: 16px 0 16px; } html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-art { border-radius: 24px; } }
+/* ⋯ and the Edit Song window, inside the player */
+.bpx .bpx-veil { position: absolute; inset: 0; z-index: 5; background: rgba(0, 0, 0, .28); animation: fade .2s ease both; }
+.bpx .bpx-veil.clear { background: transparent; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .menu.bpx-menu { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 58px); right: 16px; left: auto; bottom: auto; z-index: 6; width: 220px; transform-origin: top right; }
+@media (min-width: 761px) { html:root:root:root:root:root:root:root:root:root:root .bpx .menu.bpx-menu { top: 60px; } }
+.bpx .bpx-win { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 16px 16px; border-radius: 30px; background: rgba(250, 250, 252, .94); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); color: #16161a; animation: bpx-pop .36s cubic-bezier(.25, 1.35, .45, 1) both; --bw-ink2: rgba(22, 22, 26, .55); --bw-fld: rgba(22, 22, 26, .06); }
+html[data-mode='dark'] .bpx .bpx-win { background: rgba(40, 40, 45, .96); color: #f2f2f5; --bw-ink2: rgba(242, 242, 245, .6); --bw-fld: rgba(255, 255, 255, .08); }
+@media (min-width: 761px) { .bpx .bpx-win { top: 70px; } }
+@keyframes bpx-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.bpx .bpx-win h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.bpx .bpx-wcov { width: 96px; aspect-ratio: 1; border-radius: 22px; background: center / cover no-repeat; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .5); }
+.bpx .bpx-wcov.none { background: linear-gradient(165deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)); }
+.bpx .bpx-wacts { display: flex; justify-content: center; gap: 8px; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-sm { height: 32px; padding: 0 14px; border: 0 !important; border-radius: 999px; background: var(--bw-fld) !important; box-shadow: none !important; color: inherit !important; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-sm.red { color: #e5483f !important; }
+.bpx .bpx-fld { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.bpx .bpx-fld small { padding-left: 14px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--bw-ink2); }
+html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-fld input { box-sizing: border-box; width: 100%; height: 46px; padding: 0 14px; border: 0 !important; border-radius: 16px; background: var(--bw-fld) !important; box-shadow: none !important; color: inherit; font: inherit; font-size: 16px; outline: 0; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-fld input:focus { box-shadow: 0 0 0 2px var(--halo-mine, #3aa1e2) !important; }
+.bpx .bpx-err { color: #e5483f; font-size: 12.5px; }
+.bpx .bpx-wbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 2px; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-wbtns button { height: 44px; border: 0 !important; border-radius: 22px; background: var(--bw-fld) !important; box-shadow: none !important; color: inherit !important; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-wbtns button.go { background: linear-gradient(170deg, var(--halo-mine-top, #55b4ee), var(--halo-mine, #3aa1e2)) !important; color: var(--halo-ink, #fff) !important; }
+.bpx .bpx-who { font-size: 11.5px; color: var(--bw-ink2); }
+/* the cropper opened from Edit Song stands over the player */
+.modal-back:has(> .modal .crop) { z-index: 80; }
+/* a song with its own cover shows it in the chat, under the play sign */
+html:root:root:root:root:root:root:root:root:root:root .music-btn.cov { background: var(--mcov) center / cover no-repeat !important; background-size: cover !important; background-position: center !important; background-color: transparent !important; color: #fff !important; box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .2) !important; border-radius: 12px; }
+html:is([data-lite], [data-still]) .bpx :is(.bpx-artw, .bpx-title, .bpx-win), html:is([data-lite], [data-still]) .bpx button.bpx-art { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .bpx :is(.bpx-artw, .bpx-title, .bpx-win) { animation: none !important; } }

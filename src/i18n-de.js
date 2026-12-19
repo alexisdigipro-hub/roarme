@@ -2958,7 +2958,8 @@ export const EL = {
   "Delete Video for All": "Video für alle löschen",
   "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Angepinnte Nachrichten: keine Leiste mehr unter dem Chatnamen. Ein runder Pin oben öffnet sie, und die zwei Tasten neben jedem Pin sind größer.",
   "Search: pull the chat list down and the search drops in as a drop of glass.": "Suche: Zieh die Chatliste nach unten, und die Suche fällt wie ein Glastropfen herein.",
-  "Player: inside a chat it is a slim bar as tall as the Topics bar, with only the song's title, and its X right under the Topics +.": "Player: im Chat eine schmale Leiste so hoch wie die Themenleiste, nur mit dem Titel des Songs, und sein X genau unter dem + der Themen.",
+  "Player: inside a chat it waits as a round button in the chat's head. A tap opens the big player.": "Player: im Chat wartet er als runder Knopf in der Kopfzeile. Ein Tippen öffnet den großen Player.",
+  "Big player: a new look, in a soft colour taken from the song's cover. Tap the pen on the cover to change the song's name, artist and photo. Everyone in the chat sees the change.": "Großer Player: ein neues Aussehen, in einer sanften Farbe aus dem Cover des Songs. Tippe auf den Stift am Cover, um Name, Künstler und Foto zu ändern. Alle im Chat sehen die Änderung.",
   "Haptics: a light tap as a slide changes the folder, the page, the tab or the photo, and as a window or sheet is slid away.": "Haptik: ein leichter Tipp, wenn ein Wischen den Ordner, die Seite, den Tab oder das Foto wechselt und wenn ein Fenster weggewischt wird.",
   "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.": "Chatliste: Ein Wischen in der Bildschirmmitte wechselt den Ordner. Für die Tasten eines Chats beginne das Wischen am rechten oder linken Bildschirmrand.",
   "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.": "Chat zur Seite wischen: Die Tasten sind runde Symbole in kräftigeren Farben, und die am Rand dehnt sich beim Ziehen.",
@@ -2977,6 +2978,13 @@ export const EL = {
   "Dividers: send --- or --- and a title to draw a line across the chat with the title on it. It is also in + > More > Divider.": "Trenner: Sende --- oder --- und einen Titel, um eine Linie mit dem Titel durch den Chat zu ziehen. Auch unter + > Mehr > Trenner.",
   "Spelling: tap a word with the red line under it in the writing box and the right spellings come up over it. Tap one to fix the word.": "Rechtschreibung: Tippe im Schreibfeld auf ein rot unterstrichenes Wort, darüber erscheinen die richtigen Schreibweisen. Tippe eine an, um das Wort zu korrigieren.",
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: ein schwarz-weißes Aussehen ganz ohne Farbe. Einstellungen > Darstellung > Farbe.",
+  "Edit Song": "Bearbeiten",
+  "Song cover": "Cover",
+  "Artist": "Künstler",
+  "Add Photo": "Foto hinzufügen",
+  "Everyone in the chat sees the change.": "Alle im Chat sehen die Änderung.",
+  "Could not upload the photo": "Foto konnte nicht hochgeladen werden",
+  "Couldn't save. Try again.": "Nicht gespeichert. Versuch es erneut.",
 }
 
 export const PAT = [

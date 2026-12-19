@@ -11,6 +11,7 @@ import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
 import { ColorPick } from './themeEditor.jsx'
 import { Avatar, I, calm, Modal, Slide, useLens, useSeen, useTabSwipe } from './ui.jsx'
 import { AUDIO_EXT, isAudioFile, mmss, player, usePlayer } from './player.jsx'
+import { useSongMeta } from './songMeta.js'
 import { locale } from './i18n.js'
 // the photo editor and the map load only when they are opened (lighter start, 15 Nov)
 const PollEditor = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollEditor })))
@@ -1130,6 +1131,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   const at = mine ? p.at : 0
   const dur = mine ? p.dur : 0
   const bad = mine && p.bad
+  const sm = useSongMeta(roomId, file?.path || '')
   const title = (file?.name || 'Audio').replace(AUDIO_EXT, '')
   const ext = ((file?.name || '').match(AUDIO_EXT) || [])[1]?.toUpperCase() || 'AUDIO'
   const toggle = (e) => { e.stopPropagation(); if (url) player.toggle({ key, url, title, from, roomId, file }) }
@@ -1141,9 +1143,9 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   }
   return (
     <span className="music" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className={`music-btn${playing ? ' on' : ''}`} disabled={!url} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? I.pause : I.play}</button>
+      <button type="button" className={`music-btn${playing ? ' on' : ''}${sm?.cover ? ' cov' : ''}`} style={sm?.cover ? { '--mcov': `url("${sm.cover}")` } : undefined} disabled={!url} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? I.pause : I.play}</button>
       <span className="music-main">
-        <span className="music-top"><b title={file?.name}>{title}</b><small>{bad ? 'Cannot play here' : `${ext} · ${fmtBytes(file?.size)}`}</small></span>
+        <span className="music-top"><b title={file?.name}>{sm?.title || title}</b><small>{bad ? 'Cannot play here' : sm?.artist || `${ext} · ${fmtBytes(file?.size)}`}</small></span>
         <span className="music-bar" onClick={seek}><i style={{ width: `${dur ? Math.min(100, (at / dur) * 100) : 0}%` }} /></span>
         <span className="music-time"><small>{mmss(at)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>

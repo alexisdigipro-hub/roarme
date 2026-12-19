@@ -9980,3 +9980,8 @@ html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar
 html:root:root:root:root .music button.music-dl { border: 0; padding: 0; background: none; cursor: pointer; font: inherit; }
 html:root:root:root:root .music button.music-dl.busy { opacity: .3; animation: music-dl-wait 1s ease-in-out infinite alternate; }
 @keyframes music-dl-wait { to { opacity: .7 } }
+/* 8px between the bars under a chat's head (Alex, 19 Dec 2026: "both 8px"): the head's name pill to the Topics bar,
+   the Topics bar to the player, and the head to the player when there are no topics. */
+html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .room-head + .ch-tabs.ht-tabs.tp-has { margin-top: 2px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs + .nowbar.in-room { margin-top: 8px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .room-head + .nowbar.in-room { margin-top: 2px !important; }

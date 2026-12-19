@@ -1147,10 +1147,11 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   const dragG = useRef(null)
   const dragAt = useRef(0)
   const barRef = useRef(null)
-  const canDrag = mine && dur > 0
+  // a song not playing yet starts as soon as it is dragged, at the place the finger takes it to
+  const canDrag = !!url && !bad
   const dDown = (e) => {
     if (!canDrag || (e.pointerType === 'mouse' && e.button !== 0)) return
-    dragG.current = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, f: at / dur, on: false, sent: 0 }
+    dragG.current = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, f: mine && dur ? at / dur : 0, on: false, sent: 0 }
   }
   const dMove = (e) => {
     const g = dragG.current
@@ -1161,6 +1162,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
       g.on = true
       try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* gone */ }
       haptic(6)
+      if (!mine) player.toggle({ key, url, title, from, roomId, file })
     }
     const w = barRef.current?.getBoundingClientRect().width || 200
     g.f = Math.max(0, Math.min(1, g.f + (e.clientX - g.lx) / w))
@@ -1175,13 +1177,13 @@ export function MusicTile({ file, from = '', roomId = '' }) {
     dragG.current = null
     if (g.on) { dragAt.current = Date.now(); player.seek(g.f); setDrag(null) }
   }
-  const shownAt = drag != null ? drag * dur : at
+  const shownAt = drag != null ? drag * (dur || 0) : at
   return (
     <span className="music" onClick={(e) => e.stopPropagation()}>
       <button type="button" className={`music-btn${playing ? ' on' : ''}${sm?.cover ? ' cov' : ''}`} style={sm?.cover ? { '--mcov': `url("${sm.cover}")` } : undefined} disabled={!url} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? I.pause : I.play}</button>
       <span className={`music-main${canDrag ? ' seekable' : ''}${drag != null ? ' dragging' : ''}`} onPointerDown={dDown} onPointerMove={dMove} onPointerUp={dEnd} onPointerCancel={dEnd}>
         <span className="music-top"><b title={file?.name}>{sm?.title || title}</b><small>{bad ? 'Cannot play here' : sm?.artist || `${ext} · ${fmtBytes(file?.size)}`}</small></span>
-        <span className="music-bar" ref={barRef} onClick={seek}><i style={{ width: `${dur ? Math.min(100, (shownAt / dur) * 100) : 0}%` }} /></span>
+        <span className="music-bar" ref={barRef} onClick={seek}><i style={{ width: `${drag != null ? drag * 100 : dur ? Math.min(100, (shownAt / dur) * 100) : 0}%` }} /></span>
         <span className="music-time"><small>{mmss(shownAt)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>
       {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); saveSong() }} title="Save" aria-label="Save">{I.download}</button>}

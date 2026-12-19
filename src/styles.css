@@ -10084,6 +10084,6 @@ html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-wbtns button.go
 /* the cropper opened from Edit Song stands over the player */
 .modal-back:has(> .modal .crop) { z-index: 80; }
 /* a song with its own cover shows it in the chat, under the play sign */
-html:root:root:root:root:root:root:root:root:root:root .music-btn.cov { background: var(--mcov) center / cover no-repeat !important; background-size: cover !important; background-position: center !important; background-color: transparent !important; color: #fff !important; box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .2) !important; border-radius: 12px; }
+html:root:root:root:root:root:root:root:root:root:root .music-btn.cov { background: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .28)), var(--mcov) center / cover no-repeat !important; border: 0 !important; outline: 0; border-radius: 12px !important; overflow: hidden; color: #fff !important; box-shadow: 0 4px 12px rgba(0, 0, 0, .22) !important; }
 html:is([data-lite], [data-still]) .bpx :is(.bpx-artw, .bpx-title, .bpx-win), html:is([data-lite], [data-still]) .bpx button.bpx-art { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .bpx :is(.bpx-artw, .bpx-title, .bpx-win) { animation: none !important; } }

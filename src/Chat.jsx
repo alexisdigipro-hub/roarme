@@ -4370,8 +4370,9 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   useEffect(() => { if (pinned && pinShut === null) pinSeen(pinned.id) }, [pinned?.id]) // eslint-disable-line
   const openPins = () => { haptic(6); if (pinned) pinSeen(pinned.id); setPinView(true) }
   // the song's bar put away the same way (Alex, 16 Dec 2026): for every chat, on this device
-  const [nowShut, setNowShut] = useState(() => { try { return localStorage.getItem('roarme-now-shut') === '1' } catch (e) { return false } })
-  const foldNow = (v) => { haptic(v ? 12 : 6); setNowShut(v); try { if (v) localStorage.setItem('roarme-now-shut', '1'); else localStorage.removeItem('roarme-now-shut') } catch (e) { /* not kept */ } }
+  // inside a chat the player always comes as the round button in the head (Alex, 19 Dec 2026); a tap opens the bar for this visit
+  const [nowShut, setNowShut] = useState(true)
+  const foldNow = (v) => { haptic(v ? 12 : 6); setNowShut(v) }
   const nowBarHere = find === null && !(projChans && chans.length > 1 && !window.matchMedia('(max-width: 760px)').matches)
   // photos, videos, voice, files and transfers, for the Files tab of the pinned window (Alex, 20 Oct)
   const isPinFile = (m) => m.kind === 'image' || m.kind === 'file' || m.kind === 'voice'

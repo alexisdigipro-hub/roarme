@@ -347,7 +347,7 @@ export function NowPlaying({ onOpen, className = '', onFold }) {
 export function NowMini({ onShow }) {
   const p = usePlayer()
   if (!p.key) return null
-  return <button type="button" className={`round now-mini${p.playing ? ' on' : ''}`} onClick={onShow} aria-label="Show the player" title="Show the player" style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}>{NOTE_I}</button>
+  return <button type="button" className={`round now-mini${p.playing ? ' playing' : ''}`} onClick={onShow} aria-label="Show the player" title="Show the player" style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}>{NOTE_I}</button>
 }
 
 /* line signs of the big player, in the app's hand */

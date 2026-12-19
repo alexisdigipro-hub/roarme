@@ -2667,6 +2667,7 @@ function DayLine({ label, onCal }) {
 }
 
 const OWNERS = new Map()
+const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M9 12h7M13 9l3 3-3 3" /></svg>
 const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
 const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
@@ -2704,6 +2705,22 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
   const [topicBusy, setTopicBusy] = useState(false)
   const topicHold = useRef({ t: 0, at: 0 })
   const newTopic = () => { if (topics.length >= 8) toast('A chat can have up to 8 topics.'); else setTopicEd({ title: '' }) }
+  /* Move to Topic (Alex, 19 Dec 2026, from the sample): the same message goes to another topic of this chat, not a copy.
+     One's own messages, or any for a group's admin (supabase/topic-move.sql roar_move_topic). */
+  const moveOn = !!(tabList && !projChans)
+  const canMove = (m) => moveOn && !!m && !m.sealed && !m.deleted_at && m.kind !== 'system' && !m.only_for && (m.user_id === me.id || (room.kind === 'group' && room.role === 'admin'))
+  const [pickMove, setPickMove] = useState(null) // the Move button's place while its topics are open, in Select
+  const moveTo = async (list, ch) => {
+    const ids = list.filter((m) => canMove(m) && (m.channel || null) !== (ch || null)).map((m) => m.id)
+    if (!ids.length) return
+    const name = (tabList.find(([k]) => k === (ch || '')) || [])[1] || 'General'
+    const from = Object.fromEntries(list.map((m) => [m.id, (tabList.find(([k]) => k === chanOf(m)) || [])[1] || 'General']))
+    setMsgs((all) => all.map((x) => (ids.includes(x.id) ? { ...x, channel: ch || null, moved_from: from[x.id] } : x)))
+    haptic(8)
+    toast(ids.length > 1 ? `${ids.length} moved to ${name}` : `Moved to ${name}`)
+    const { error } = await supabase.rpc('roar_move_topic', { ids, ch: ch || null })
+    if (error) { toast(errText(error)); load?.() }
+  }
   // what was sent from the project's Workspace shows in the chat; each person may fold one into a dot (Alex, 22 Nov)
   const [dots, setDots] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(`roarme-dots-${room.room_id}`) || '[]')) } catch { return new Set() } })
   const flipDot = (id) => setDots((d) => { const n = new Set(d); if (n.has(id)) n.delete(id); else n.add(id); try { localStorage.setItem(`roarme-dots-${room.room_id}`, JSON.stringify([...n].slice(-500))) } catch { /* private window */ } return n })
@@ -4472,7 +4489,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
     pickAnchor.current = sc && el ? { id, top: el.getBoundingClientRect().top, bottom: sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40 } : null
   }
   const pickStart = (id) => { holdPlace(id); setPicked([id]) }
-  const pickEnd = () => { holdPlace(picked?.find((id) => { const el = anchorEl(id); const sc = scrollRef.current; if (!el || !sc) return false; const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom })); setPicked(null) }
+  const pickEnd = () => { holdPlace(picked?.find((id) => { const el = anchorEl(id); const sc = scrollRef.current; if (!el || !sc) return false; const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom })); setPicked(null); setPickMove(null) }
   const picking = !!picked
   useLayoutEffect(() => {
     const a = pickAnchor.current, sc = scrollRef.current
@@ -4826,7 +4843,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
-                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
+                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
                   {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}
@@ -5072,12 +5089,20 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         // while selecting, the bar of what to do with the picked messages stands at the foot, in the writing box's
         // place, with room for its buttons (Alex, 15 Nov: "put it at the bottom, make it fit")
         <footer className="compose-wrap pick-foot">
+          {pickMove && <OnTop><div className="mv-veil" onClick={() => setPickMove(null)} /></OnTop>}
+          {pickMove && (
+            <SubFly at={pickMove}>
+              <div className="mv-cap">Move {picked.length} to</div>
+              {tabList.map(([k, l]) => <button key={k || 'g'} type="button" disabled={pickedMsgs.every((m) => chanOf(m) === k)} onClick={() => { const list = pickedMsgs; setPickMove(null); pickEnd(); moveTo(list, k) }}><span>{l}</span></button>)}
+            </SubFly>
+          )}
           <div className="pick-bar">
             <button type="button" className="pill-btn" onClick={pickEnd}>Cancel</button>
             <strong>{picked.length} selected</strong>
             <span className="head-pick-acts">
               <button type="button" className="round" disabled={!picked.length} onClick={() => copy(pickedMsgs.map(textOf).join('\n'), 'Copied')} title="Copy">{I.copy}</button>
               <button type="button" className="round" disabled={!picked.length || pickedMsgs.some((m) => m.sealed)} onClick={() => setForward(pickedMsgs)} title="Forward">{I.forward}</button>
+              {moveOn && <button type="button" className="round" disabled={!pickedMsgs.length || !pickedMsgs.every(canMove)} onClick={(e) => { const at = e.currentTarget.getBoundingClientRect(); setPickMove((x) => (x ? null : at)) }} title="Move to Topic" aria-label="Move to Topic">{MOVE_I}</button>}
               <button type="button" className="round danger" disabled={!pickedMsgs.some((m) => m.user_id === me.id)} onClick={() => { remove(pickedMsgs); pickEnd() }} title="Delete yours">{I.trash}</button>
             </span>
           </div>
@@ -5336,6 +5361,19 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
               <button type="button" onClick={() => pin(menu.m)}>{I.pin}<span>{pinnedSet.has(menu.m.id) ? 'Unpin' : 'Pin'}</span></button>
               {inThemeLab(me) && <button type="button" onClick={() => { setRemindFor(menu.m); setMenu(null) }}>{I.bell}<span>Remind Me</span></button>}
               {!menu.m.sealed && <button type="button" onClick={() => { setForward([menu.m]); setMenu(null) }}>{I.forward}<span>Forward</span></button>}
+              {canMove(menu.m) && (
+                <div className={`has-sub${menu.sub === 'move' ? ' open' : ''}`}>
+                  <button type="button" onClick={(e) => { const at = e.currentTarget.parentElement.getBoundingClientRect(); setMenu((x) => ({ ...x, sub: x.sub === 'move' ? '' : 'move', subAt: at })) }}>{MOVE_I}<span>Move to Topic</span><i className="sub-arrow">{I.right}</i></button>
+                  {menu.sub === 'move' && (
+                    <SubFly at={menu.subAt}>
+                      {tabList.map(([k, l]) => {
+                        const here = chanOf(menu.m) === k
+                        return <button key={k || 'g'} type="button" className={here ? 'mv-here' : ''} disabled={here} onClick={() => { const m = menu.m; setMenu(null); moveTo([m], k) }}><span>{l}</span>{here && <i className="sub-check">{I.check}</i>}</button>
+                      })}
+                    </SubFly>
+                  )}
+                </div>
+              )}
               <button type="button" onClick={() => { pickStart(menu.m.id); setMenu(null) }}>{I.select}<span>Select</span></button>
               {/* who has seen one's own message, then the deletes in one order (Alex, 19 Nov): Report above them,
                   Delete for Me, Delete for Everyone (one's own, or anyone's for an admin), Ask to Delete */}
@@ -5470,7 +5508,7 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
         )
       })()}
       {noticeOpen && <NoticeWriter onClose={() => setNoticeOpen(false)} onSend={({ text, blocks }) => sendCard(text, { post: { v: 1, b: blocks } }, '', () => setNoticeOpen(false))} />}
-      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
+      {forward && <Forward msgs={forward} me={me} rooms={rooms} titleOf={titleOf} here={room.room_id} hereChan={moveOn ? chan : null} onClose={() => setForward(null)} onDone={(n) => { setForward(null); pickEnd(); toast(n > 1 ? `${n} messages forwarded` : 'Forwarded') }} />}
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}
       {pdfView && <OnTop><Suspense fallback={null}><PdfView url={pdfView.url} name={pdfView.name} onClose={() => setPdfView(null)} /></Suspense></OnTop>}
       {viewer && <OnTop><MediaViewer items={viewer.items} index={viewer.index} onClose={() => setViewer(null)}
@@ -5587,9 +5625,14 @@ function AddToCall({ me, rooms, titleOf, otherOf, peer, video, toast, onClose })
   )
 }
 
-function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut, title, onSent }) {
+function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onNewGroup, onShowChat, sendOne, onOut, title, onSent, topicsOf, here, hereChan }) {
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(pre || [])
+  /* Forward into a topic (Alex, 19 Dec 2026, from the sample): this chat's own topics stand on top as targets of their own
+     ('<room>#<topic>', General is ''), and a ticked chat that has topics gets a row to pick which one (General to start) */
+  const tps = (id) => (topicsOf && topicsOf[id]) || []
+  const hereTabs = here && tps(here).length ? [['', 'General'], ...tps(here).map((t) => [`t:${t.id}`, t.title])] : null
+  const [tpPick, setTpPick] = useState({})
   const [busy, setBusy] = useState('') // 'send' | 'out'
   const [err, setErr] = useState('')
   useEffect(() => {
@@ -5597,14 +5640,16 @@ function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onN
     document.addEventListener('keydown', k)
     return () => document.removeEventListener('keydown', k)
   }, [onClose])
-  const list = rooms.filter((r) => !q.trim() || foldHas(titleOf(r), q.trim()))
+  const list = rooms.filter((r) => (!hereTabs || r.room_id !== here) && (!q.trim() || foldHas(titleOf(r), q.trim())))
   const tick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const send = async () => {
     if (!picked.length || busy) return
     setBusy('send'); setErr('')
     let n = 0
-    for (const id of picked) {
-      const { error } = sendOne ? await sendOne(id) : await copyMessageTo({ kind: 'file', body: '', file, room_id: srcRoom }, id, me.id)
+    for (const key of picked) {
+      const [id, hch] = key.split('#')
+      const ch = hch !== undefined ? hch : tps(id).length ? (tpPick[id] || '') : undefined
+      const { error } = sendOne ? await sendOne(id, ch) : await copyMessageTo({ kind: 'file', body: '', file, room_id: srcRoom }, id, me.id)
       if (error) setErr(errText(error)); else n += 1
     }
     setBusy('')
@@ -5644,6 +5689,12 @@ function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onN
           <button type="button" className="rps-act" onClick={onShowChat} disabled={!onShowChat || !!busy}>{RPS_CHAT}<span>Show in Chat</span></button>
         </div>}
         {err && <p className="auth-err">{err}</p>}
+        {hereTabs && !q.trim() && (
+          <div className="rps-tps">
+            <small className="rps-sec">This Chat</small>
+            <div className="rps-tprow">{hereTabs.map(([k, l]) => { const key = `${here}#${k}`, on = picked.includes(key); return <button key={key} type="button" className={`rps-tp${on ? ' on' : ''}`} disabled={k === (hereChan || '')} aria-pressed={on} onClick={() => tick(key)}>{l}</button> })}</div>
+          </div>
+        )}
         <div className="rps-grid">
           {list.map((r) => {
             const on = picked.includes(r.room_id)
@@ -5656,6 +5707,15 @@ function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClose, onN
           })}
           {!list.length && <p className="rps-none">No chats found</p>}
         </div>
+        {picked.filter((k) => !k.includes('#') && tps(k).length).map((id) => {
+          const r = rooms.find((x) => x.room_id === id)
+          return (
+            <div key={id} className="rps-tps rps-tpfor">
+              <small className="rps-sec">Topic in {r ? titleOf(r) : 'chat'}</small>
+              <div className="rps-tprow">{[['', 'General'], ...tps(id).map((t) => [`t:${t.id}`, t.title])].map(([k, l]) => <button key={k || 'g'} type="button" className={`rps-tp${(tpPick[id] || '') === k ? ' on' : ''}`} onClick={() => setTpPick((p) => ({ ...p, [id]: k }))}>{l}</button>)}</div>
+            </div>
+          )
+        })}
         <button type="button" className="rps-send" disabled={!picked.length || !!busy} onClick={send}>{busy === 'send' ? 'Sending…' : picked.length > 1 ? `Send to ${picked.length} Chats` : 'Send'}</button>
       </div>
     </div>,
@@ -5729,9 +5789,21 @@ function SubFly({ at: at0, children }) {
 
 // Forward wears the Share with sheet (Alex, 13 Dec 2026: "this window is old, make it as Share with"): the chats as round
 // pictures to tick, several at once, Send; the round share at the top right hands the first message to the phone's share sheet
-function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
+const TOPIC_GENERAL = 't:00000000-0000-0000-0000-000000000000' // names no topic, so the server files the message in General
+function Forward({ msgs, me, rooms, titleOf, onClose, onDone, here, hereChan }) {
   const live = msgs.filter((x) => !x.deleted_at)
-  const sendOne = async (roomId) => {
+  const [topicsOf, setTopicsOf] = useState(null)
+  useEffect(() => {
+    let alive = true
+    supabase.from('roar_topics').select('id, room_id, title, pos').order('pos').order('created_at').limit(800).then(({ data }) => {
+      if (!alive || !data) return
+      const m = {}
+      for (const t of data) (m[t.room_id] ||= []).push(t)
+      setTopicsOf(m)
+    })
+    return () => { alive = false }
+  }, [])
+  const sendOne = async (roomId, ch) => {
     let bad = null
     for (const m of live) {
       let file = m.file || null
@@ -5747,7 +5819,7 @@ function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
           file = { ...file, thumb: tErr ? undefined : tTo }
         }
       }
-      const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file })
+      const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file, ...(ch !== undefined ? { channel: ch || TOPIC_GENERAL } : {}) })
       if (error) bad = error
       else if (m.file?.path && file?.path && file.path !== m.file.path) await copySongMeta(m.room_id, m.file.path, roomId, file.path)
     }
@@ -5768,7 +5840,7 @@ function Forward({ msgs, me, rooms, titleOf, onClose, onDone }) {
     const text = live.map((x) => x.body).filter(Boolean).join('\n\n')
     if (navigator.share) await navigator.share({ text }); else await navigator.clipboard?.writeText(text)
   }
-  return <ShareSong title="Forward to…" me={me} rooms={rooms} titleOf={titleOf} onClose={onClose} sendOne={sendOne} onOut={onOut} onSent={() => onDone(live.length)} />
+  return <ShareSong title="Forward to…" me={me} rooms={rooms} titleOf={titleOf} onClose={onClose} sendOne={sendOne} onOut={onOut} onSent={() => onDone(live.length)} topicsOf={topicsOf} here={here} hereChan={hereChan} />
 }
 
 /* a photo or GIF in a message; with automatic download off (or a GIF set not to move) it waits for a tap */

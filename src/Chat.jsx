@@ -5553,6 +5553,19 @@ const Room = memo(function Room({ room, me, people, title, other, official = fal
       {calOpen && <Suspense fallback={null}><ChatCalendar room={room} other={room.kind === 'group' ? '' : title} onGo={(id) => goTo(id, { day: true })} onClose={() => setCalOpen(false)} onCleared={afterClear} /></Suspense>}
       {pdfView && <OnTop><Suspense fallback={null}><PdfView url={pdfView.url} name={pdfView.name} onClose={() => setPdfView(null)} /></Suspense></OnTop>}
       {viewer && <OnTop><MediaViewer items={viewer.items} index={viewer.index} onClose={() => setViewer(null)}
+        onEdit={sealOn ? undefined : async (m) => {
+          // the editor on any photo or video opened full screen (Alex, 19 Dec 2026: "any photo I open, not only at the start"):
+          // one's own is changed in its place (✓ in the writing box saves it), someone else's is sent back as an edited copy
+          if (!mediaMsg(m) || m.deleted_at) return
+          setViewer(null)
+          try {
+            const url = await fileLink(m.file)
+            const b = await (await fetch(url)).blob()
+            const f = new File([b], m.file?.name || 'photo.jpg', { type: m.file?.type || b.type || 'image/jpeg' })
+            if (m.user_id === me.id) { setReplyTo(null); setEditFile(null); setEditing(m); setText(textOf(m)); setEditMedia([f]) }
+            else setCopyEdit({ m, cap: '', files: [f] })
+          } catch (er) { setErr(errText(er)) }
+        }}
         onShow={(m) => { setViewer(null); setTimeout(() => hands.current.goTo(m.id), 60) }}
         onReply={(m) => { setViewer(null); setReplyTo(m); requestAnimationFrame(() => inputRef.current?.focus()) }}
         onDelete={async (it) => {

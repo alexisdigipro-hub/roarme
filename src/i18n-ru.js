@@ -305,6 +305,7 @@ export const EL = {
   "Square": "Квадрат",
   "Slide to cancel": "Смахни для отмены",
   "Photos and videos you drop or paste into a chat open in the editor first, and the editor stands in the middle of the screen as on the phone.": "Фото и видео, которые вы перетаскиваете или вставляете в чат, сначала открываются в редакторе, а редактор стоит посередине экрана, как на телефоне.",
+  "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "У любого фото или видео, открытого на весь экран, есть «Изменить»: карандаш рядом с «Поделиться». Ваше меняется на месте, чужое уходит обратно как ваша изменённая копия.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Перетащите файлы в чат и отпустите их на «Без сжатия», «Со сжатием» или RoarTransfer, чтобы выбрать, как их отправить.",
   "Video message": "Видеосообщение",
   "Uncompressed": "Без сжатия",

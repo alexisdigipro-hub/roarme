@@ -47,7 +47,7 @@ export function EmojiPicker({ onPick, onClose }) {
    back, who sent it and when, ⋯ (Save, Share, Open); at the foot Share, the count, Save. Pinch or double tap to zoom,
    drag to move it when zoomed; slide sideways for the next, down to close; a tap hides and shows the bars. ---------- */
 const SHOW_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h-.5A2.5 2.5 0 0 1 4 13.5z" /><path d="M9 10h6M12.5 7.5 15 10l-2.5 2.5" /></svg>
-export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }) {
+export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply, onEdit }) {
   const [i, setI] = useState(index)
   // a video opens with nothing over it; a tap brings the bars (Alex, 6 Dec 2026)
   const [bars, setBars] = useState(() => !/^video\//.test(items[index]?.type || ''))
@@ -216,13 +216,17 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply }
               {onShow && it.m && <button type="button" onClick={() => { setMenu(false); onShow(it.m) }}>{SHOW_I}<span>Show in Chat</span></button>}
               <button type="button" onClick={() => { setMenu(false); saveIt() }}>{I.download}<span>{/^video\//.test(it.type || '') ? 'Save Video' : 'Save Image'}</span></button>
               {onReply && it.m && <button type="button" onClick={() => { setMenu(false); onReply(it.m) }}>{I.reply}<span>Reply</span></button>}
+              {onEdit && it.m && <button type="button" onClick={() => { setMenu(false); onEdit(it.m) }}>{I.edit}<span>Edit</span></button>}
               {onDelete && it.m && <button type="button" className="danger" onClick={() => { setMenu(false); onDelete(it) }}>{I.trash}<span>Delete</span></button>}
             </div>
           )}
         </span>
       </div>
       <div className="vw-foot">
-        <button type="button" className="round" onClick={share} aria-label="Share" title="Share">{I.forward}</button>
+        <span className="vw-fl">
+          <button type="button" className="round" onClick={share} aria-label="Share" title="Share">{I.forward}</button>
+          {onEdit && it.m && <button type="button" className="round vw-edit" onClick={() => onEdit(it.m)} aria-label="Edit" title="Edit">{I.edit}</button>}
+        </span>
         {isVid
           ? (
             <span className="vw-vtools">

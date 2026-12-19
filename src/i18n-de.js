@@ -2957,6 +2957,7 @@ export const EL = {
   "Delete Photo for All": "Foto für alle löschen",
   "Delete Video for All": "Video für alle löschen",
   "Pinned messages: no bar under the chat's name any more. A round pin at the top opens them, and the two buttons beside each pin are bigger.": "Angepinnte Nachrichten: keine Leiste mehr unter dem Chatnamen. Ein runder Pin oben öffnet sie, und die zwei Tasten neben jedem Pin sind größer.",
+  "Search: pull the chat list down and the search drops in as a drop of glass.": "Suche: Zieh die Chatliste nach unten, und die Suche fällt wie ein Glastropfen herein.",
   "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.": "Chatliste: Ein Wischen in der Bildschirmmitte wechselt den Ordner. Für die Tasten eines Chats beginne das Wischen am rechten oder linken Bildschirmrand.",
   "Sliding a chat sideways: the buttons are round signs in stronger colours, and the one at the edge stretches as you pull.": "Chat zur Seite wischen: Die Tasten sind runde Symbole in kräftigeren Farben, und die am Rand dehnt sich beim Ziehen.",
   "Faster chats: your 15 most recent chats and their small pictures are fetched ahead and kept on the device, so a chat is there the moment you open it.": "Schnellere Chats: Deine 15 neuesten Chats und ihre kleinen Bilder werden vorab geladen und auf dem Gerät behalten, sodass ein Chat sofort da ist.",

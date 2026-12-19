@@ -9952,3 +9952,31 @@ html[data-lite] .search-wrap .search, html[data-lite] .search-wrap .search > *, 
 @media (prefers-reduced-motion: reduce) { html:root:root .search-wrap .search, html:root:root .search-wrap .search > *, html:root:root .search-wrap + .rooms-area .wheel-box > nav.tabs { animation: none !important; transform: none !important; filter: none !important } }
 /* The player under the topics bar keeps the same 10px the topics bar keeps under the head (Alex, 19 Dec 2026: it stuck to it) */
 html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs + .nowbar.in-room { margin-top: 10px !important; }
+/* The player in a chat is the Topics bar's twin (Alex, 19 Dec 2026, B of https://claude.ai/artifact/KMP6ptq1pqCtNeQwvG1NFx):
+   34px, the same edges, curve, glass, rim and shadow; only the song's title, centred; the X stands right under the
+   Topics bar's + (both 28px rounds, 2px inside a 1px rim). */
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room {
+  box-sizing: border-box; height: 34px !important; min-height: 0 !important; padding: 2px !important; gap: 8px !important;
+  margin-left: 10px !important; margin-right: 10px !important; border-radius: 999px !important;
+  background: color-mix(in srgb, #fff 74%, var(--bg, #f2f2f6)) !important; border: 1px solid var(--lg-rim, rgba(255, 255, 255, .9)) !important;
+  box-shadow: 0 4px 14px rgba(60, 60, 100, .1), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .room-view > .nowbar.in-room {
+  background: color-mix(in srgb, rgb(84, 84, 90) 46%, var(--bg, #121214)) !important; border-color: rgba(255, 255, 255, .14) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-btn,
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-x { flex: none; width: 28px !important; height: 28px !important; margin: 0 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-btn svg { width: 13px !important; height: 13px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-time { display: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-text { display: block !important; height: 30px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-text b { display: inline !important; font-size: 12.5px !important; font-weight: 600 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-text small { display: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-line { left: 16px !important; right: 16px !important; bottom: 1px !important; height: 2px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room { justify-content: flex-start !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-main { flex: 1 1 auto !important; min-width: 0; margin: 0 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room { display: grid !important; grid-template-columns: 28px minmax(0, 1fr) 28px !important; column-gap: 8px !important; align-items: center; }
+/* A song's download sign is a button now (it opens the share sheet), drawn as before */
+html:root:root:root:root .music button.music-dl { border: 0; padding: 0; background: none; cursor: pointer; font: inherit; }
+html:root:root:root:root .music button.music-dl.busy { opacity: .3; animation: music-dl-wait 1s ease-in-out infinite alternate; }
+@keyframes music-dl-wait { to { opacity: .7 } }

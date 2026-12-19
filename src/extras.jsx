@@ -1106,6 +1106,21 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
 export { AUDIO_EXT, isAudioFile }
 /* a song in a chat plays in the app's one player (player.jsx), so it goes on when you change chat */
 export function MusicTile({ file, from = '', roomId = '' }) {
+  // the download sign hands the song to the phone's share sheet (Save to Files, AirDrop, another app), or downloads it
+  // with its name on a computer; it never opens the file's address in the browser (Alex, 19 Dec 2026)
+  const [saving, setSaving] = useState(false)
+  const saveSong = async () => {
+    if (saving) return
+    setSaving(true)
+    try {
+      const blob = await (await fetch(url)).blob()
+      const f = new File([blob], file?.name || 'song.mp3', { type: file?.type || blob.type || 'audio/mpeg' })
+      if (navigator.canShare?.({ files: [f] }) && window.matchMedia?.('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return }
+      const u = URL.createObjectURL(f)
+      const a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(u), 4000)
+    } catch { /* the share sheet was closed, or the network failed */ } finally { setSaving(false) }
+  }
   const [url, setUrl] = useState('')
   const p = usePlayer()
   useEffect(() => { let alive = true; fileLink(file).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path])
@@ -1132,7 +1147,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
         <span className="music-bar" onClick={seek}><i style={{ width: `${dur ? Math.min(100, (at / dur) * 100) : 0}%` }} /></span>
         <span className="music-time"><small>{mmss(at)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>
-      {url && <a className="music-dl" href={url} download={file?.name} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title="Download">{I.download}</a>}
+      {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); saveSong() }} title="Save" aria-label="Save">{I.download}</button>}
     </span>
   )
 }

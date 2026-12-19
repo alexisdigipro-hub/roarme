@@ -9976,3 +9976,7 @@ html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar
 html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room { justify-content: flex-start !important; }
 html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room .nowbar-main { flex: 1 1 auto !important; min-width: 0; margin: 0 !important; }
 html:root:root:root:root:root:root:root:root:root:root:root .room-view > .nowbar.in-room { display: grid !important; grid-template-columns: 28px minmax(0, 1fr) 28px !important; column-gap: 8px !important; align-items: center; }
+/* A song's download sign is a button now (it opens the share sheet), drawn as before */
+html:root:root:root:root .music button.music-dl { border: 0; padding: 0; background: none; cursor: pointer; font: inherit; }
+html:root:root:root:root .music button.music-dl.busy { opacity: .3; animation: music-dl-wait 1s ease-in-out infinite alternate; }
+@keyframes music-dl-wait { to { opacity: .7 } }

@@ -10134,3 +10134,6 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
   .phx .phx-foot { width: min(560px, 100%); margin: 0 auto; box-sizing: border-box; }
   .phx .phx-stage { padding-left: max(16px, calc(50% - 300px)); padding-right: max(16px, calc(50% - 300px)); }
 }
+
+/* the photo viewer's foot: Share and Edit side by side at the left (Alex, 19 Dec 2026) */
+.vw-foot > .vw-fl { display: flex; align-items: center; gap: 10px; }

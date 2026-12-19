@@ -10095,3 +10095,7 @@ html:is([data-lite], [data-still]) .bpx :is(.bpx-artw, .bpx-title, .bpx-win), ht
 .music-main.dragging .music-bar i { transition: none; }
 .music-main .music-bar { transition: transform .2s cubic-bezier(.2, .85, .25, 1); transform-origin: center; }
 .music-main.dragging .music-bar { transform: scaleY(1.6); }
+
+/* The round chevron beside a song's download opens the big player (Alex, 19 Dec 2026, B of the sample
+   https://claude.ai/artifact/TG92D7ReVzpnY8uu41VEd7); the two signs stand 2px apart. */
+.music .music-open + .music-dl { margin-left: -10px; }

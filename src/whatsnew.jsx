@@ -29,6 +29,7 @@ export const NEWS = [
         "Player: inside a chat it waits as a round button in the chat's head. A tap opens the big player.",
       ] },
       { title: 'On a computer', items: [
+        "Photos and videos you drop or paste into a chat open in the editor first, and the editor stands in the middle of the screen as on the phone.",
         "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.",
       ] },
     ],

@@ -412,7 +412,19 @@ export const errText = (e) => {
 
 /* An upload that tells how far it has got (the Supabase library does not), and can be stopped:
    holder.abort() stops it. onProgress gets 0..1. */
+// a cut on the way (no answer, or 5xx from the gateway: Alex, 19 Dec 2026, a round video from the Mac stopped on a 520 that
+// never reached storage) is tried again twice before it is shown; a refusal (4xx) or a stop is not
 export async function uploadWithProgress(bucket, path, file, type, onProgress, holder = {}) {
+  for (let n = 0; ; n++) {
+    try { return await uploadOnce(bucket, path, file, type, onProgress, holder) } catch (e) {
+      // the first try may have landed with only its answer lost: then the file is already there
+      if (n > 0 && /already exists|duplicate/i.test(e?.message || '')) { onProgress?.(1); return }
+      if (e?.cancelled || !e?.retry || n >= 2) throw e
+      await new Promise((r) => setTimeout(r, 800 * (n + 1)))
+    }
+  }
+}
+async function uploadOnce(bucket, path, file, type, onProgress, holder) {
   const { data } = await supabase.auth.getSession()
   const token = data?.session?.access_token
   if (!token) throw new Error('Not signed in')
@@ -426,9 +438,9 @@ export async function uploadWithProgress(bucket, path, file, type, onProgress, h
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total) }
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) { onProgress?.(1); resolve() }
-      else { let m = `Upload failed (${xhr.status})`; try { m = JSON.parse(xhr.responseText).message || m } catch { /* plain text */ } reject(new Error(m)) }
+      else { let m = `Upload failed (${xhr.status})`; try { m = JSON.parse(xhr.responseText).message || m } catch { /* plain text */ } const e = new Error(m); e.retry = xhr.status >= 500; reject(e) }
     }
-    xhr.onerror = () => reject(new Error('The upload stopped. Check the connection and try again.'))
+    xhr.onerror = () => { const e = new Error('The upload stopped. Check the connection and try again.'); e.retry = true; reject(e) }
     xhr.onabort = () => { const e = new Error('Cancelled'); e.cancelled = true; reject(e) }
     holder.abort = () => xhr.abort()
     xhr.send(file)

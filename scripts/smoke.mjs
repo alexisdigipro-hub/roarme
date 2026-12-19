@@ -95,6 +95,20 @@ async function road(label, { w, h, phone }) {
     await page.locator('.room-view textarea').first().waitFor({ timeout: 5000 })
   })
   if (phone) await step('back to the list', async () => { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) })
+  if (phone) await step('a slide in the middle turns the folder, from the edge it opens the chat\'s buttons', async () => {
+    const box = await page.locator('.rooms .room').first().boundingBox(), y = box.y + box.height / 2
+    const cdp = await ctx.newCDPSession(page)
+    const slide = async (x0, x1) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] })
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 8, y }] }); await page.waitForTimeout(16) }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(500)
+    }
+    await slide(w * 0.5, w * 0.5 - 120)
+    if (await page.locator('.rooms .room.slid').count()) throw new Error('a slide from the middle opened the buttons')
+    await slide(w - 20, w - 140)
+    if (!(await page.locator('.rooms .room.slid').count())) throw new Error('a slide from the right edge did not open the buttons')
+    await page.mouse.click(w / 2, 20).catch(() => {}); await page.waitForTimeout(400)
+  })
   await step('Contacts', async () => {
     await foot('foot-contacts').click(); await page.waitForTimeout(800)
     const row = page.locator('.contacts-list .contact').first()

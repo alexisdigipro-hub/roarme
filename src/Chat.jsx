@@ -1293,8 +1293,10 @@ export default function Chat({ me, setMe }) {
       const phone = window.matchMedia('(max-width: 760px)').matches
       g = { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: '', dx: 0, t: Date.now(), lx: e.touches[0].clientX, lt: Date.now(), v: 0,
         side: !n.busy && phone, top: (el.querySelector('.rooms')?.scrollTop || 0) <= 0, open: n.searchOpen, phone, pull: 0,
-        // a sideways slide on a chat opens its buttons wherever on the chat it starts (Alex, 12 Nov, as iOS: to the left
-        // Mute, Delete and Archive, to the right Unread and Pin); a long or a fast one still turns the folder, see end()
+        // a chat's buttons come out only from the screen's edges (Alex, 19 Dec: "the middle turns the folder, the edges
+        // open the buttons"): from the right edge to the left Mute, Delete and Archive, from the left edge to the right
+        // Unread and Pin; a slide that starts in the middle always turns the folder
+        edge: edgeOf(e.touches[0].clientX),
         rowEl: phone && !n.picking ? e.target.closest?.('.rooms:not(.rooms-ghost) .room[data-rid]') : null }
     }
     const touchMove = (e) => {
@@ -1303,7 +1305,7 @@ export default function Chat({ me, setMe }) {
       if (!g.lock) {
         if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return
         g.lock = Math.abs(dx) > Math.abs(dy) * 1.1 ? (g.side ? 'x' : 'none') : 'y'
-        if (g.lock === 'x' && g.rowEl) {
+        if (g.lock === 'x' && g.rowEl && ((g.edge === 'r' && dx < 0) || (g.edge === 'l' && dx > 0))) {
           g.lock = 'row'
           g.rs = dx < 0 ? 'right' : 'left'
           g.w = el.clientWidth || 1
@@ -2589,6 +2591,8 @@ const DOTS3 = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor
 const WHEEL_COPIES = 5, WHEEL_MID = 2 // the folder wheel at the foot: copies of the folders in a row, the middle one the real one
 // how far a chat slides open: two buttons on the left (Unread, Pin), three on the right (Mute, Delete, Archive)
 const rowW = (side) => (side === 'right' ? 198 : 136) // 50px round buttons, 12px between, 12px at each end (18 Dec 2026)
+const ROW_EDGE = 0.175 // of the screen's width, at least 64px, at each side: where a slide opens a chat's buttons
+const edgeOf = (x) => { const w = window.innerWidth, e = Math.max(64, w * ROW_EDGE); return x > w - e ? 'r' : x < e ? 'l' : '' }
 const ROW_FAR = 0.52 // of the list's width: a slide on a chat longer than this turns the folder instead of opening the buttons
 const REORDER = svg(<><rect x="3" y="4" width="18" height="6" rx="2" /><path d="M5 15v4M12 15v4M19 15v4M3.5 15h17" /></>, 16)
 const OFFICIAL = <i className="official" title="Official RoarMe account" aria-label="Official">{svg(<><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8L3.3 15.2l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z" fill="currentColor" stroke="none" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2.2" /></>, 15)}</i>

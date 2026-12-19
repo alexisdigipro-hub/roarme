@@ -1186,6 +1186,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
         <span className="music-bar" ref={barRef} onClick={seek}><i style={{ width: `${drag != null ? drag * 100 : dur ? Math.min(100, (shownAt / dur) * 100) : 0}%` }} /></span>
         <span className="music-time"><small>{mmss(shownAt)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>
+      {url && <button type="button" className="music-dl music-open" onClick={(e) => { e.stopPropagation(); if (!mine) player.toggle({ key, url, title, from, roomId, file }); player.open() }} title="Open Player" aria-label="Open Player"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14.5 12 8.5l6 6" /></svg></button>}
       {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); saveSong() }} title="Save" aria-label="Save">{I.download}</button>}
     </span>
   )

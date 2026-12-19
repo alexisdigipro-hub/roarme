@@ -49,3 +49,15 @@ export async function uploadSongCover(file) {
   if (up.error) throw up.error
   return supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl
 }
+
+/* A song sent on to another chat (Forward, Share with, the Workspace's Send to) takes its name, artist and cover with it
+   (Alex, 19 Dec 2026): the copy has a new chat and a new path, so its own row is written there. */
+export async function copySongMeta(fromRoom, fromPath, toRoom, toPath) {
+  if (!fromRoom || !fromPath || !toRoom || !toPath) return
+  let m = songMeta(fromRoom, fromPath)
+  if (!m) {
+    const { data } = await supabase.from('roar_song_meta').select('title, artist, cover').eq('room_id', fromRoom).eq('path', fromPath).maybeSingle()
+    m = data
+  }
+  if (m && (m.title || m.artist || m.cover)) await saveSongMeta(toRoom, toPath, m)
+}

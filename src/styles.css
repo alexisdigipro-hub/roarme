@@ -10009,7 +10009,7 @@ html[data-mode='light'] .bpx .bpx-bg { background: var(--bpx-td, linear-gradient
 html[data-mode='light'] .bpx .bpx-bg::before { opacity: .38; }
 .bpx .bpx-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, var(--bpx-dn, rgba(0, 0, 0, .45)) 100%); }
 html[data-mode='light'] .bpx .bpx-bg::after { background: linear-gradient(180deg, transparent 45%, var(--bpx-dd, rgba(255, 255, 255, .35)) 100%); }
-.bpx .bpx-in { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 22px 20px; scrollbar-width: none; }
+.bpx .bpx-in { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; padding: 14px 22px 20px; scrollbar-width: none; }
 @media (max-width: 760px) { .bpx .bpx-in { padding: calc(env(safe-area-inset-top, 0px) + 8px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px); } }
 .bpx .bpx-in > * { flex: none; }
 .bpx .bpx-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; width: 100%; }

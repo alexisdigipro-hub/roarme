@@ -492,7 +492,7 @@ export function PlayerSheet({ onOpen, onShare }) {
     <div className={`rpl-back bpx-back${p.big === 'out' ? ' out' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) player.close() }}>
       <div ref={box} className={`rpl bpx${p.playing ? ' on' : ''}${cover ? ' has-cov' : ''}`} role="dialog" aria-label="Player" style={tintCss(tint)}>
         <div className="bpx-bg" style={cover ? { '--bpx-cov': `url("${cover}")` } : undefined} aria-hidden="true" />
-        <div className="bpx-in">
+        <div className="bpx-in" data-grab="">
           <div className="bpx-head" data-grab="">
             <button type="button" className="bpx-ib" onClick={() => player.close()} aria-label="Close" title="Close">{RPL_I.down}</button>
             <button type="button" className="bpx-from" onClick={goChat} disabled={!p.roomId} title="Show in Chat"><small>Playing from</small><b>{p.from || 'RoarMe'}</b></button>

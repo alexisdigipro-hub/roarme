@@ -18,6 +18,7 @@ export const NEWS = [
     date: '19 December 2026',
     sections: [
       { title: 'On a phone', items: [
+        "Search: pull the chat list down and the search drops in as a drop of glass.",
         "Chat list: a slide in the middle of the screen changes the folder. To bring out a chat's buttons, start the slide at the screen's right or left edge.",
       ] },
     ],

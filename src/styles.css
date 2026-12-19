@@ -9930,3 +9930,23 @@ html:root:root .mpf .mpf-foot { display: flex; gap: 10px }
 html:root:root .mpf .mpf-foot > .mpf-pill { flex: 1; height: 46px; border-radius: 23px; font-size: 15px }
 html:root:root .mpf .mpf-foot > .mpf-pill.go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; border-color: transparent; opacity: .4; transition: opacity .2s }
 html:root:root .mpf .mpf-foot > .mpf-pill.go.lit { opacity: 1 }
+
+/* The list's search comes in as GLASS DROP (Alex, 19 Dec 2026, A of https://claude.ai/artifact/1kC6NqKaZNu7YGruTVLR8h):
+   a drop of glass falls out of the head and lands on the spring, its rim splitting into colours for a moment, as the folder
+   bar dips under it; it leaves drawing back up. The inner box keeps a little room round the pill so the overshoot and the
+   split rim are not cut (the negative margins give that room back to the layout). */
+html:root:root .search-wrap > div { padding: 3px 6px 9px; margin: -3px -6px -9px }
+html:root:root .search-wrap .search { transform-origin: 50% 0; transition: transform .26s cubic-bezier(.4, 0, .6, 1), opacity .22s, filter .26s }
+html:root:root .search-wrap:not(.open) .search { transform: translateY(-10px) scale(.6, .4); opacity: 0; filter: blur(4px) }
+html:root:root .search-wrap.open .search { animation: sw-drop .5s cubic-bezier(.25, 1.45, .45, 1) both }
+html:root:root .search-wrap.open .search > * { animation: sw-fade .3s .14s both }
+@keyframes sw-drop {
+  0% { transform: translateY(-14px) scale(.55, .35); opacity: 0; filter: blur(6px); box-shadow: -3px 0 0 -1px rgba(255, 60, 80, .55), 3px 0 0 -1px rgba(60, 120, 255, .55) }
+  45% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1.03, 1.12); box-shadow: -2px 0 0 -1px rgba(255, 60, 80, .45), 2px 0 0 -1px rgba(60, 120, 255, .45), 0 -1px 0 rgba(80, 220, 140, .35) }
+  100% { transform: none; opacity: 1; filter: none }
+}
+@keyframes sw-fade { from { opacity: 0 } to { opacity: 1 } }
+html:root:root .search-wrap.open + .rooms-area .wheel-box > nav.tabs { animation: sw-dip .5s cubic-bezier(.25, 1.4, .45, 1) }
+@keyframes sw-dip { 40% { translate: 0 3px; scale: 1.01 .97 } 100% { translate: 0 0; scale: 1 } }
+html[data-lite] .search-wrap .search, html[data-lite] .search-wrap .search > *, html[data-lite] .search-wrap + .rooms-area .wheel-box > nav.tabs { animation: none !important; transition: opacity .2s !important; transform: none !important; filter: none !important }
+@media (prefers-reduced-motion: reduce) { html:root:root .search-wrap .search, html:root:root .search-wrap .search > *, html:root:root .search-wrap + .rooms-area .wheel-box > nav.tabs { animation: none !important; transform: none !important; filter: none !important } }

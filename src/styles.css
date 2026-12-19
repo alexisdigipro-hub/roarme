@@ -10087,3 +10087,11 @@ html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-wbtns button.go
 html:root:root:root:root:root:root:root:root:root:root .music-btn.cov { background: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .28)), var(--mcov) center / cover no-repeat !important; border: 0 !important; outline: 0; border-radius: 12px !important; overflow: hidden; color: #fff !important; box-shadow: 0 4px 12px rgba(0, 0, 0, .22) !important; }
 html:is([data-lite], [data-still]) .bpx :is(.bpx-artw, .bpx-title, .bpx-win), html:is([data-lite], [data-still]) .bpx button.bpx-art { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .bpx :is(.bpx-artw, .bpx-title, .bpx-win) { animation: none !important; } }
+
+/* The whole song card drags through the song (Alex, 19 Dec 2026): sideways moves are the card's, vertical ones scroll;
+   while dragging the line follows the finger at once and thickens a little. */
+.music-main.seekable { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.music-main.dragging { cursor: grabbing; }
+.music-main.dragging .music-bar i { transition: none; }
+.music-main .music-bar { transition: transform .2s cubic-bezier(.2, .85, .25, 1); transform-origin: center; }
+.music-main.dragging .music-bar { transform: scaleY(1.6); }

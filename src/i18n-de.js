@@ -1,5 +1,9 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Half-Speed Scrubbing": "Halbe Geschwindigkeit",
+  "Quarter-Speed Scrubbing": "Viertelgeschwindigkeit",
+  "Fine Scrubbing": "Feinsuche",
+  "The song's line follows your finger at once. Slide your finger down while you hold it to move through the song more finely.": "Die Leiste des Songs folgt sofort dem Finger. Zieh den Finger beim Halten nach unten, um feiner zu spulen.",
   "No connection": "Keine Verbindung",
   "Check your internet and try again.": "Prüfe deine Verbindung und versuch es noch einmal.",
   "Try Again": "Nochmal",

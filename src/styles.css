@@ -10137,3 +10137,13 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 
 /* the photo viewer's foot: Share and Edit side by side at the left (Alex, 19 Dec 2026) */
 .vw-foot > .vw-fl { display: flex; align-items: center; gap: 10px; }
+
+/* the big player's line: a tall place to hold, the knob grows while held, the dragged time shown at once (Alex, 20 Dec 2026) */
+.bpx .bpx-line { height: 34px; margin: -6px 0; }
+.bpx .bpx-line::before, .bpx .bpx-line > i { top: 15px; transition: height .15s, top .15s; }
+.bpx .bpx-line > b { top: 10px; transition: transform .15s; }
+.bpx .bpx-line > em { top: 21px; }
+.bpx .bpx-seek.scrubbing .bpx-line::before, .bpx .bpx-seek.scrubbing .bpx-line > i { top: 14px; height: 6px; border-radius: 3px; }
+.bpx .bpx-seek.scrubbing .bpx-line > b { transform: scale(1.45); }
+.bpx .bpx-seek.scrubbing .bpx-times small:not(.bpx-fine) { color: var(--bpx-ink); font-weight: 600; }
+.bpx .bpx-times .bpx-fine { font-weight: 500; color: var(--bpx-ink); }

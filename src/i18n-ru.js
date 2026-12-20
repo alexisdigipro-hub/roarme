@@ -1,5 +1,9 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Half-Speed Scrubbing": "Половина скорости",
+  "Quarter-Speed Scrubbing": "Четверть скорости",
+  "Fine Scrubbing": "Точная перемотка",
+  "The song's line follows your finger at once. Slide your finger down while you hold it to move through the song more finely.": "Полоса песни сразу следует за пальцем. Опусти палец ниже, держа её, чтобы перематывать точнее.",
   "No connection": "Нет связи",
   "Check your internet and try again.": "Проверь интернет и попробуй ещё раз.",
   "Try Again": "Ещё раз",

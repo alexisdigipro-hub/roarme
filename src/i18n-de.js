@@ -1,5 +1,8 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Close Player": "Player schließen",
+  "Show the player \u00b7 hold to close it": "Player öffnen · halten zum Schließen",
+  "Player: hold the round note button in a chat's head, or choose Close Player in the big player's \u22ef, to stop the music and take the player away.": "Player: Halte die runde Notentaste oben im Chat oder wähle „Player schließen“ im ⋯ des großen Players, um die Musik zu stoppen und den Player zu entfernen.",
   "Half-Speed Scrubbing": "Halbe Geschwindigkeit",
   "Quarter-Speed Scrubbing": "Viertelgeschwindigkeit",
   "Fine Scrubbing": "Feinsuche",

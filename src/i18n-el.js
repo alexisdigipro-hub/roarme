@@ -1,5 +1,7 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Close Player": "Κλείσιμο player",
+  "Show the player \u00b7 hold to close it": "Άνοιγμα player · κράτα για κλείσιμο",
   "Half-Speed Scrubbing": "Μισή ταχύτητα",
   "Quarter-Speed Scrubbing": "Ένα τέταρτο",
   "Fine Scrubbing": "Ακριβής κίνηση",

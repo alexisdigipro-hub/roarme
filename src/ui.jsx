@@ -152,7 +152,7 @@ export function Avatar({ src, name, size = 44, online = false, group = false, sa
    page does (Chat.jsx). It keeps out of the way of anything that itself moves sideways (fields, sliders, maps, rows of
    tabs, a canvas, anything that scrolls sideways) and of a tab view that is not on its first tab.
    useTabSwipe: a slide to the left or right inside a tab view goes to the next or the one before. */
-const SIDEWAYS = 'input, textarea, select, [contenteditable="true"], canvas, .map, .seg, .tabs, .pf-tabs, .as-tabs, .walls, .themes, .accents, .attach-grid, .rx-pick, .crop, .te-field, [data-tabs-swipe="mid"]'
+const SIDEWAYS = 'input, textarea, select, [contenteditable="true"], canvas, .map, .seg, .tabs, .pf-tabs, .as-tabs, .walls, .themes, .accents, .attach-grid, .rx-pick, .crop, .te-field, [data-tabs-swipe="mid"], .bpx-line'
 const scrollsSideways = (el, stop) => { for (let n = el; n && n !== stop; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true } return false }
 export function useSwipeClose(ref, onClose, axis = 'x', dep = 0) {
   const close = useRef(onClose)

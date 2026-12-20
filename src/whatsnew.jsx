@@ -14,6 +14,15 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-20',
+    date: '20 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "The song's line follows your finger at once. Slide your finger down while you hold it to move through the song more finely.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-19',
     date: '19 December 2026',
     sections: [

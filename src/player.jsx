@@ -471,16 +471,46 @@ export function PlayerSheet({ onOpen, onShare }) {
   const [sending, setSending] = useState(false)
   const [menu, setMenu] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [scrub, setScrub] = useState(null)
+  const scrubRef = useRef(null)
   useEffect(() => { if (!open) { setPop(''); setMenu(false); setEditing(false) } }, [open])
   const meta = useSongMeta(p.roomId, nowFile?.path || '')
   const cover = meta?.cover || ''
   const tint = useTint(cover || null)
   if (!open) return null
   const frac = p.dur ? Math.min(1, p.at / p.dur) : 0
-  const at = (e) => { const r = line.current.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width) }
-  const down = (e) => { drag.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); at(e) }
-  const move = (e) => { if (drag.current) at(e) }
-  const up = () => { drag.current = false }
+  /* the line follows the finger at once (the song is moved a few times a second, and where it is let go); the further the
+     finger goes down from the line, the finer it moves, as the iPhone's own: full, half, quarter, fine */
+  const RATES = [[60, 1, ''], [130, .5, 'Half-Speed Scrubbing'], [210, .25, 'Quarter-Speed Scrubbing'], [1e9, .1, 'Fine Scrubbing']]
+  const rateOf = (dy) => RATES.find((r) => Math.abs(dy) < r[0])
+  const down = (e) => {
+    const r = line.current.getBoundingClientRect()
+    const tapF = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
+    const onKnob = Math.abs(tapF - frac) * r.width < 28
+    const f = onKnob ? frac : tapF
+    drag.current = true; e.currentTarget.setPointerCapture?.(e.pointerId)
+    scrubRef.current = { x: e.clientX, y: r.top + r.height / 2, f, w: r.width, last: 0, moved: false }
+    setScrub({ f, label: '' })
+    if (!onKnob) player.seek(f)
+  }
+  const move = (e) => {
+    const s = scrubRef.current
+    if (!drag.current || !s) return
+    const [, rate, label] = rateOf(e.clientY - s.y)
+    const f = Math.max(0, Math.min(1, s.f + ((e.clientX - s.x) / s.w) * rate))
+    s.x = e.clientX; s.f = f; s.moved = true
+    setScrub({ f, label })
+    const now = performance.now()
+    if (now - s.last > 90) { s.last = now; player.seek(f) }
+  }
+  const up = () => {
+    const s = scrubRef.current
+    drag.current = false; scrubRef.current = null
+    if (s) player.seek(s.f)
+    setScrub(null)
+  }
+  const showF = scrub ? scrub.f : frac
+  const showAt = scrub ? scrub.f * (p.dur || 0) : p.at
   const many = p.queue.length > 1
   const goChat = () => { const id = p.roomId; player.close(); if (id) onOpen?.(id) }
   const item = p.queue.find((q) => q.key === p.key)
@@ -512,12 +542,12 @@ export function PlayerSheet({ onOpen, onShare }) {
             <small>{p.bad ? 'Cannot play here' : meta?.artist || (many ? `${p.queue.findIndex((q) => q.key === p.key) + 1} of ${p.queue.length}` : 'Now playing')}</small>
             {sentBy && <small className="bpx-by">{sentBy}</small>}
           </div>
-          <div className="bpx-seek">
-            <span ref={line} className="bpx-line" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.dur)} aria-valuenow={Math.round(p.at)} style={{ '--f': frac }}>
+          <div className={`bpx-seek${scrub ? ' scrubbing' : ''}`}>
+            <span ref={line} className="bpx-line" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(p.dur)} aria-valuenow={Math.round(showAt)} style={{ '--f': showF }}>
               <i /><b />
               {p.dur > 0 && p.notes.map((n) => <em key={n.id} style={{ left: `${Math.min(100, (n.t / p.dur) * 100)}%` }} />)}
             </span>
-            <span className="bpx-times"><small>{mmss(p.at)}</small><small>{p.dur ? `-${mmss(p.dur - p.at)}` : '–:––'}</small></span>
+            <span className="bpx-times"><small>{mmss(showAt)}</small>{scrub?.label ? <small className="bpx-fine">{scrub.label}</small> : null}<small>{p.dur ? `-${mmss(p.dur - showAt)}` : '–:––'}</small></span>
           </div>
           <div className="bpx-ctl">
             <button type="button" className={`bpx-ib${p.shuffle ? ' lit' : ''}`} onClick={() => player.shuffle()} aria-pressed={p.shuffle} aria-label="Shuffle" title="Shuffle"><i className="rpl-sign" key={p.shuffle ? 'a' : 'b'}>{RPL_I.shuffle}</i></button>

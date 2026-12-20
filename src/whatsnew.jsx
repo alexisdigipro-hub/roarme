@@ -19,6 +19,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "The song's line follows your finger at once. Slide your finger down while you hold it to move through the song more finely.",
+        "Player: hold the round note button in a chat's head, or choose Close Player in the big player's ⋯, to stop the music and take the player away.",
       ] },
     ],
   },

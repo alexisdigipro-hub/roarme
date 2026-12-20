@@ -4,7 +4,7 @@ import { CropModal, I, calm, useSwipeClose } from './ui.jsx'
 import { useTint } from './look.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { loadSongMeta, onSongMeta, saveSongMeta, songMeta, uploadSongCover, useSongMeta } from './songMeta.js'
-import { fileLink, fmtBytes, supabase } from './lib.js'
+import { fileLink, fmtBytes, haptic, supabase } from './lib.js'
 
 /* One music player for the whole app (Alex, 17 Oct): a song started in a chat keeps playing when you move to another
    chat, and a bar on top (Now playing) pauses it, moves through it, takes you back to its chat, or stops it.
@@ -358,8 +358,20 @@ export function NowPlaying({ onOpen, className = '', onFold }) {
 /* the put-away bar's round button in a chat's head: a tap brings the bar back */
 export function NowMini({ onShow }) {
   const p = usePlayer()
+  // a hold (or a right click) stops the music and takes the button away; a tap still opens the big player
+  const hold = useRef({ t: 0, at: 0 })
   if (!p.key) return null
-  return <button type="button" className={`round now-mini${p.playing ? ' playing' : ''}`} onClick={onShow} aria-label="Show the player" title="Show the player" style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0 }}>{NOTE_I}</button>
+  const gone = () => {
+    haptic(12); hold.current.at = Date.now()
+    // the button goes at once, so the tap that ends the hold would land on what is under it (the chat's name): swallow it
+    const eat = (e) => { e.stopPropagation(); e.preventDefault() }
+    document.addEventListener('click', eat, true)
+    setTimeout(() => document.removeEventListener('click', eat, true), 700)
+    player.stop()
+  }
+  const start = () => { clearTimeout(hold.current.t); hold.current.t = setTimeout(gone, 520) }
+  const end = () => clearTimeout(hold.current.t)
+  return <button type="button" className={`round now-mini${p.playing ? ' playing' : ''}`} onClick={() => { if (Date.now() - hold.current.at < 700) return; onShow?.() }} onPointerDown={start} onPointerUp={end} onPointerLeave={end} onPointerCancel={end} onContextMenu={(e) => { e.preventDefault(); end(); gone() }} aria-label="Show the player (hold to close it)" title="Show the player · hold to close it" style={{ '--np': p.dur ? Math.min(1, p.at / p.dur) : 0, WebkitTouchCallout: 'none', userSelect: 'none' }}>{NOTE_I}</button>
 }
 
 /* line signs of the big player, in the app's hand */
@@ -389,7 +401,7 @@ const FLAT = Array.from({ length: WAVE }, () => 0.3)
 /* The big player, new look (Alex, 19 Dec 2026, from a picture he sent, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU):
    the page takes a soft colour from the song's cover (else the accent), the cover large in the middle with a pen at its
    corner (Edit Song), the name and artist, a thin line to move through it, the five buttons with play in round glass,
-   and a glass capsule with the sleep timer, 15 s back, speed, 15 s on and a note. ⋯ holds Edit Song, Share, Show in Chat. */
+   and a glass capsule with the sleep timer, 15 s back, speed, 15 s on and a note. ⋯ holds Edit Song, Share, Show in Chat and Close Player (stops the music and takes it away). */
 const PEN_I = ln(<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />, 18)
 const DOTS_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
 const tintCss = (t) => {
@@ -610,6 +622,8 @@ export function PlayerSheet({ onOpen, onShare }) {
               {canEdit && <button type="button" onClick={edit}>{PEN_I}<span>Edit Song</span></button>}
               <button type="button" disabled={!nowFile} onClick={() => { setMenu(false); if (nowFile) onShare?.(nowFile, p.roomId) }}>{RPL_I.share}<span>Share</span></button>
               <button type="button" disabled={!p.roomId} onClick={() => { setMenu(false); goChat() }}>{RPL_I.chat}<span>Show in Chat</span></button>
+              <hr />
+              <button type="button" className="danger" onClick={() => { setMenu(false); player.stop() }}>{I.x}<span>Close Player</span></button>
             </div>
           </>
         )}

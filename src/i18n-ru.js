@@ -1,5 +1,8 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Close Player": "Закрыть плеер",
+  "Show the player \u00b7 hold to close it": "Открыть плеер · удерживай, чтобы закрыть",
+  "Player: hold the round note button in a chat's head, or choose Close Player in the big player's \u22ef, to stop the music and take the player away.": "Плеер: удерживай круглую кнопку с нотой вверху чата или выбери «Закрыть плеер» в ⋯ большого плеера, чтобы остановить музыку и убрать плеер.",
   "Half-Speed Scrubbing": "Половина скорости",
   "Quarter-Speed Scrubbing": "Четверть скорости",
   "Fine Scrubbing": "Точная перемотка",

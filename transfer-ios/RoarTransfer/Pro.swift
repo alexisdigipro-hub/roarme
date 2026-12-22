@@ -69,12 +69,21 @@ final class ProStore: ObservableObject {
     @Published var info: ProInfo?
     @Published var me: ProMe?
     @Published var mails = MailPrefs(downloads: true, received: true)
-    var isPro: Bool { Session.shared.signedIn && (info?.pro ?? false) }
+    // Pro as last known, also before the server has answered or while it cannot (kept per account)
+    @Published private var known = false
+    private var whose: String?
+    var isPro: Bool { Session.shared.signedIn && (info?.pro ?? known) }
 
     func load() async {
-        guard Session.shared.signedIn else { info = nil; me = nil; return }
-        info = try? await API.bridge(["action": "pro"], as: ProInfo.self)
-        me = try? await API.pro(["action": "me"], as: ProMe.self)
+        guard Session.shared.signedIn, let u = Session.shared.userId else { info = nil; me = nil; known = false; whose = nil; return }
+        let key = "rt-pro-" + u
+        if whose != u { info = nil; me = nil; whose = u; known = UserDefaults.standard.bool(forKey: key) }
+        // an error on the way leaves what was known as it is
+        if let i = try? await API.bridge(["action": "pro"], as: ProInfo.self), whose == u {
+            info = i; known = i.pro ?? false
+            UserDefaults.standard.set(known, forKey: key)
+        }
+        if let m = try? await API.pro(["action": "me"], as: ProMe.self), whose == u { me = m }
         if let m = try? await API.mailPrefs() { mails = m }
     }
 
@@ -97,7 +106,7 @@ final class ProStore: ObservableObject {
 
 extension API {
     static func pro<T: Decodable>(_ body: [String: Any], as: T.Type) async throws -> T {
-        let token = await Session.shared.freshToken()
+        let token = try await Session.shared.tokenOrGuest()
         let (d, r) = try await URLSession.shared.data(for: request(Config.base.appendingPathComponent("functions/v1/roartransfer-pro"), method: "POST", body: body, auth: token ?? ""))
         let code = (r as? HTTPURLResponse)?.statusCode ?? 0
         if !(200..<300).contains(code) {

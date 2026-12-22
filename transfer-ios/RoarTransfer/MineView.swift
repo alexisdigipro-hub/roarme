@@ -18,6 +18,7 @@ struct MineView: View {
     @State private var picking = false
     @State private var picked: Set<String> = []
     @State private var askDelete = false
+    @State private var showBin = false
     @State private var askOne = false
     @State private var deleting = false
 
@@ -32,6 +33,7 @@ struct MineView: View {
             .refreshable { await load() }
             .scrollDismissesKeyboard(.interactively)
 
+            if showBin { GlassWindow(title: t("Bin"), close: { showBin = false }) { BinList { Task { await load() } } }.zIndex(5) }
             if let m = open {
                 GlassWindow(title: m.name ?? "file", close: { open = nil }, onDelete: m.live && m.source == "link" ? { askOne = true } : nil) {
                     TransferWindow(m: m, isPro: pro.isPro, onChanged: { Task { await load() } }, close: { open = nil }, asking: $askOne)
@@ -40,7 +42,7 @@ struct MineView: View {
             }
         }
         .task(id: session.signedIn) { if session.signedIn { await load() } else { list = nil } }
-        .confirmationDialog(t("Delete these links? The files go for good."), isPresented: $askDelete, titleVisibility: .visible) {
+        .confirmationDialog(binText(picked.count, live: true), isPresented: $askDelete, titleVisibility: .visible) {
             Button(t("Delete") + " (\(picked.count))", role: .destructive) { deleteMany() }
             Button(t("Cancel"), role: .cancel) {}
         }
@@ -64,6 +66,7 @@ struct MineView: View {
     private var mine: some View {
         VStack(spacing: 14) {
             LightBoldTitle(light: lang.el ? "Οι " : "My ", bold: lang.el ? "αποστολές μου." : "transfers.")
+            Button { showBin = true } label: { Label(t("Bin"), systemImage: "trash") }.buttonStyle(SmallPill())
             if pro.isPro {
                 Segments(items: [("sent", t("Sent"), nil), ("got", t("Received") + ((pro.info?.received?.count ?? 0) > 0 ? " \(pro.info!.received!.count)" : ""), nil)], value: $side, height: 44)
                     .frame(maxWidth: 230)
@@ -180,12 +183,13 @@ struct MineView: View {
 
     private func deleteMany() {
         deleting = true
-        let paths = (list ?? []).filter { picked.contains($0.id) }.flatMap { $0.paths }.filter { !$0.hasPrefix("bundle:") }
+        let ms = (list ?? []).filter { picked.contains($0.id) }
         Task {
-            for p in paths { _ = try? await API.bridge(["action": "delete", "key": p], as: AnyCodable.self) }
+            var bad = ""
+            do { try await API.bin(ms); Glass.tap(.medium) } catch { bad = t(error.localizedDescription) }
             deleting = false; picked = []; withAnimation(Glass.spring) { picking = false }
-            Glass.tap(.medium)
             await load()
+            if !bad.isEmpty { listErr = bad }
         }
     }
 }
@@ -296,7 +300,7 @@ struct TransferWindow: View {
             if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Theme.redHi) }
         }
         .sheet(isPresented: $share) { if let l = link, let u = URL(string: l) { ShareSheet(items: [u]).presentationDetents([.medium, .large]) } }
-        .confirmationDialog(t("Delete this link? The file goes for good."), isPresented: $asking, titleVisibility: .visible) {
+        .confirmationDialog(binText(max(1, m.files?.count ?? 1), live: m.live), isPresented: $asking, titleVisibility: .visible) {
             Button(t("Delete"), role: .destructive) { delete() }
             Button(t("Cancel"), role: .cancel) {}
         }
@@ -426,11 +430,9 @@ struct TransferWindow: View {
     }
 
     private func delete() {
-        let ps = m.paths.filter { !$0.hasPrefix("bundle:") }
-        guard !ps.isEmpty else { return }
         Task {
             do {
-                for p in ps { _ = try await API.bridge(["action": "delete", "key": p], as: AnyCodable.self) }
+                try await API.bin([m])
                 Glass.tap(.medium); onChanged(); close()
             } catch { err = error.localizedDescription }
         }

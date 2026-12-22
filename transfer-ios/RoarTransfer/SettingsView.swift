@@ -288,12 +288,34 @@ struct AuthCard: View {
                     if mode != "up" { Button { swap("up") } label: { Text(t("Create account")) }.buttonStyle(SmallPill()) }
                     if mode != "forgot" { Button { swap("forgot") } label: { Text(t("Forgot password")) }.buttonStyle(SmallPill()) }
                 }
-                if mode == "up" {
+                if mode != "forgot" {
+                    Text(t("or")).font(.system(size: 13)).foregroundStyle(Theme.dim)
+                    HStack(spacing: 10) {
+                        Button { with("apple") } label: {
+                            Label { Text(verbatim: "Apple") } icon: { Image(systemName: "apple.logo") }
+                                .font(.system(size: 16, weight: .semibold)).foregroundStyle(.black)
+                                .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(.white))
+                        }.buttonStyle(FootPress()).accessibilityLabel(t("Sign in with Apple"))
+                        Button { with("google") } label: {
+                            Label { Text(verbatim: "Google") } icon: { Image("google").resizable().frame(width: 18, height: 18) }.frame(maxWidth: .infinity)
+                        }.buttonStyle(PillStyle()).accessibilityLabel(t("Sign in with Google"))
+                    }.disabled(busy)
+                }
+                if mode != "forgot" {
                     Text(t("By continuing you accept the Terms and the Privacy Policy.")).font(.system(size: 12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center)
                 }
             }
         }
         .animation(Glass.spring, value: mode)
+    }
+
+    private func with(_ provider: String) {
+        err = ""; ok = ""; busy = true
+        Task {
+            do { if try await session.signIn(with: provider) { password = ""; Glass.tap(.medium) } }
+            catch { err = (error as? APIError).map { t($0.message) } ?? t("Could not reach RoarTransfer. Check the connection and try again.") }
+            busy = false
+        }
     }
 
     private func swap(_ m: String) { err = ""; ok = ""; mode = m }

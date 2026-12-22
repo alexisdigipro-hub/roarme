@@ -64,14 +64,86 @@ extension API {
         return j
     }
 
-    // a transfer taken down for good, as the website's stopOne (every file of an upload of many)
-    static func stopTransfer(_ m: MyTransfer) async throws {
-        for p in m.paths where !p.hasPrefix("bundle:") {
-            if p.range(of: "^(free|week|pro)/", options: .regularExpression) != nil {
-                _ = try await API.bridge(["action": "delete", "key": p], as: AnyCodable.self)
-            } else {
-                _ = try await API.rest("rpc/roar_transfer_stop", method: "POST", body: ["p": p])
+    // ---- the Bin, as the website's (30 days; roar_transfer_bin / _restore / _empty_bin / _binned) ----
+    private static func count(_ d: Data) -> Int { ((try? JSONSerialization.jsonObject(with: d, options: .fragmentsAllowed)) as? NSNumber)?.intValue ?? 0 }
+    static func files(of m: MyTransfer) -> [String] { m.paths.filter { !$0.hasPrefix("bundle:") } }
+
+    // a live transfer goes to the Bin (its link stops); an ended one only leaves the list
+    static func bin(_ ms: [MyTransfer]) async throws {
+        let live = ms.filter { $0.live }.flatMap { files(of: $0) }, over = ms.filter { !$0.live }.flatMap { files(of: $0) }
+        if !live.isEmpty {
+            let n = count(try await rest("rpc/roar_transfer_bin", method: "POST", body: ["paths": live]))
+            if n == 0 { throw APIError(message: "Could not delete it. Try again.") }
+        }
+        if !over.isEmpty { _ = try await rest("rpc/roar_transfer_empty_bin", method: "POST", body: ["paths": over]) }
+    }
+    static func restore(_ paths: [String]) async throws {
+        let n = count(try await rest("rpc/roar_transfer_restore", method: "POST", body: ["paths": paths]))
+        if n == 0 { throw APIError(message: "Could not restore it. It may be gone from the Bin.") }
+    }
+    static func binned() async throws -> [Binned] {
+        let d = try await rest("rpc/roar_transfer_binned", method: "POST", body: [String: Any]())
+        return try JSONDecoder().decode([Binned].self, from: d).sorted { (Dates.parse($0.binned_at) ?? .distantPast) > (Dates.parse($1.binned_at) ?? .distantPast) }
+    }
+}
+
+struct Binned: Codable, Identifiable, Hashable {
+    var path: String
+    var binned_at: String?
+    var name: String?
+    var size: Double?
+    var type: String?
+    var id: String { path }
+    var daysLeft: Int { max(1, 30 - Int(Date().timeIntervalSince(Dates.parse(binned_at) ?? Date()) / 86400)) }
+}
+
+// what was deleted in the last 30 days, each with Restore (MyDrive's place "Bin", and My Files without Pro)
+struct BinList: View {
+    var changed: () -> Void
+    @State private var list: [Binned]?
+    @State private var err = ""
+    @State private var busy = ""
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Theme.redHi).multilineTextAlignment(.center) }
+            if let l = list {
+                if l.isEmpty {
+                    Text(t("The Bin is empty.")).font(.system(size: 15)).foregroundStyle(Theme.muted).padding(24)
+                } else {
+                    Text(t("Deleted files stay here for 30 days, then they go for good.")).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center).padding(.bottom, 4)
+                    ForEach(l) { b in row(b) }
+                }
+            } else if err.isEmpty { ProgressView().tint(Theme.text).padding(30) }
+        }
+        .frame(maxWidth: .infinity)
+        .task { await load() }
+    }
+
+    private func row(_ b: Binned) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: kindIcon(b.name ?? "", type: b.type)).font(.system(size: 16)).foregroundStyle(Theme.dim)
+                .frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.white.opacity(0.06)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(b.name ?? "file").font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text("\(sizeText(Int64(b.size ?? 0))) · \(b.daysLeft) \(b.daysLeft == 1 ? "day" : "days") \(t("left"))").font(.system(size: 12)).foregroundStyle(Theme.dim).lineLimit(1)
             }
+            Spacer(minLength: 6)
+            Button { restore(b) } label: { Text(busy == b.id ? "…" : t("Restore")).font(.system(size: 13, weight: .semibold)) }.buttonStyle(SmallPill()).disabled(!busy.isEmpty)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.black.opacity(0.22)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.edge))
+    }
+
+    private func load() async {
+        do { let l = try await API.binned(); withAnimation(Glass.spring) { list = l }; err = "" } catch { err = t(error.localizedDescription) }
+    }
+    private func restore(_ b: Binned) {
+        busy = b.id; err = ""
+        Task {
+            do { try await API.restore([b.path]); Glass.tap(.medium); await load(); changed() } catch { err = t(error.localizedDescription) }
+            busy = ""
         }
     }
 }
@@ -222,7 +294,7 @@ final class DriveStore: ObservableObject {
 }
 
 // ---- Upload in MyDrive: the files go up as they are, each its own link, 30 days for a Pro, no window; a small card
-// at the foot shows it (the website's dvUpload) ----
+// at the foot shows it (the website's dvUpload). UploadEngine.swift carries them, as Send's ----
 @MainActor
 final class DriveUploader: ObservableObject {
     static let shared = DriveUploader()
@@ -230,124 +302,63 @@ final class DriveUploader: ObservableObject {
     @Published var i = 0
     @Published var ok = 0
     @Published var name = ""
+    @Published var left = ""
     @Published var done: Int64 = 0
     @Published var total: Int64 = 0
     @Published var running = false
     @Published var ended = false
     @Published var err = ""
+    @Published var failed: [Picked] = []     // what did not go, kept for Try again
     var shown: Bool { running || ended }
     var onFinished: (() -> Void)?
-    private var stopped = false
-    private var task: Task<Void, Never>?
+    private var folder: String?
+    private var days = 30
+    private var notify = true
 
     func start(_ files: [Picked], folder: String?, days: Int, notify: Bool) {
-        guard !running, !files.isEmpty else { return }
-        running = true; ended = false; stopped = false; err = ""
-        n = files.count; i = 0; ok = 0; name = files[0].name
+        guard !running, !files.isEmpty, !UploadEngine.shared.active else { return }
+        dropFailed(but: files)
+        self.folder = folder; self.days = days; self.notify = notify
+        begin(files.map { $0.up })
+        var j = UpJob(drive: true, owner: Session.shared.userId, files: files.map { $0.up }, days: days)
+        j.folder = folder; j.notify = notify
+        UploadEngine.shared.start(j)
+    }
+    private func begin(_ files: [UpFile]) {
+        running = true; ended = false; err = ""; left = ""
+        n = files.count; i = 0; ok = 0; name = files.first?.name ?? ""
         done = 0; total = files.reduce(0) { $0 + $1.size }
-        task = Task {
-            UIApplicationBackground.begin()
-            defer { UIApplicationBackground.end() }
-            var before: Int64 = 0
-            for (k, f) in files.enumerated() {
-                if stopped { break }
-                i = k; name = f.name
-                do {
-                    let tok = try await upOne(f, days: days, before: before)
-                    // its own link, as one upload (the website's bundle of one)
-                    _ = try? await API.bridge(["action": "bundle", "tokens": [tok], "title": "", "message": "", "recipients": [String](), "notify": notify, "payLock": false], as: Bundled.self)
-                    if let folder { try? await DriveStore.shared.put(tok, folder); DriveStore.shared.of[tok] = folder }
-                    ok += 1
-                } catch {
-                    if stopped { break }
-                    err = f.name + ": " + error.localizedDescription
-                    if let e = error as? APIError, e.limit || e.daily { break }
-                }
-                before += f.size
-                done = before
-            }
-            if stopped && err.isEmpty { err = t("Stopped.") }
-            for f in files { try? FileManager.default.removeItem(at: f.url.deletingLastPathComponent()) }
-            running = false; ended = true
-            Glass.tap(.medium)
-            onFinished?()
-            let hadErr = !err.isEmpty
-            if !hadErr {
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
-                if ended && !running { withAnimation(Glass.spring) { ended = false } }
-            }
-        }
     }
 
-    func stop() { stopped = true; task?.cancel() }
-    func dismiss() { withAnimation(Glass.spring) { ended = false; err = "" } }
+    func stop() { UploadEngine.shared.stop() }
+    func again() { start(failed, folder: folder, days: days, notify: notify) }
+    func dismiss() { dropFailed(but: []); withAnimation(Glass.spring) { ended = false; err = "" } }
+    private func dropFailed(but keep: [Picked]) {
+        for f in failed where !keep.contains(where: { $0.url == f.url }) { f.remove() }
+        failed = []
+    }
 
-    // the same way up as Send (Uploader.upOne): 16 MB pieces, three at a time, each tried again if it drops
-    private func upOne(_ f: Picked, days: Int, before: Int64) async throws -> String {
-        let made = try await API.bridge(["action": "create", "name": f.name, "size": f.size, "type": f.type, "days": days], as: Upload.self)
-        let n = max(1, Int((f.size + Uploader.part - 1) / Uploader.part))
-        var urls: [Int: String] = [:]
-        var etags: [Int: String] = [:]
-        var loaded: [Int: Int64] = [:]
-        var next = 1
-
-        func sign(_ from: Int) async throws {
-            let want = Array(from...min(n, from + 19)).filter { urls[$0] == nil && etags[$0] == nil }
-            if want.isEmpty { return }
-            let got = try await API.bridge(["action": "sign", "key": made.key, "uploadId": made.uploadId, "parts": want], as: Signed.self)
-            for (k, v) in got.urls { if let i = Int(k) { urls[i] = v } }
-        }
-        func report() { done = before + loaded.values.reduce(0, +) }
-
-        do {
-            try await withThrowingTaskGroup(of: (Int, String).self) { group in
-                var inFlight = 0
-                while next <= n || inFlight > 0 {
-                    while inFlight < 3 && next <= n {
-                        let i = next; next += 1
-                        if urls[i] == nil { try await sign(i) }
-                        guard let u = urls[i], let url = URL(string: u) else { throw APIError(message: "Could not sign the upload.") }
-                        let from = Int64(i - 1) * Uploader.part
-                        let len = min(Uploader.part, f.size - from)
-                        let file = f.url
-                        group.addTask {
-                            var tries = 0
-                            while true {
-                                try Task.checkCancellation()
-                                do {
-                                    let data = try Uploader.read(file, from: from, length: len)
-                                    var r = URLRequest(url: url); r.httpMethod = "PUT"; r.timeoutInterval = 300
-                                    let (_, resp) = try await URLSession.shared.upload(for: r, from: data)
-                                    let h = resp as? HTTPURLResponse
-                                    if let h, (200..<300).contains(h.statusCode) { return (i, h.value(forHTTPHeaderField: "ETag") ?? "") }
-                                    throw APIError(message: "Upload failed (\(h?.statusCode ?? 0))")
-                                } catch {
-                                    if error is CancellationError { throw error }
-                                    tries += 1
-                                    if tries > 6 { throw error }
-                                    try await Task.sleep(nanoseconds: UInt64(min(30.0, pow(2.0, Double(tries)))) * 1_000_000_000)
-                                }
-                            }
-                        }
-                        inFlight += 1
-                    }
-                    guard let got = try await group.next() else { break }
-                    let (i, tag) = got
-                    inFlight -= 1
-                    etags[i] = tag
-                    loaded[i] = min(Uploader.part, f.size - Int64(i - 1) * Uploader.part)
-                    report()
-                    if stopped { throw CancellationError() }
-                }
+    // ---- what the engine tells ----
+    func resume(_ j: UpJob) { folder = j.folder; days = j.days; notify = j.notify; begin(j.files) }
+    func progress(done d: Int64, total tt: Int64, at: Int, name nm: String, left l: String) {
+        done = d; total = tt; i = at
+        if name != nm { name = nm }
+        if left != l { left = l }
+    }
+    func finished(files: [UpFile], stopped: Bool) {
+        ok = files.filter { $0.token != nil }.count
+        for f in files where f.token != nil { f.picked.remove() }
+        failed = files.filter { $0.token == nil }.map { $0.picked }
+        err = files.first { $0.token == nil && $0.error != nil }.map { $0.name + ": " + t($0.error ?? "") } ?? (stopped ? t("Stopped.") : "")
+        running = false; ended = true
+        Glass.tap(.medium)
+        onFinished?()
+        if err.isEmpty {
+            Task {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                if ended && !running && err.isEmpty { withAnimation(Glass.spring) { ended = false } }
             }
-        } catch {
-            _ = try? await API.bridge(["action": "abort", "key": made.key, "uploadId": made.uploadId], as: [String: Bool].self)
-            if error is CancellationError { throw APIError(message: "Stopped.") }
-            throw error
         }
-        let parts = etags.keys.sorted().map { ["n": $0, "etag": etags[$0]!] as [String: Any] }
-        let fin = try await API.bridge(["action": "complete", "key": made.key, "uploadId": made.uploadId, "parts": parts, "name": f.name, "size": f.size, "type": f.type, "days": days], as: Completed.self)
-        return fin.token
     }
 }
 
@@ -547,7 +558,7 @@ struct DriveView: View {
             if session.signedIn { await load() } else { list = nil }
         }
         .onAppear { upl.onFinished = { Task { await load() } } }
-        .confirmationDialog(t("Delete this link? The file goes for good."), isPresented: Binding(get: { delTransfer != nil }, set: { if !$0 { delTransfer = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(binText(1, live: delTransfer?.live ?? true), isPresented: Binding(get: { delTransfer != nil }, set: { if !$0 { delTransfer = nil } }), titleVisibility: .visible) {
             Button(t("Delete"), role: .destructive) { if let m = delTransfer { deleteTransfer(m) } }
             Button(t("Cancel"), role: .cancel) {}
         }
@@ -607,6 +618,7 @@ struct DriveView: View {
         case "expired": return t("Expired")
         case "mailed": return t("Shared")
         case "studio": return stuTitle
+        case "bin": return t("Bin")
         default: return t("My files")
         }
     }
@@ -616,7 +628,7 @@ struct DriveView: View {
             // Upload · New transfer · New folder, three even tiles (the website's .dv-acts3)
             HStack(spacing: 8) {
                 actTile(t("Upload"), "icloud.and.arrow.up", accent: true) {
-                    if Uploader.shared.busy || upl.running { note = t("Another upload is running. Wait for it to finish.") } else { note = ""; chooser = true }
+                    if UploadEngine.shared.active { note = t("Another upload is running. Wait for it to finish.") } else { note = ""; chooser = true }
                 }
                 actTile(t("New transfer"), "paperplane") { Glass.tap(.soft); withAnimation(Glass.spring) { router.tab = .send } }
                 actTile(t("New folder"), "folder.badge.plus") { ask = DriveAsk(kind: .newFolder(nil), title: t("New folder"), value: "") }
@@ -638,11 +650,12 @@ struct DriveView: View {
                     }
                 }
             }
-            GlassField(placeholder: nav == "studio" ? t("Search the Studio") : t("Search in your files"), text: $query)
+            if nav != "bin" { GlassField(placeholder: nav == "studio" ? t("Search the Studio") : t("Search in your files"), text: $query) }
 
             if !listErr.isEmpty { Text(listErr).font(.system(size: 13)).foregroundStyle(Theme.redHi).multilineTextAlignment(.center) }
             if nav == "got" { receivedList }
             else if nav == "studio" { studioList }
+            else if nav == "bin" { BinList { Task { await load() } } }
             else if list == nil { ProgressView().tint(Theme.text).padding(30) }
             else { filesList }
         }
@@ -689,6 +702,7 @@ struct DriveView: View {
             if let g = got { placeRow("got", "tray.and.arrow.down", t("Received"), g.count) }
             placeRow("expired", "xmark.circle", t("Expired"), count("expired"))
             placeRow("mailed", "person.2", t("Shared"), count("mailed"))
+            placeRow("bin", "trash", t("Bin"), nil)
             SectionHead(text: t("Folders")).padding(.top, 6)
             if let fv = store.favFolder { placeRow("f:" + fv.id, "star", t("Favorites"), count("f:" + fv.id), tint: driveGold) }
             placeRow("studio", "music.note.list", t("Studio Delivery"), store.stuP?.count, tint: DriveKind.color("studio"))
@@ -981,12 +995,14 @@ struct DriveView: View {
                 if upl.running {
                     Button { upl.stop() } label: { Text(t("Stop")).font(.system(size: 13, weight: .semibold)) }.buttonStyle(SmallPill())
                 } else {
+                    if !upl.failed.isEmpty { Button { upl.again() } label: { Text(t("Try again")).font(.system(size: 13, weight: .semibold)) }.buttonStyle(SmallPill()) }
                     Button { upl.dismiss() } label: { Image(systemName: "xmark") }.buttonStyle(RoundStyle(size: 30))
                 }
             }
             if upl.running {
                 Text("\(upl.name) · \(Int(p * 100))%").font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.dim).lineLimit(1)
                 ProgressBar(value: p)
+                if !upl.left.isEmpty { Text(upl.left).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(1) }
             } else if !upl.err.isEmpty {
                 Text(upl.err).font(.system(size: 12)).foregroundStyle(Theme.redHi).lineLimit(3)
             }
@@ -1060,7 +1076,7 @@ struct DriveView: View {
     private func deleteTransfer(_ m: MyTransfer) {
         delTransfer = nil
         Task {
-            do { try await API.stopTransfer(m); Glass.tap(.medium); if preview?.m?.id == m.id { preview = nil }; await load() }
+            do { try await API.bin([m]); Glass.tap(.medium); if preview?.m?.id == m.id { preview = nil }; await load() }
             catch { listErr = error.localizedDescription }
         }
     }
@@ -1456,4 +1472,12 @@ struct SourceDialog: View {
         }
         .onDisappear { Glass.windows = max(0, Glass.windows - 1) }
     }
+}
+
+// what Delete says before it does it, in one place
+@MainActor
+func binText(_ n: Int, live: Bool) -> String {
+    let one = n == 1
+    if !live { return one ? t("Take this file off your list?") : t("Take these files off your list?") }
+    return one ? t("Move this file to the Bin? Its link stops. You can restore it for 30 days.") : t("Move these files to the Bin? Their links stop. You can restore them for 30 days.")
 }

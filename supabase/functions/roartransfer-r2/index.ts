@@ -142,13 +142,27 @@ async function handle(req: Request): Promise<Response> {
     // a Free account's file (free/<id>/, week/<id>/) is kept 3 days after its link ends, quietly, for the one last
     // download of someone who signs up then (Alex, 26 Oct; roar-transfer-get); the rest go when their link ends, and
     // stopped links at once
-    const { data: live, error } = await sb.from('roar_transfer_links').select('path, expires_at').eq('store', 'r2').gt('expires_at', new Date(Date.now() - 3 * 864e5).toISOString()).is('stopped_at', null)
-    if (error) return json({ error: error.message }, 500)
+    // read page by page, each from the last token on, until one comes back empty (22 Dec 2026: one answer holds at most
+    // 1,000 rows, and a live link past them would have lost its file here); any error stops the sweep before it deletes
+    const everyRow = async (ask: () => any) => {
+      const rows: any[] = []
+      for (let last = ''; ;) {
+        const { data, error } = await ask().gt('token', last).order('token').limit(1000)
+        if (error || !data) throw new Error(error?.message || 'Could not read the links')
+        if (!data.length) return rows
+        rows.push(...data); last = data[data.length - 1].token
+      }
+    }
+    let live: any[], bundles: any[]
+    try {
+      const nowIso = new Date().toISOString(), graceIso = new Date(Date.now() - 3 * 864e5).toISOString()
+      live = await everyRow(() => sb.from('roar_transfer_links').select('token, path, expires_at').eq('store', 'r2').gt('expires_at', graceIso).is('stopped_at', null))
+      bundles = await everyRow(() => sb.from('roar_transfer_bundles').select('token').gt('expires_at', nowIso))
+    } catch (e) { return json({ error: (e as Error).message }, 500) }
     const freeAcc = (p: string) => /^(free|week)\//.test(p) && !/^free\/guest\//.test(p)
-    const keep = new Set((live || []).filter((r: any) => freeAcc(r.path) || new Date(r.expires_at).getTime() > Date.now()).map((r: any) => r.path))
+    const keep = new Set(live.filter((r: any) => freeAcc(r.path) || new Date(r.expires_at).getTime() > Date.now()).map((r: any) => r.path))
     // each live link's preview picture (og/<token>.jpg) stays as long as its link
-    const { data: bundles } = await sb.from('roar_transfer_bundles').select('token').gt('expires_at', new Date().toISOString())
-    for (const r of bundles || []) keep.add(`og/${r.token}.jpg`)
+    for (const r of bundles) keep.add(`og/${r.token}.jpg`)
     const old = Date.now() - 6 * 36e5
     const out = { removed: 0, bytes: 0, kept: 0, aborted: 0 }
     // the wrong-password tries are needed for 15 minutes only (roar-transfer-get)

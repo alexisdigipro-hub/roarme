@@ -380,6 +380,16 @@ final class UploadEngine: NSObject {
             save()
         } catch {
             guard job?.id == jid else { return }
+            // closed before, and the answer never came (the phone was locked at that moment): its link is there already
+            if error.localizedDescription.contains("NoSuchUpload"), let mine = try? await API.myTransfers(),
+               let t0 = mine.first(where: { $0.path == key && $0.live })?.token {
+                guard job?.id == jid else { return }
+                fails = 0
+                edit(id) { $0.token = t0 }
+                save()
+                return
+            }
+            guard job?.id == jid else { return }
             _ = refused(error, id)
         }
     }

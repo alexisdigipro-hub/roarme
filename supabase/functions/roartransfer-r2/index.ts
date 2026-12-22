@@ -365,16 +365,9 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       .map((p: any) => `<Part><PartNumber>${Number(p.n)}</PartNumber><ETag>${String(p.etag).replace(/[<>&]/g, '')}</ETag></Part>`).join('') + '</CompleteMultipartUpload>'
     const r = await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(b.uploadId)}`, { method: 'POST', body: xml, headers: { 'Content-Type': 'application/xml' } })
     const text = await r.text()
-    const failed = !r.ok || text.includes('<Error>')
+    if (!r.ok || text.includes('<Error>')) return json({ error: `Could not finish the upload (${tag(text, 'Code') || r.status})` }, 502)
     // the real size, from R2 itself
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
-    if (failed) {
-      // asked twice, since the first answer never reached the sender (22 Dec 2026): the file is whole already. Its link, if
-      // it was made then, is given again; else it is made now, below
-      if (tag(text, 'Code') !== 'NoSuchUpload' || !head.ok) return json({ error: `Could not finish the upload (${tag(text, 'Code') || r.status})` }, 502)
-      const { data: had } = await sb.from('roar_transfer_links').select('token, expires_at, size, max_downloads').eq('path', b.key).order('created_at').limit(1).maybeSingle()
-      if (had) return json({ token: had.token, expires: had.expires_at, size: Number(had.size) || 0, downloads: had.max_downloads })
-    }
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     const { days, max } = box ? INBOX : guest ? GUEST : proMe ? proPlan(b.days) : plan(b.days)
     if (size > max) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: `Files can be up to ${max / GB} GB.` }, 400) }

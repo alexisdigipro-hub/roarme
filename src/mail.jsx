@@ -2095,7 +2095,7 @@ function useWatch(on) {
     setW(next); lsSet('mail-watch', next)
     const id = await myId(); if (!id) return
     const { error } = await supabase.from('roarmail_watch').upsert({ user_id: id, enabled: next.enabled, muted: next.muted, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
-    if (error) window.alert('Not saved. Try again.')
+    if (error) tell('roarme-notice', 'Not saved. Try again.')
   }
   return [w || { enabled: true, muted: [] }, save]
 }
@@ -2119,7 +2119,7 @@ export function MailPage() {
       await cloud({ action: 'disconnect', account_id: a.id })
       const x = await loadSetup(); setSetup(x); lsSet('mail-setup', x); tell('roarme-mail-setup', x)
       const l = await loadOn(); setState(new Map(l))
-    } catch (e) { window.alert(e.message || 'Not removed') }
+    } catch (e) { tell('roarme-notice', e.message || 'Not removed') }
   }
   const sw = (k, label, sub) => (
     <label className="set-row rmx-setrow"><span className="rmx-st"><b>{label}</b>{sub && <small>{sub}</small>}</span>

@@ -2,16 +2,12 @@
 // (squash, stretch, bounce; action lines round the strong ones). A message's ordinary emoji are drawn with these
 // wherever there is one of ours; the cameras have no emoji of their own, so they go as '🎥' with file.moji.
 import { Fragment } from 'react'
+// While our own emoji are off (MOJI_ON false) their pictures are not in the build. To bring them back: MOJI_ON true
+// here, and this line in place of the next one:
+// import { mojiImg } from './mojiFiles.js'
+const mojiImg = () => null
+export { mojiImg }
 
-const KEYS = new Set(['lion', 'fire', 'heart', 'joy', 'rofl', 'hearteyes', 'love', 'kiss', 'smile', 'cool', 'thinking', 'mindblown', 'scream', 'sob', 'pleading', 'angry', 'sleepy', 'party', 'starstruck', 'wink', 'thumbsup', 'clap', 'pray', 'strong', 'eyes', 'hundred', 'sparkles', 'tada', 'rocket', 'clapper', 'popcorn', 'camera', 'trophy', 'cam-cinema', 'cam-cage', 'cam-gimbal', 'cam-drone', 'cam-shoulder', 'cam-tripod', 'cam-crane', 'cam-anamorphic', 'cam-dolly', 'cam-steadicam', 'roary-hello', 'roary-haha', 'roary-love', 'roary-action', 'roary-sad', 'roary-roar', 'roary-night', 'roary-gotit', 'roary-thinking', 'roary-angry', 'roary-shocked', 'roary-party', 'roary-coffee', 'roary-thanks', 'roary-facepalm', 'roary-shy', 'roary-dance', 'roary-popcorn', 'roary-camera', 'roary-cool'])
-// Roar Emoji (Alex, 14 Dec 2026): a second pack, 60 glossy emoji of our own, worn in place of the phone's while
-// Settings > Appearance > Roar Emoji is on (prefs.roarEmoji -> data-remoji on <html>). Keys carry 'e2-'; the files are
-// in assets/moji2. Where the pack has an emoji the older RoarMoji also has, the pack's is shown while it is on.
-const KEYS2 = new Set(['angry', 'beam', 'bolt', 'brokenheart', 'clap', 'clown', 'cold', 'cool', 'cry', 'devil', 'dislike', 'eyes', 'fire', 'flushed', 'ghost', 'grimace', 'grin', 'halo', 'handshake', 'heart', 'hearteyes', 'hearts', 'hot', 'hug', 'kiss', 'laugh', 'like', 'lips', 'mask', 'mindblown', 'muscle', 'neutral', 'ok', 'party', 'peace', 'plead', 'poop', 'pray', 'rofl', 'rolleyes', 'sad', 'scream', 'shh', 'sick', 'skull', 'sleep', 'smile', 'smirk', 'sparkles', 'star', 'stars', 'sweat', 'tada', 'think', 'upside', 'wave', 'wink', 'winktongue', 'wow', 'yum'])
-export const mojiImg = (k) => {
-  if (String(k).startsWith('e2-')) return KEYS2.has(k.slice(3)) ? new URL(`./assets/moji2/${k.slice(3)}.webp`, import.meta.url).href : null
-  return KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null
-}
 export const packOn = () => { try { return document.documentElement.hasAttribute('data-remoji') } catch { return false } }
 
 // key, the emoji it stands for (several where they look alike), its motion, a name

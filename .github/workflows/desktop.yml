@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
   push:
     tags: ['desktop-v*']
+  # a change to the apps is built on both systems before it is merged; nothing is released from here
+  pull_request:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
 
 permissions:
   contents: write
@@ -76,6 +80,7 @@ jobs:
 
   release:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       # the version goes into the release's name, so the app can tell an older install that a newer one is out

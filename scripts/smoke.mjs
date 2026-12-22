@@ -51,7 +51,7 @@ async function road(label, { w, h, phone }) {
     if (u.includes('/auth/v1/user')) return route.fulfill({ json: user })
     if (u.includes('/auth/v1/')) return route.fulfill({ json: {} })
     if (u.includes('/realtime/')) return route.abort()
-    if (u.includes('/rpc/roar_my_rooms')) return route.fulfill({ json: rooms })
+    if (u.includes('/rpc/roar_list')) return route.fulfill({ json: { rooms: rooms, pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] } })
     if (u.includes('/rpc/') || u.includes('/functions/')) return route.fulfill({ contentType: 'application/json', body: 'null' })
     if (u.includes('/storage/')) return route.fulfill({ status: 404, body: '' })
     if (u.includes('roar_calls')) return route.fulfill({ json: calls })

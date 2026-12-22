@@ -76,13 +76,13 @@ enum Notify {
     static let key = "rt-notify"
     static var on: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
     static func ask() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
-    @MainActor static func done(_ link: String, mailed: Int) {
+    @MainActor static func done(_ link: String?, mailed: Int) {
         guard on, UIApplication.shared.applicationState != .active else { return }
         let c = UNMutableNotificationContent()
         c.title = "RoarTransfer"
-        c.body = mailed > 0 ? t("Sent. Your files are on their way.") : t("Your files are up. The link is ready.")
+        c.body = link == nil ? t("Your files did not go up. Open RoarTransfer to try again.") : mailed > 0 ? t("Sent. Your files are on their way.") : t("Your files are up. The link is ready.")
         c.sound = .default
-        c.userInfo = ["link": link]
+        if let link { c.userInfo = ["link": link] }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "rt-sent-\(Date().timeIntervalSince1970)", content: c, trigger: nil))
     }
 }

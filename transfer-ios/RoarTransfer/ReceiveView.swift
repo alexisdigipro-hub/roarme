@@ -102,10 +102,6 @@ struct ReceiveView: View {
 
     // ---- a link ----
     @ViewBuilder private var linkPage: some View {
-        HStack {
-            Button { close() } label: { Image(systemName: "chevron.left") }.buttonStyle(RoundStyle())
-            Spacer()
-        }
         if loading && info == nil {
             ProgressView().tint(Theme.text).padding(40)
         } else if let info {
@@ -227,7 +223,6 @@ struct ReceiveView: View {
         guard let tok = token else { return }
         if let i = try? await API.link(tok, password: password), i.error != "password" || info?.error == "password" { info = i }
     }
-    private func close() { token = nil; info = nil; pasted = "" }
     private func save(_ f: LinkFile, toFiles: Bool = false) {
         downloads.start(f, toPhotos: f.isMedia && !toFiles)
     }

@@ -14,6 +14,8 @@ struct APIError: LocalizedError {
     let message: String
     var limit = false
     var daily = false
+    var code = 0          // the server's own answer (0: none)
+    var offline = false   // no answer at all
     var errorDescription: String? { message }
 }
 
@@ -166,14 +168,14 @@ enum API {
 
     // the bridge to R2 (roartransfer-r2): create, sign, complete, abort, bundle, guest
     static func bridge<T: Decodable>(_ body: [String: Any], as: T.Type) async throws -> T {
-        let token = await Session.shared.freshToken()
+        let token = try await Session.shared.tokenOrGuest()
         let (d, r) = try await URLSession.shared.data(for: request(Config.bridgeFn, method: "POST", body: body, auth: token))
         let code = (r as? HTTPURLResponse)?.statusCode ?? 0
         if !(200..<300).contains(code) {
             let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
-            if j["limit"] as? Bool == true { throw APIError(message: "You have used today's free transfers. Sign in to send more.", limit: true) }
-            if j["daily"] as? Bool == true { throw APIError(message: "That is today's limit for this account. The rest can go tomorrow.", daily: true) }
-            throw APIError(message: (j["error"] as? String) ?? "Error \(code)")
+            if j["limit"] as? Bool == true { throw APIError(message: "You have used today's free transfers. Sign in to send more.", limit: true, code: code) }
+            if j["daily"] as? Bool == true { throw APIError(message: "That is today's limit for this account. The rest can go tomorrow.", daily: true, code: code) }
+            throw APIError(message: (j["error"] as? String) ?? "Error \(code)", code: code)
         }
         return try JSONDecoder().decode(T.self, from: d)
     }

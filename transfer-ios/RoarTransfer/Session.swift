@@ -82,29 +82,54 @@ final class Session: ObservableObject {
         keychainDelete()
     }
 
+    // Sign in with Apple or Google (WebSignIn.swift); false when the person closed the sheet
+    func signIn(with provider: String) async throws -> Bool {
+        guard let got = try await WebSignIn.shared.ask(provider) else { return false }
+        try await grant("pkce", body: ["auth_code": got.code, "code_verifier": got.verifier])
+        return true
+    }
+
+    // for what works with or without an account: the token, nil for a guest; an account whose token could not be
+    // renewed just now (no connection) is never sent as a guest
+    func tokenOrGuest() async throws -> String? {
+        if let a = await freshToken() { return a }
+        if signedIn { throw APIError(message: "No connection. Try again.", offline: true) }
+        return nil
+    }
+
     // a token good for at least a minute more, or nil when signed out
     func freshToken() async -> String? {
         guard let s = stored else { return nil }
         if s.expires - Date().timeIntervalSince1970 > 60 { return s.access }
-        do { try await grant("refresh_token", body: ["refresh_token": s.refresh]) } catch {
-            // only a refused refresh signs out; no connection keeps the session for later
-            if (error as? APIError) != nil { signOut() }
-            return nil
+        // asked once, however many are waiting for it
+        if let r = refreshing { return await r.value }
+        let r = Task { () -> String? in
+            do { try await grant("refresh_token", body: ["refresh_token": s.refresh]) } catch {
+                // only a refused refresh signs out; no connection, a busy server or a limit keep the session for later
+                if let e = error as? APIError, e.code == 400 || e.code == 401, stored?.refresh == s.refresh { signOut() }
+                return nil
+            }
+            return stored?.access
         }
-        return stored?.access
+        refreshing = r
+        let a = await r.value
+        refreshing = nil
+        return a
     }
+    private var refreshing: Task<String?, Never>?
 
     private func grant(_ kind: String, body: [String: Any]) async throws {
         var c = URLComponents(url: Config.base.appendingPathComponent("auth/v1/token"), resolvingAgainstBaseURL: false)!
         c.queryItems = [URLQueryItem(name: "grant_type", value: kind)]
         let (d, r) = try await URLSession.shared.data(for: API.request(c.url!, method: "POST", body: body))
         let reply = try? JSONDecoder().decode(TokenReply.self, from: d)
-        guard (r as? HTTPURLResponse)?.statusCode == 200, let a = reply?.access_token, let rf = reply?.refresh_token else {
+        let code = (r as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200, let a = reply?.access_token, let rf = reply?.refresh_token else {
             let m = reply?.error_description ?? reply?.msg ?? reply?.error ?? ""
-            throw APIError(message: m.lowercased().contains("invalid") ? "Wrong email or password." : m.lowercased().contains("confirm") ? "Open the email we sent you and confirm your account first." : (m.isEmpty ? "Could not sign in. Try again." : m))
+            throw APIError(message: m.lowercased().contains("invalid") ? "Wrong email or password." : m.lowercased().contains("confirm") ? "Open the email we sent you and confirm your account first." : (m.isEmpty ? "Could not sign in. Try again." : m), code: code)
         }
         let meta = reply?.user?.user_metadata ?? [:]
-        let nm = (meta["name"]?.value as? String) ?? (meta["display_name"]?.value as? String) ?? stored?.name ?? ""
+        let nm = (meta["name"]?.value as? String) ?? (meta["full_name"]?.value as? String) ?? (meta["display_name"]?.value as? String) ?? stored?.name ?? ""
         let s = Stored(access: a, refresh: rf, expires: Date().timeIntervalSince1970 + (reply?.expires_in ?? 3600), email: reply?.user?.email ?? stored?.email ?? "", name: nm)
         stored = s
         if let d = try? JSONEncoder().encode(s) { keychainWrite(d) }

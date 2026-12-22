@@ -27,11 +27,20 @@ struct RoarTransferApp: App {
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UploadEngine.shared.restore()
         Task { @MainActor in Downloads.shared.reattach() }
+        #if targetEnvironment(simulator)
+        UploadTest.start()
+        #endif
         return true
     }
-    // iOS woke the app because downloads ended while it was closed
+    // iOS woke the app because downloads or uploads ended while it was closed
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        if identifier == UploadEngine.sessionId {
+            UploadEngine.shared.backgroundDone = completionHandler
+            UploadEngine.shared.attach()
+            return
+        }
         Task { @MainActor in
             Downloads.shared.backgroundDone = completionHandler
             _ = Downloads.shared.session
@@ -215,7 +224,7 @@ struct FootTabs: View {
 }
 
 // What Share > RoarTransfer left in the app group's Inbox (Share/ShareViewController.swift): moved into the app's own
-// temporary folder, added to Send's picked files, and Send shown.
+// Outbox, added to Send's picked files, and Send shown.
 enum Shared {
     static let group = "group.com.themadlions.roartransfer"
     @MainActor static func take(_ router: Router) {
@@ -226,10 +235,8 @@ enum Shared {
         var got: [Picked] = []
         for b in batches {
             for f in (try? fm.contentsOfDirectory(at: b, includingPropertiesForKeys: nil)) ?? [] {
-                let dir = fm.temporaryDirectory.appendingPathComponent("send", isDirectory: true).appendingPathComponent(UUID().uuidString, isDirectory: true)
-                try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
-                let dest = dir.appendingPathComponent(f.lastPathComponent)
-                if (try? fm.moveItem(at: f, to: dest)) != nil { got.append(Picked.from(dest)) }
+                guard let dest = try? Picked.place(f.lastPathComponent) else { continue }
+                if (try? fm.moveItem(at: f, to: dest)) != nil { Picked.unlock(dest); got.append(Picked.from(dest)) }
             }
             try? fm.removeItem(at: b)
         }

@@ -111,6 +111,7 @@ struct SendView: View {
 
             Text(t("By continuing you accept the Terms and the Privacy Policy."))
                 .font(.system(size: 12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center)
+            ForEach(up.errors, id: \.self) { e in Text(e).font(.system(size: 13)).foregroundStyle(Theme.redHi).multilineTextAlignment(.center) }
             if !problem.isEmpty { Text(problem).font(.system(size: 14)).foregroundStyle(Theme.redHi) }
 
             Button { start() } label: {
@@ -200,9 +201,10 @@ struct SendView: View {
             Text(t("Uploading…")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.text)
             Text(up.current).font(.system(size: 15)).foregroundStyle(Theme.muted).lineLimit(1)
             ProgressBar(value: frac)
+            if !up.left.isEmpty { Text(up.left).font(.system(size: 14)).foregroundStyle(Theme.text.opacity(0.9)) }
             Text("\(Int(frac * 100))% · \(sizeText(up.sentBytes)) / \(sizeText(up.totalBytes))")
                 .font(.system(size: 13, design: .monospaced)).foregroundStyle(Theme.dim)
-            Text(t("Keep RoarTransfer open until it finishes.")).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            Text(t("You can lock your iPhone or use another app. It keeps going.")).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
             Button { up.stop() } label: { Label(t("Stop"), systemImage: "stop.fill").frame(maxWidth: .infinity) }.buttonStyle(PillStyle(danger: true))
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
@@ -238,10 +240,11 @@ struct SendView: View {
         up.send(picked, days: session.signedIn ? days : 1, title: title, message: message, password: password, recipients: rec, notify: notify, payLock: pro.isPro && payLock)
     }
     private func remove(_ f: Picked) {
-        try? FileManager.default.removeItem(at: f.url.deletingLastPathComponent())
+        f.remove()
         up.picked.removeAll { $0.id == f.id }
     }
     private func reset() {
-        up.picked = []; title = ""; message = ""; password = ""; to = ""; up.link = nil; up.errors = []; copied = false
+        // what did not go the last time stays chosen, to be sent now
+        title = ""; message = ""; password = ""; to = ""; up.link = nil; up.errors = []; copied = false
     }
 }

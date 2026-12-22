@@ -2,13 +2,14 @@ import Foundation
 import UniformTypeIdentifiers
 import AVFoundation
 import UIKit
+import ImageIO
 
-// Sending, as roartransfer.com does (roartransfer-r2): each file goes up to R2 in 16 MB pieces, three at a time,
-// each piece tried again if the connection drops, then one link for everything (bundle). The files are the
-// originals the phone has, never made smaller.
+// Sending, as roartransfer.com does (roartransfer-r2): each file goes up to R2 in 16 MB pieces (UploadEngine.swift
+// carries them, also with the phone locked), then one link for everything (bundle). The files are the originals the
+// phone has, never made smaller.
 struct Picked: Identifiable, Hashable {
     let id = UUID()
-    let url: URL      // a copy in the app's temporary folder
+    let url: URL      // a copy in the Outbox (UploadEngine)
     let name: String
     let size: Int64
     let type: String
@@ -21,14 +22,28 @@ struct Picked: Identifiable, Hashable {
         return Picked(url: url, name: n, size: size, type: t)
     }
 
-    // a file that came in for a moment (the picker's own copy): kept in our temporary folder until it is sent
-    static func copy(_ src: URL, name: String? = nil) throws -> Picked {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("send", isDirectory: true).appendingPathComponent(UUID().uuidString, isDirectory: true)
+    // a new folder of the Outbox for one file
+    static func place(_ name: String) throws -> URL {
+        let dir = UploadEngine.outbox.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let dest = dir.appendingPathComponent(name ?? src.lastPathComponent)
-        try FileManager.default.copyItem(at: src, to: dest)
-        return from(dest, name: name)
+        let clean = name.replacingOccurrences(of: "/", with: "_")
+        return dir.appendingPathComponent(clean.isEmpty ? "file" : clean)
     }
+    // read while the phone is locked too, since the file goes up then as well
+    static func unlock(_ url: URL) {
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
+    }
+
+    // a file that came in for a moment (the picker's own copy): kept in the Outbox until it is sent
+    static func copy(_ src: URL, name: String? = nil) throws -> Picked {
+        let dest = try place(name ?? src.lastPathComponent)
+        try FileManager.default.copyItem(at: src, to: dest)
+        unlock(dest)
+        return from(dest)
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    var up: UpFile { UpFile(id: url.deletingLastPathComponent().lastPathComponent, name: url.lastPathComponent, size: size, type: type) }
 }
 
 @MainActor
@@ -39,79 +54,61 @@ final class Uploader: ObservableObject {
     @Published var sentBytes: Int64 = 0
     @Published var totalBytes: Int64 = 0
     @Published var current = ""
+    @Published var left = ""
     @Published var busy = false
     @Published var link: String?
     @Published var mailed = 0
     @Published var errors: [String] = []
-    private var stopped = false
-    private var running: Task<Void, Never>?
-
-    static let part: Int64 = 16 * 1024 * 1024
 
     func send(_ files: [Picked], days: Int, title: String, message: String, password: String, recipients: [String] = [], notify: Bool = true, payLock: Bool = false) {
         guard !busy, !files.isEmpty else { return }
-        busy = true; stopped = false; link = nil; errors = []; mailed = 0
+        link = nil; errors = []; mailed = 0
+        guard !UploadEngine.shared.active else { errors = [t("Another upload is running. Wait for it to finish.")]; return }
+        busy = true
         if Notify.on { Notify.ask() }
-        sentBytes = 0; totalBytes = files.reduce(0) { $0 + $1.size }
-        running = Task {
-            UIApplicationBackground.begin()
-            defer { UIApplicationBackground.end() }
-            // the link's preview picture for chats, made while the files go up (as the website's makeCover)
-            let coverTask: Task<String?, Never>? = password.isEmpty ? Task.detached { await Uploader.cover(files) } : nil
-            var tokens: [String] = []
-            var before: Int64 = 0
-            for f in files {
-                if stopped { break }
-                current = f.name
-                do {
-                    let t = try await upOne(f, days: days, before: before)
-                    tokens.append(t)
-                } catch {
-                    if stopped { break }
-                    errors.append("\(f.name): \(error.localizedDescription)")
-                    if let e = error as? APIError, e.limit || e.daily { break }
-                }
-                before += f.size
-                sentBytes = before
-            }
-            if !tokens.isEmpty && !stopped {
-                var body: [String: Any] = ["action": "bundle", "tokens": tokens, "title": title, "message": message, "recipients": recipients, "password": password, "notify": notify, "payLock": payLock]
-                if password.isEmpty { body.removeValue(forKey: "password") }
-                if let c = await coverTask?.value { body["cover"] = c }
-                do {
-                    let b = try await API.bridge(body, as: Bundled.self)
-                    link = Config.page + b.token
-                    mailed = b.mailed ?? 0
-                    // Locked until paid, ticked when sending: locked at once, as the website does when the bundle did not
-                    if payLock && b.payLock != true {
-                        _ = try? await API.pro(["action": "edit", "token": tokens[0], "payLock": true], as: EditReply.self)
-                    }
-                } catch {
-                    if tokens.count == 1 { link = Config.page + tokens[0] } else { errors.append(error.localizedDescription) }
-                }
-            }
-            if stopped && tokens.isEmpty { errors = [] }
-            busy = false
-            if let l = link { Notify.done(l, mailed: mailed) }
-            for f in files { try? FileManager.default.removeItem(at: f.url.deletingLastPathComponent()) }
-        }
+        sentBytes = 0; totalBytes = files.reduce(0) { $0 + $1.size }; current = files[0].name; left = ""
+        var j = UpJob(drive: false, owner: Session.shared.userId, files: files.map { $0.up }, days: days)
+        j.title = title; j.message = message; j.password = password; j.recipients = recipients; j.notify = notify; j.payLock = payLock
+        UploadEngine.shared.start(j)
     }
 
-    func stop() { stopped = true; running?.cancel() }
+    func stop() { UploadEngine.shared.stop() }
+
+    // ---- what the engine tells ----
+    func resume(_ j: UpJob) {
+        busy = true; link = nil; errors = []
+        picked = j.files.map { $0.picked }
+        totalBytes = j.files.reduce(0) { $0 + $1.size }; current = j.files.first?.name ?? ""
+    }
+    func progress(done: Int64, total: Int64, name: String, left: String) {
+        sentBytes = done; totalBytes = total
+        if current != name { current = name }
+        if self.left != left { self.left = left }
+    }
+    func stopped() { busy = false; errors = [] }
+
+    // sent files leave the phone's Outbox; what did not go stays chosen, ready to be sent again
+    func finished(link l: String?, mailed m: Int, files: [UpFile]) {
+        let bad = files.filter { $0.token == nil }
+        for f in files where f.token != nil { f.picked.remove() }
+        let had = picked
+        picked = bad.map { b in had.first { $0.url.lastPathComponent == b.name && $0.url.deletingLastPathComponent().lastPathComponent == b.id } ?? b.picked }
+        errors = bad.map { "\($0.name): \(t($0.error ?? "Could not finish the upload."))" }
+        link = l; mailed = m; busy = false
+        Glass.tap(.medium)
+    }
 
     /// A frame of the first video (with a play sign) or the first picture, 1200 x 630 JPEG as a data URL
     nonisolated static func cover(_ files: [Picked]) async -> String? {
         let vid = files.first { $0.type.hasPrefix("video/") }
-        let pic = files.first { $0.type.hasPrefix("image/") }
+        let pic = files.first { $0.type.hasPrefix("image/") && !$0.type.contains("svg") }
         var img: CGImage?
-        if let v = vid {
-            let gen = AVAssetImageGenerator(asset: AVURLAsset(url: v.url))
-            gen.appliesPreferredTrackTransform = true
-            gen.maximumSize = CGSize(width: 1600, height: 1600)
-            img = try? await gen.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image
-            if img == nil { img = try? await gen.image(at: .zero).image }
-        } else if let p = pic, let ui = UIImage(contentsOfFile: p.url.path) {
-            let r = UIGraphicsImageRenderer(size: ui.size); img = r.image { _ in ui.draw(at: .zero) }.cgImage
+        if let v = vid { img = await frame(v.url) }
+        else if let p = pic, let src = CGImageSourceCreateWithURL(p.url as CFURL, nil) {
+            // read small from the start: a 48 MP photo is never opened whole
+            img = CGImageSourceCreateThumbnailAtIndex(src, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1800,
+            ] as CFDictionary)
         }
         guard let src = img else { return nil }
         let W: CGFloat = 1200, H: CGFloat = 630, w = CGFloat(src.width), h = CGFloat(src.height), k = max(W / w, H / h)
@@ -131,77 +128,40 @@ final class Uploader: ObservableObject {
         return "data:image/jpeg;base64," + jpg.base64EncodedString()
     }
 
-    private func upOne(_ f: Picked, days: Int, before: Int64) async throws -> String {
-        let made = try await API.bridge(["action": "create", "name": f.name, "size": f.size, "type": f.type, "days": days], as: Upload.self)
-        let n = max(1, Int((f.size + Uploader.part - 1) / Uploader.part))
-        var urls: [Int: String] = [:]
-        var etags: [Int: String] = [:]
-        var loaded: [Int: Int64] = [:]
-        var next = 1
-
-        func sign(_ from: Int) async throws {
-            let want = Array(from...min(n, from + 19)).filter { urls[$0] == nil && etags[$0] == nil }
-            if want.isEmpty { return }
-            let got = try await API.bridge(["action": "sign", "key": made.key, "uploadId": made.uploadId, "parts": want], as: Signed.self)
-            for (k, v) in got.urls { if let i = Int(k) { urls[i] = v } }
+    // as the website's makeCover: about the 6th to 7th second (most videos open on black or a title), a little further
+    // on if that one is dark, then earlier ones, else the brightest seen; a short video gives its middle first
+    nonisolated private static func frame(_ url: URL) async -> CGImage? {
+        let asset = AVURLAsset(url: url)
+        let gen = AVAssetImageGenerator(asset: asset)
+        gen.appliesPreferredTrackTransform = true
+        gen.maximumSize = CGSize(width: 1800, height: 1800)
+        gen.requestedTimeToleranceBefore = CMTime(seconds: 0.5, preferredTimescale: 600)
+        gen.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
+        let long = (try? await asset.load(.duration))?.seconds ?? 10
+        let d = long.isFinite && long > 0 ? long : 10
+        var at = [6.5, 7.5, 9, d / 3, 3, 0.8].filter { $0 < d - 0.1 }
+        if d <= 6.6 { at.insert(d / 2, at: 0) }
+        at.append(0)
+        var best: (img: CGImage, light: Double)?
+        for s in at {
+            guard let im = try? await gen.image(at: CMTime(seconds: s, preferredTimescale: 600)).image else { continue }
+            let l = light(im)
+            if l >= 40 { return im }
+            if l > (best?.light ?? 0) { best = (im, l) }
         }
-        func report() { sentBytes = before + loaded.values.reduce(0, +) }
-
-        do {
-            try await withThrowingTaskGroup(of: (Int, String).self) { group in
-                var inFlight = 0
-                while next <= n || inFlight > 0 {
-                    while inFlight < 3 && next <= n {
-                        let i = next; next += 1
-                        if urls[i] == nil { try await sign(i) }
-                        guard let u = urls[i], let url = URL(string: u) else { throw APIError(message: "Could not sign the upload.") }
-                        let from = Int64(i - 1) * Uploader.part
-                        let len = min(Uploader.part, f.size - from)
-                        let file = f.url
-                        group.addTask {
-                            var tries = 0
-                            while true {
-                                try Task.checkCancellation()
-                                do {
-                                    let data = try Uploader.read(file, from: from, length: len)
-                                    var r = URLRequest(url: url); r.httpMethod = "PUT"; r.timeoutInterval = 300
-                                    let (_, resp) = try await URLSession.shared.upload(for: r, from: data)
-                                    let h = resp as? HTTPURLResponse
-                                    if let h, (200..<300).contains(h.statusCode) { return (i, h.value(forHTTPHeaderField: "ETag") ?? "") }
-                                    throw APIError(message: "Upload failed (\(h?.statusCode ?? 0))")
-                                } catch {
-                                    if error is CancellationError { throw error }
-                                    tries += 1
-                                    if tries > 6 { throw error }
-                                    try await Task.sleep(nanoseconds: UInt64(min(30.0, pow(2.0, Double(tries)))) * 1_000_000_000)
-                                }
-                            }
-                        }
-                        inFlight += 1
-                    }
-                    guard let done = try await group.next() else { break }
-                    let (i, tag) = done
-                    inFlight -= 1
-                    etags[i] = tag
-                    loaded[i] = min(Uploader.part, f.size - Int64(i - 1) * Uploader.part)
-                    report()
-                    if stopped { throw CancellationError() }
-                }
-            }
-        } catch {
-            _ = try? await API.bridge(["action": "abort", "key": made.key, "uploadId": made.uploadId], as: [String: Bool].self)
-            if error is CancellationError { throw APIError(message: "Stopped.") }
-            throw error
-        }
-        let parts = etags.keys.sorted().map { ["n": $0, "etag": etags[$0]!] as [String: Any] }
-        let fin = try await API.bridge(["action": "complete", "key": made.key, "uploadId": made.uploadId, "parts": parts, "name": f.name, "size": f.size, "type": f.type, "days": days], as: Completed.self)
-        return fin.token
+        // nothing but black: the general RoarTransfer card instead
+        if let b = best, b.light >= 22 { return b.img }
+        return nil
     }
-
-    nonisolated static func read(_ url: URL, from: Int64, length: Int64) throws -> Data {
-        let h = try FileHandle(forReadingFrom: url)
-        defer { try? h.close() }
-        try h.seek(toOffset: UInt64(from))
-        return try h.read(upToCount: Int(length)) ?? Data()
+    // how bright a picture is, 0 to 255
+    nonisolated private static func light(_ im: CGImage) -> Double {
+        var px = [UInt8](repeating: 0, count: 32 * 32)
+        let ok = px.withUnsafeMutableBytes { b -> Bool in
+            guard let c = CGContext(data: b.baseAddress, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 32, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            c.interpolationQuality = .medium
+            c.draw(im, in: CGRect(x: 0, y: 0, width: 32, height: 32))
+            return true
+        }
+        return ok ? Double(px.reduce(0) { $0 + Int($1) }) / 1024 : 0
     }
 }

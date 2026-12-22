@@ -10032,3 +10032,14 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 /* a message still on its way out: a clock by its time, a red mark when it could not go (22 Dec 2026) */
 .meta .ticks.sq-wait, .meta .ticks.sq-no { cursor: pointer; }
 .meta .ticks.sq-wait { opacity: .85; }
+
+/* message requests (22 Dec 2026): a row at the top of All, and Block / Accept in the writing box's place */
+html:root:root:root:root .proj-arch.req-row { width: 100%; margin: 2px 0 8px; }
+.req-bar { display: grid; gap: 10px; padding: 14px; border-radius: 24px; background: var(--lg); box-shadow: var(--lg-shadow); text-align: center; }
+.req-bar p { margin: 0; font-size: 14px; line-height: 1.4; }
+.req-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html:root:root:root:root .req-acts button { height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: none; }
+html:root:root:root:root .req-acts .req-no { background: color-mix(in srgb, currentColor 9%, transparent) !important; color: #d93a30; }
+html[data-mode='dark']:root:root:root .req-acts .req-no { color: #ff6961; }
+html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; }
+.req-list { margin: 0 -5px 8px; }

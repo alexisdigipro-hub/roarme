@@ -73,6 +73,7 @@ function showTab(btn) {
   if (Math.abs(to - nav.scrollLeft) > 1) nav.scrollTo({ left: to, behavior: 'smooth' })
 }
 
+const REQ_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" /><path d="M3 19.5c0-3.4 2.9-6 6.5-6 1.2 0 2.3.3 3.3.8M18 12.5v6M15 15.5h6" /></svg>
 export default function Chat({ me, setMe }) {
   const prefs = usePrefs()
   // RoarMe Pro (Alex, 22 Nov): only on the website on a computer for now; the button in the bar at the foot turns it on and off
@@ -620,6 +621,8 @@ export default function Chat({ me, setMe }) {
     pausedRooms.current = new Set(data.paused || [])
     // the pinned message of each chat, and the unread messages that mention one (the @ in the list)
     if (list.length) {
+      const reqSet = new Set(data.requests || []) // chats someone I do not know opened with me, not accepted yet
+      list.forEach((r) => { r.request = reqSet.has(r.room_id) })
       const seenSet = new Set(data.seen || []) // chats whose newest message someone else has read (the list's ticks)
       const pin = Object.fromEntries((data.pins || []).map((x) => [x.id, x]))
       const at = Object.fromEntries((data.mentions || []).map((x) => [x.room_id, x.n]))
@@ -733,10 +736,13 @@ export default function Chat({ me, setMe }) {
   }, [rooms, me.id])
   // a sound and a desktop notification when the window is not looking at that chat
   const notifyRef = useRef(null)
-  notifyRef.current = (m) => {
+  notifyRef.current = (m, again) => {
     if (POP_ROOM) return // the Workspace's own window stays quiet: the main window tells
     if (pausedRooms.current.has(m.room_id)) return // a project whose admin turned PROjects off
     const room = roomsRef.current.find((r) => r.room_id === m.room_id)
+    // a chat new to this list may be a request: the list is read again first, then it is told or not
+    if (!room && !again) { setTimeout(() => notifyRef.current(m, true), 2500); return }
+    if (room?.request) return
     const atMe = mentionsMe(m.body, me, rolesRef.current.filter((g) => g.room_id === m.room_id))
     // a muted chat stays quiet, unless the message mentions you (@you, @all, @here or a role of yours)
     if (room?.muted && !atMe) return
@@ -901,7 +907,23 @@ export default function Chat({ me, setMe }) {
 
   // a chat deleted from one's list stays away until something new is written in it
   // Saved Messages shows while its switch is on, even if it was deleted from the list once (Alex, 5 Dec 2026)
-  const visible = rooms.filter((r) => (isSavedRoom(r, me.id) ? prefs.savedChat : (!hidden[r.room_id] || r.last_message_at > hidden[r.room_id])))
+  // a request (someone I do not know wrote first, 22 Dec 2026) stands apart until I accept it: no folder, no count, no sound
+  const inSight = rooms.filter((r) => (isSavedRoom(r, me.id) ? prefs.savedChat : (!hidden[r.room_id] || r.last_message_at > hidden[r.room_id])))
+  const visible = inSight.filter((r) => !r.request)
+  const requests = inSight.filter((r) => r.request && !blocks.has((r.members || []).find((id) => id !== me.id)))
+  const [reqOpen, setReqOpen] = useState(false)
+  const answerRequest = async (r, ok) => {
+    const other = (r.members || []).find((id) => id !== me.id)
+    if (ok) {
+      const { error } = await supabase.rpc('roar_accept_request', { r: r.room_id })
+      if (error) { toast(errText(error)); return }
+      loadRooms(); return
+    }
+    if (!(await sure(`Block ${titleOf(r)}? They will not be able to message or call you, or add you to groups.`))) return
+    const { error } = await supabase.from('roar_blocks').insert({ blocker: me.id, blocked: other })
+    if (error) { toast(errText(error)); return }
+    loadBlocks(); setActiveId(''); toast(`${titleOf(r)} blocked`)
+  }
   const unreadAll = visible.filter((r) => !r.archived && !r.muted && !(proOn && isDelivered(proKit.map[r.room_id]))).reduce((a, r) => a + (r.unread || 0), 0)
   useEffect(() => {
     document.title = unreadAll ? `(${unreadAll}) RoarMe` : 'RoarMe'
@@ -1884,7 +1906,7 @@ export default function Chat({ me, setMe }) {
   roomHands.current = {
     onInfo: () => setModal('info'), onBack: () => setActiveId(''), onAct: (what, arg) => roomAct(what, arg, active),
     onNewGroup: (p) => { setGroupWith(p); setModal('newgroup') }, onTasks: () => showTasks(true),
-    onUnblock: () => unblock(otherOf(active)?.id), onCall: (v) => callRoom(active, v),
+    onUnblock: () => unblock(otherOf(active)?.id), onAnswer: (ok) => answerRequest(active, ok), onCall: (v) => callRoom(active, v),
   }
   const hands = useMemo(() => Object.fromEntries(Object.keys(roomHands.current).map((k) => [k, (...a) => roomHands.current[k](...a)])), [])
   const activeRoles = useRef([])
@@ -2018,6 +2040,14 @@ export default function Chat({ me, setMe }) {
                     </div>
                   </div>
                 : <p className="muted rooms-none">{q.trim() ? 'Nothing found.' : folder === 'archived' ? 'Nothing here in Archived.' : 'Nothing here.'}</p>)}
+              {folder === 'all' && !q.trim() && requests.length > 0 && (
+                <>
+                  <button type="button" className={`proj-arch req-row${reqOpen ? ' open' : ''}`} onClick={() => setReqOpen((v) => !v)} aria-expanded={reqOpen}>
+                    <i className="proj-arch-ico">{REQ_I}</i><span>Message Requests</span><small>{requests.length}</small><i className="proj-arch-chev">{I.right}</i>
+                  </button>
+                  {reqOpen && <div className="req-list">{requests.map((r) => roomRow(r))}</div>}
+                </>
+              )}
               {(folder === 'projects' && !q.trim() ? shown.filter((r) => !isDelivered(proKit.map[r.room_id])) : shown).map((r) => roomRow(r))}
               {folder === 'projects' && !q.trim() && (() => {
                 // delivered projects fold away at the foot of PROjects (Alex, 22 Nov, "B"); kept open or shut on the device
@@ -2201,7 +2231,7 @@ export default function Chat({ me, setMe }) {
           <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} listen={listen} onRead={reloadSoon} onInfo={hands.onInfo} onBack={hands.onBack}
             rooms={rooms} titleOf={titleOf} toast={toast} jump={jump} onJumped={clearJump} prefs={prefs} clearedAt={cleared[active.room_id]} roles={activeRoles.current}
             onAct={hands.onAct} onNewGroup={hands.onNewGroup} onTasks={tasksOn ? hands.onTasks : null} tasksCount={tasksKit.count}
-            blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />
+            blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />
           {proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) && <ProPanel key={`pro-${active.room_id}`} profile={active.kind === 'direct' ? (
             <Suspense fallback={null}><Profile inline room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
               onClose={() => {}} onMessage={() => {}} onOpenRoom={(id) => setActiveId(id)} onChanged={loadRooms} onLeft={() => { setActiveId(''); loadRooms() }} loadPeople={loadPeople}

@@ -150,7 +150,7 @@ const DROP_ZONES = [
 ]
 const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M9 12h7M13 9l3 3-3 3" /></svg>
 const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
-export const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
+export const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onAnswer, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
   // group's admins gave them (roar_my_rooms channels; the server holds it, supabase/project-channels.sql). A new message goes
   // into the tab that is open: the server reads roar_members.cur_channel, which is set here as a tab is chosen
@@ -619,7 +619,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // read: when the newest message is on screen and the window is in front
   const lastId = msgs[msgs.length - 1]?.id
   useEffect(() => {
-    if (!lastId) return
+    if (!lastId || room.request) return // a request read before it is accepted does not tell its sender
     const mark = () => {
       if (document.hidden) return
       supabase.from('roar_members').update({ last_read_at: new Date().toISOString() }).eq('room_id', room.room_id).eq('user_id', me.id).then(onRead)
@@ -627,7 +627,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     mark()
     document.addEventListener('visibilitychange', mark)
     return () => document.removeEventListener('visibilitychange', mark)
-  }, [lastId, room.room_id, me.id, onRead])
+  }, [lastId, room.room_id, room.request, me.id, onRead])
 
   // keep to the bottom unless one has scrolled up to read
   // What I send myself always comes into sight (Alex, 13 Dec 2026: "I sent a photo and it stood hidden under the box, and
@@ -2637,6 +2637,13 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         </footer>
       ) : blocked ? (
         <footer className="compose-wrap"><div className="bar blocked-bar"><span>You blocked {title}. They cannot message or call you.</span><button type="button" className="link" onClick={onUnblock}>Unblock</button></div></footer>
+      ) : room.request ? (
+        <footer className="compose-wrap">
+          <div className="req-bar">
+            <p>{`${title} wants to message you. They will not know you have read this until you accept.`}</p>
+            <div className="req-acts"><button type="button" className="req-no" onClick={() => onAnswer(false)}>Block</button><button type="button" className="req-yes" onClick={() => onAnswer(true)}>Accept</button></div>
+          </div>
+        </footer>
       ) : (
       <footer className="compose-wrap">
         {down && <ToLatest onGo={toLatest} />}

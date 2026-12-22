@@ -1,5 +1,9 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Message Requests": "Anfragen",
+  "You are sending too fast. Wait a moment.": "Du sendest zu schnell. Warte kurz.",
+  "Too many new chats today. Try again tomorrow.": "Zu viele neue Chats heute. Versuche es morgen wieder.",
+  "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Anfragen: Schreibt dir jemand Unbekanntes zum ersten Mal, wartet es ohne Mitteilung unter Anfragen, bis du annimmst oder blockierst.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Nachrichten: Was du sendest, erscheint sofort. Ohne Verbindung wartet es mit einer kleinen Uhr und geht von selbst raus, auch wenn du RoarMe schließt.",
   "Close Player": "Player schließen",
   "Show the player \u00b7 hold to close it": "Player öffnen · halten zum Schließen",
@@ -3006,6 +3010,7 @@ export const EL = {
 }
 
 export const PAT = [
+  ["^(.+) wants to message you\\. They will not know you have read this until you accept\\.$", "$1 möchte dir schreiben. Dass du es gelesen hast, bleibt verborgen, bis du annimmst."],
   ["^(\\d+) hours later$", "$1 Std. später"],
   ["^Call (\\d+) People$", "$1 Personen anrufen"],
   ["^Calling (\\d+) more people$", "$1 weitere Personen werden angerufen"],

@@ -1,5 +1,9 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Message Requests": "Запросы",
+  "You are sending too fast. Wait a moment.": "Слишком быстро. Подождите немного.",
+  "Too many new chats today. Try again tomorrow.": "Слишком много новых чатов за сегодня. Попробуйте завтра.",
+  "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Запросы: если вам впервые пишет незнакомый человек, сообщение ждёт в «Запросах» без уведомления, пока вы не примете или не заблокируете.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Сообщения: отправленное видно сразу. Без связи сообщение ждёт с маленькими часами и уходит само, даже если закрыть RoarMe.",
   "Close Player": "Закрыть плеер",
   "Show the player \u00b7 hold to close it": "Открыть плеер · удерживай, чтобы закрыть",
@@ -3006,6 +3010,7 @@ export const EL = {
 }
 
 export const PAT = [
+  ["^(.+) wants to message you\\. They will not know you have read this until you accept\\.$", "Вам хочет написать: $1. Прочтение не будет видно, пока вы не примете запрос."],
   ["^(\\d+) hours later$", "$1 ч спустя"],
   ["^Call (\\d+) People$", "Позвонить: $1"],
   ["^Calling (\\d+) more people$", "Звоним ещё $1 людям"],

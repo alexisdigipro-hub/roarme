@@ -18,7 +18,7 @@ on:
         options: [check, testflight]
   pull_request:
     branches: [main]
-    paths: ['mobile/**', '.github/workflows/ios.yml']
+    paths: ['mobile/**', 'package-lock.json', '.github/workflows/ios.yml']
 
 permissions:
   contents: read

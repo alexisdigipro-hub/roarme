@@ -26,7 +26,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - `npm ci && npm run build`, then `node scripts/smoke.mjs dist` (CI runs both). A new main screen gets a step in the smoke test.
 - Before pushing: eslint `no-undef` and `react-hooks/rules-of-hooks` over src. The build sees neither a deleted name nor a hook
   after an early return, and both have taken the whole app down. A new hook goes after every name it reads.
-- Libraries are locked: package-lock.json in the root, mobile/ and desktop/. A new or newer one: npm install it, commit the lock.
+- Libraries are locked: package-lock.json in the root, mobile/ and desktop/. Make a lock from an empty folder holding only
+  package.json (npm i --package-lock-only), or it lacks the Mac's pieces; wait for the iPhone check too when it changes.
 - Every change people will notice: a line in whatsnew.jsx NEWS (plain English, its section) with its Greek in whatsnew-el.js and
   its Russian and German in i18n-ru.js / i18n-de.js. Lab things in a `lab: true` section.
 - Every change: a dated note at the end of docs/HISTORY.md; if it changes something written here, change it here too.

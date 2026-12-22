@@ -27,6 +27,7 @@ const ago = (s) => s.replace(/^now$/, 'τώρα').replace(/^(\d+) min ago$/, 'π
 
 // texts with names and numbers in them
 const PATTERNS = [
+  [/^(.+) wants to message you\. They will not know you have read this until you accept\.$/, (_, n) => `Θέλει να σου γράψει: ${n}. Δεν θα δει ότι το διάβασες, μέχρι να αποδεχτείς.`],
   [/^(.+) goes into your phone's contacts too\.$/, (_, n) => `Η επαφή ${n} θα μπει και στις επαφές του κινητού σου.`],
   [/^Call (\d+) People$/, (_, n) => `Κλήση σε ${n} άτομα`],
   [/^Calling (\d+) more people$/, (_, n) => `Καλούνται ${n} ακόμα άτομα`],

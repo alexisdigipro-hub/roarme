@@ -1,5 +1,8 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Message Requests": "Αιτήματα",
+  "You are sending too fast. Wait a moment.": "Στέλνεις πολύ γρήγορα. Περίμενε λίγο.",
+  "Too many new chats today. Try again tomorrow.": "Πολλές νέες συνομιλίες για σήμερα. Δοκίμασε ξανά αύριο.",
   "Close Player": "Κλείσιμο player",
   "Show the player \u00b7 hold to close it": "Άνοιγμα player · κράτα για κλείσιμο",
   "Half-Speed Scrubbing": "Μισή ταχύτητα",

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
+import { onQueue, startQueue } from './sendQueue.js'
 import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { tmlWord } from './tml.jsx'
@@ -84,6 +85,8 @@ export default function Chat({ me, setMe }) {
   // RoarMail inside RoarMe (Alex, 24 Nov): a hidden switch only he sees (Settings > RoarMail), kept on the device; on, the gold ROARMAIL folder
   const [mailSwitch, setMailSwitch] = useState(mailSwitchNow)
   useEffect(() => { syncMailWatch() }, [])
+  // words still waiting to leave go out as RoarMe opens; one that cannot is said wherever one is (sendQueue.js)
+  useEffect(() => { startQueue(me.id); return onQueue((ev) => { if (ev.failed) window.dispatchEvent(new CustomEvent('roarme-notice', { detail: errText(ev.error) })) }) }, [me.id])
   useEffect(() => { const f = (e) => setMailSwitch(!!e.detail); window.addEventListener('roarme-mail-switch', f); return () => window.removeEventListener('roarme-mail-switch', f) }, [])
   const mailOn = mailHere() && mailSwitch && inThemeLab(me) // ROARMAIL only for the admin again (Alex, 26 Nov: "only me, the admin"; it was open to everyone on a phone from 25 Nov)
   newsLab(inThemeLab(me)) // What's New shows the lines of what is still being built only to who sees it

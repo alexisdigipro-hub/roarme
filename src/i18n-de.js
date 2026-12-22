@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Nachrichten: Was du sendest, erscheint sofort. Ohne Verbindung wartet es mit einer kleinen Uhr und geht von selbst raus, auch wenn du RoarMe schließt.",
   "Close Player": "Player schließen",
   "Show the player \u00b7 hold to close it": "Player öffnen · halten zum Schließen",
   "Player: hold the round note button in a chat's head, or choose Close Player in the big player's \u22ef, to stop the music and take the player away.": "Player: Halte die runde Notentaste oben im Chat oder wähle „Player schließen“ im ⋯ des großen Players, um die Musik zu stoppen und den Player zu entfernen.",
@@ -2019,6 +2020,9 @@ export const EL = {
   "RoarMail on the computer asks you to allow it, then sends them over. Passwords travel sealed and are kept in RoarMe's vault.": "RoarMail auf dem Computer bittet um deine Erlaubnis und schickt sie dann. Passwörter werden versiegelt übertragen und im Tresor von RoarMe aufbewahrt.",
   "Search name or email": "Name oder E-Mail",
   "No email contacts yet.": "Noch keine Kontakte mit E-Mail.",
+  "Waiting to send": "Wartet auf Versand",
+  "This message could not be sent.": "Diese Nachricht konnte nicht gesendet werden.",
+  "It goes by itself when the connection is back.": "Sie geht von selbst raus, sobald die Verbindung zurück ist.",
   "Not sent": "Nicht gesendet",
   "Sending in": "Senden in",
   "Add who it goes to.": "Füg einen Empfänger hinzu.",

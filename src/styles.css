@@ -10028,3 +10028,7 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 .bpx .bpx-seek.scrubbing .bpx-line > b { transform: scale(1.45); }
 .bpx .bpx-seek.scrubbing .bpx-times small:not(.bpx-fine) { color: var(--bpx-ink); font-weight: 600; }
 .bpx .bpx-times .bpx-fine { font-weight: 500; color: var(--bpx-ink); }
+
+/* a message still on its way out: a clock by its time, a red mark when it could not go (22 Dec 2026) */
+.meta .ticks.sq-wait, .meta .ticks.sq-no { cursor: pointer; }
+.meta .ticks.sq-wait { opacity: .85; }

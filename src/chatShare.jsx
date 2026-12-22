@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { errText, fileLink, foldHas, supabase } from './lib.js'
 import { Avatar, I } from './ui.jsx'
-import { copyMessageTo, isSavedRoom } from './chatCommon.jsx'
+import { TOPIC_GENERAL, copyMessageTo, isSavedRoom } from './chatCommon.jsx'
 import { copySongMeta } from './songMeta.js'
 import { TRANSFER_DAYS } from './transfer.jsx'
 
@@ -171,7 +171,6 @@ export function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClo
 
 // Forward wears the Share with sheet (Alex, 13 Dec 2026: "this window is old, make it as Share with"): the chats as round
 // pictures to tick, several at once, Send; the round share at the top right hands the first message to the phone's share sheet
-const TOPIC_GENERAL = 't:00000000-0000-0000-0000-000000000000' // names no topic, so the server files the message in General
 export function Forward({ msgs, me, rooms, titleOf, onClose, onDone, here, hereChan }) {
   const live = msgs.filter((x) => !x.deleted_at)
   const [topicsOf, setTopicsOf] = useState(null)

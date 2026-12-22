@@ -95,7 +95,7 @@ const TABLES = {
   roar_contacts: people.filter((p) => p.id !== ME).map((p) => ({ owner: ME, person: p.id, photo_url: '', nickname: '', note: '', updated_at: ago(9e4) })),
 }
 const RPC = {
-  roar_my_rooms: rooms, roar_am_blocked: false, roar_poll_state: pollState, roar_my_mentions: [], roar_is_admin: false, roar_findable: true,
+  roar_list: { rooms: rooms, pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] }, roar_am_blocked: false, roar_poll_state: pollState, roar_my_mentions: [], roar_is_admin: false, roar_findable: true,
 }
 
 // what PostgREST would give: eq / in / is filters on the columns, ordered by created_at as asked, cut by limit

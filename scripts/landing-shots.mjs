@@ -206,7 +206,7 @@ TABLES.roar_book = [
   bookRow('b4', null, 'Yannis', 'Harbour Café', { company: 'Harbour Café', phones: [{ label: 'work', value: '+30 210 000 0000' }] }),
 ]
 const RPC = {
-  roar_my_rooms: rooms, roar_am_blocked: false, roar_poll_state: pollState, roar_my_mentions: [], roar_is_admin: false, roar_findable: true,
+  roar_list: null, roar_am_blocked: false, roar_poll_state: pollState, roar_my_mentions: [], roar_is_admin: false, roar_findable: true,
   roar_visit_stats: visits, roar_hub_me: null, roar_hub_state: null,
 }
 
@@ -268,7 +268,7 @@ async function answer(route) {
     return im ? route.fulfill({ status: 200, contentType: 'image/webp', body: im }) : route.fulfill({ status: 404 })
   }
   if (p.startsWith('/storage/')) return json([])
-  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); if (fn === 'roar_my_rooms') return json(shown()); return json(fn in RPC ? RPC[fn] : null) }
+  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); if (fn === 'roar_list') return json({ rooms: shown(), pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] }); return json(fn in RPC ? RPC[fn] : null) }
   if (p.startsWith('/rest/v1/')) {
     if (rq.method() !== 'GET' && rq.method() !== 'HEAD') return json([], 201)
     const t = p.split('/').pop()

@@ -696,25 +696,19 @@ export default function Chat({ me, setMe }) {
   const loadRoomsRef = useRef(null)
   const pausedRooms = useRef(new Set())
   const loadRooms = useCallback(async () => {
-    const { data, error } = await supabase.rpc('roar_my_rooms')
-    if (error) return
-    const list = data || []
+    // everything the list needs in one request (supabase/list-in-one.sql; it was seven, Alex 22 Dec 2026)
+    const { data, error } = await supabase.rpc('roar_list')
+    if (error || !data) return
+    const list = data.rooms || []
     // projects whose admin has PROjects off are left out of the list by the server; their ids keep them quiet in here too
-    supabase.rpc('roar_paused_rooms').then(({ data: pz }) => { pausedRooms.current = new Set(Array.isArray(pz) ? pz : []) }, () => {})
+    pausedRooms.current = new Set(data.paused || [])
     // the pinned message of each chat, and the unread messages that mention one (the @ in the list)
     if (list.length) {
-      const ids = list.map((r) => r.room_id)
-      const [{ data: pins }, { data: men }, { data: rl }, { data: sn }] = await Promise.all([
-        supabase.from('roar_rooms').select('id, pinned_message_id, auto_delete_hours').in('id', ids),
-        supabase.rpc('roar_my_mentions'),
-        supabase.from('roar_roles').select('id, room_id, name, user_ids').in('room_id', ids).order('name'),
-        supabase.rpc('roar_my_seen').then((x) => x, () => ({ data: null })), // chats whose newest message someone else has read (the list's ticks)
-      ])
-      const seenSet = new Set(Array.isArray(sn) ? sn : [])
-      const pin = Object.fromEntries((pins || []).map((x) => [x.id, x]))
-      const at = Object.fromEntries((men || []).map((x) => [x.room_id, x.n]))
+      const seenSet = new Set(data.seen || []) // chats whose newest message someone else has read (the list's ticks)
+      const pin = Object.fromEntries((data.pins || []).map((x) => [x.id, x]))
+      const at = Object.fromEntries((data.mentions || []).map((x) => [x.room_id, x.n]))
       list.forEach((r) => { r.pinned_message_id = pin[r.room_id]?.pinned_message_id || null; r.auto_delete_hours = pin[r.room_id]?.auto_delete_hours || null; r.mentions = at[r.room_id] || 0; r.seen = seenSet.has(r.room_id) })
-      setRoles(rl || [])
+      setRoles(data.roles || [])
     }
     lsSet(`rooms-${me.id}`, list)
     freshRooms.current = true
@@ -735,12 +729,12 @@ export default function Chat({ me, setMe }) {
     })
     // words Claude wrote for a chat through the Roar connector (roar_drafts, 4 Dec 2026): they go into that chat's
     // writing box as its draft, after anything already there, and leave the cloud; nothing is ever sent by itself
-    supabase.from('roar_drafts').select('room_id, body').then(({ data: cd }) => {
-      if (!cd?.length) return
+    const cd = data.drafts || []
+    if (cd.length) {
       setDraftsAll((d) => { const n = { ...d }; for (const x of cd) n[x.room_id] = n[x.room_id]?.trim() ? `${n[x.room_id]}\n\n${x.body}` : x.body; return n })
       for (const x of cd) window.dispatchEvent(new CustomEvent('roarme-cloud-draft', { detail: x }))
       supabase.from('roar_drafts').delete().in('room_id', cd.map((x) => x.room_id)).then(() => {})
-    })
+    }
     // only people not known yet; the others are refreshed every 90 seconds
     const known = peopleRef.current || {}
     loadPeople(list.flatMap((r) => r.members || []).filter((id) => !known[id]))

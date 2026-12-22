@@ -92,7 +92,7 @@ jobs:
           DEV=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro Max" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           [ -n "$DEV" ] || { echo "::error::no simulator"; exit 1; }
           xcodebuild -project RoarTransfer.xcodeproj -scheme RoarTransfer -configuration Release -sdk iphonesimulator \
-            -destination "id=$DEV" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 || { grep "error:" "$RUNNER_TEMP/build.log" | sort -u; exit 1; }
+            -destination "id=$DEV" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO build > "$RUNNER_TEMP/build.log" 2>&1 || { grep "error:" "$RUNNER_TEMP/build.log" | sort -u; exit 1; }
           APP=$(find "$RUNNER_TEMP/dd/Build/Products" -name "RoarTransfer.app" -maxdepth 3 | head -1)
           B=com.themadlions.roartransfer
           xcrun simctl boot "$DEV" || true
@@ -107,6 +107,7 @@ jobs:
             sleep 0.5
           done
           echo "closing the app at: $P"
+          head -c 3000 "$D/uptest-errors.txt" 2>/dev/null || true
           xcrun simctl terminate "$DEV" $B
           [ ! -f "$D/uptest-link.txt" ] || { echo "::error::it ended before the app could be closed: $(cat "$D/uptest-link.txt")"; exit 1; }
           sleep 15
@@ -114,6 +115,7 @@ jobs:
           xcrun simctl launch "$DEV" $B -upwatch
           sleep 2; echo "opened again at: $(cat "$D/uptest-progress.txt")"
           for i in $(seq 1 600); do [ -f "$D/uptest-link.txt" ] && break; sleep 1; done
+          head -c 3000 "$D/uptest-errors.txt" 2>/dev/null || true
           echo "last: $(cat "$D/uptest-progress.txt")"
           L=$(cat "$D/uptest-link.txt" 2>/dev/null || echo none); T=${L##*/}
           case "$L" in https://roartransfer.com/*) ;; *) echo "::error::no link: $L"; exit 1;; esac

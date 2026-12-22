@@ -529,6 +529,9 @@ final class UploadEngine: NSObject {
     private func ended(_ d: (job: String, file: String, part: Int, key: String), status: Int, etag: String, error: Error?) {
         guard let j = job, j.id == d.job, !j.ended else { return }
         live.remove(d.key); meter.drop(d.key)
+        #if targetEnvironment(simulator)
+        if error != nil || !(200..<300).contains(status) { UploadTest.note("\(d.key) status \(status) \(String(describing: error))") }
+        #endif
         try? FileManager.default.removeItem(at: UploadEngine.piece(d.key))
         guard let f = file(d.file), f.open, f.etags[d.part] == nil else { pump(); return }
         if error == nil && (200..<300).contains(status) && !etag.isEmpty {

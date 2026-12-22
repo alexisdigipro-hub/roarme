@@ -10,6 +10,9 @@ enum UploadTest {
     private static var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
     private static func say(_ name: String, _ text: String) { try? text.write(to: docs.appendingPathComponent(name), atomically: true, encoding: .utf8) }
 
+    private static var notes = ""
+    static func note(_ s: String) { notes += s + "\n"; say("uptest-errors.txt", notes) }
+
     static func start() {
         let a = ProcessInfo.processInfo.arguments
         let watch = a.contains("-upwatch")

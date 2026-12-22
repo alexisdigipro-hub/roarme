@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Chats, lists and settings open faster, above all on an older phone or computer.": "Chats, Listen und Einstellungen öffnen schneller, vor allem auf älteren Geräten.",
   "Message Requests": "Anfragen",
   "You are sending too fast. Wait a moment.": "Du sendest zu schnell. Warte kurz.",
   "Too many new chats today. Try again tomorrow.": "Zu viele neue Chats heute. Versuche es morgen wieder.",

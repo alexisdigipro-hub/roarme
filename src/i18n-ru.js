@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Chats, lists and settings open faster, above all on an older phone or computer.": "Чаты, списки и настройки открываются быстрее, особенно на старых телефонах и компьютерах.",
   "Message Requests": "Запросы",
   "You are sending too fast. Wait a moment.": "Слишком быстро. Подождите немного.",
   "Too many new chats today. Try again tomorrow.": "Слишком много новых чатов за сегодня. Попробуйте завтра.",

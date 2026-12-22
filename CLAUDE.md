@@ -46,11 +46,13 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   book), pro.jsx + hub.jsx + hubCal.jsx (PROjects), mail.jsx (ROARMAIL), photoSend.jsx (editor), lib.js (Supabase, files), cache.js.
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
+- Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.
 - After a big removal: python3 scripts/css-tidy.py, then css-prune.py, and compare screens.
 - Our own emoji (RoarMoji, Roary, Roar Emoji) are off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)
 - Shared with the other Roar apps: only roar_* here. Every change is a file in supabase/*.sql, safe to run again.
+- Backups: roar_backups in the database every night, and roar-offsite copies it and all files to Cloudflare R2 (roarme-offsite).
 - Every table has RLS; a SECURITY DEFINER function has a fixed search_path and checks auth.uid() itself.
 - The chat list is one request, roar_list(); what the list needs goes in it.
 - Old functions stay while an installed app may still call them.

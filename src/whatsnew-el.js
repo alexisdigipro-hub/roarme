@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Chats, lists and settings open faster, above all on an older phone or computer.": "Οι συνομιλίες, οι λίστες και οι ρυθμίσεις ανοίγουν πιο γρήγορα, κυρίως σε παλιότερο κινητό ή υπολογιστή.",
   "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Αιτήματα: όταν σου γράφει πρώτη φορά κάποιος που δεν ξέρεις, περιμένει στα Αιτήματα, χωρίς ειδοποίηση, μέχρι να αποδεχτείς ή να μπλοκάρεις.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Μηνύματα: ό,τι στέλνεις φαίνεται αμέσως. Χωρίς σύνδεση περιμένει με ένα μικρό ρολόι και φεύγει μόνο του, ακόμα κι αν κλείσεις το RoarMe.",
   "Player: hold the round note button in a chat's head, or choose Close Player in the big player's \u22ef, to stop the music and take the player away.": "Player: κράτα πατημένο το στρογγυλό κουμπί με τη νότα στο πάνω μέρος του chat, ή διάλεξε Close Player στο ⋯ του μεγάλου player, για να σταματήσει η μουσική και να φύγει ο player.",

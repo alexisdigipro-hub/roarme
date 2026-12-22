@@ -472,6 +472,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const transferHiddenRef = useRef(false)
   transferHiddenRef.current = transferHidden
   const stick = useRef(true)
+  const shownCount = useRef(0)
   const holdNew = useRef({ until: 0, user: false }) // the first moments of a chat stay at its newest message (see below)
   const holdingNew = () => !holdNew.current.user && performance.now() < holdNew.current.until
   const PAGE = 60
@@ -686,6 +687,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // back at the bottom of a long chat: the oldest pages read on the way up are let go, and come back if needed
     // (Alex, 21 Oct: RoarMe lighter; a chat scrolled far back no longer keeps every message in memory)
     if (stick.current && msgs.length > 240 && !find && !picked) { setMsgs((list) => list.slice(-150)); setMore(true) }
+    if (el.scrollTop < 200 && drawnRef.current !== Infinity) { drawMore(Infinity); return }
     if (el.scrollTop < 60 && more && msgs.length && !olderBusy.current) {
       olderBusy.current = true
       const h = el.scrollHeight
@@ -700,7 +702,35 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
 
   // to a message: from the pinned bar, a quote, a search hit or a copied link
+  /* A chat opens with the messages one sees and the rest come right after, a few at a time while nothing else runs (22 Dec
+     2026: 60 rows drawn at once held a slow phone for 0.4 s, in the middle of the slide in). The chat stays where it stands:
+     what is added is above. Anything that needs a row further up (a search, a quote, a pin) asks for all of them first. */
+  const FIRST = 14
+  const [drawn, setDrawn] = useState(FIRST)
+  const drawnRef = useRef(FIRST)
+  const fromEnd = useRef(null)
+  const drawMore = useCallback((n) => {
+    const el = scrollRef.current
+    if (drawnRef.current === Infinity) return
+    fromEnd.current = el ? el.scrollHeight - el.scrollTop : null
+    drawnRef.current = n; setDrawn(n)
+  }, [])
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (el && fromEnd.current != null) el.scrollTop = el.scrollHeight - fromEnd.current
+    fromEnd.current = null
+  }, [drawn])
+  useEffect(() => {
+    if (drawn === Infinity) return undefined
+    const next = () => drawMore(drawnRef.current + 16 >= shownCount.current ? Infinity : drawnRef.current + 16)
+    const soon = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 500 }) : (f) => setTimeout(f, 60)
+    const off = window.cancelIdleCallback || clearTimeout
+    let id = 0
+    const t = setTimeout(() => { id = soon(next) }, drawn === FIRST ? 380 : 30)
+    return () => { clearTimeout(t); off(id) }
+  }, [drawn, drawMore])
   const goTo = useCallback(async (id, opt) => {
+    if (drawnRef.current !== Infinity) { drawMore(Infinity); await new Promise((r) => setTimeout(r, 60)) }
     holdNew.current.user = true // going to one message: the newest no longer holds the chat
     let el = document.getElementById(`m-${id}`)
     if (!el) {
@@ -1962,6 +1992,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     }
     return out
   }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag])
+  shownCount.current = shownMsgs.length
   // photos and videos in a row from one person stand as one collage (Alex, 15 Dec 2026): the group is worked out here, and
   // whether it shows as a collage or one by one is kept on its first message (roar_messages.collage, null = collage), so
   // whoever presses the small button changes it for everyone in the chat
@@ -2216,7 +2247,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (!c.look || look.some((x, i) => x !== c.look[i])) { c.look = look; c.rows = new Map() }
     const hits = find ? new Set(found) : null
     const rows = new Map()
+    const start = find !== null || picked ? 0 : Math.max(0, shownMsgs.length - drawn)
     const list = shownMsgs.map((m, i) => {
+      if (i < start) return null
       const prev = shownMsgs[i - 1]
       const quoted = m.reply_to ? byId[m.reply_to] : null
       const rx = reactsOf[m.id]
@@ -2229,7 +2262,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     })
     c.rows = rows
     return list
-  }, [shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf, ownerId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [drawn, shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf, ownerId]) // eslint-disable-line react-hooks/exhaustive-deps
   function drawMsg(m, i) {
           const prev = shownMsgs[i - 1]
           const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()

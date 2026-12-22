@@ -46,7 +46,7 @@ jobs:
         with:
           node-version: 20
       # the website, as it goes online
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: |
           mkdir -p public/fonts
           curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource-variable/jost@5/files/jost-latin-wght-normal.woff2" -o public/fonts/jost.woff2 || echo "Jost not fetched"
@@ -56,7 +56,7 @@ jobs:
         working-directory: mobile
         run: |
           rm -rf www && cp -R ../dist www
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx cap add ios
           npx cap sync ios
       - name: Permission texts, name and version

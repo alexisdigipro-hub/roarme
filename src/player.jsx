@@ -270,7 +270,7 @@ export const player = {
   pause() { if (audio && !audio.paused) audio.pause() },
   resume() { if (audio && audio.paused && state.key) { window.dispatchEvent(new CustomEvent('roarme-play', { detail: audio })); audio.play().catch(() => set({ bad: true })) } },
   // before the song has told its length (just started from a drag), the place waits and is taken on loadedmetadata
-  seek(frac) { const f = Math.max(0, Math.min(1, frac)); if (audio && state.dur) { audio.currentTime = f * state.dur; wantAt = null } else wantAt = f },
+  seek(frac) { const f = Math.max(0, Math.min(1, frac)); if (audio && state.dur) { audio.currentTime = f * state.dur; wantAt = null; set({ at: f * state.dur }) } else wantAt = f },
   stop() { if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load() } queueFor = ''; set({ key: '', title: '', file: null, peaks: null, from: '', roomId: '', url: '', playing: false, at: 0, dur: 0, bad: false, queue: [], big: false, sleep: null, notes: [], notesFor: '' }); lockState() },
   // the sleep timer: minutes from now, 'end' (when this song ends) or null (off)
   sleep(v) { set({ sleep: v === 'end' ? 'end' : v ? Date.now() + v * 60000 : null }) },

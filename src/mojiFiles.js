@@ -1,0 +1,11 @@
+// Which picture each of our own emoji has. moji.jsx takes these from here only while MOJI_ON is true: while it is off it
+// imports nothing from this file, so the 6.7 MB of pictures stay out of the build and of the iPhone app (22 Dec 2026).
+const KEYS = new Set(['lion', 'fire', 'heart', 'joy', 'rofl', 'hearteyes', 'love', 'kiss', 'smile', 'cool', 'thinking', 'mindblown', 'scream', 'sob', 'pleading', 'angry', 'sleepy', 'party', 'starstruck', 'wink', 'thumbsup', 'clap', 'pray', 'strong', 'eyes', 'hundred', 'sparkles', 'tada', 'rocket', 'clapper', 'popcorn', 'camera', 'trophy', 'cam-cinema', 'cam-cage', 'cam-gimbal', 'cam-drone', 'cam-shoulder', 'cam-tripod', 'cam-crane', 'cam-anamorphic', 'cam-dolly', 'cam-steadicam', 'roary-hello', 'roary-haha', 'roary-love', 'roary-action', 'roary-sad', 'roary-roar', 'roary-night', 'roary-gotit', 'roary-thinking', 'roary-angry', 'roary-shocked', 'roary-party', 'roary-coffee', 'roary-thanks', 'roary-facepalm', 'roary-shy', 'roary-dance', 'roary-popcorn', 'roary-camera', 'roary-cool'])
+// Roar Emoji (Alex, 14 Dec 2026): a second pack, 60 glossy emoji of our own, worn in place of the phone's while
+// Settings > Appearance > Roar Emoji is on (prefs.roarEmoji -> data-remoji on <html>). Keys carry 'e2-'; the files are
+// in assets/moji2. Where the pack has an emoji the older RoarMoji also has, the pack's is shown while it is on.
+const KEYS2 = new Set(['angry', 'beam', 'bolt', 'brokenheart', 'clap', 'clown', 'cold', 'cool', 'cry', 'devil', 'dislike', 'eyes', 'fire', 'flushed', 'ghost', 'grimace', 'grin', 'halo', 'handshake', 'heart', 'hearteyes', 'hearts', 'hot', 'hug', 'kiss', 'laugh', 'like', 'lips', 'mask', 'mindblown', 'muscle', 'neutral', 'ok', 'party', 'peace', 'plead', 'poop', 'pray', 'rofl', 'rolleyes', 'sad', 'scream', 'shh', 'sick', 'skull', 'sleep', 'smile', 'smirk', 'sparkles', 'star', 'stars', 'sweat', 'tada', 'think', 'upside', 'wave', 'wink', 'winktongue', 'wow', 'yum'])
+export const mojiImg = (k) => {
+  if (String(k).startsWith('e2-')) return KEYS2.has(k.slice(3)) ? new URL(`./assets/moji2/${k.slice(3)}.webp`, import.meta.url).href : null
+  return KEYS.has(k) ? new URL(`./assets/moji/${k}.webp`, import.meta.url).href : null
+}

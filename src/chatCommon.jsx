@@ -90,3 +90,4 @@ export const BW_LIST = svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01
    do (fancy.jsx), so the message is plain text that reads styled everywhere. Code and spoiler keep their marks. */
 export const UNI_MARK = { '**': 'b', _: 'i', __: 'u', '~~': 's' }
 export const selHas = (text, a, b, mark) => (UNI_MARK[mark] ? nameHas(text.slice(a, b), UNI_MARK[mark]) : hasMark(text, a, b, mark))
+export const TOPIC_GENERAL = 't:00000000-0000-0000-0000-000000000000' // names no topic, so the server files the message in General

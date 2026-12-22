@@ -4,7 +4,8 @@ import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo,
 import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
 import { Avatar, I, Lens, Modal, OnTop, burst, calm, colorOf, svg } from './ui.jsx'
 import { createPortal } from 'react-dom'
-import { sure } from './sure.jsx'
+import { choose, sure } from './sure.jsx'
+import { dropMsg, queueMsg, retryMsg, useQueue } from './sendQueue.js'
 import { PinSheet } from './pinSheet.jsx'
 import { NoticeView, NoticeWriter } from './notice.jsx'
 import { tmlWord } from './tml.jsx'
@@ -15,7 +16,7 @@ import { REACTIONS, TEXT_SIZES, chime, inThemeLab, isEmojiOnly, setPrefs, swapEm
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
-import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
+import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
 import { MiniNow, NowMini, NowPlaying, player } from './player.jsx'
@@ -103,6 +104,9 @@ function vanish(ids) {
 }
 // a group's sender: their picture or name opens my chat with them (the main Chat answers roarme-dm)
 const toDm = (id) => { if (id) window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id } })) }
+// beside the time of a message still on its way: a clock, or a red mark when it could not go
+const SQ_WAIT = <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 4.8V8l2.2 1.4" /></svg>
+const SQ_NO = <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="#ff3b30" stroke="none" /><path d="M8 4.8v3.8M8 11.1v.1" stroke="#fff" /></svg>
 // a fresh list of messages, with every one that did not change kept as the object already on screen
 function sameMsgs(prev, got) {
   if (!prev?.length) return got
@@ -213,7 +217,11 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const [rawMsgs, setMsgs] = useState(() => keptMsgs(room.room_id) || []) // the chat's last messages kept on the device show at once (cache.js)
   // Encrypted Chat (Alex, 17 Oct): whether it is on here, and the messages with the locked ones opened on this device
   const [sealOn, reloadSeal] = useEncrypted(room.room_id)
-  const msgs = useOpened(rawMsgs, room.room_id, me.id, sealOn?.id)
+  // what is still on its way out stands after them, with a clock (sendQueue.js, 22 Dec 2026)
+  const onSent = useCallback((row) => setMsgs((l) => (l.some((x) => x.id === row.id) ? l : [...l, row])), [])
+  const waiting = useQueue(room.room_id, onSent)
+  const allMsgs = useMemo(() => { if (!waiting.length) return rawMsgs; const have = new Set(rawMsgs.map((x) => x.id)); return [...rawMsgs, ...waiting.filter((x) => !have.has(x.id))] }, [rawMsgs, waiting])
+  const msgs = useOpened(allMsgs, room.room_id, me.id, sealOn?.id)
   const [keyOk, setKeyOk] = useState(true)
   useEffect(() => {
     let alive = true
@@ -804,10 +812,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const al = align === 'center' || align === 'right' ? align : ''
     setBoxAlign('left')
     const extra = quiet || level || al ? { ...(quiet ? { quiet: true } : {}), ...(level ? { level } : {}), ...(al ? { align: al } : {}) } : null
-    const { data, error } = await supabase.from('roar_messages').insert({ room_id: room.room_id, user_id: me.id, body: out, reply_to: replyTo?.id || null, ...(extra ? { file: extra } : {}) }).select().single()
+    // it shows at once and goes by itself, now or when the network is back; the tab it was written in goes with it
+    const ch = projChans ? chan : topics.length ? chan || TOPIC_GENERAL : null
+    queueMsg({ room_id: room.room_id, user_id: me.id, kind: 'text', body: out, reply_to: replyTo?.id || null, ...(extra ? { file: extra } : {}), ...(ch ? { channel: ch } : {}) })
     setReplyTo(null)
-    if (error) { setErr(errText(error)); setText(body); return }
-    setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
   }
 
   const canSched = !editing && !sealOn && !!text.trim()
@@ -1318,9 +1326,16 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // who has read a message of mine: everyone else whose read mark is past it
   const seenBy = (m) => Object.entries(reads).filter(([uid, at]) => uid !== me.id && at && at >= m.created_at).map(([uid]) => uid)
 
+  // a message that has not left yet has only two things to offer
+  const notSent = async (m) => {
+    const v = await choose({ icon: 'warn', title: m.failed ? 'Not sent' : 'Waiting to send', text: m.failed ? 'This message could not be sent.' : 'It goes by itself when the connection is back.', choices: [{ v: 'del', label: 'Delete' }, { v: 'go', label: 'Try Again', main: true }] })
+    if (v === 'go') retryMsg(m.id)
+    if (v === 'del') dropMsg(m.id)
+  }
   const openMenu = (e, m) => {
     if (m.deleted_at || picked) return
     e.preventDefault()
+    if (m.pending) { notSent(m); return }
     const w = 250, h = 500
     const x = Math.min(e.clientX, window.innerWidth - w - 12)
     const y = Math.max(70, Math.min(e.clientY, window.innerHeight - h - 12))
@@ -1477,6 +1492,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const bornAt = useRef(Date.now()) // messages newer than the opening of the chat fly in
   const onDouble = (m, e) => {
     if (m.deleted_at || picked) return
+    if (m.pending) { notSent(m); return }
     const how = prefs.doubleTap
     if (how === 'edit' && canEdit(m)) { setReplyTo(null); setEditing(m); setText(textOf(m)) }
     else if (how === 'forward') { if (!m.sealed) setForward([m]) }
@@ -2065,7 +2081,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   /* The messages, drawn again only when something they show changes (Alex, 21 Oct: RoarMe lighter): typing in the box
      below no longer redraws every message. Their buttons call the newest handlers through `hands`. */
   const hands = useRef({})
-  hands.current = { onTap, onDouble, onBubble, openMenu, goTo, react, hideForMe, setReplies, flipWide, openPhoto, onCall, setLocView, setOrdView, setCinema, byId, picked, setReplyTo }
+  hands.current = { onTap, onDouble, onBubble, openMenu, goTo, react, hideForMe, setReplies, flipWide, openPhoto, onCall, setLocView, setOrdView, setCinema, byId, picked, setReplyTo, notSent }
   // Holding a message on a phone (Alex, 8 Nov: "when I hold it, a small pop-up so I know it took it"): the bubble gives
   // under the finger at once, and after 420 ms it pops, the phone ticks and the menu opens while the finger is still down.
   // Moving the finger (a scroll, a swipe to reply) lets it go. A short tap opens nothing (11 Nov).
@@ -2175,7 +2191,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       icon.style.transition = 'opacity .2s'
       icon.style.opacity = '0'
       setTimeout(() => icon.remove(), 250)
-      if (dx <= -56) hands.current.setReplyTo(m)
+      if (dx <= -56 && !m.pending) hands.current.setReplyTo(m)
     }
     box.addEventListener('touchstart', start, { passive: true })
     // passive: the scroll never waits for this; a sideways pull is kept from the page by touch-action: pan-y (styles.css)
@@ -2300,7 +2316,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-msg' : ''}${topic ? ' tp-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
-                onClickCapture={picked ? (e) => { e.preventDefault(); e.stopPropagation(); setPicked((l) => (l.includes(m.id) ? l.filter((x) => x !== m.id) : [...l, m.id])) } : undefined}
+                onClickCapture={picked ? (e) => { e.preventDefault(); e.stopPropagation(); if (!m.pending) setPicked((l) => (l.includes(m.id) ? l.filter((x) => x !== m.id) : [...l, m.id])) } : undefined}
                 onDoubleClick={(e) => { clearTimeout(tapTimer.current); if (hands.current.onBubble(e)) hands.current.onDouble(m, e) }}
                 onContextMenu={(e) => { if (hands.current.onBubble(e)) hands.current.openMenu(e, hands.current.byId[e.target.closest?.('[data-cg]')?.dataset.cg] || m) }}>
                 {picked && <span className={`tick${isPicked ? ' on' : ''}`} />}
@@ -2345,7 +2361,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
-                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{timeOf(m.created_at)}{mine && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
+                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{timeOf(m.created_at)}{m.pending && <i className={`ticks sq-${m.failed ? 'no' : 'wait'}`} title={m.failed ? 'Not sent' : 'Waiting to send'} onClick={() => hands.current.notSent(m)}>{m.failed ? SQ_NO : SQ_WAIT}</i>}{mine && !m.pending && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
                   {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}

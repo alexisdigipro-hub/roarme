@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Сообщения: отправленное видно сразу. Без связи сообщение ждёт с маленькими часами и уходит само, даже если закрыть RoarMe.",
   "Close Player": "Закрыть плеер",
   "Show the player \u00b7 hold to close it": "Открыть плеер · удерживай, чтобы закрыть",
   "Player: hold the round note button in a chat's head, or choose Close Player in the big player's \u22ef, to stop the music and take the player away.": "Плеер: удерживай круглую кнопку с нотой вверху чата или выбери «Закрыть плеер» в ⋯ большого плеера, чтобы остановить музыку и убрать плеер.",
@@ -2019,6 +2020,9 @@ export const EL = {
   "RoarMail on the computer asks you to allow it, then sends them over. Passwords travel sealed and are kept in RoarMe's vault.": "RoarMail на компьютере попросит разрешения, затем отправит их. Пароли передаются защищёнными и хранятся в хранилище RoarMe.",
   "Search name or email": "Имя или email",
   "No email contacts yet.": "Пока нет контактов с email.",
+  "Waiting to send": "Ожидает отправки",
+  "This message could not be sent.": "Это сообщение не удалось отправить.",
+  "It goes by itself when the connection is back.": "Оно уйдёт само, когда вернётся связь.",
   "Not sent": "Не отправлено",
   "Sending in": "Отправка через",
   "Add who it goes to.": "Добавь получателя.",

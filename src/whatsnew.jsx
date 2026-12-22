@@ -14,6 +14,16 @@ export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
+    id: '2026-12-22',
+    date: '22 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        'Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.',
+        "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-20',
     date: '20 December 2026',
     sections: [

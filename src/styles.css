@@ -273,13 +273,6 @@ html[data-mode='light'] .sel-bar button:not(.on) { color: #10203a; }
 
 .head-pick-acts { display: flex; gap: 6px; }
 
-.pinbar { display: flex; align-items: center; gap: 10px; margin: 0 14px 4px; padding: 6px 6px 6px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--edge); border-left: 3px solid var(--accent); cursor: pointer; }
-.pinbar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13.5px; }
-.pinbar-main b { color: var(--accent); font-size: 12.5px; }
-.pinbar-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pinbar button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--muted); }
-.pinbar button:hover { background: var(--glass-2); color: var(--text); }
-
 /* ---------- messages: read ticks, reactions, picking, a jump ---------- */
 .bubble-col { display: flex; flex-direction: column; min-width: 0; max-width: min(68%, 620px); }
 .msg.mine .bubble-col { align-items: flex-end; }
@@ -365,11 +358,7 @@ html[data-mode='light'] .sel-bar button:not(.on) { color: #10203a; }
 .mention-pick button:hover, .mention-pick button:first-child { background: var(--glass-2); }
 .mention-pick small { color: var(--muted); }
 /* the message box: one glass card; a reply or an edit shows on top of it, inside the same card (Alex, 16 Oct) */
-.compose-box {
-  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 22px;
-  background: var(--glass); border: 1px solid var(--edge); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  transition: border-color .2s, border-radius .2s;
-}
+.compose-box { flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 22px; background: var(--glass); border: 1px solid var(--edge); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); transition: border-color .2s, border-radius .2s; }
 .compose-box:focus-within { border-color: rgba(124, 196, 255, .45); }
 .compose-box textarea, .compose-box textarea:focus { padding-right: 48px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .compose-box.has-ref { border-radius: 20px; }
@@ -573,7 +562,9 @@ html[data-mode='light'] .rx-pick button.on { background: rgba(43, 125, 224, .18)
 html[data-mode='light'] .side-grip::after { background: rgba(16, 32, 58, .2); }
 html[data-mode='light'] .compose-ref-text span { color: var(--text); }
 html[data-mode='light'] .bubble.big-emoji .meta { background: rgba(16, 32, 58, .3); color: #fff; }
-html[data-mode='light'] .room-tags span, html[data-mode='light'] .pinbar-main b, html[data-mode='light'] .pf-field small, html[data-mode='light'] .pf-field i { color: var(--accent); }
+html[data-mode='light'] .room-tags span,
+html[data-mode='light'] .pf-field small,
+html[data-mode='light'] .pf-field i { color: var(--accent); }
 html[data-mode='light'] ::-webkit-scrollbar-thumb { background-clip: padding-box; }
 html[data-mode='light'] .msg.flash .bubble { animation-name: flash-l; }
 @keyframes flash-l { 0%, 40% { box-shadow: 0 0 0 3px rgba(43, 125, 224, .55); } 100% { box-shadow: 0 0 0 0 rgba(43, 125, 224, 0); } }
@@ -878,7 +869,7 @@ html[data-mode='light'] body::before {
 @keyframes menu-in { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
 
 /* bars that drop in */
-.pinbar, .findbar { animation: drop-in .38s var(--ease) both; }
+.findbar { animation: drop-in .38s var(--ease) both; }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 
 /* the note at the bottom slides up */
@@ -1049,8 +1040,6 @@ html[data-theme] .side-brand b { background: none; -webkit-background-clip: init
 .blocked-bar { justify-content: space-between; }
 .blocked-bar .link { flex: none; }
 .link.danger-link { color: var(--danger); }
-.seg.seg-wrap { flex-wrap: wrap; border-radius: 18px; }
-.seg.seg-wrap button { flex: 1 0 30%; }
 
 /* round 2 (16 Oct): formatting in messages */
 .fmt-code { padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .22); font: .92em/1.4 'JetBrains Mono', ui-monospace, Menlo, monospace; }
@@ -1634,24 +1623,8 @@ html[data-mode='light'] :is(.rt, .rt-card) .tr-exp:not(.soon) { color: #a35f00; 
 .pin-mark { display: inline-flex; margin-right: 4px; vertical-align: -2px; font-style: normal; color: var(--accent); }
 .msg.mine .pin-mark { color: inherit; }
 .pin-mark svg { width: 12px; height: 12px; stroke-width: 2.2; transform: rotate(35deg); }
-.pinbar-ico { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.pinbar-ico svg { transform: rotate(35deg); }
-.pinbar-ico i { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center; color: var(--accent-ink, #fff); background: var(--accent); }
-.pinbar:hover .pinbar-ico { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
 .pins { display: flex; flex-direction: column; gap: 8px; }
-.pin-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 10px; border-radius: 18px; background: var(--glass); border: 1px solid var(--edge); cursor: pointer; transition: background .15s, transform .12s; animation: pop .3s cubic-bezier(.25, .8, .3, 1) both; }
-.pin-row:hover { background: var(--glass-2); }
-.pin-row:active { transform: scale(.99); }
-.pin-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.pin-top { display: flex; align-items: baseline; gap: 8px; }
-.pin-top b { font-size: 13.5px; }
-.pin-top small { color: var(--muted); font-size: 11.5px; }
-.pin-body { font-size: 14px; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; }
-.pin-un { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
-.pin-un:hover { background: var(--glass-2); color: var(--danger); }
-.pin-un svg { width: 14px; height: 14px; }
-.pins-all { gap: 7px; margin-left: auto; border-radius: 999px; }
-.pins-all svg { width: 15px; height: 15px; }
 
 /* a RoarTransfer you sent is quieter (Alex, 17 Oct): see-through with a touch of the accent and a thin accent edge,
    like the chosen chat in the list, instead of a full accent bubble */
@@ -2800,7 +2773,6 @@ html[data-mode='light'] .ctx { background: rgba(240, 244, 250, .5); }
 .role-row { display: flex; align-items: center; gap: 12px; }
 .role-at { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--glass-2); color: var(--accent); font-weight: 800; font-size: 16px; }
 .role-row .smsg-acts { margin-left: auto; }
-.pin-tabs { margin: 0 0 10px; }
 
 /* Remind me (20 Oct): the card that comes at the time, and the list under Tasks */
 .rmd-about { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--glass); color: var(--muted); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -3854,7 +3826,8 @@ button, [role='button'], .tabs, .foot { -webkit-user-select: none; user-select: 
 /* The chat's search as Telegram's (Alex, 15 Nov): while looking, the search pill and a round X take the head's place at
    the very top; the writing box steps aside for a bar over the keyboard: on the left a capsule with a date to jump to
    and a person to look in, on the right "1 of N" with older / newer */
-html .room-view.finding > .room-head, html .room-view.finding > .compose-wrap, html .room-view.finding > .pinbar { display: none !important; }
+html .room-view.finding > .room-head,
+html .room-view.finding > .compose-wrap { display: none !important; }
 .findtop { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; position: relative; z-index: 6; animation: drop-in .26s var(--ease) both; }
 html .findtop .findbar { flex: 1; margin: 0; height: 46px; padding: 0 14px; gap: 10px; cursor: text; }
 html .findtop .findbar input { font-size: 17px; }
@@ -3982,15 +3955,10 @@ html.kb .findfoot { padding-bottom: 8px; }
   padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); animation: drop-in .26s var(--ease) both; }
 html.kb .bw { bottom: auto; height: var(--vvh, 100dvh); top: var(--vvt, 0px); padding-bottom: 8px; }
 .bw-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.bw-undo { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass); border: 1px solid var(--edge); }
-.bw-undo button { display: grid; place-items: center; width: 42px; height: 38px; border: 0; border-radius: 999px; background: none; color: var(--text); }
-.bw-undo button:disabled { opacity: .3; }
+
 .bw-text { flex: 1; min-height: 0; width: 100%; margin: 14px 0 10px; padding: 4px 6px; border: 0; outline: none; resize: none; background: none; color: var(--text); font: inherit; font-size: 17px; line-height: 1.45; }
 .bw-foot { display: flex; align-items: center; gap: 10px; }
-.bw-bar { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 6px; border-radius: 999px; background: var(--glass); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(var(--blur, 10px)); backdrop-filter: blur(var(--blur, 10px)); overflow-x: auto; scrollbar-width: none; }
-.bw-bar button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--text); font: inherit; font-size: 18px; }
-.bw-bar button:active { background: rgba(127, 127, 140, .16); }
-.bw-bar svg { width: 22px; height: 22px; }
+
 .bw-foot .send { flex: none; width: 50px; height: 50px; }
 
 /* The attach sheet's Article, Transfer and Contact tabs (Alex, 15 Nov, as Telegram's) and a shared contact */
@@ -4497,11 +4465,9 @@ html:root:root:root:root:root:root .bubble > .rx.rx-in .rx-heart, html:root:root
 .ng-pic:active { transform: scale(.94); transition-duration: .07s; }
 .ng-pic svg { width: 26px; height: 26px; }
 .ng-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ng-name { flex: 1; min-width: 0; padding: 0 0 0 16px; background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
-.ng-name .pl-in { height: 54px; font-size: 17px; }
+
 .ng .as-label { margin: 6px 6px 0; }
 .ng .name-marks { margin: -2px 0 0 76px; }
-.ng-chips { margin: 0 2px; }
 
 /* a poll's options are put in order by their grip; the held one lifts */
 .pl-grip { flex: none; display: grid; place-items: center; width: 34px; height: 44px; margin-right: -2px; color: var(--muted); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -4623,45 +4589,18 @@ html[data-mode='light'] .rpl-back { background: rgba(20, 30, 50, .22); }
 html:root:root:root:root .rpl { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(400px, 100%); max-height: min(780px, calc(100dvh - 48px)); padding: 14px 22px 18px; overflow: hidden; border-radius: 30px; background: rgba(255, 255, 255, .92); border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 30px 80px rgba(20, 24, 40, .28); color: var(--text); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); animation: rpl-in .3s cubic-bezier(.25, 1.2, .45, 1) both; }
 html:root:root:root:root[data-mode='dark'] .rpl { background: rgba(34, 34, 39, .94); border-color: rgba(255, 255, 255, .1); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
 @keyframes rpl-in { from { opacity: 0; transform: translateY(26px) scale(.97); } }
-html:root:root:root:root .rpl .rpl-head { display: grid; align-items: center; gap: 8px; flex: none; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-round:is(button) { display: grid; place-items: center; width: 40px !important; height: 40px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: color-mix(in srgb, var(--text) 7%, transparent) !important; box-shadow: none !important; color: var(--text); cursor: pointer; }
-html:root:root:root:root .rpl .rpl-round:disabled { opacity: .35; }
-html:root:root:root:root .rpl .rpl-round:active, html:root:root:root:root .rpl .rpl-opt:active, html:root:root:root:root .rpl .rpl-skip:active { transform: scale(.88); }
-html:root:root:root:root .rpl .rpl-from { display: flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.25; }
-html:root:root:root:root .rpl .rpl-from small { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-html:root:root:root:root .rpl .rpl-from b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 600; }
-html:root:root:root:root .rpl .rpl-art { position: relative; flex: none; align-self: center; width: min(210px, 56%); aspect-ratio: 1; margin: 20px 0 22px; overflow: hidden; border-radius: 34px; background: linear-gradient(165deg, var(--halo-mine-top, #fa8e3e), var(--halo-mine, #f47318)); box-shadow: 0 22px 44px -14px var(--halo-mine, rgba(244, 115, 24, .7)), inset 0 1px 0 rgba(255, 255, 255, .45); transform: scale(.92); transition: transform .5s cubic-bezier(.25, 1.3, .45, 1); }
-html:root:root:root:root .rpl.on .rpl-art { transform: none; }
-html:root:root:root:root .rpl .rpl-glow { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; opacity: .75; }
-html:root:root:root:root .rpl .rpl-glow.a { left: -30%; top: -30%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 62%); animation: rpl-drift-a 9s ease-in-out infinite alternate; }
-html:root:root:root:root .rpl .rpl-glow.b { right: -35%; bottom: -35%; background: radial-gradient(circle, rgba(0, 0, 0, .3), transparent 62%); animation: rpl-drift-b 11s ease-in-out infinite alternate; }
-html:root:root:root:root .rpl .rpl-glow.c { right: -20%; top: 5%; width: 60%; background: radial-gradient(circle, rgba(255, 255, 255, .3), transparent 65%); animation: rpl-drift-b 7s ease-in-out infinite alternate-reverse; }
+
 @keyframes rpl-drift-a { to { transform: translate(34%, 26%) scale(1.15); } }
 @keyframes rpl-drift-b { to { transform: translate(-30%, -24%) scale(1.2); } }
-html:root:root:root:root .rpl:not(.on) .rpl-glow, html:root:root:root:root .rpl:not(.on) .rpl-bars i { animation-play-state: paused; }
+html:root:root:root:root .rpl:not(.on) .rpl-bars i { animation-play-state: paused; }
 html:root:root:root:root .rpl .rpl-bars { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5%; }
 html:root:root:root:root .rpl .rpl-bars i { width: 5.5%; height: 46%; border-radius: 999px; background: var(--halo-ink, #fff); opacity: .92; transform: scaleY(.3); animation: rpl-bar 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -0.37s); }
 html:root:root:root:root .rpl .rpl-bars i:nth-child(2n) { animation-duration: .8s; }
 html:root:root:root:root .rpl .rpl-bars i:nth-child(3n) { animation-duration: 1.4s; }
 @keyframes rpl-bar { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
-html:root:root:root:root .rpl .rpl-title { display: flex; flex-direction: column; gap: 3px; flex: none; min-width: 0; text-align: center; }
-html:root:root:root:root .rpl .rpl-title b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
-html:root:root:root:root .rpl .rpl-title small { font-size: 13px; color: var(--muted); }
-html:root:root:root:root .rpl .rpl-seek { flex: none; margin-top: 16px; }
-html:root:root:root:root .rpl .rpl-line { position: relative; display: block; height: 26px; cursor: pointer; touch-action: none; }
-html:root:root:root:root .rpl .rpl-line::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 11%, transparent); }
-html:root:root:root:root .rpl .rpl-line i { position: absolute; left: 0; top: 10px; width: calc(var(--rp) * 100%); height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); }
-html:root:root:root:root .rpl .rpl-line em { position: absolute; top: 5px; left: calc(var(--rp) * (100% - 16px)); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .28); }
-html:root:root:root:root .rpl .rpl-line:active em { transform: scale(1.25); }
-html:root:root:root:root .rpl .rpl-times { display: flex; justify-content: space-between; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--muted); }
-html:root:root:root:root .rpl .rpl-ctl { display: flex; align-items: center; justify-content: space-between; flex: none; margin-top: 8px; }
+
 html:root:root:root:root:root:root:root:root:root:root .rpl :is(.rpl-opt, .rpl-skip):is(button) { position: relative; display: grid; place-items: center; width: 46px !important; height: 46px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--text); cursor: pointer; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-opt:is(button) { color: var(--muted); }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-opt.on:is(button) { background: color-mix(in srgb, var(--text) 9%, transparent) !important; color: var(--text); }
-html:root:root:root:root .rpl .rpl-opt em { position: absolute; right: 6px; top: 5px; font-size: 9.5px; font-style: normal; font-weight: 700; }
-html:root:root:root:root .rpl .rpl-skip:disabled { opacity: .3; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-play:is(button) { display: grid; place-items: center; width: 70px !important; height: 70px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: linear-gradient(170deg, var(--halo-mine-top, #fa8e3e), var(--halo-mine, #f47318)) !important; box-shadow: 0 14px 28px -10px var(--halo-mine, rgba(244, 115, 24, .7)), inset 0 1px 0 rgba(255, 255, 255, .4) !important; color: var(--halo-ink, #fff) !important; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root .rpl .rpl-play:active { transform: scale(.9); }
+
 html:root:root:root:root .rpl .rpl-list { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-height: 0; margin: 16px -10px 0; padding: 0 0 2px; overflow-y: auto; overscroll-behavior: contain; }
 html:root:root:root:root .rpl .rpl-label { flex: none; padding: 0 10px 6px; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-row:is(button) { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 12px; flex: none; width: 100%; min-height: 54px; padding: 8px 10px; border: 0 !important; border-radius: 18px; background: none !important; box-shadow: none !important; color: var(--text); text-align: left; cursor: pointer; }
@@ -4681,12 +4620,12 @@ html:root:root:root:root .rpl .rpl-eq i:nth-child(3) { animation-delay: -.55s; }
   .rpl-back { padding: 0; place-items: stretch; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html:root:root:root:root .rpl { width: 100%; max-height: none; height: 100%; padding: calc(env(safe-area-inset-top, 0px) + 10px) 24px calc(env(safe-area-inset-bottom, 0px) + 14px); border: 0; border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: rpl-up .32s cubic-bezier(.25, 1.1, .45, 1) both; }
   html:root:root:root:root[data-mode='dark'] .rpl { background: #1b1b1f; }
-  html:root:root:root:root .rpl .rpl-art { width: min(250px, 64%); margin: 24px 0 26px; border-radius: 40px; }
-  html:root:root:root:root .rpl .rpl-title b { font-size: 23px; }
-  html:root:root:root:root .rpl .rpl-ctl { margin-top: 12px; }
+  
+  
+  
 }
 @keyframes rpl-up { from { transform: translateY(100%); } }
-@media (max-height: 760px) { html:root:root:root:root .rpl .rpl-art { width: min(150px, 40%); margin: 14px 0 16px; border-radius: 28px; } }
+
 html:is([data-lite], [data-still]) .rpl, html:is([data-lite], [data-still]) .rpl * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .rpl, .rpl * { animation: none !important; transition: none !important; } }
 
@@ -4699,18 +4638,13 @@ html:is([data-lite], [data-still]) .rpl, html:is([data-lite], [data-still]) .rpl
 html:root:root:root:root .rpl-back.out { animation: rpl-veil .22s ease reverse both; pointer-events: none; }
 html:root:root:root:root .rpl-back.out .rpl { animation: rpl-out .22s cubic-bezier(.4, 0, .8, .4) both; }
 @keyframes rpl-out { to { opacity: 0; transform: translateY(26px) scale(.97); } }
-html:root:root:root:root .rpl .rpl-art { animation: rpl-art-in .42s cubic-bezier(.25, 1.35, .45, 1) both; }
+
 @keyframes rpl-art-in { from { opacity: 0; transform: scale(.78) rotate(-4deg); } }
-html:root:root:root:root .rpl .rpl-title { animation: rpl-rise .3s cubic-bezier(.25, 1.2, .45, 1) both; }
+
 @keyframes rpl-rise { from { opacity: 0; transform: translateY(10px); } }
 html:root:root:root:root .rpl .rpl-sign { display: grid; place-items: center; animation: rpl-pop .3s cubic-bezier(.25, 1.45, .45, 1) both; }
 @keyframes rpl-pop { from { opacity: 0; transform: scale(.55) rotate(-18deg); } }
-html:root:root:root:root .rpl .rpl-skip svg { transition: transform .22s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root .rpl .rpl-skip.next:active svg { transform: translateX(7px); transition-duration: .07s; }
-html:root:root:root:root .rpl .rpl-skip.prev:active svg { transform: translateX(-7px); transition-duration: .07s; }
-html:root:root:root:root .rpl .rpl-opt { transition: transform .18s cubic-bezier(.25, 1.45, .45, 1), color .18s ease; }
-html:root:root:root:root .rpl .rpl-round { transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root .rpl .rpl-line em { transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
+
 html:root:root:root:root .rpl .rpl-list { animation: rpl-rise .32s cubic-bezier(.25, 1.2, .45, 1) both; }
 html:root:root:root:root .rpl .rpl-row { transition: transform .16s ease; }
 html:root:root:root:root .rpl .rpl-row:active { transform: scale(.975); }
@@ -4734,8 +4668,7 @@ html:root:root:root:root:root:root .day { margin: 10px 0 0 !important; padding: 
    it opens Chat.jsx ShareSong, a sheet over the player (a window on a computer): close, Share with, the round button
    to another app, a search, the chats as round pictures to tick, Send. Inside the iPhone app its inside steps up
    with the keyboard (the sheet keeps the foot of the screen). */
-html:root:root:root:root .rpl .rpl-head { grid-template-columns: 88px minmax(0, 1fr) 88px; }
-html:root:root:root:root .rpl .rpl-head-end { display: flex; justify-content: flex-end; gap: 8px; }
+
 .rps-back { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgba(5, 8, 14, .45); animation: rpl-veil .22s ease both; }
 html:root:root:root:root .rps { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: min(430px, 100%); max-height: min(640px, calc(100dvh - 48px)); padding: 16px 16px 16px; border-radius: 30px; background: #fff; border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 30px 80px rgba(20, 24, 40, .3); color: var(--text); animation: rpl-in .3s cubic-bezier(.25, 1.2, .45, 1) both; }
 html:root:root:root:root[data-mode='dark'] .rps { background: #26262b; border-color: rgba(255, 255, 255, .1); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
@@ -4769,12 +4702,6 @@ html:is([data-lite], [data-still]) :is(.rps-back, .rps, .rps *) { animation: non
 
 /* The player's head made even (Alex, 18 Nov: "centred, symmetric, not just thrown somewhere"): one round button each
    side (close, Share) and the chat's name between them as a pill, as a chat's own head; the pill is Show in Chat. */
-html:root:root:root:root:root .rpl .rpl-head { grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 10px; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-from:is(button) { justify-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-width: 0; max-width: 100%; height: 40px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent) !important; box-shadow: none !important; color: var(--text); line-height: 1.2; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root:root .rpl .rpl-from:active { transform: scale(.96); }
-html:root:root:root:root:root .rpl .rpl-from:disabled { opacity: 1; cursor: default; }
-html:root:root:root:root:root .rpl .rpl-from small { font-size: 9px; letter-spacing: .1em; }
-html:root:root:root:root:root .rpl .rpl-from b { font-size: 13px; }
 
 /* Messages wider on a phone (Alex, 18 Nov: "all the chat's elements wider: of the whole width of the screen, 10% stays
    empty at the left"): one's own messages and cards (poll, song, contact, video, file, map, photo) start a tenth of
@@ -4792,21 +4719,7 @@ html:root:root:root:root:root .rpl .rpl-from b { font-size: 13px; }
 /* The player, more (Alex, 18 Nov: "put 1, 3, 6": speed, 15 seconds back and on, a waveform in place of the line).
    The line is the song's shape in bars (.rpl-wave: played ones in the accent's pair, dragged as the line was); under
    the buttons one even row: 15 back, the speed in the middle (1x, 1.5x, 2x, 0.5x), 15 on. */
-html:root:root:root:root .rpl .rpl-wave { display: flex; align-items: center; gap: 2px; height: 44px; cursor: pointer; touch-action: none; }
-html:root:root:root:root .rpl .rpl-wave i { flex: 1 1 0; min-width: 0; height: calc(var(--h) * 100%); min-height: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 16%, transparent); transition: height .35s cubic-bezier(.25, 1.2, .45, 1), background-color .15s ease; }
-html:root:root:root:root .rpl .rpl-wave i.on { background: linear-gradient(180deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); }
-html:root:root:root:root .rpl .rpl-times { margin-top: 4px; }
-html:root:root:root:root .rpl .rpl-more { display: grid; align-items: center; flex: none; margin-top: 6px; }
-html:root:root:root:root .rpl .rpl-more > :first-child { justify-self: end; }
-html:root:root:root:root .rpl .rpl-more > :last-child { justify-self: start; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-jump:is(button) { position: relative; display: grid; place-items: center; width: 40px !important; height: 40px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--muted); cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root .rpl .rpl-jump em { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 1.5px; font-size: 8.5px; font-style: normal; font-weight: 700; letter-spacing: -.02em; }
-html:root:root:root:root .rpl .rpl-jump:active { transform: scale(.86); }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-rate:is(button) { display: grid; place-items: center; min-width: 58px; height: 30px; padding: 0 12px; border: 0 !important; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent) !important; box-shadow: none !important; color: var(--muted); font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-rate.on:is(button) { background: linear-gradient(170deg, var(--halo-mine-top, #fa8e3e), var(--halo-mine, #f47318)) !important; color: var(--halo-ink, #fff) !important; }
-html:root:root:root:root .rpl .rpl-rate:active { transform: scale(.92); }
-html:root:root:root:root .rpl .rpl-rate b { display: block; font-weight: inherit; animation: rpl-pop .26s cubic-bezier(.25, 1.45, .45, 1) both; }
-@media (max-height: 760px) { html:root:root:root:root .rpl .rpl-wave { height: 34px; } }
+
 /* Share with: New Group and Show in Chat as two small even pills under the search (Alex, 18 Nov: "more discreet than
    Telegram's, symmetric, perhaps small buttons") */
 html:root:root:root:root .rps .rps-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
@@ -5333,16 +5246,7 @@ html.kb-native .phx-foot { padding-bottom: calc(var(--kbh, 0px) + 12px); }
 /* The player, the rest (Alex, 21 Nov): who sent the song and when under its name; a sleep timer (moon) and a note at this
    moment (bubble) either side of 15 back · speed · 15 on; the notes as small marks on the waveform and a list (a tap goes
    to that moment) */
-html:root:root:root:root .rpl .rpl-title small.rpl-by { font-size: 11.5px; opacity: .8; }
-html:root:root:root:root .rpl .rpl-wave { position: relative; }
-html:root:root:root:root .rpl .rpl-mark { position: absolute; top: -5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); box-shadow: 0 0 0 2px var(--panel, #fff); pointer-events: none; }
-html:root:root:root:root .rpl .rpl-more { grid-template-columns: repeat(5, auto); justify-content: center; gap: 16px; }
-html:root:root:root:root .rpl .rpl-more > :first-child, html:root:root:root:root .rpl .rpl-more > :last-child { justify-self: center; }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-tool:is(button) { position: relative; display: grid; place-items: center; width: 40px !important; height: 40px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--muted); cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1); }
-html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-tool.on:is(button) { background: color-mix(in srgb, var(--text) 9%, transparent) !important; color: var(--text); }
-html:root:root:root:root .rpl .rpl-tool:active { transform: scale(.86); }
-html:root:root:root:root .rpl .rpl-tool:disabled { opacity: .3; }
-html:root:root:root:root .rpl .rpl-tool em { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font-size: 9px; font-style: normal; font-weight: 700; white-space: nowrap; color: var(--text); }
+
 html:root:root:root:root .rpl .rpl-pop { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; margin-top: 12px; animation: rpl-pop .26s cubic-bezier(.25, 1.35, .45, 1) both; }
 html:root:root:root:root .rpl .rpl-pop .rpl-label { flex: 1 0 100%; text-align: center; padding-bottom: 2px; }
 html:root:root:root:root:root:root:root:root:root:root .rpl .rpl-pick:is(button) { height: 32px; padding: 0 14px; border: 0 !important; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent) !important; box-shadow: none !important; color: var(--text); font-size: 12.5px; font-weight: 550; cursor: pointer; }
@@ -8747,7 +8651,7 @@ html:root:root:root .fmt-bar button.on { background: linear-gradient(170deg, var
 
 /* the Formatting Bar (Alex, 29 Nov, A of the sample): as wide as the writing box, three groups in one frame */
 html:root:root:root .fmt-bar.fmt-full { left: -1px; right: -1px; justify-content: space-between; gap: 3px; padding: 3px; border-radius: 22px; }
-.fmt-bar.fmt-full .fmt-g { display: flex; flex: 1 1 auto; justify-content: space-around; padding: 2px; border-radius: 18px; background: rgba(20, 30, 50, .05); }
+.fmt-bar.fmt-full .fmt-g { display: flex; justify-content: space-around; padding: 2px; border-radius: 18px; background: rgba(20, 30, 50, .05); }
 .fmt-bar.fmt-full .fmt-g { flex: 2 1 0; }
 .fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 5 1 0; }
 .bw-foot .fmt-bar.fmt-full .fmt-g:nth-child(2) { flex: 4 1 0; }
@@ -8760,7 +8664,7 @@ html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full .fmt-g { background: rgb
 html:root:root:root[data-mode='dark'] .fmt-bar.fmt-full button.on { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: none; }
 
 /* full-screen writing wears the Formatting Bar (Alex, 29 Nov): in the foot's flow between + and Send, not over a box */
-html:root:root:root .bw-foot .fmt-bar.bw-fmt { position: static; flex: 1 1 auto; min-width: 0; height: 46px; translate: none; animation: none; align-items: center; }
+html:root:root:root .bw-foot .fmt-bar.bw-fmt { position: static; flex: 1 1 auto; min-width: 0; height: 46px; translate: none; align-items: center; }
 .bw-foot > .round { flex: none; }
 
 /* while words are chosen in the writing box on a phone, the Formatting Bar steps up so the phone's own Cut / Copy / Paste
@@ -8965,7 +8869,7 @@ html[data-mode='dark'] .lk-tabs button.on { background: rgba(255, 255, 255, .16)
 .lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; justify-items: center; max-height: 260px; overflow-y: auto; padding: 4px; }
 .lk-grid .lk-opt { border-radius: 18px; background: color-mix(in srgb, var(--text) 5%, transparent); }
 .lk-grid .lk-opt img { width: 44px; height: 44px; object-fit: contain; }
-.lk-sw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 86px; height: 86px; padding: 0; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--text) 7%, transparent) center / cover; color: #fff; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s; }
+.lk-sw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: color-mix(in srgb, var(--text) 7%, transparent) center / cover; color: #fff; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s; }
 .lk-sw.lk-sw-none { color: var(--text); }
 .lk-sw.lk-sw-photo:not([style]) { color: var(--text); }
 .lk-sw span svg { width: 22px; height: 22px; }
@@ -8986,7 +8890,7 @@ html:root:root:root:root:root:root:root .modal-back.as-page.has-look .modal .hbm
 html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::before { inset: 0 0 auto 0; height: min(78%, 720px); background: var(--pg-img) center 22% / cover no-repeat; filter: none; transform: none; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
 html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img::after { inset: 0 0 auto 0; height: 160px; background: linear-gradient(180deg, rgba(0, 0, 0, .32), transparent); }
 .modal-back.as-page.has-look-img .cc.bk:not(.bk-form) > .av { display: none; }
-.modal-back.as-page.has-look-img .cc.bk:not(.bk-form) { padding-top: min(46vh, 430px); }
+
 .modal-back.as-page.has-look-img .cc.bk:not(.bk-form) :is(.cc-name, .cc-sub, .bk-on) { text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
 .modal-back.as-page.has-look-img .cc.bk:not(.bk-form) .cc-name { font-size: 30px; }
 html:root:root:root:root:root:root:root:root .modal-back.as-page.has-look-img .modal :is(.bk-box, .bk-invite, .hbm) { background: rgba(255, 255, 255, .13) !important; }
@@ -9125,13 +9029,7 @@ html[data-lite] .bubble.tml-shine::after { animation: none; display: none; }
 @media (prefers-reduced-motion: reduce) { html:root:root:root:root .bubble.tml-shine::after { animation: none; display: none; } }
 
 /* The card under a link in a message (Alex, 5 Dec 2026): the page's picture, site, title and a line, in the message's own ink */
-html:root:root:root:root .bubble .unf-card { display: flex; flex-direction: column; margin: 6px 0 2px; border-radius: max(8px, calc(var(--bubble-r, 18px) - 6px)); overflow: hidden; background: color-mix(in srgb, currentColor 7%, transparent); color: inherit; text-decoration: none; max-width: min(320px, 100%); border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent); -webkit-tap-highlight-color: transparent; }
-html:root:root:root:root .bubble .unf-card .unf-img { display: block; width: 100%; max-height: 180px; object-fit: cover; background: color-mix(in srgb, currentColor 6%, transparent); }
-html:root:root:root:root .bubble .unf-card .unf-txt { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 9px; min-width: 0; }
-html:root:root:root:root .bubble .unf-card .unf-site { font-size: calc(var(--fs, 15px) * .78); opacity: .62; text-transform: lowercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html:root:root:root:root .bubble .unf-card .unf-title { font-size: calc(var(--fs, 15px) * .94); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-html:root:root:root:root .bubble .unf-card .unf-desc { font-size: calc(var(--fs, 15px) * .84); opacity: .75; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-html:root:root:root:root .bubble .unf-card:active { opacity: .8; }
+
 .bubble .unf-wait { display: block; height: 0; }
 
 /* Saved Messages' picture: a bookmark on the messages' colour pair (Alex, 5 Dec 2026) */
@@ -9170,15 +9068,13 @@ html.in-shell.kb-rise #root, html.in-shell.kb-fall #root { overflow: clip; }
    a link with words keeps its bubble and the video stands under it, joined by a short line at the bubble's side (B) */
 html:root:root:root:root .bubble.vid-only { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
 html:root:root:root:root .bubble.vid-only .link-vid { margin: 0; display: block; border-radius: max(10px, var(--bubble-r, 18px)); }
-html:root:root:root:root .bubble-col > .link-line { display: block; position: relative; height: 12px; align-self: stretch; pointer-events: none; }
-html:root:root:root:root .bubble-col > .link-line::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 22px; width: 1.5px; border-radius: 2px; background: var(--muted); opacity: .55; }
-html:root:root:root:root .msg.mine .bubble-col > .link-line::before { left: auto; right: 22px; background: var(--halo-mine, var(--muted)); opacity: .9; }
+
 html:root:root:root:root .bubble-col > .link-vid { margin: 0; display: block; border-radius: max(10px, var(--bubble-r, 18px)); }
 /* a link whose picture is square: a slim row in one soft box, the picture, the title, the site (Alex, 5 Dec, "B · Slim row") */
 html:root:root:root:root .bubble .unf-pic.unf-sizing { height: 1px; margin: 0; opacity: 0; }
 html:root:root:root:root .bubble .unf-row { display: flex; align-items: center; gap: 10px; margin: 7px 0 2px; padding: 7px 12px 7px 7px; border-radius: max(10px, calc(var(--bubble-r, 18px) - 4px)); background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; text-decoration: none; max-width: min(320px, 100%); -webkit-tap-highlight-color: transparent; }
 html:root:root:root:root .msg.mine .bubble .unf-row { background: rgba(255, 255, 255, .2); }
-html:root:root:root:root .bubble .unf-row img { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 9px; object-fit: cover; background: color-mix(in srgb, currentColor 8%, transparent); }
+html:root:root:root:root .bubble .unf-row img { flex: 0 0 auto; object-fit: cover; background: color-mix(in srgb, currentColor 8%, transparent); }
 html:root:root:root:root .bubble .unf-row .unf-rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 html:root:root:root:root .bubble .unf-row b { font-size: calc(var(--fs, 15px) * .92); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html:root:root:root:root .bubble .unf-row small { font-size: calc(var(--fs, 15px) * .78); opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -9377,12 +9273,10 @@ html:root:root:root:root:root .sure-acts > button:focus-visible { outline: 2px s
 .cx-b.on .cx-c { background: #fff; color: #1c1d22; }
 .cx-b.red .cx-c { background: #eb4037; box-shadow: none; }
 .cx-b.green .cx-c { background: #34c759; box-shadow: none; }
-.cx-grid { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 24px; justify-items: center; max-width: 420px; margin: 0 auto; padding: 0 22px; }
+
 .cx-two { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 54px); display: flex; justify-content: space-around; max-width: 420px; margin: 0 auto; padding: 0 34px; }
 .cx-two .cx-c { width: 78px; height: 78px; }
-.cx-small { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); display: flex; justify-content: center; }
-.cx-small .cx-c { width: 54px; height: 54px; }
-.cx-small .cx-c svg { width: 24px; height: 24px; }
+
 /* video, as FaceTime: their picture fills the screen, mine in the corner, one glass bar at the foot */
 .cx.cx-vid { background: #000; }
 .cx-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -9456,7 +9350,6 @@ html[data-desktop] :is(.cx, .cx-ban, .cx-pill) { -webkit-app-region: no-drag; }
 .inbox-newbtn svg { width: 17px; height: 17px; }
 .inbox-find { flex: 1; display: flex; align-items: center; gap: 8px; height: 42px; }
 .inbox-find input { flex: 1; min-width: 0; }
-
 
 /* Search in Settings (Alex, 8 Dec 2026): the app's search pill under one's own card, the results as Settings rows,
    and the row a result leads to lit for a moment */
@@ -9561,9 +9454,8 @@ html[data-lite] .cgx { animation: none; }
 .who.who-own > .who-tag { flex: none; margin-left: auto; margin-right: -4px; padding: 2px 6px; border-radius: 99px; font-style: normal; font-weight: 500; font-size: calc(var(--fs, 13.5px) * .64); line-height: 1; letter-spacing: .01em; color: color-mix(in srgb, var(--who, var(--accent)) 62%, currentColor); background: color-mix(in srgb, var(--who, var(--accent)) 13%, transparent); }
 
 /* the pinned bar put away: a small pin in the chat's head (Alex, 15 Dec 2026) */
-.pinbar { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-x; }
-.pinbar:active { scale: .985; transition: scale .12s; }
-html:root:root:root:root .room-head > .round.pin-mini { display: grid !important; place-items: center; position: relative; flex: none; animation: pin-mini-in .34s cubic-bezier(.25, 1.45, .45, 1) both; }
+
+html:root:root:root:root .room-head > .round.pin-mini { display: grid !important; place-items: center; position: relative; flex: none; }
 html:root:root:root:root .room-head > .round.pin-mini > svg { color: var(--halo, var(--accent)); transform: rotate(35deg); width: 19px; height: 19px; }
 html:root:root:root:root .room-head > .round.pin-mini > i { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 0 2px var(--bg, #fff); }
 @keyframes pin-mini-in { from { opacity: 0; scale: .4; translate: 0 26px; } }
@@ -9598,18 +9490,11 @@ html:root:root:root:root .ch-tabs.ht-tabs .ht-seg > button { flex: 1 1 0; min-wi
 html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg.lens::before { border: 0 !important; border-radius: 999px !important; background: var(--lg-chip) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
 /* the pinned bar's ends in line with the head's round buttons on a phone (Alex, 17 Dec) */
-@media (max-width: 760px) { html:root:root:root:root .room-view > .pinbar { margin-left: 10px !important; margin-right: 10px !important; } }
 
 /* the pinned bar as the hashtag bar's own flat strip (Alex, 17 Dec, version B of the pinned bar samples, after C for an
    hour): one 28px line, a small pin at the left that opens all the pins, the words, "2/3" at the right */
-html:root:root:root:root .room-view > .pinbar.pin-b { box-sizing: border-box; height: 34px; padding: 0 12px 0 4px; gap: 3px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.pinbar.pin-b .pinbar-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; line-height: 1; animation: pin-step .26s cubic-bezier(.25, 1.35, .45, 1) both; }
-.pinbar.pin-b .pinbar-n { flex: none; margin-left: 6px; font-size: 11px; font-weight: 600; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 @keyframes pin-step { from { opacity: 0; translate: 0 6px; } }
-html:root:root:root:root .room-view > .pinbar.pin-b > .pinbar-ico { flex: none; width: 28px; height: 28px; min-width: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer; }
-html:root:root:root:root .room-view > .pinbar.pin-b > .pinbar-ico > svg { width: 13px; height: 13px; background: none; box-shadow: none; }
-html[data-lite] .pinbar.pin-b .pinbar-tx { animation: none; }
-@media (prefers-reduced-motion: reduce) { .pinbar.pin-b .pinbar-tx { animation: none; } }
 
 /* the pins as a sheet that rises from the foot (Alex, 17 Dec; pinSheet.jsx) */
 .pns-back { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .3); animation: pns-veil .3s ease both; }
@@ -9638,7 +9523,7 @@ html[data-mode='dark'] .pns { --pns-glass: rgba(58, 58, 64, .86); --pns-rim: ins
 .pns-day::after { transform: scaleX(-1); }
 .pns-row { display: flex; align-items: center; gap: 8px; }
 .pns-row.mine { flex-direction: row-reverse; }
-.pns-row > .peek-msg { align-self: auto; max-width: 76%; min-width: 0; }
+.pns-row > .peek-msg { align-self: auto; min-width: 0; }
 .pns-pic { display: block; width: 100%; max-width: 220px; max-height: 260px; object-fit: cover; border-radius: 10px; margin: 2px 0; }
 .pns-pic-wait { height: 140px; width: 200px; background: color-mix(in srgb, currentColor 10%, transparent); }
 html:root:root:root:root .pns .pns-go { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--halo, var(--accent)); background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; }
@@ -9703,31 +9588,29 @@ html:root:root:root:root:root .nowbar.under-tabs { margin: -4px 0 6px; }
 /* one gap under a chat's head on a phone, the hashtag bar's 10px, for whatever stands first under it: the pinned bar,
    the player's bar, a project's three chats (Alex, 17 Dec) */
 @media (max-width: 760px) {
-  html:root:root:root:root:root .room-view > .room-head + .pinbar { margin-top: 4px; }
+  
   html:root:root:root:root:root .room-view > .room-head + .nowbar { margin-top: 4px !important; }
   html:root:root:root:root:root:root .ch-tabs:not(.ht-tabs) { padding-top: 4px; }
 }
 
 /* beside each pin in the sheet: go to it, and take that one pin off (Alex, 17 Dec) */
-.pns-acts { flex: none; display: flex; align-items: center; gap: 6px; }
+.pns-acts { flex: none; display: flex; align-items: center; }
 .pns-row.mine .pns-acts { flex-direction: row-reverse; }
 html:root:root:root:root .pns .pns-go.pns-off { color: var(--muted); }
 .pns-row > .peek-msg { max-width: 68%; }
 
 /* the hashtag bar and the pinned bar are solid, so the messages that pass under them never show through (Alex, 17 Dec) */
-html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg, html:root:root:root:root:root:root .room-view > .pinbar.pin-b { background: color-mix(in srgb, var(--text) 8%, var(--bg, #f2f2f6)) !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg { background: color-mix(in srgb, var(--text) 8%, var(--bg, #f2f2f6)) !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
 /* The hashtag bar and the pinned bar wear the chat head's own look (Alex, 17 Dec 2026: "as the bar above, so they show"):
    the head pill's white glass made solid (white over the page by Day, the bars' grey by Night), its bright rim and a
    soft shadow. Still solid: messages pass under them. */
-html:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg,
-html:root:root:root:root:root:root:root:root:root .room-view > .pinbar.pin-b {
+html:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg {
   background: color-mix(in srgb, #fff 74%, var(--bg, #f2f2f6)) !important;
   border: 1px solid var(--lg-rim, rgba(255, 255, 255, .9)) !important;
   box-shadow: 0 4px 14px rgba(60, 60, 100, .1), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
 }
-html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.ht-tabs .ht-seg,
-html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .room-view > .pinbar.pin-b {
+html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tabs.ht-tabs .ht-seg {
   background: color-mix(in srgb, rgb(84, 84, 90) 46%, var(--bg, #121214)) !important;
   border-color: rgba(255, 255, 255, .14) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
@@ -9736,9 +9619,8 @@ html:root:root:root:root:root:root:root:root:root[data-mode='dark'] .room-view >
 /* The hashtag bar and the pinned bar are two capsules of one height, 8px apart, round as the head (Alex, 17 Dec 2026). */
 html:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg { box-sizing: border-box !important; height: 34px !important; padding: 2px !important; border-radius: 999px !important; align-items: center; }
 html:root:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg > button { height: 28px !important; border-radius: 999px !important; }
-html:root:root:root:root:root:root:root:root:root .room-view > .pinbar.pin-b { border-radius: 999px !important; padding-left: 6px !important; padding-right: 14px !important; }
+
 html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs { padding-bottom: 0 !important; }
-html:root:root:root:root:root:root:root:root:root .room-view > .ch-tabs.ht-tabs + .pinbar.pin-b { margin-top: 8px !important; }
 
 /* The pins on a computer: a page in the chat's own pane, from the right, on the chat's own ground (Alex, 17 Dec 2026). */
 html:root:root .room-view > .pns.pns-page { position: absolute; inset: 0; left: 0; right: 0; width: auto; max-width: none; margin: 0; translate: none; z-index: 20; top: 0; border-radius: inherit; background: none; box-shadow: none; overflow: hidden; animation: pns-side .32s cubic-bezier(.2, .9, .25, 1) both; }
@@ -9773,7 +9655,6 @@ html:root:root:root:root:root .pns .pns-go { width: 40px; height: 40px; backgrou
 html:root:root:root:root:root .pns .pns-go.pns-off { color: #e5483f; }
 .pns-acts { gap: 8px; }
 
-
 /* The pin is a tack with a flat head, tilted in its own drawing (Alex, 18 Dec 2026, "6" of the pin sample): nothing
    turns it any more. */
 html:root .pin-mark svg, html:root:root:root:root:root .room-head > .round.pin-mini > svg { transform: none; }
@@ -9806,10 +9687,10 @@ html:root:root[data-mode='dark'] .pns > .pns-wall[data-wop] { box-shadow: inset 
 /* Topics (Alex, 18 Dec 2026): the bar is the hashtags' own (.ch-tabs.ht-tabs), names as written, an unread count on a
    topic that is not open; the New Topic / Topic window is one field, a line and, for a topic there is, Delete Topic. */
 html:root:root:root:root:root .ch-tabs.ht-tabs.tp-tabs .ht-seg > button { text-transform: none; letter-spacing: .01em; font-size: 12px; gap: 4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.tp-ed { display: flex; flex-direction: column; gap: 12px; }
+
 .tp-ed-name { width: 100%; box-sizing: border-box; }
 .tp-ed-name input { font-size: 16px; }
-.tp-ed-hint { margin: 0; text-align: center; font-size: 13px; }
+
 .tp-ed-del { align-self: center; }
 
 /* Topics' + (Alex, 18 Dec 2026: "a plus at the right, as a browser's new tab; while there is no topic yet, fainter"):
@@ -10033,11 +9914,11 @@ html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-pen:activ
 .bpx .bpx-title small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15.5px; color: var(--bpx-ink2); }
 .bpx .bpx-title small.bpx-by { font-size: 11.5px; opacity: .8; }
 .bpx .bpx-seek { width: 100%; margin-top: 22px; }
-.bpx .bpx-line { position: relative; display: block; height: 22px; cursor: pointer; touch-action: none; }
+.bpx .bpx-line { position: relative; display: block; cursor: pointer; touch-action: none; }
 .bpx .bpx-line::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--bpx-tr); }
 .bpx .bpx-line > i { position: absolute; left: 0; top: 9px; height: 4px; width: calc(var(--f) * 100%); border-radius: 2px; background: var(--bpx-ink); }
-.bpx .bpx-line > b { position: absolute; left: calc(var(--f) * 100%); top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bpx-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
-.bpx .bpx-line > em { position: absolute; top: 15px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--bpx-ink); opacity: .8; }
+.bpx .bpx-line > b { position: absolute; left: calc(var(--f) * 100%); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bpx-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.bpx .bpx-line > em { position: absolute; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--bpx-ink); opacity: .8; }
 .bpx .bpx-times { display: flex; justify-content: space-between; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .bpx .bpx-times small { font-size: 12px; color: var(--bpx-ink2); }
 .bpx .bpx-ctl { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 16px; }
@@ -10147,3 +10028,18 @@ html[data-mode='dark'] .dz3-z { background: color-mix(in srgb, var(--bg) 82%, #f
 .bpx .bpx-seek.scrubbing .bpx-line > b { transform: scale(1.45); }
 .bpx .bpx-seek.scrubbing .bpx-times small:not(.bpx-fine) { color: var(--bpx-ink); font-weight: 600; }
 .bpx .bpx-times .bpx-fine { font-weight: 500; color: var(--bpx-ink); }
+
+/* a message still on its way out: a clock by its time, a red mark when it could not go (22 Dec 2026) */
+.meta .ticks.sq-wait, .meta .ticks.sq-no { cursor: pointer; }
+.meta .ticks.sq-wait { opacity: .85; }
+
+/* message requests (22 Dec 2026): a row at the top of All, and Block / Accept in the writing box's place */
+html:root:root:root:root .proj-arch.req-row { width: 100%; margin: 2px 0 8px; }
+.req-bar { display: grid; gap: 10px; padding: 14px; border-radius: 24px; background: var(--lg); box-shadow: var(--lg-shadow); text-align: center; }
+.req-bar p { margin: 0; font-size: 14px; line-height: 1.4; }
+.req-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html:root:root:root:root .req-acts button { height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: none; }
+html:root:root:root:root .req-acts .req-no { background: color-mix(in srgb, currentColor 9%, transparent) !important; color: #d93a30; }
+html[data-mode='dark']:root:root:root .req-acts .req-no { color: #ff6961; }
+html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; }
+.req-list { margin: 0 -5px 8px; }

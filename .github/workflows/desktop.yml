@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       # Developer ID signing and Apple's notarization for the Mac (3 Dec: the downloaded app opens with no warning):
       # scripts/devid.py makes the .p12 from the App Store Connect key and hands electron-builder CSC_LINK and the
       # notarization key (APPLE_API_KEY*); nothing of it is kept after the run

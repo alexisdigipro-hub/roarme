@@ -937,6 +937,9 @@ export default function Chat({ me, setMe }) {
   }, [loadRooms])
   useEffect(() => {
     let redo = 0
+    // removeChannel tells the old link 'CLOSED' too: once this link is let go it asks for nothing, or every remake would
+    // ask for the next one 3 s later, for ever (found 22 Dec 2026: 88% of all requests)
+    let gone = false
     const ch = supabase.channel(`roar-${me.id}-${liveTry}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_messages' }, (ev) => {
         listeners.current.forEach((fn) => fn(ev))
@@ -951,6 +954,7 @@ export default function Chat({ me, setMe }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_pins' }, (ev) => listeners.current.forEach((fn) => fn(ev)))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_roles' }, reloadSoon)
       .subscribe((status) => {
+        if (gone) return
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           if (!document.hidden) lostLink.current = true
           clearTimeout(redo)
@@ -961,7 +965,7 @@ export default function Chat({ me, setMe }) {
     // back in front with a link that is not joined: make it again
     const back = () => { if (!document.hidden && ch.state !== 'joined') setLiveTry((n) => n + 1) }
     document.addEventListener('visibilitychange', back)
-    return () => { clearTimeout(redo); document.removeEventListener('visibilitychange', back); supabase.removeChannel(ch) }
+    return () => { gone = true; clearTimeout(redo); document.removeEventListener('visibilitychange', back); supabase.removeChannel(ch) }
   }, [me.id, reloadSoon, liveTry])
 
   useEffect(() => {

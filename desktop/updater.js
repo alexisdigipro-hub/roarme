@@ -120,10 +120,15 @@ function install(relaunch) {
 const MAC_SWAP = `#!/bin/bash
 PID="$1"; DMG="$2"; APP="$3"; RELAUNCH="$4"
 for i in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
+# a version that needs a newer macOS than this Mac has is never put in place of one that works (22 Dec 2026)
+runs_here() {
+  NEED="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$1/Contents/Info.plist" 2>/dev/null)"; HAVE="$(sw_vers -productVersion)"
+  [ -z "$NEED" ] || [ "$(printf '%s\\n%s\\n' "$NEED" "$HAVE" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "$NEED" ]
+}
 MNT="$(mktemp -d /tmp/roarme-update.XXXXXX)"
 if hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$DMG" >/dev/null 2>&1; then
   SRC="$(ls -d "$MNT"/*.app 2>/dev/null | head -1)"
-  if [ -n "$SRC" ] && ditto "$SRC" "$APP.new" && [ -x "$APP.new/Contents/MacOS/RoarMe" ] && codesign --verify --deep --strict "$APP.new" 2>/dev/null; then
+  if [ -n "$SRC" ] && ditto "$SRC" "$APP.new" && [ -x "$APP.new/Contents/MacOS/RoarMe" ] && codesign --verify --deep --strict "$APP.new" 2>/dev/null && runs_here "$APP.new"; then
     rm -rf "$APP.old" && mv "$APP" "$APP.old" && mv "$APP.new" "$APP" && rm -rf "$APP.old"
     [ -d "$APP" ] || mv "$APP.old" "$APP"
     rm -f "$DMG"

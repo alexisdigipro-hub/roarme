@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
   push:
     tags: ['desktop-v*']
+  # a change to the apps is built on both systems before it is merged; nothing is released from here
+  pull_request:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
 
 permissions:
   contents: write
@@ -32,7 +36,8 @@ jobs:
       # Developer ID signing and Apple's notarization for the Mac (3 Dec: the downloaded app opens with no warning):
       # scripts/devid.py makes the .p12 from the App Store Connect key and hands electron-builder CSC_LINK and the
       # notarization key (APPLE_API_KEY*); nothing of it is kept after the run
-      - if: runner.os == 'macOS'
+      # (a pull request's build is not signed: electron-builder refuses to, and it is only there to prove it builds)
+      - if: runner.os == 'macOS' && github.event_name != 'pull_request'
         working-directory: .
         shell: bash
         env:
@@ -51,6 +56,7 @@ jobs:
             if npm run dist:mac > build.log 2>&1; then
               cat build.log
               # proof for the log: Apple's own check of each app inside the .dmg files
+              [ -n "$CSC_NAME" ] || exit 0
               for d in out/*.dmg; do
                 M="$(mktemp -d)"; hdiutil attach -nobrowse -readonly -mountpoint "$M" "$d" >/dev/null
                 spctl -a -vvv -t exec "$M"/*.app 2>&1 | sed "s|^|$(basename "$d"): |"
@@ -76,6 +82,7 @@ jobs:
 
   release:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       # the version goes into the release's name, so the app can tell an older install that a newer one is out

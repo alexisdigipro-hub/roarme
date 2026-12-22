@@ -6,7 +6,7 @@ name: RoarTransfer for iPhone
 #    with no signing. Needs nothing from Apple.
 #  - Run workflow with "screenshots": builds for an iPhone Pro Max simulator (the App Store's 6.9" size), opens each
 #    page with -shot <page> and pushes the pictures to the branch appstore-screens (transfer-ios/screens/).
-#  - Run workflow with "uptest": sends a made-up 300 MB file from the simulator without an account, closes the app half
+#  - Run workflow with "uptest": sends a made-up 950 MB file from the simulator without an account, closes the app half
 #    way, opens it again and checks that what the link gives back is that very file (UploadTest.swift).
 #  - Run workflow with "testflight": registers the app's bundle id (com.themadlions.roartransfer) with its Associated
 #    Domains, checks that the app exists in App Store Connect, then archives, signs and sends it to TestFlight.
@@ -98,13 +98,13 @@ jobs:
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl launch "$DEV" $B -uptest 300
+          xcrun simctl launch "$DEV" $B -uptest 950
           D="$(xcrun simctl get_app_container "$DEV" $B data)/Documents"
-          for i in $(seq 1 240); do
+          for i in $(seq 1 1200); do
             P=$(cat "$D/uptest-progress.txt" 2>/dev/null || true); S=${P%% /*}
-            [ -n "$S" ] && [ "$S" -gt 60000000 ] 2>/dev/null && break
+            [ -n "$S" ] && [ "$S" -gt 20000000 ] 2>/dev/null && break
             [ -f "$D/uptest-link.txt" ] && break
-            sleep 0.5
+            sleep 0.1
           done
           echo "closing the app at: $P"
           head -c 3000 "$D/uptest-errors.txt" 2>/dev/null || true

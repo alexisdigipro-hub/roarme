@@ -37,7 +37,7 @@ enum UploadTest {
         } else if !watch { return }
         Task {
             while true {
-                try? await Task.sleep(nanoseconds: 500_000_000)
+                try? await Task.sleep(nanoseconds: 100_000_000)
                 let u = Uploader.shared
                 say("uptest-progress.txt", "\(u.sentBytes) / \(u.totalBytes) busy \(u.busy) left \(u.left)")
                 if let l = u.link { say("uptest-link.txt", l); return }

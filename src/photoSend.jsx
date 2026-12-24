@@ -690,7 +690,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
           if (!stopExport.current) nf = await exportEdited(handles[i], r, { hd: full, stopped: () => stopExport.current, onProgress })
         }
         // never the whole video in the place of the cut one (Alex, 24 Dec 2026: "I cut it and it went out whole")
-        if (nf) out[k] = nf; else { ok = false; break }
+        if (nf) { nf.easy = true; out[k] = nf } else { ok = false; break }
       }
       handles.forEach((h) => h && releaseVideo(h))
       awake?.release().catch(() => {})

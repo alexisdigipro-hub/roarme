@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { fileLink, fmtBytes, nameOf, picLink, picNow, thumbOf, vidLink, vidNow } from './lib.js'
 import { Avatar, I } from './ui.jsx'
 import { inApp } from './push.js'
+import { lightPath } from './light.js'
 import { createPortal } from 'react-dom'
 import { CHEV_L, CHEV_U, VNOTE_I } from './chatCommon.jsx'
 import { CopyLink, TRANSFER_DAYS, TransferMark } from './transfer.jsx'
@@ -286,7 +287,9 @@ export function TransferTile({ file, onCinema }) {
     setBusy(false)
     if (u) { const a = document.createElement('a'); a.href = u; a.download = file?.name || ''; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() }
   }
-  const play = async (e) => { e.stopPropagation(); const u = await fileLink(file); if (u) onCinema({ kind: 'file', src: u, at: 0 }) }
+  // the light copy, not the original (light.js); none: Download only
+  const light = lightPath(file?.light)
+  const play = async (e) => { e.stopPropagation(); const u = await fileLink(light ? { path: light, type: 'video/mp4' } : file); if (u) onCinema({ kind: 'file', src: u, at: 0 }) }
   return (
     <span className={`file transfer trx${gone ? ' gone' : left < 864e5 ? ' soon' : ''}`} onClick={(e) => e.stopPropagation()}>
       {/* the mark centred on top (Alex, 17 Oct); the days left sit beside the line that empties */}
@@ -303,7 +306,7 @@ export function TransferTile({ file, onCinema }) {
         <span className="trx-acts">
           <button type="button" className="trx-get" disabled={busy} onClick={get}>{I.download}<span>{busy ? 'Opening…' : 'Download'}</span></button>
           <CopyLink file={file} round />
-          {isVid && onCinema && <button type="button" className="trx-round" onClick={play} title="Play" aria-label="Play">{I.play}</button>}
+          {isVid && onCinema && file?.light !== false && <button type="button" className="trx-round" onClick={play} title="Play" aria-label="Play">{I.play}</button>}
         </span>
       )}
     </span>

@@ -39,6 +39,7 @@ import { useWalls, wallLook } from './walls.js'
 import { endsText, useGroupEnd } from './groupEnd.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
 import { shrinkNative } from './camera.js'
+import { attachLight, cardStill, dropLight, needsLight, readyLight, sameLight } from './light.js'
 import { AttachSheet, AudioNote, Cinema, LinkVideo, MediaViewer, MusicTile, NoteTile, SharedMedia, VideoTile, WallTiles, YtViewer, isAudioFile, peaksOf, videoLinkOf } from './extras.jsx'
 import { Collage, DayLine, FileTile, LiveWave, Pic, RecClock, SharedContact, TransferTile, VideoRec } from './chatTiles.jsx'
 import { Forward } from './chatShare.jsx'
@@ -918,28 +919,33 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     else if (z === 'rt') { setTransferInit({ files }); setTransferHidden(false); setTransferOpen(true) }
     else dropIn(files)
   }
-  const transferCard = (r, said = '') => {
-    const files = r.sent.map((f) => ({ name: f.name, size: f.size, type: f.type, token: f.token }))
+  const transferCard = async (r, said = '') => {
+    // each picture and video with its still, a big video with its light copy as soon as it is made (light.js); a link
+    // with a password shows neither
+    const files = await Promise.all(r.sent.map(async (f) => ({ name: f.name, size: f.size, type: f.type, token: f.token, ...(r.locked ? {} : await cardStill(room.room_id, f.src)), ...(needsLight(f.src) ? { light: false } : {}) })))
     const head = r.title || (files.length === 1 ? files[0].name : `${files.length} files`)
-    return sendCard(`${head}\n${r.url}`, { roartransfer: { v: 1, token: r.token, url: r.url, title: r.title, message: r.message, locked: r.locked, expires: r.expires, files } }, said)
+    const id = await sendCard(`${head}\n${r.url}`, { roartransfer: { v: 1, token: r.token, url: r.url, title: r.title, message: r.message, locked: r.locked, expires: r.expires, files } }, said)
+    if (id && !r.locked) r.sent.forEach((f, i) => { if (needsLight(f.src)) attachLight(id, i, room.room_id, f.src) })
+    return id
   }
   // the editor's Full Quality (Alex, 24 Dec 2026): the originals by RoarTransfer for the days picked, with the chat's own
   // ring while they go up, then one card in the chat; the RoarTransfer window never opens
   const sendFull = async (files, note, days) => {
+    readyLight(files)
     setAttach(null); setErr('')
     stick.current = true
     const id = crypto.randomUUID(), holder = {}
     let stopped = false
-    holder.abort = () => { stopped = true; dropOut(id) }
+    holder.abort = () => { stopped = true; dropLight(files); dropOut(id) }
     setOutbox((l) => [...l, { id, name: files.length === 1 ? files[0].name : `${files.length} files`, size: 0, big: true, preview: '', p: 0, stage: 'prep', holder }])
     try {
       const list = []
-      for (const f of files) { if (!stopped) list.push(f.whole ? await f.whole() : f) } // from the iPhone's library: the whole original
+      for (const f of files) { if (stopped) break; const w = f.whole ? await f.whole() : f; sameLight(w, f); list.push(w) } // from the iPhone's library: the whole original
       if (stopped) return
       const total = list.reduce((k, f) => k + f.size, 0) || 1
       setOut(id, { stage: 'up', size: total })
       const job = r2Transfer({ onProgress: (d) => setOut(id, { p: Math.min(1, d / total) }) })
-      holder.abort = () => { stopped = true; job.stop(); dropOut(id) }
+      holder.abort = () => { stopped = true; job.stop(); dropLight(files); dropOut(id) }
       const r = await job.start(list, { days, message: note, notify: true })
       if (stopped) return
       if (r.errs.length || !r.url) setErr(r.errs.join(' · ') || 'Nothing was sent')
@@ -965,6 +971,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the
     // iPhone itself will make smaller: f.libId is only the video's name in the library, with nothing in it to play)
     const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo() && !f.libId).map((f) => [f, prepareVideo(f)]))
+    if (!compress) readyLight(ok.filter((f) => f.libId || isBig(f, viaTransfer)))
     const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
@@ -984,17 +991,19 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       if (hooks.stopped?.()) { dropOut(tile.id); continue }
       try {
         // a library video the iPhone made smaller for the editor, sent in HD after all: the whole video is fetched now
-        if (!compress && raw.shrunk && raw.whole) { raw = await raw.whole(); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
+        if (!compress && raw.shrunk && raw.whole) { raw = await raw.whole(); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
         const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
         let file = isImg && compress ? await shrinkImage(raw, 2048, 0.85) : raw
         // in the iPhone app the phone makes the video smaller itself, quick, straight from the library with no copy of
         // the whole clip (Alex, 6 Dec 2026); the page's way is the fallback
         let handle = handles.get(raw)
+        let fine = !!raw.shrunk // what goes up is light enough to play as it is
         if (compress && !raw.shrunk && (raw.libId || raw.nativePath) && isVideoFile(raw)) {
           setOut(tile.id, { stage: 'shrink', p: 0 })
           const r = await shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }))
           if (r?.file) file = r.file
+          fine = !!r
           if (r) { releaseVideo(handle); handle = null }
           else if (raw.libId) {
             // an older build of the app: the whole video after all, then the page's own way
@@ -1004,11 +1013,13 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
         if (handle) {
-          const small = await compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }))
+          const small = await compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true })
           if (small?.file) file = small.file
+          fine = !!small
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
         const meta = await upload(file, null, {}, tile.id, viaTransfer)
+        if (meta.bucket && needsLight(file)) meta.light = fine ? 'self' : false
         // a small copy of a photo for the chat itself: a phone no longer opens every photo whole (a 1600 px photo
         // takes about 8 MB once opened); the whole photo still opens full screen (Alex, 21 Oct: RoarMe lighter)
         if (asFile) meta.asFile = true
@@ -1037,8 +1048,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         if (error) throw error
         stick.current = true
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
+        if (meta.light === false) attachLight(data.id, null, room.room_id, file)
         hooks.onFile?.(meta)
       } catch (e) {
+        dropLight([raw, picked])
         if (!e?.cancelled) { setErr(`${raw.name}: ${errText(e)}`); hooks.onError?.(raw.name, errText(e)) }
       }
       releaseVideo(handles.get(picked))
@@ -1359,7 +1372,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
     if (file?.event) window.dispatchEvent(new Event('roarme-cal')) // the calendar under Tasks shows it at once
     if (done) toast(done)
-    return true
+    return data.id
   }
   // one's own text messages can be changed; a locked one only while its stretch of Encrypted Chat is still on
   // a photo or video of one's own is edited too (its caption, and its picture through the button left of the box)

@@ -9,6 +9,8 @@ export const NEWS_EL = {
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Τα Αρχεία στο + είναι για έγγραφα. Φωτογραφίες και βίντεο πάνε από τα Πολυμέσα, με Full Quality.",
   "Transfer sends one file at a time.": "Το Transfer στέλνει ένα αρχείο τη φορά.",
   "An expired RoarTransfer card shrinks to one line.": "Μια κάρτα RoarTransfer που έληξε μαζεύεται σε μία γραμμή.",
+  "Big videos sent with RoarTransfer play in the chat from a light copy, so they start at once. Download gives the original.": "Τα μεγάλα βίντεο που στέλνεις με RoarTransfer παίζουν στο chat από ένα ελαφρύ αντίγραφο και ξεκινούν αμέσως. Η λήψη δίνει το πρωτότυπο.",
+  "Chats with RoarTransfer cards open faster.": "Τα chat με κάρτες RoarTransfer ανοίγουν πιο γρήγορα.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "Οι κάρτες RoarTransfer παίζουν βίντεο και τραγούδια και δείχνουν τις φωτογραφίες μέσα στη συνομιλία.",
   "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.": "Full Quality στον editor: τα πρωτότυπα πάνε ως σύνδεσμος RoarTransfer, για όσες μέρες διαλέξεις.",
   "The Transfer window is smaller, with its button always in sight.": "Πιο μικρό παράθυρο Transfer, με το κουμπί του πάντα μπροστά σου.",

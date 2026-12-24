@@ -18,6 +18,8 @@ export const EL = {
   "Drop your file here": "Zieh deine Datei hierher",
   "Transfer sends one file at a time.": "Transfer sendet eine Datei auf einmal.",
   "An expired RoarTransfer card shrinks to one line.": "Eine abgelaufene RoarTransfer-Karte schrumpft auf eine Zeile.",
+  "Big videos sent with RoarTransfer play in the chat from a light copy, so they start at once. Download gives the original.": "Große Videos über RoarTransfer spielen im Chat von einer leichten Kopie und starten sofort. Der Download gibt das Original.",
+  "Chats with RoarTransfer cards open faster.": "Chats mit RoarTransfer-Karten öffnen schneller.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "RoarTransfer-Karten spielen Videos und Songs ab und zeigen Bilder direkt im Chat.",
   "Sent as a RoarTransfer link": "Geht als RoarTransfer-Link",
   "FULL": "FULL",

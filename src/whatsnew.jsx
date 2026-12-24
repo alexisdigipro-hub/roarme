@@ -36,6 +36,8 @@ export const NEWS = [
         "Files in the + is for documents; photos and videos go from Media, with Full Quality.",
         "RoarTransfer cards play their videos and songs and show their pictures right in the chat.",
         "An expired RoarTransfer card shrinks to one line.",
+        "Big videos sent with RoarTransfer play in the chat from a light copy, so they start at once. Download gives the original.",
+        "Chats with RoarTransfer cards open faster.",
       ] },
     ],
   },

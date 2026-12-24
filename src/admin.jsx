@@ -534,34 +534,42 @@ const SWAP_I = svg(<><path d="M4 8h13l-3-3" /><path d="M20 16H7l3 3" /></>, 17)
 // the sign-in and sign-up page's background, for everyone (Alex, 26 Nov): a photo of one's own, or the built-in streaks
 function AuthBgBox() {
   const now = useAuthBg()
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const pick = useRef(null)
-  const run = async (fn) => { setBusy(true); setErr(''); try { await fn() } catch (e) { setErr(errText(e)) } setBusy(false) }
-  const put = (file) => run(async () => {
-    const img = await shrinkImage(file, 2560, 0.86)
+  const forKey = useRef('auth_bg')
+  const run = async (key, fn) => { setBusy(key); setErr(''); try { await fn() } catch (e) { setErr(errText(e)) } setBusy('') }
+  const put = (key, file) => run(key, async () => {
+    const img = await shrinkImage(file, key === 'auth_bg_wide' ? 3840 : 2560, 0.88)
     const ext = (img.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')
     const path = `auth/${Date.now()}.${ext}`
     const { error } = await supabase.storage.from(WALL_BUCKET).upload(path, img, { contentType: img.type, cacheControl: '31536000' })
     if (error) throw error
-    await setAuthBg(path)
+    await setAuthBg(key, path)
   })
-  const back = async () => { if ((await sure('Use the original background on the sign-in page again?'))) run(() => setAuthBg(null)) }
-  const look = { backgroundImage: `url("${now || AUTH_DEFAULT}")` }
+  const off = async (key, ask) => { if ((await sure(ask))) run(key, () => setAuthBg(key, null)) }
+  const one = (key, name, own, url, offLabel, ask) => (
+    <div className="adm-abg-one">
+      <div className={`adm-abg-pic${key === 'auth_bg_wide' ? ' wide' : ''}`} style={{ backgroundImage: `url("${url}")` }} />
+      <strong>{name}</strong>
+      <div className="adm-abg-acts">
+        <button type="button" className="btn btn-main" disabled={!!busy} onClick={() => { forKey.current = key; pick.current?.click() }}>{busy === key ? 'Uploading…' : own ? 'Change Picture' : 'Choose Picture'}</button>
+        {own && <button type="button" className="btn" disabled={!!busy} onClick={() => off(key, ask)}>{offLabel}</button>}
+      </div>
+    </div>
+  )
   return (
     <div className="adm-abg">
-      <div className="adm-abg-pic" style={look} aria-label="On a phone" />
-      <div className="adm-abg-pic wide" style={look} aria-label="On a computer" />
       <div className="adm-abg-txt">
         <strong>Sign-in Background</strong>
-        <small>{now ? 'Your photo, on the sign-in and sign-up page for everyone.' : 'The original streaks. Pick a photo to show it to everyone on the sign-in and sign-up page.'}</small>
+        <small>On the sign-in and sign-up page, for everyone. A wide picture fills a computer’s screen; without one, computers show the phone’s.</small>
         {err && <small className="adm-err">{err}</small>}
-        <div className="adm-abg-acts">
-          <button type="button" className="btn btn-main" disabled={busy} onClick={() => pick.current?.click()}>{busy ? 'Uploading…' : now ? 'Change Picture' : 'Choose Picture'}</button>
-          {now && <button type="button" className="btn" disabled={busy} onClick={back}>Use the Original</button>}
-        </div>
-        <input ref={pick} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) put(f) }} />
       </div>
+      <div className="adm-abg-two">
+        {one('auth_bg', 'Phone', now.tall, now.tall || AUTH_DEFAULT, 'Use the Original', 'Use the original background on the sign-in page again?')}
+        {one('auth_bg_wide', 'Computer', now.wide, now.wide || now.tall || AUTH_DEFAULT, 'Same as Phone', 'Show the phone’s picture on computers too?')}
+      </div>
+      <input ref={pick} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) put(forKey.current, f) }} />
     </div>
   )
 }

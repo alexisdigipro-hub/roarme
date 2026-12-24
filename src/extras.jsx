@@ -1359,7 +1359,7 @@ export function VideoTools({ wide, onWide, onCinema }) {
   )
 }
 
-export function VideoTile({ file, auto = true, play = false, wide, onWide, onCinema, onOpen }) {
+export function VideoTile({ file, auto = true, play = false, wide, onWide, onCinema, onOpen, stillAt = 0 }) {
   const [go, setGo] = useState(auto)
   const [url, setUrl] = useState(() => vidNow(file)) // a video kept on the device is there in the first frame (lib.js vidLink)
   const ref = useRef(null)
@@ -1400,7 +1400,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   if (!file?.thumb && go && !play && !tapped) {
     return (
       <span className="vid-box vid-poster" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setGo(true); setTapped(true) }}>
-        {url ? <video className="pic-img ready vid-still" src={url} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = Math.min(0.5, (e.currentTarget.duration || 1) / 2) } catch { /* none */ } }} /> : <span className="pic-wait" />}
+        {url ? <video className="pic-img ready vid-still" src={url} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { try { const d = e.currentTarget.duration || 1; e.currentTarget.currentTime = stillAt ? d * stillAt : Math.min(0.5, d / 2) } catch { /* none */ } }} /> : <span className="pic-wait" />}
         <i className="vid-play">{I.play}</i>
         <small className="vid-size">{fmtBytes(file?.size)}</small>
       </span>

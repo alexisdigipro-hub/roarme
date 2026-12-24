@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "One file at a time": "По одному файлу",
+  "Only the first file was kept": "Оставлен только первый файл",
+  "Choose your file": "Выбери файл",
+  "Drop your file here": "Перетащи файл сюда",
+  "Transfer sends one file at a time.": "Transfer отправляет по одному файлу.",
   "An expired RoarTransfer card shrinks to one line.": "Истёкшая карточка RoarTransfer сжимается до одной строки.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "Карточки RoarTransfer играют видео и музыку и показывают фото прямо в чате.",
   "Sent as a RoarTransfer link": "Уйдёт ссылкой RoarTransfer",

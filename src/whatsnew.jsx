@@ -26,6 +26,7 @@ export const NEWS = [
         "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).",
         "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.",
         "The Transfer window is smaller, with its button always in sight.",
+        "Transfer sends one file at a time.",
         "RoarTransfer cards play their videos and songs and show their pictures right in the chat.",
         "An expired RoarTransfer card shrinks to one line.",
       ] },

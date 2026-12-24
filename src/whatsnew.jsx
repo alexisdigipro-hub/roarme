@@ -27,6 +27,7 @@ export const NEWS = [
         "A video from your library opens in the editor at once, ready to cut.",
         "Dragging the cut on a video no longer turns the page under it.",
         "Menu Labels: show or hide the words under the icons of the menu. Find it in Settings > Appearance > App.",
+        "The bar at the foot is clear glass: what is behind it shows through, softly blurred.",
         "B&W: the icons of the bar at the foot are full.",
         "The photo and video editor has the app's own bar and buttons, in Day and Night.",
         "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.",

@@ -17,6 +17,7 @@ export const NEWS_EL = {
   "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).": "Πιο καθαρά βίντεο, και αρχεία έως 100 MB πάνε κατευθείαν στη συνομιλία (50 πριν).",
   "Crop, trim and edit a video of any length before you send it.": "Κόψε, μίκρυνε και επεξεργάσου βίντεο κάθε διάρκειας πριν το στείλεις.",
   "Adding people to a group: the names show above the keyboard as you type.": "Προσθήκη ατόμων σε ομάδα: τα ονόματα φαίνονται πάνω από το πληκτρολόγιο όσο γράφεις.",
+  "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.": "Η συνομιλία μένει ακίνητη όταν την ανοίγεις: φωτογραφίες και links κρατούν τη θέση τους όσο φορτώνουν. Το RoarMe ξεκινά και πιο ελαφρύ.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Οι συνομιλίες, οι λίστες και οι ρυθμίσεις ανοίγουν πιο γρήγορα, κυρίως σε παλιότερο κινητό ή υπολογιστή.",
   "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Αιτήματα: όταν σου γράφει πρώτη φορά κάποιος που δεν ξέρεις, περιμένει στα Αιτήματα, χωρίς ειδοποίηση, μέχρι να αποδεχτείς ή να μπλοκάρεις.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Μηνύματα: ό,τι στέλνεις φαίνεται αμέσως. Χωρίς σύνδεση περιμένει με ένα μικρό ρολόι και φεύγει μόνο του, ακόμα κι αν κλείσεις το RoarMe.",

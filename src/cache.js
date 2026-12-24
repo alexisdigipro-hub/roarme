@@ -61,6 +61,13 @@ export function keepMsgs(roomId, list) {
   msgTimers[roomId] = setTimeout(() => kv('readwrite', (os) => os.put(last, `m:${roomId}`)), 900)
 }
 
+// the newest chats' kept messages read into memory once, so each opens with them in its first frame (24 Dec 2026)
+export const warmMsgs = async (ids) => { for (const id of ids) if (!msgMem.has(id)) await readMsgs(id) }
+// a message that comes while its chat is closed goes into the kept copy at once: the chat opens with it, not a moment later
+export function addKept(m) {
+  const l = m?.room_id && msgMem.get(m.room_id)
+  if (l && m.id && !m.deleted_at && !l.some((x) => x.id === m.id) && (!l.length || l[l.length - 1].created_at <= m.created_at)) keepMsgs(m.room_id, [...l, m])
+}
 // a message deleted (or changed) while its chat is closed is put right in the kept copy at once, so it never flashes
 export function fixKept(m) {
   if (!m?.room_id || !m.id) return

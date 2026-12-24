@@ -12,13 +12,9 @@ import { createPortal } from 'react-dom'
 import { SUPABASE_KEY, SUPABASE_URL, haptic, supabase } from './lib.js'
 import { Avatar, I, Modal } from './ui.jsx'
 import { entryName, keptBook } from './book.jsx'
-import { onPhone } from './push.js'
+import { KEY, MAIL_I, MailWord, backs, mailSwitchNow, nextStep, s } from './mailCore.jsx'
 import { dropKv, keepKv, keptKv, lsGet, lsSet, readKv } from './cache.js'
 
-const KEY = 'roarme-mail-on'
-// only on a phone (Alex, 24 Nov: "the mail in our chat is only for the phone; on the desktop there is the app itself")
-export const mailHere = () => onPhone()
-export const mailSwitchNow = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
 export const mailSwitchSet = (v) => {
   try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* private window */ }
   window.dispatchEvent(new CustomEvent('roarme-mail-switch', { detail: !!v }))
@@ -35,53 +31,10 @@ function watchSwitch(on) {
   }).catch(() => {})
   return watchSync
 }
-// once a visit: a phone whose switch is off makes sure the server is not watching (an older build never told it)
+// once a visit, when the switch is off (mailCore.jsx syncMailWatch)
 let watchChecked = false
-export function syncMailWatch() {
-  if (watchChecked || !mailHere()) return
-  watchChecked = true
-  if (!mailSwitchNow()) watchSwitch(false)
-}
+export function tellMailOff() { if (!watchChecked) { watchChecked = true; watchSwitch(false) } }
 
-const s = (d, f) => <svg viewBox="0 0 24 24" width="20" height="20" fill={f ? 'currentColor' : 'none'} stroke={f ? 'none' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-export const MAIL_I = {
-  mail: s(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7l8 6 8-6" /></>),
-  inbox: s(<><path d="M4 13l2.5-7h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M4 13h5l1 2h4l1-2h5" /></>),
-  drafts: s(<><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>),
-  sent: s(<><path d="M21 3L3 10.5l7 3 3 7z" /><path d="M10 13.5L21 3" /></>),
-  spam: s(<><circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" /></>),
-  trash: s(<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />),
-  archive: s(<><rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v10h14V9M10 13h4" /></>),
-  flagged: s(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />),
-  folder: s(<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />),
-  back: s(<path d="M15 5l-7 7 7 7" />),
-  chev: s(<path d="M9 5l7 7-7 7" />),
-  search: s(<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></>),
-  unread: s(<circle cx="12" cy="12" r="5" />, 1),
-  star: s(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />),
-  starF: s(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />, 1),
-  clip: s(<path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" />),
-  markUnread: s(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7l8 6 8-6" /><circle cx="19" cy="6" r="3" fill="currentColor" stroke="none" /></>),
-  img: s(<><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></>),
-  conv: s(<path d="M5 17V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8.5z" />),
-  day: s(<><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></>),
-  sort: s(<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3" />),
-  sender: s(<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5" /></>),
-  compose: s(<><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>),
-  reply: s(<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4" />),
-  replyAll: s(<><path d="M12 14 7 9l5-5M7 9h7a6 6 0 0 1 6 6v4" /><path d="M7 14 2 9l5-5" /></>),
-  forward: s(<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v4" />),
-  move: s(<><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" /><path d="M10 13.5h6M13.5 11l2.5 2.5-2.5 2.5" /></>),
-  block: s(<><circle cx="12" cy="12" r="8.5" /><path d="M6 6l12 12" /></>),
-  read: s(<><path d="M3 10l9-6 9 6v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M3.5 10.5L12 16l8.5-5.5" /></>),
-  x: s(<path d="M6 6l12 12M18 6L6 18" />),
-  plus: s(<path d="M12 5v14M5 12h14" />),
-  tick: s(<path d="M5 12.5l4.5 4.5L19 7.5" />),
-  more: s(<><circle cx="6" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18" cy="12" r="1.3" /></>),
-  grip: s(<path d="M5 9h14M5 15h14" />),
-  select: s(<><circle cx="12" cy="12" r="9" /><path d="M8 12.3l2.8 2.8L16.2 9.5" /></>),
-  send: s(<><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></>),
-}
 // eight filters, as RoarMail on the Mac (Alex, 24 Nov, version B of https://claude.ai/artifact/Nmb2XBaCTYcECN2sYubCsL):
 // one glass capsule as tall as the folder bar, back and the name at the left, the filters at the right, sliding
 // no Unread filter: unread mail shows as such anyway (Alex, 25 Nov)
@@ -99,8 +52,6 @@ const SMART = [
   ['files', 'Attachments', 'clip', { role: 'inbox', preset: 'clip' }], ['today', 'Today', 'day', { role: 'inbox', preset: 'today' }],
 ]
 
-// the gold word, as PROJECTS: ROAR bold in gold, MAIL thin in the words' colour
-export const MailWord = () => <span className="tab-gold"><b>ROAR</b><i>MAIL</i></span>
 
 /** RoarMail's setup from the Roar Account: the accounts (with their pictures) and their folders */
 async function loadSetup() {
@@ -323,14 +274,7 @@ function AccPic({ a, size = 50 }) {
   return <Avatar src={a.avatar} name={a.name} size={size} />
 }
 
-// every head inside ROARMAIL is one capsule, as wide and as tall as the folder bar: back at the left, a small picture
-// and the name on one line in the middle, anything else at the right (Alex, 25 Nov: "make the menus alike")
-// The capsule went (Alex, 25 Nov: "this bar goes; the arrow goes left and the dots right of it"): back lives in the
-// app's head at the left, before the ⋯. Each step that can go back registers here; the newest one answers the head's
-// back (roarme-mail-cmd 'back'), and the head is told whether there is one (roarme-mail-canback)
-const backs = []
 const tellBack = () => window.dispatchEvent(new CustomEvent('roarme-mail-canback', { detail: backs.length > 0 }))
-export const mailCanBack = () => backs.length > 0
 function useMailBack(fn) {
   const ref = useRef(fn)
   ref.current = fn
@@ -340,7 +284,6 @@ function useMailBack(fn) {
     return () => { const i = backs.lastIndexOf(h); if (i >= 0) backs.splice(i, 1); tellBack() }
   }, [])
 }
-export const mailBackNow = () => { const h = backs[backs.length - 1]; if (h) h() }
 function Crumb({ onBack }) {
   useMailBack(onBack)
   return null
@@ -474,25 +417,23 @@ const sumShown = (c) => {
   const have = new Set((lsGet('mail-on') || []).filter(([, a]) => !a || a.status === 'ok' || a.status == null).map(([k]) => k))
   return sumOf(Object.fromEntries(Object.entries(c || {}).filter(([k]) => have.has(k) && !hide.includes(k))))
 }
-export function useMailUnread(on) {
-  const prefs = usePrefs()
-  const [n, setN] = useState(() => sumShown(lsGet('mail-counts')))
-  useEffect(() => { setN(sumShown(lsGet('mail-counts'))) }, [prefs.allHide])
-  useEffect(() => {
-    if (!on) return
-    const f = (e) => setN(sumShown(e.detail))
-    const v = () => { if (document.visibilityState === 'visible') warmMail() }
-    window.addEventListener('roarme-mail-counts', f)
-    document.addEventListener('visibilitychange', v)
-    const t = setInterval(v, (Number(prefs.every) || 3) * 60e3)
-    warmMail(); ensureWatch().catch(() => {})
-    return () => { window.removeEventListener('roarme-mail-counts', f); document.removeEventListener('visibilitychange', v); clearInterval(t) }
-  }, [on, prefs.every])
-  return on && prefs.countUnread ? n : 0
+// told while ROARMAIL is on (mailCore.jsx useMailUnread): the count now and at every change, and the mail read ahead
+export function watchUnread(setN) {
+  let counts = lsGet('mail-counts'), t = 0
+  const put = () => setN(mailPrefs().countUnread ? sumShown(counts) : 0)
+  const f = (e) => { counts = e.detail; put() }
+  const v = () => { if (document.visibilityState === 'visible') warmMail() }
+  const again = () => { clearInterval(t); t = setInterval(v, (Number(mailPrefs().every) || 3) * 60e3); put() }
+  window.addEventListener('roarme-mail-counts', f)
+  window.addEventListener('roarme-mail-prefs', again); window.addEventListener('roarme-mail-prefs-sync', again)
+  document.addEventListener('visibilitychange', v)
+  again(); warmMail(); ensureWatch().catch(() => {})
+  return () => {
+    clearInterval(t); document.removeEventListener('visibilitychange', v)
+    window.removeEventListener('roarme-mail-counts', f)
+    window.removeEventListener('roarme-mail-prefs', again); window.removeEventListener('roarme-mail-prefs-sync', again)
+  }
 }
-// a mail tapped in Unread opens in the ROARMAIL folder, at its own Inbox
-let pendingOpen = null
-export const openMailFromUnread = (m) => { pendingOpen = m; tell('roarme-mail-open', m) }
 
 // a slide right goes one step back, a slide left one step on (Alex, 24 Nov: "swipe right and left in all the mail"); the
 // page follows the finger a little and springs back if let go early; fields, the mail's own frame and files are left alone
@@ -570,10 +511,6 @@ function HomeEdit({ order, rowOf, isShown, onToggle, onOrder }) {
   )
 }
 
-// a tap on Mail in the bar at the foot always opens the mail's home (Alex, 26 Nov: "when I tap Mail, always to the
-// mail's start"); a pull to refresh still comes back to the same step
-let homeNext = false
-export const mailHomeNext = () => { homeNext = true; window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what: 'home' } })) }
 
 export function MailView({ me, people, book }) {
   const mprefs = usePrefs()
@@ -582,13 +519,13 @@ export function MailView({ me, people, book }) {
   const [counts, setCounts] = useState(() => lsGet('mail-counts') || {}) // account id -> unread in its Inbox
   // a mail tapped in the app's Unread opens here, over its account's Inbox
   const [step, setStep] = useState(() => {
-    const m = pendingOpen; pendingOpen = null
-    const home = homeNext; homeNext = false
+    const m = nextStep.open; nextStep.open = null
+    const home = nextStep.home; nextStep.home = false
     return m ? { s: 'list', acc: m.account, role: 'inbox', path: m.path, name: 'Inbox', open: m } : home ? { s: 'accs' } : stayGet('mail', { s: 'accs' })
   })
   // a pull to refresh comes back to the same step (an open mail comes back as its folder's list)
   useEffect(() => { const { open: _o, from: _f, ...rest } = step; staySet('mail', rest.s === 'folders' || rest.s === 'list' ? rest : { s: 'accs' }) }, [step]) // accs · folders { acc } · list { acc, role|path, name } · read
-  useEffect(() => { const f = (e) => { pendingOpen = null; const m = e.detail; setStep({ s: 'list', acc: m.account, role: 'inbox', path: m.path, name: 'Inbox', open: m }) }; window.addEventListener('roarme-mail-open', f); return () => window.removeEventListener('roarme-mail-open', f) }, [])
+  useEffect(() => { const f = (e) => { nextStep.open = null; const m = e.detail; setStep({ s: 'list', acc: m.account, role: 'inbox', path: m.path, name: 'Inbox', open: m }) }; window.addEventListener('roarme-mail-open', f); return () => window.removeEventListener('roarme-mail-open', f) }, [])
   const [fwd, setFwd] = useState(null) // the step a slide right left, so a slide left can go on to it again
   const [editHome, setEditHome] = useState(false)
   const [foldEdit, setFoldEdit] = useState(false) // an account's folders moved up or down, from the head's ⋯
@@ -606,7 +543,7 @@ export function MailView({ me, people, book }) {
     const f = (e) => {
       const what = e.detail?.what, st = stepRef.current
       if (what === 'new') setCompose({ mode: 'new', account: st.acc && st.acc !== 'all' ? st.acc : '' })
-      else if (what === 'home') { homeNext = false; setFwd(null); setStep({ s: 'accs' }) }
+      else if (what === 'home') { nextStep.home = false; setFwd(null); setStep({ s: 'accs' }) }
       // one step up when no page has said how (the head's back and the slide right, Alex, 26 Nov: "the back arrow went,
       // and a slide right took me to Messages"): a list goes to its account's folders, folders to the home
       else if (what === 'up') {

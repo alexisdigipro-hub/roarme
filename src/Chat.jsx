@@ -1,13 +1,13 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
 import { onQueue, startQueue } from './sendQueue.js'
 import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { tmlWord } from './tml.jsx'
-import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, nameOf, onlineNow, statusOf, supabase, timeOf } from './lib.js'
+import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, nameOf, onlineNow, statusOf, supabase, thumbOf, timeOf } from './lib.js'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
-import { ProChip, ProPanel, isDelivered, proOk, useProjects, wsAllPatch } from './pro.jsx'
+import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
 import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, usePrefs } from './prefs.js'
 import { plainText, splitQuote } from './format.jsx'
 import { CALL_EDGE, RecentCalls, useCalls } from './calls.jsx'
@@ -19,7 +19,8 @@ import { OFFICIAL, SubFly, arrowOpen, isSavedRoom } from './chatCommon.jsx'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
-import { fixKept, lsGet, lsSet } from './cache.js'
+import { addKept, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
+import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
 import { MAX_ACCOUNTS, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
@@ -37,24 +38,22 @@ import { POP_ROOM, wsFocus, wsWatch } from './wsPop.js'
 import { GroupCallHost, joinCall } from './groupcall.jsx'
 import { ReminderCards, reminderText } from './reminders.jsx'
 import { ReportHost } from './report.jsx'
-import { WhatsNewHost, newsLab } from './whatsnew.jsx'
+import { newsLab } from './newsLab.js'
+import { part } from './part.js'
 import { mentionsMe } from './roles.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { hubLink, hubStart, proSwitchLoad, proSwitchNow } from './hub.jsx'
-import { MAIL_I, MailView, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mail.jsx'
+import { MAIL_I, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mailCore.jsx'
 import { Room } from './Room.jsx'
 import { AddToCall, ShareSong } from './chatShare.jsx'
 import { NewCall, NewChat, NewGroup } from './newChat.jsx'
 import { Settings } from './myProfile.jsx'
 
-const part = (load) => lazy(() => load().catch((e) => {
-  try {
-    const last = Number(sessionStorage.getItem('roarme-fresh') || 0)
-    if (Date.now() - last > 20000) { sessionStorage.setItem('roarme-fresh', String(Date.now())); window.location.reload(); return new Promise(() => {}) }
-  } catch { /* private window */ }
-  throw e
-}))
 const Profile = part(() => import('./Profile.jsx'))
+// not in the start (24 Dec 2026): each is fetched only where it is used
+const MailView = part(() => import('./mail.jsx').then((m) => ({ default: m.MailView })))
+const ProPanel = part(() => import('./pro.jsx').then((m) => ({ default: m.ProPanel })))
+const WhatsNewHost = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewHost })))
 const TasksPanel = part(() => import('./tasks.jsx').then((m) => ({ default: m.TasksPanel })))
 const SettingsMenu = part(() => import('./SettingsPages.jsx').then((m) => ({ default: m.SettingsMenu })))
 const SettingsPage = part(() => import('./SettingsPages.jsx').then((m) => ({ default: m.SettingsPage })))
@@ -90,6 +89,8 @@ export default function Chat({ me, setMe }) {
   useEffect(() => { startQueue(me.id); return onQueue((ev) => { if (ev.failed) window.dispatchEvent(new CustomEvent('roarme-notice', { detail: errText(ev.error) })) }) }, [me.id])
   useEffect(() => { const f = (e) => setMailSwitch(!!e.detail); window.addEventListener('roarme-mail-switch', f); return () => window.removeEventListener('roarme-mail-switch', f) }, [])
   const mailOn = mailHere() && mailSwitch && inThemeLab(me) // ROARMAIL only for the admin again (Alex, 26 Nov: "only me, the admin"; it was open to everyone on a phone from 25 Nov)
+  const [newsDue, setNewsDue] = useState(false) // What's New is read a moment after the start, when it can no longer slow it
+  useEffect(() => { const t = setTimeout(() => setNewsDue(true), 1500); return () => clearTimeout(t) }, [])
   newsLab(inThemeLab(me)) // What's New shows the lines of what is still being built only to who sees it
   // every account's unread mail joins the app's Unread (Alex, 24 Nov), counted and fetched ahead in the background
   const mailUn = useMailUnread(mailOn)
@@ -630,6 +631,8 @@ export default function Chat({ me, setMe }) {
       setRoles(data.roles || [])
     }
     lsSet(`rooms-${me.id}`, list)
+    // the newest chats' kept messages come into memory while nothing else runs, so each opens with them at once
+    if (!freshRooms.current) setTimeout(() => warmMsgs(list.slice(0, 20).map((r) => r.room_id)).then(() => learnShapes(list.filter((r) => (r.kind === 'group' ? getPrefs().dlGroups !== false : getPrefs().dlPrivate !== false)).slice(0, 10).map((r) => r.room_id))), 1200)
     freshRooms.current = true
     // a chat new to this list (a group the Production Hub made, Alex 22 Nov) may already be a project: read the projects again
     const seen = seenRooms.current
@@ -862,6 +865,12 @@ export default function Chat({ me, setMe }) {
         reloadSoon()
         const m = ev.new
         if (ev.eventType === 'UPDATE' && m) fixKept(m)
+        if (ev.eventType === 'INSERT' && m && !m.file?.imported) {
+          addKept(m)
+          // its small picture comes now, so the chat opens with it in place (as Auto-Download allows)
+          const g = roomsRef.current.find((r) => r.room_id === m.room_id)?.kind === 'group'
+          if (m.file?.thumb && (g ? prefsRef.current.dlGroups !== false : prefsRef.current.dlPrivate !== false)) picShaped(thumbOf(m.file)).catch(() => {})
+        }
         if (ev.eventType === 'INSERT' && m && m.user_id !== me.id && !m.file?.imported) { if (notedAt.current) notedAt.current[m.room_id] = m.created_at; notifyRef.current(m) }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_members', filter: `user_id=eq.${me.id}` }, reloadSoon)
@@ -2030,7 +2039,7 @@ export default function Chat({ me, setMe }) {
                   <button type="button" className="btn btn-main" onClick={() => setModal('newchat')}>Find someone</button>
                 </div>
               )}
-              {folder === 'mail' && <MailView me={me} people={people} book={book} />}
+              {folder === 'mail' && <Suspense fallback={null}><MailView me={me} people={people} book={book} /></Suspense>}
               {folder !== 'mail' && rooms.length > 0 && !shown.length && !hits.length && (!q.trim() && myFolders.some((f) => f.id === folder)
                 // an empty folder of one's own (Alex, 24 Nov, C of https://claude.ai/artifact/GAKLEmbkT2TYJx7eEF8nFP)
                 ? <div className="fold-empty">
@@ -2232,12 +2241,12 @@ export default function Chat({ me, setMe }) {
             rooms={rooms} titleOf={titleOf} toast={toast} jump={jump} onJumped={clearJump} prefs={prefs} clearedAt={cleared[active.room_id]} roles={activeRoles.current}
             onAct={hands.onAct} onNewGroup={hands.onNewGroup} onTasks={tasksOn ? hands.onTasks : null} tasksCount={tasksKit.count}
             blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />
-          {proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) && <ProPanel key={`pro-${active.room_id}`} profile={active.kind === 'direct' ? (
+          {proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) && <Suspense fallback={null}><ProPanel key={`pro-${active.room_id}`} profile={active.kind === 'direct' ? (
             <Suspense fallback={null}><Profile inline room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
               onClose={() => {}} onMessage={() => {}} onOpenRoom={(id) => setActiveId(id)} onChanged={loadRooms} onLeft={() => { setActiveId(''); loadRooms() }} loadPeople={loadPeople}
               blocked={blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={(v) => callRoom(active, v)} /></Suspense>
           ) : null} room={active} other={otherOf(active)} project={proKit.map[active.room_id]} kit={proKit} rooms={rooms} titleOf={titleOf} toast={toast}
-            onJump={(id) => libChat(active.room_id, id)} onOpenRoom={(id) => { setTab('chats'); setActiveId(id) }} me={me} people={people} title={titleOf(active)} onChanged={loadRooms} />}
+            onJump={(id) => libChat(active.room_id, id)} onOpenRoom={(id) => { setTab('chats'); setActiveId(id) }} me={me} people={people} title={titleOf(active)} onChanged={loadRooms} /></Suspense>}
         </div>) : (
           <div className="pick">
             <span className="pick-mark"><Wordmark by /></span>
@@ -2246,7 +2255,7 @@ export default function Chat({ me, setMe }) {
       </main>
 
       <ReportHost me={me} people={people} blocks={[...blocks]} onBlocks={loadBlocks} toast={toast} />
-      {!POP_ROOM && <WhatsNewHost />}
+      {!POP_ROOM && newsDue && <Suspense fallback={null}><WhatsNewHost /></Suspense>}
       <GroupCallHost me={me} people={people} rooms={rooms} toast={toast} />
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
       {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}

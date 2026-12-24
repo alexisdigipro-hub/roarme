@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { accounts, addingAccount, cancelAdd } from './accounts.js'
 import { USERNAME_RE, appUrl, cleanUsername, errText, supabase } from './lib.js'
 import { Wordmark } from './ui.jsx'
 import { pendingInvite } from './invite.jsx'
 import { COUNTRIES, PhoneField, authProviders, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { useAuthBg } from './authBg.js'
-import { LegalDoc, legalTitle } from './legal.jsx'
+import { legalTitle } from './legalTitle.js'
+import { part } from './part.js'
 import { QrSignIn } from './qrLogin.jsx'
 import { inApp, onPhone } from './push.js'
+
+const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 
 // the signs inside the fields (Alex, 21 Nov): an envelope, and the eye that shows or hides the password
 const MAIL_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
@@ -250,7 +253,7 @@ export function Auth() {
             <strong>{legalTitle(legal)}</strong>
             <button type="button" className="ax-close" aria-label="Close" onClick={() => setLegal(null)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
           </div>
-          <div className="ax-legal-body"><LegalDoc doc={legal} /></div>
+          <div className="ax-legal-body"><Suspense fallback={null}><LegalDoc doc={legal} /></Suspense></div>
         </div>
       )}
     </div>

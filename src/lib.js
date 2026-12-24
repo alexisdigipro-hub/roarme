@@ -82,7 +82,8 @@ export const fmtBytes = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n > 1e6
 /* One still of a video, for the chat (Alex, 15 Nov; 21 Nov: "still no thumbnail"). An iPhone loads nothing of a video
    that is not in the page and never played, so the clip is put in the page unseen and played, muted, for an instant;
    the frame is taken once one is really drawn (requestVideoFrameCallback where there is one). */
-export function videoPoster(file, max = 640, quality = 0.72) {
+// part: how far into the clip (0.3: a third of the way), else half a second in
+export function videoPoster(file, max = 640, quality = 0.72, part = 0) {
   return new Promise((resolve) => {
     let done = false
     const url = URL.createObjectURL(file)
@@ -107,10 +108,14 @@ export function videoPoster(file, max = 640, quality = 0.72) {
       } catch { end(null) }
     }
     let seekedOnce = false
-    const whenDrawn = () => { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => grab()); else setTimeout(grab, 120) }
+    // the frame may be there before it is asked for, and then nothing calls back: taken anyway a moment later
+    let got = false
+    const take = () => { if (!got) { got = true; grab() } }
+    const whenDrawn = () => { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(take); setTimeout(take, v.requestVideoFrameCallback ? 700 : 120) }
     v.onseeked = () => { if (seekedOnce) return; seekedOnce = true; v.pause(); whenDrawn() }
     v.onloadedmetadata = () => {
-      const at = Math.min(0.5, (Number.isFinite(v.duration) ? v.duration : 1) / 3)
+      const d = Number.isFinite(v.duration) ? v.duration : 1
+      const at = part ? d * part : Math.min(0.5, d / 3)
       // played for an instant so the phone decodes it, then taken to the moment wanted
       const p = v.play()
       const go = () => { try { v.currentTime = at } catch { end(null) } }

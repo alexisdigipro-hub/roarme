@@ -18,6 +18,8 @@ export const EL = {
   "Drop your file here": "Перетащи файл сюда",
   "Transfer sends one file at a time.": "Transfer отправляет по одному файлу.",
   "An expired RoarTransfer card shrinks to one line.": "Истёкшая карточка RoarTransfer сжимается до одной строки.",
+  "Big videos sent with RoarTransfer play in the chat from a light copy, so they start at once. Download gives the original.": "Большие видео, отправленные через RoarTransfer, идут в чате с лёгкой копии и начинаются сразу. «Скачать» даёт оригинал.",
+  "Chats with RoarTransfer cards open faster.": "Чаты с карточками RoarTransfer открываются быстрее.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "Карточки RoarTransfer играют видео и музыку и показывают фото прямо в чате.",
   "Sent as a RoarTransfer link": "Уйдёт ссылкой RoarTransfer",
   "FULL": "FULL",

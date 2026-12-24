@@ -83,15 +83,19 @@ export function prepareVideo(file) {
 export function releaseVideo(h) {
   if (!h || h.done) return
   h.done = true
+  h.onStop?.()
   try { h.v.pause(); h.v.removeAttribute('src'); h.v.load(); h.v.remove() } catch {}
   URL.revokeObjectURL(h.url)
 }
 
-/* { file, w, h, duration } with the smaller file, or null to send the original. */
-export async function compressVideo(h, onProgress) {
+/* { file, w, h, duration } with the smaller file, or null to send the original. tell: { same: true } in place of null
+   when the clip is light enough already. patient (light.js): nobody waits for it, so while RoarMe is out of sight, where
+   a browser draws nothing, the clip and its recording pause and go on after. */
+export async function compressVideo(h, onProgress, { patient = false, tell = patient } = {}) {
   if (!h) return null
   const { file, v, dest } = h
   let rec = null
+  let sight = null
   try {
     if (v.readyState < 1) await once(v, 'loadedmetadata', 20000)
     let d = v.duration
@@ -106,7 +110,7 @@ export async function compressVideo(h, onProgress) {
     if (!w0 || !h0 || !Number.isFinite(d) || d <= 0) return null
     const k = Math.min(1, MAX_SIDE / Math.max(w0, h0))
     // already small enough: a short clip at 720p or under with a modest bit rate
-    if (k === 1 && (file.size * 8) / d <= (bpsFor(d) + AUDIO_BPS) * 1.3) return null
+    if (k === 1 && (file.size * 8) / d <= (bpsFor(d) + AUDIO_BPS) * 1.3) return tell ? { same: true } : null
     const w = even(w0 * k)
     const ht = even(h0 * k)
     const canvas = document.createElement('canvas')
@@ -144,26 +148,41 @@ export async function compressVideo(h, onProgress) {
       if (v.ended || v.currentTime >= d - 0.06) { atEnd(); return }
       schedule()
     }
-    const ended = once(v, 'ended', d * 2000 + 30000)
+    const ended = once(v, 'ended', d * 2000 + (patient ? 6 * 36e5 : 30000))
+    const left = new Promise((_, no) => { h.onStop = () => no(new Error('stopped')) })
+    left.catch(() => {})
     rec.start(1000)
     frame() // the first picture, drawn above
     await v.play()
     schedule()
+    if (patient) {
+      sight = () => {
+        if (!drawing) return
+        try {
+          if (document.hidden) { v.pause(); if (rec.state === 'recording') rec.pause() }
+          else { if (rec.state === 'paused') rec.resume(); v.play().catch(() => {}) }
+        } catch { /* it ends as it can */ }
+      }
+      document.addEventListener('visibilitychange', sight)
+      if (document.hidden) sight()
+    }
     ended.catch(() => {})
     stopped.catch(() => {})
-    await Promise.race([ended, nearEnd])
+    await Promise.race([ended, nearEnd, left])
     drawing = false
     try { rec.requestData() } catch {}
     if (rec.state !== 'inactive') rec.stop()
     await Promise.race([stopped, new Promise((r) => setTimeout(r, 6000))])
     const mime = type.split(';')[0]
     const blob = new Blob(chunks, { type: mime })
-    if (!blob.size || blob.size >= file.size * 0.9) return null
+    if (!blob.size) return null
+    if (blob.size >= file.size * 0.9) return tell ? { same: true } : null
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
     return { file: new File([blob], `${base}.${mime === 'video/mp4' ? 'mp4' : 'webm'}`, { type: mime }), w, h: ht, duration: d }
   } catch {
     return null
   } finally {
+    if (sight) document.removeEventListener('visibilitychange', sight)
     try { if (rec && rec.state !== 'inactive') rec.stop() } catch {}
     releaseVideo(h)
   }

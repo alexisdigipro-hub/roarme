@@ -10091,6 +10091,13 @@ html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp { display: bloc
 html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp:empty { display: none; }
 .rtp-media { display: block; border-radius: 14px; overflow: hidden; background: rgba(0, 0, 0, .25); }
 .rtp-media .vid-box { width: 100%; }
+/* only a still until it is tapped (light.js): its box has its size from the start, so nothing jumps */
+.rtp-still { position: relative; width: 100%; min-height: 120px; max-height: min(420px, 60vh); }
+.rtp-still[role=button] { cursor: pointer; }
+html:root:root .rtp-still .pic-img { position: absolute; inset: 0; height: 100%; max-height: none; min-height: 0; }
+.rtp-still .vid-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; pointer-events: none; }
+.rtp-still .vid-play svg { width: 24px; height: 24px; margin-left: 3px; }
+.rtp-still .vid-play.spin { border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: vid-spin .9s linear infinite; }
 .rtp-media .vid-size { display: none; }
 html:root:root .rtp-media .pic-img { display: block; width: 100%; max-width: 100%; height: auto; min-height: 120px; max-height: min(420px, 60vh); object-fit: cover; margin: 0; border-radius: 14px; }
 html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp-song { padding: 6px 10px; background: color-mix(in srgb, currentColor 12%, transparent) !important; }

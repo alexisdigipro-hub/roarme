@@ -10,7 +10,7 @@ import { appUrl } from './lib.js'
    chat needs, has no ads, no trackers and no analytics, and sells nothing. Greek when the app is in Greek.
    Shown in Settings > Privacy and Security, and as public pages: ?legal=privacy and ?legal=terms. */
 
-const UPDATED = { en: '22 December 2026', el: '22 Δεκεμβρίου 2026' }
+const UPDATED = { en: '24 December 2026', el: '24 Δεκεμβρίου 2026' }
 const CONTACT = 'info@themadlions.com'
 
 const DOCS = {
@@ -61,7 +61,7 @@ const DOCS = {
           'In the iPhone app an incoming call rings on the iPhone\'s own call screen (CallKit). For that your iPhone gives us a separate call token (Apple VoIP push), used only to ring you and deleted when you sign out.',
         ]],
         ['RoarTransfer', [
-          'Large files you send with RoarTransfer are stored with Cloudflare R2. You choose how long their link lasts (1, 3 or 7 days); when it ends the file is deleted within the hour. Each file can be downloaded a limited number of times.',
+          'Large files you send with RoarTransfer are stored with Cloudflare R2. You choose how long their link lasts (1, 3 or 7 days); when it ends the file is deleted within the hour. For a video or picture sent in a chat, your device also makes a smaller copy and a still for playing it there; they are stored with Supabase and deleted soon after the transfer ends. Each file can be downloaded a limited number of times.',
           'A download link works for anyone who has it until it ends. Share it only with people you want to have the file. RoarTransfer has its own Privacy Policy at roartransfer.com/privacy.',
         ]],
         ['When you use other services', [
@@ -142,7 +142,7 @@ const DOCS = {
           'Στην εφαρμογή του iPhone μια εισερχόμενη κλήση χτυπά στη δική του οθόνη κλήσεων του iPhone (CallKit). Γι\' αυτό το iPhone σου μάς δίνει ένα ξεχωριστό token κλήσεων (Apple VoIP push), που χρησιμοποιείται μόνο για να σε καλέσει και σβήνεται όταν αποσυνδεθείς.',
         ]],
         ['RoarTransfer', [
-          'Τα μεγάλα αρχεία που στέλνεις με RoarTransfer φυλάσσονται στο Cloudflare R2. Διαλέγεις πόσο κρατάει το link τους (1, 3 ή 7 μέρες)· όταν λήξει, το αρχείο σβήνεται μέσα στην ώρα. Κάθε αρχείο κατεβαίνει περιορισμένο αριθμό φορών.',
+          'Τα μεγάλα αρχεία που στέλνεις με RoarTransfer φυλάσσονται στο Cloudflare R2. Διαλέγεις πόσο κρατάει το link τους (1, 3 ή 7 μέρες)· όταν λήξει, το αρχείο σβήνεται μέσα στην ώρα. Για βίντεο ή φωτογραφία που στέλνεις σε chat, η συσκευή σου φτιάχνει και ένα μικρότερο αντίγραφο και μια εικόνα για να παίζει εκεί· φυλάσσονται στη Supabase και σβήνονται λίγο αφού λήξει το transfer. Κάθε αρχείο κατεβαίνει περιορισμένο αριθμό φορών.',
           'Ένα link λήψης λειτουργεί για όποιον το έχει μέχρι να λήξει. Δώσ\' το μόνο σε όσους θέλεις να έχουν το αρχείο. Το RoarTransfer έχει δική του Πολιτική Απορρήτου στο roartransfer.com/privacy.',
         ]],
         ['Όταν χρησιμοποιείς άλλες υπηρεσίες', [

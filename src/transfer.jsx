@@ -1,12 +1,13 @@
 import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { SUPABASE_KEY, SUPABASE_URL, fmtBytes, supabase, withName } from './lib.js'
+import { SUPABASE_KEY, SUPABASE_URL, fileLink, fmtBytes, picLink, picNow, supabase, withName } from './lib.js'
+import { dropLight, lightPath, readyLight } from './light.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
 import { PLANS, PRO_PLANS, PRICING, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
-import { MusicTile, VideoTile } from './extras.jsx'
+import { MiniPlayer, MusicTile } from './extras.jsx'
 import { isAudioFile } from './player.jsx'
 
 /* RoarTransfer (Alex, 16 Oct): its own window, as on WeTransfer. Pick or drop files, see how big they are against
@@ -121,11 +122,13 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const until = (iso) => `${untilDate(new Date(iso).getTime())} ${untilTime(new Date(iso).getTime())}`
 
   const start = async () => {
+    if (!pw) readyLight(files)
     setPhase('up'); setDone(0)
     const opts = { days, title: name.trim(), message: '', password: pw, notify }
     job.current = r2Transfer({ onProgress: setDone })
     const r = await job.current.start(files, opts)
     setRes(r); setPhase('done')
+    if (!r.url) dropLight(files)
     if (r.url) onSent?.({ ...r, title: opts.title, message: opts.message, locked: !!pw })
   }
   const cancel = () => { job.current?.stop() }
@@ -293,13 +296,49 @@ function playLinks(token) {
   plays.set(token, { at: Date.now(), job })
   return job
 }
-function CardMedia({ f, url, from, onView, onCinema, onBad }) {
+const viewIn = (v, f) => v[f.token] || (Object.keys(v).length === 1 ? Object.values(v)[0] : '') || ''
+/* A video or a picture on a card: only its small still is read when the chat opens (light.js; one sent before it shows the
+   link's own preview picture). A tap plays the light copy, or the original of a small video; a picture opens whole. */
+function CardStill({ f, t, first, onView, onCinema }) {
+  const vid = /^video\//.test(f.type || '')
+  const [still, setStill] = useState(() => (f.thumb ? picNow(f.thumb) : first ? `${SUPABASE_URL}/functions/v1/roar-transfer-get?t=${encodeURIComponent(t.token)}&og=1` : ''))
+  useEffect(() => { if (!f.thumb || still) return undefined; let alive = true; picLink(f.thumb).then((u) => { if (alive && u) setStill(u) }); return () => { alive = false } }, [f.thumb]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [src, setSrc] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [no, setNo] = useState(false) // no address to play from, or this device cannot
+  const can = vid ? f.light !== false && !no : !no
+  const tap = async (e) => {
+    e.stopPropagation()
+    if (busy || !can || Date.now() - (window.roarHeldAt || 0) < 800) return
+    setBusy(true)
+    const light = lightPath(f.light)
+    const v = light ? {} : await playLinks(t.token)
+    const u = light ? await fileLink({ path: light, type: 'video/mp4' }) : viewIn(v, f)
+    setBusy(false)
+    if (vid) { if (u) setSrc(u); else if (Object.keys(v).length) setNo(true) } else if (u || still) onView?.({ url: u || still, type: f.type, name: f.name })
+  }
+  const box = { aspectRatio: f.thumb && f.tw && f.th ? `${f.tw} / ${f.th}` : '1200 / 630' }
+  if (vid && (no || (!can && !still))) return <li><span>{I.play}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>
+  if (src) {
+    return (
+      <li className="rtp"><span className="rtp-media" onErrorCapture={() => { setSrc(''); setNo(true) }}>
+        <span className="vid-box"><MiniPlayer src={src} poster={still || undefined} autoPlay onDouble={onCinema && ((at) => { document.querySelectorAll('.vid-box video').forEach((v) => v.pause()); onCinema({ kind: 'file', src, at }) })} /></span>
+      </span></li>
+    )
+  }
+  return (
+    <li className="rtp"><span className="rtp-media rtp-still" style={box} role={can ? 'button' : undefined} tabIndex={can ? 0 : undefined} aria-label={can ? (vid ? 'Play' : f.name) : undefined} onClick={tap}>
+      {still && <img className="pic-img ready" src={still} alt="" decoding="async" draggable={false} onError={() => setStill('')} />}
+      {vid && can && <i className={`vid-play${busy ? ' spin' : ''}`}>{I.play}</i>}
+    </span></li>
+  )
+}
+function CardMedia({ f, url, from, onView, onBad }) {
   const file = { url, name: f.name, size: f.size, type: f.type }
   if (isAudioFile(f)) return <MusicTile file={file} from={from} />
   return (
     <span className="rtp-media" onErrorCapture={onBad}>
-      {/^video\//.test(f.type) ? <VideoTile file={file} stillAt={0.3} onCinema={onCinema} />
-        : <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />}
+      <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />
     </span>
   )
 }
@@ -310,7 +349,11 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
   const size = files.reduce((n, f) => n + (f.size || 0), 0)
   const gone = t.expires && new Date(t.expires).getTime() < Date.now()
   const [views, setViews] = useState({})
-  const live = !gone && !t.locked && !!t.token && files.slice(0, 5).some(playable)
+  const open = !gone && !t.locked && !!t.token
+  // shown by its still; an older card's first video or picture by the link's own preview picture
+  const lead = files.find((f) => /^video\//.test(f.type || '')) || files.find((f) => /^image\//.test(f.type || ''))
+  const stillOf = (f) => open && (/^video\//.test(f.type || '') || (!!f.thumb && /^image\//.test(f.type || '')))
+  const live = open && files.slice(0, 5).some((f) => playable(f) && !stillOf(f))
   useEffect(() => { if (!live) return undefined; let alive = true; playLinks(t.token).then((v) => { if (alive) setViews(v) }); return () => { alive = false } }, [t.token, live])
   const [bad, setBad] = useState({}) // a kind this device cannot show: its row, as before
   const viewOf = (f) => (live && playable(f) && !bad[f.token] ? views[f.token] || (files.length === 1 ? Object.values(views)[0] : '') || '' : '')
@@ -324,10 +367,11 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
       {t.message && <p className="rt-card-msg">{t.message}</p>}
       <ul className="rt-card-files">
         {files.slice(0, 5).map((f) => {
+          if (stillOf(f)) return <CardStill key={f.token || f.name} f={f} t={t} first={f === lead} onView={onView} onCinema={onCinema} />
           const url = viewOf(f)
           return (
             <Fragment key={f.token || f.name}>
-              {url && <li className={`rtp${isAudioFile(f) ? ' rtp-song' : ''}`}><CardMedia f={f} url={url} from={from} onView={onView} onCinema={onCinema} onBad={() => setBad((b) => ({ ...b, [f.token]: true }))} /></li>}
+              {url && <li className={`rtp${isAudioFile(f) ? ' rtp-song' : ''}`}><CardMedia f={f} url={url} from={from} onView={onView} onBad={() => setBad((b) => ({ ...b, [f.token]: true }))} /></li>}
               {!url && <li><span>{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>}
             </Fragment>
           )

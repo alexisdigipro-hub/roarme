@@ -37,6 +37,22 @@ export async function copyMessageTo(m, roomId, meId) {
       file = { ...file, thumb: tErr ? undefined : tTo }
     }
   }
+  // what the card plays and shows of a RoarTransfer video (light.js) goes along, as files of that chat
+  const along = async (p, name) => {
+    if (typeof p !== 'string' || p === 'self') return p
+    const to = `${roomId}/${crypto.randomUUID()}-${name}`
+    const { error } = await supabase.storage.from('roar-files').copy(p, to)
+    return error ? null : to
+  }
+  const withLight = async (f) => {
+    const [light, thumb] = await Promise.all([along(f.light, 'light.mp4'), f.token ? along(f.thumb, 'still.jpg') : undefined])
+    const out = { ...f }
+    if ('light' in f) out.light = light || false
+    if (f.token && f.thumb) { if (thumb) out.thumb = thumb; else delete out.thumb }
+    return out
+  }
+  if (file && 'light' in file) file = await withLight(file)
+  if (file?.roartransfer?.files) file = { ...file, roartransfer: { ...file.roartransfer, files: await Promise.all(file.roartransfer.files.map(withLight)) } }
   const res = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file }).select().single()
   if (!res.error && from && file?.path !== from) await copySongMeta(m.room_id, from, roomId, file.path)
   return res

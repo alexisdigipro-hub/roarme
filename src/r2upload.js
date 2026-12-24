@@ -193,7 +193,7 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     let before = 0
     for (const f of files) {
       if (stopped) break
-      try { sent.push(await upOne(f, days, before)) } catch (e) {
+      try { sent.push({ ...(await upOne(f, days, before)), src: f }) } catch (e) {
         if (stopped || e.message === 'cancelled') break
         errs.push(`${f.name}: ${e.message}`)
       }

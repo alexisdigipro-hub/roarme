@@ -1,5 +1,9 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "One file at a time": "Ένα αρχείο τη φορά",
+  "Only the first file was kept": "Κρατήθηκε μόνο το πρώτο αρχείο",
+  "Choose your file": "Διάλεξε το αρχείο σου",
+  "Drop your file here": "Άφησε το αρχείο σου εδώ",
   "Sent as a RoarTransfer link": "Πάει ως σύνδεσμος RoarTransfer",
   "FULL": "FULL",
   "Up to 5 downloads": "Έως 5 λήψεις",

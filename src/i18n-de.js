@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "One file at a time": "Eine Datei auf einmal",
+  "Only the first file was kept": "Nur die erste Datei wurde behalten",
+  "Choose your file": "Wähle deine Datei",
+  "Drop your file here": "Zieh deine Datei hierher",
+  "Transfer sends one file at a time.": "Transfer sendet eine Datei auf einmal.",
   "An expired RoarTransfer card shrinks to one line.": "Eine abgelaufene RoarTransfer-Karte schrumpft auf eine Zeile.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "RoarTransfer-Karten spielen Videos und Songs ab und zeigen Bilder direkt im Chat.",
   "Sent as a RoarTransfer link": "Geht als RoarTransfer-Link",

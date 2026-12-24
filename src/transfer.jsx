@@ -81,7 +81,7 @@ export function CopyLink({ file, className = '', round = false }) {
 // sheet goes, an upload carries on hidden and an unstarted one closes
 export function TransferWindow({ title, hidden = false, onHide, onClose, onSent, onProgress, slot, initial }) {
   // files dropped on the chat's "Send with RoarTransfer" come in already picked (Alex, 19 Dec 2026)
-  const [files, setFiles] = useState(() => initial?.files || [])
+  const [files, setFiles] = useState(() => (initial?.files || []).slice(0, 1))
   const [phase, setPhase] = useState('pick')
   const [days, setDays] = useState(1)
   const [name, setName] = useState('')
@@ -102,7 +102,9 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const sell = !pro && !inApp() && !(typeof window !== 'undefined' && window.roarDesktop?.store)
   const total = files.reduce((n, f) => n + f.size, 0)
   const tooBig = total > max
-  const add = (list) => setFiles((l) => [...l, ...list.filter((f) => !l.some((x) => x.name === f.name && x.size === f.size))])
+  // one file at a time (Alex, 24 Dec 2026): it plays in the chat as its own card; of many dropped, the first is kept and said so
+  const [many, setMany] = useState(() => (initial?.files || []).length > 1)
+  const add = (list) => { if (!list.length) return; setFiles(list.slice(0, 1)); setMany(list.length > 1) }
   const seenInit = useRef(initial)
   useEffect(() => { if (initial && initial !== seenInit.current) { seenInit.current = initial; if (phase === 'pick') add(initial.files) } }, [initial]) // eslint-disable-line react-hooks/exhaustive-deps
   // the ring moves on its own while the phone reports nothing (inside the iPhone app the upload says how far it is
@@ -138,23 +140,22 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
 
   const picking = phase === 'pick' && (
           <>
-            <button type="button" className={`rt-drop${over ? ' over' : ''}${files.length ? ' has' : ''}`} onClick={() => pick.current?.click()}
-              onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
-              onDrop={(e) => { e.preventDefault(); setOver(false); add([...(e.dataTransfer?.files || [])]) }}>
-              <i>{files.length ? I.plus : I.transfer}</i>
-              <span className="rt-drop-text">
-                <b>{files.length ? 'Add more' : touchOnly ? 'Choose your files' : 'Drop your files here'}</b>
-                <small>{files.length ? (touchOnly ? 'tap to choose more' : 'or drop them here') : (touchOnly ? 'Tap to choose them' : 'or click to choose them')}</small>
-              </span>
-            </button>
-            <input ref={pick} type="file" multiple hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
+            {!files.length && (
+              <button type="button" className={`rt-drop${over ? ' over' : ''}`} onClick={() => pick.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+                onDrop={(e) => { e.preventDefault(); setOver(false); add([...(e.dataTransfer?.files || [])]) }}>
+                <i>{I.transfer}</i>
+                <span className="rt-drop-text"><b>{touchOnly ? 'Choose your file' : 'Drop your file here'}</b><small>One file at a time</small></span>
+              </button>
+            )}
+            <input ref={pick} type="file" hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
             {files.length > 0 && (
               <ul className="rt-files">
                 {files.map((f, n) => (
                   <li key={`${f.name}-${n}`}>
                     <span className="rt-file-ico">{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span>
                     <span className="rt-file-text"><b>{f.name}</b><small>{fmtBytes(f.size)}</small></span>
-                    <button type="button" className="rt-x" onClick={() => setFiles((l) => l.filter((_, k) => k !== n))} aria-label="Remove">{I.x}</button>
+                    <button type="button" className="rt-x" onClick={() => { setFiles([]); setMany(false) }} aria-label="Remove">{I.x}</button>
                   </li>
                 ))}
               </ul>
@@ -162,7 +163,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
             {files.length > 0 && (
               <div className={`rt-meter${tooBig ? ' over' : ''}`}>
                 <span className="rt-bar"><i style={{ width: `${Math.min(100, (total / max) * 100)}%` }} /></span>
-                <small><b>{fmtBytes(total)}</b>{` of ${max / 1024 ** 3} GB · ${files.length === 1 ? '1 file' : `${files.length} files`}`}</small>
+                <small><b>{fmtBytes(total)}</b>{` of ${max / 1024 ** 3} GB`}<span>{' · '}</span><span>{many ? 'Only the first file was kept' : 'One file at a time'}</span></small>
               </div>
             )}
             {/* how long it stays, in one low row, with one line for the day picked (Alex, 24 Dec 2026: "the Transfer button is out of
@@ -176,7 +177,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
             </div>
             <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${max / 1024 ** 3} GB`}</span><span>{pro ? 'No download limit' : 'Up to 5 downloads'}</span></p>
             {!files.length && <p className="rt-eco">{LEAF}<span>{pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
-            {sell && (
+            {sell && !files.length && (
               <div className="rt-upsell">
                 <span className="rt-pro">PRO</span>
                 <b>Send bigger, keep longer</b>
@@ -297,7 +298,7 @@ function CardMedia({ f, url, from, onView, onCinema, onBad }) {
   if (isAudioFile(f)) return <MusicTile file={file} from={from} />
   return (
     <span className="rtp-media" onErrorCapture={onBad}>
-      {/^video\//.test(f.type) ? <VideoTile file={file} onCinema={onCinema} />
+      {/^video\//.test(f.type) ? <VideoTile file={file} stillAt={0.3} onCinema={onCinema} />
         : <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />}
     </span>
   )
@@ -336,7 +337,7 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
       <p className="rt-card-until">{t.locked && <>{I.lock}<span>Password</span><span>·</span></>}<span>{`Until ${untilDate(new Date(t.expires).getTime())} ${untilTime(new Date(t.expires).getTime())}`}</span></p>
       <div className="rt-card-acts">
         <a className="btn btn-main" href={t.url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{I.download}<span>Open</span></a>
-        <button type="button" className="btn" onClick={copy}>{copied ? I.check : I.link}<span>{copied ? 'Copied' : 'Copy link'}</span></button>
+        <button type="button" className="btn btn-main" onClick={copy}>{copied ? I.check : I.link}<span>{copied ? 'Copied' : 'Copy link'}</span></button>
       </div>
     </div>
   )

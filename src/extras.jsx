@@ -317,7 +317,8 @@ const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic
 async function libWhole(asset, n, raw = false) {
   const call = mediaCall()
   const C = window.Capacitor
-  const r = await call('getMediaByIdentifier', { identifier: asset.identifier })
+  // a video is copied by the phone itself, not read into memory as the library plugin does (RoarFiles.original)
+  const r = asset.duration && canShrinkLib() ? await C.nativePromise('RoarFiles', 'original', { identifier: asset.identifier }) : await call('getMediaByIdentifier', { identifier: asset.identifier })
   const src = C.convertFileSrc ? C.convertFileSrc(r.path) : r.path
   const blob = await (await fetch(src)).blob()
   const ext = (/\.([a-z0-9]+)(?:\?|$)/i.exec(r.path)?.[1] || (asset.duration ? 'mov' : 'jpg')).toLowerCase()

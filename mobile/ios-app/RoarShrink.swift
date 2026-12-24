@@ -25,7 +25,8 @@ final class RoarShrink {
         f?()
     }
 
-    private(set) var firstError = ""   // why the first way did not do, for the check on the Mac
+    private var first_ = ""            // why the first way did not do, for the check on the Mac
+    private(set) var firstError: String { get { lock.lock(); defer { lock.unlock() }; return first_ } set { lock.lock(); first_ = newValue; lock.unlock() } }
 
     static func err(_ m: String, _ n: Int = 1) -> NSError { NSError(domain: "RoarFiles", code: n, userInfo: [NSLocalizedDescriptionKey: m]) }
 
@@ -139,8 +140,14 @@ final class RoarShrink {
         }
         guard writer.startWriting(), reader.startReading() else { fail("could not start"); return }
         writer.startSession(atSourceTime: start)
-        setStop(id) { reader.cancelReading() }
-        if isStopped(id) { reader.cancelReading() }
+        // the phone stops the encoder when the app is left for a moment: the writer has failed by itself then, and telling a
+        // failed writer that its input is over is an exception that closes the app
+        let over = { (i: AVAssetWriterInput) in if writer.status == .writing { i.markAsFinished() } }
+        // nothing is cancelled from outside while a picture is being read or written: each queue sees that the work was
+        // stopped (or that the other one failed) before its next picture and ends by itself, then everything is let go
+        let flag = NSLock(); var failed = false
+        let broken = { flag.lock(); failed = true; flag.unlock() }
+        let isBroken = { () -> Bool in flag.lock(); defer { flag.unlock() }; return failed }
         let group = DispatchGroup()
         for (n, (o, i, isVideo)) in pairs.enumerated() {
             group.enter()
@@ -149,17 +156,17 @@ final class RoarShrink {
             i.requestMediaDataWhenReady(on: q) {
                 if ended { return }
                 while i.isReadyForMoreMediaData {
-                    guard reader.status == .reading, let sb = o.copyNextSampleBuffer() else {
-                        ended = true; i.markAsFinished(); group.leave(); return
+                    guard !self.isStopped(id), !isBroken(), writer.status == .writing, reader.status == .reading, let sb = o.copyNextSampleBuffer() else {
+                        ended = true; over(i); group.leave(); return
                     }
                     if isVideo { self.setShare(id, min(0.99, max(0, CMTimeGetSeconds(CMTimeSubtract(CMSampleBufferGetPresentationTimeStamp(sb), start)) / dur))) }
-                    if !i.append(sb) { ended = true; reader.cancelReading(); i.markAsFinished(); group.leave(); return }
+                    if !i.append(sb) { ended = true; broken(); over(i); group.leave(); return }
                 }
             }
         }
         group.notify(queue: .global()) {
-            if reader.status == .failed || reader.status == .cancelled || writer.status == .failed {
-                reader.cancelReading(); writer.cancelWriting()
+            if self.isStopped(id) || isBroken() || reader.status == .failed || reader.status == .cancelled || writer.status != .writing {
+                reader.cancelReading(); if writer.status == .writing { writer.cancelWriting() }
                 done(writer.error ?? reader.error ?? NSError(domain: "RoarFiles", code: 4, userInfo: [NSLocalizedDescriptionKey: "shrink failed"]))
                 return
             }

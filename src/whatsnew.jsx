@@ -26,6 +26,7 @@ export const NEWS = [
         "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).",
         "A video from your library opens in the editor at once, ready to cut.",
         "Dragging the cut on a video no longer turns the page under it.",
+        "The photo and video editor has the app's own bar and buttons, in Day and Night.",
         "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.",
         "The Transfer window is smaller, with its button always in sight.",
         "Transfer sends one file at a time.",

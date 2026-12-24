@@ -69,33 +69,46 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const chunks = []
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
     const done = new Promise((resolve, reject) => { rec.onstop = resolve; rec.onerror = (e) => reject(e.error || new Error('Recording failed')) })
+    done.catch(() => {})
     let drawing = true
     let finish
     const over = new Promise((r) => { finish = r })
     const schedule = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw))
     function draw() {
       if (!drawing) return
-      if (stopped?.() || v.ended || v.currentTime >= b) { finish(); return }
+      if (stopped?.() || v.ended || v.currentTime >= b - 0.02) { finish(); return }
       g.drawImage(applySteps(grabFrame(v, max, src), recipe.steps || [], gl, pool), 0, 0, W, H)
       frame()
       onProgress?.(Math.min(1, (v.currentTime - a) / (b - a)))
       schedule()
     }
     // the end of the trim, or of the clip
-    const tick = () => { if (v.currentTime >= b || v.ended) finish() }
+    const tick = () => { if (v.currentTime >= b - 0.02 || v.ended) finish() }
     v.addEventListener('timeupdate', tick)
     v.addEventListener('ended', tick)
     rec.start(1000)
     frame()
     await v.play()
     schedule()
+    // an iPhone may stop a breath before the end and say nothing: standing still for 3 s right by the end is the end
+    let was = -1, still = 0
+    const watch = setInterval(() => {
+      if (stopped?.()) { finish(); return }
+      still = v.currentTime === was ? still + 1 : 0
+      was = v.currentTime
+      if (still >= 6 && v.currentTime >= b - 0.5) finish()
+    }, 500)
     await Promise.race([over, new Promise((r) => setTimeout(r, (b - a) * 2000 + 30000))])
+    clearInterval(watch)
     drawing = false
     v.pause()
     v.removeEventListener('timeupdate', tick)
     v.removeEventListener('ended', tick)
+    try { rec.requestData() } catch { /* none */ }
     if (rec.state !== 'inactive') rec.stop()
-    await done
+    // nor may it ever say that the recording stopped (Alex, 24 Dec 2026: "Preparing video" stuck at 100%): what is
+    // recorded by then is all there, as in videoCompress.js
+    await Promise.race([done, new Promise((r) => setTimeout(r, 4000))])
     if (stopped?.()) return null
     const mime = type.split(';')[0]
     const blob = new Blob(chunks, { type: mime })

@@ -556,3 +556,6 @@ export function haptic(ms = 10) {
     document.head.removeChild(label)
   } catch { /* no tick here */ }
 }
+
+// a file up to this goes into the chat itself and is kept; a bigger one goes by RoarTransfer (Alex, 24 Dec 2026: 100 MB, 50 before)
+export const CHAT_MAX = 100e6

@@ -23,6 +23,7 @@ export const NEWS = [
         "Chats, lists and settings open faster, above all on an older phone or computer.",
         "Adding people to a group: the names show above the keyboard as you type.",
         "Crop, trim and edit a video of any length before you send it.",
+        "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).",
       ] },
     ],
   },

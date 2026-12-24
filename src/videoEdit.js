@@ -6,7 +6,7 @@
    prepareVideo, called inside the Send tap (Safari plays sound only from a tap). */
 import { applySteps } from './photoKit.js'
 import { getGL } from './videoGL.js'
-import { once, even, pickType, releaseVideo } from './videoCompress.js'
+import { bpsFor, once, even, pickType, releaseVideo } from './videoCompress.js'
 
 export const canEditVideo = () => typeof window !== 'undefined' && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream && !!pickType()
 
@@ -63,9 +63,9 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const frame = () => { if (perFrame) vtrack.requestFrame() }
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
     const type = pickType()
-    // a long part gets fewer bits a second, so it still fits the chat's 50 MB (as RoarFiles.swift does)
-    const bps = hd ? 8_000_000 : Math.min(2_000_000, Math.max(900_000, (46_000_000 * 8) / (b - a) - 128_000))
-    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.round(bps), audioBitsPerSecond: 128_000 })
+    // a long part gets fewer bits a second, so it still fits the chat (videoCompress.js)
+    const bps = hd ? 8_000_000 : bpsFor(b - a)
+    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bps, audioBitsPerSecond: 128_000 })
     const chunks = []
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
     const done = new Promise((resolve, reject) => { rec.onstop = resolve; rec.onerror = (e) => reject(e.error || new Error('Recording failed')) })

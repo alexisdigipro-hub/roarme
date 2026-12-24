@@ -541,7 +541,7 @@ async function putPhotos(roomId, files) {
   for (const raw of files) {
     if (!/^image\//.test(raw.type) && !/^video\//.test(raw.type)) continue
     const f = /^image\/(jpeg|png|webp)$/.test(raw.type) ? await shrinkImage(raw, 2048, 0.85).catch(() => raw) : raw
-    if (f.size > 50e6) continue
+    if (f.size > 100e6) continue
     const safe = (raw.name || 'photo').normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-60)
     const path = `${roomId}/scout-${uid()}-${safe}`
     const { error } = await supabase.storage.from('roar-files').upload(path, f, { contentType: f.type || raw.type })

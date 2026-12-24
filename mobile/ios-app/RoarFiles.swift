@@ -29,8 +29,8 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         call.resolve(["p": p])
     }
 
-    /* A video made smaller by the phone itself: H.264 at most 1280 on its long side at about 1.8 Mbit/s (less for a
-       long clip, so it still fits the chat's 50 MB) with AAC sound, read and written by the hardware (AVAssetReader /
+    /* A video made smaller by the phone itself: H.264 at most 1280 on its long side at about 2.5 Mbit/s (less for a
+       long clip, so it still fits the chat's 100 MB) with AAC sound, read and written by the hardware (AVAssetReader /
        Writer), so a long clip takes seconds, not its whole length. Takes { path } (a file) or { identifier } (a video of
        the photo library, read where it lies: no copy is made and nothing goes through the page; Alex, 6 Dec 2026:
        "why is it slow, the others are much faster"). With { from, to } in seconds only that part of it (Alex, 24 Dec 2026).
@@ -157,9 +157,9 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         let k = min(1, 1280 / max(abs(nat.width), abs(nat.height), 1))
         let w = max(2, Int((abs(nat.width) * k / 2).rounded()) * 2)
         let h = max(2, Int((abs(nat.height) * k / 2).rounded()) * 2)
-        // a long clip gets fewer bits a second so the whole of it stays under the chat's 50 MB (down to 0.9 Mbit/s);
+        // a long clip gets fewer bits a second so the whole of it stays under the chat's 100 MB (down to 0.9 Mbit/s);
         // a clip that is already lighter than that is not made heavier
-        var bps = min(1_800_000.0, max(900_000.0, 46_000_000.0 * 8 / dur - 96_000))
+        var bps = min(2_500_000.0, max(900_000.0, 94_000_000.0 * 8 / dur - 96_000))
         let had = Double(vt.estimatedDataRate)
         if k == 1 && had > 200_000 && had < bps { bps = had }
         let rec709: [String: Any] = [

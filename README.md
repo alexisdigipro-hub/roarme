@@ -44,7 +44,7 @@ the text), where a click goes to the message, × unpins it and "Unpin all" clear
 (`supabase/pins.sql`); the old single `roar_rooms.pinned_message_id` was moved in and is no longer read.
 
 ## RoarTransfer (16 Oct)
-A file over 50 MB (HD photos and videos, documents, or a video still over 50 MB after Standard shrinks it)
+A file over 100 MB (HD photos and videos, documents, or a video still over 100 MB after Standard shrinks it)
 goes by RoarTransfer: up to 3 GB, uploaded in 6 MB pieces that resume after a dropped connection, kept 3 days.
 The cloud button beside the clip (and the RoarTransfer tile in the send window) opens RoarTransfer's own window
 (`src/transfer.jsx`), as on WeTransfer: drop or pick files, a meter against 3 GB, the expiry date,

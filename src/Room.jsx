@@ -1,7 +1,7 @@
 // One open chat: its messages, the writing box, menus, search, recording and sending.
 // (out of Chat.jsx, 22 Dec 2026)
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
+import { CHAT_MAX, TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
 import { Avatar, I, Lens, Modal, OnTop, burst, calm, colorOf, svg } from './ui.jsx'
 import { createPortal } from 'react-dom'
 import { choose, sure } from './sure.jsx'
@@ -876,9 +876,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // a sound file up to AUDIO_MAX stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
     const big = isBig(file, viaTransfer)
     if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
-    await (big || file.size > SMALL_MAX ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
+    await (big || file.size > 50e6 ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
     if (outId) setOut(outId, { stage: 'send', p: 1 })
-    // RoarTransfer: past 50 MB the file goes to its own place and is kept 3 days (Alex, 16 Oct)
+    // RoarTransfer: past 100 MB the file goes to its own place and is kept 3 days (Alex, 16 Oct)
     const tr = big ? { bucket: TRANSFER_BUCKET, expires: new Date(Date.now() + TRANSFER_DAYS * 864e5).toISOString() } : {}
     return { path, name: file.name, size: file.size, type, ...tr, ...extra }
   }
@@ -929,7 +929,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const reply = hooks.replyTo || replyTo
     setReplyTo(null)
     stick.current = true
-    // Standard quality shrinks videos to 720p first; anything still over 50 MB goes by RoarTransfer, up to 3 GB
+    // Standard quality shrinks videos to 720p first; anything still over 100 MB goes by RoarTransfer, up to 3 GB
     const shrinkVid = (f) => compress && isVideoFile(f) && !f.shrunk && (canCompressVideo() || !!f.nativePath || !!f.libId)
     const ok = files.filter((f) => { if (f.size > TRANSFER_MAX) { setErr(`${f.name} is over 3 GB, the most RoarTransfer takes.`); return false } return true })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the
@@ -3154,10 +3154,9 @@ const FIND_WHO = svg(<><circle cx="10" cy="7.5" r="3.8" /><path d="M3.5 20c0-3.6
 
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
-const SMALL_MAX = 50e6
-// sound files go into the chat (roar-files, kept) up to 500 MB; anything else past 50 MB goes through RoarTransfer
+// sound files go into the chat (roar-files, kept) up to 500 MB; anything else past CHAT_MAX goes through RoarTransfer
 const AUDIO_MAX = 500 * 1024 * 1024
-const isBig = (f, viaTransfer) => viaTransfer || (f.size > SMALL_MAX && !(isAudioFile({ name: f.name, type: f.type }) && f.size <= AUDIO_MAX))
+const isBig = (f, viaTransfer) => viaTransfer || (f.size > CHAT_MAX && !(isAudioFile({ name: f.name, type: f.type }) && f.size <= AUDIO_MAX))
 
 const GROW_ON = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /></svg>
 

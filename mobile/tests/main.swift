@@ -43,7 +43,7 @@ for n in 0..<24 {
     engine.make(asset: bigClip, from: nil, to: nil, out: a, id: id) { _, _ in engine.end(id); g.leave() }
     g.enter()
     DispatchQueue.global().async {
-        for k in 0..<(ProcessInfo.processInfo.environment["NOFRAMES"] == nil ? 6 : 0) {
+        for k in 0..<6 {
             let gen = AVAssetImageGenerator(asset: bigClip); gen.maximumSize = CGSize(width: 1000, height: 1000)
             _ = try? gen.copyCGImage(at: CMTime(seconds: Double(k) * all / 6, preferredTimescale: 600), actualTime: nil)
         }

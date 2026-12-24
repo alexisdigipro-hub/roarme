@@ -785,7 +785,7 @@ function useSnapSheet(sheetRef, bodyRef, onClose, on) {
   return [snap, (s) => go.current(s)]
 }
 
-export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onTransfer, onLocation, onLive, onPoll, onMoji, onNotice, onDivider, onTopic, transferSlot, contacts, onContact }) {
+export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend, onClose, onSend, onFull, onTransfer, onLocation, onLive, onPoll, onMoji, onNotice, onDivider, onTopic, transferSlot, contacts, onContact }) {
   const [files, setFiles] = useState(initial)
   const [caption, setCaption] = useState('')
   // the Gallery tab (and the camera) sends photos and videos made lighter; the File tab sends anything exactly as it is,
@@ -954,7 +954,8 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     return <PsGuard onFail={() => setPsOff(true)}><Suspense fallback={null}><PhotoSend files={files} start={psStart} caption={caption} setCaption={setCaption}
       onBack={() => { setFiles([]); setPsStart(0) }}
       onReplace={(i, nf) => setFiles((l) => l.map((x, k) => (k === i ? nf : x)))}
-      onSend={(kept, compress) => onSend(kept, caption.trim(), compress, false)} /></Suspense></PsGuard>
+      onSend={(kept, compress) => onSend(kept, caption.trim(), compress, false)}
+      onFull={onFull && ((kept, days) => onFull(kept, caption.trim(), days))} /></Suspense></PsGuard>
   }
   if (edit >= 0 && files[edit]) return <Suspense fallback={null}><PhotoEdit file={files[edit]} onClose={() => setEdit(-1)} onDone={(nf) => { setFiles((l) => l.map((x, k) => (k === edit ? nf : x))); setEdit(-1) }} /></Suspense>
   return createPortal(

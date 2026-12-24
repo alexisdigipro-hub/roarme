@@ -6,7 +6,9 @@ import { getGL } from './videoGL.js'
 import { canEditVideo, exportEdited, grabFrame } from './videoEdit.js'
 import { shrinkNative } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
-import { haptic } from './lib.js'
+import { fmtBytes, haptic } from './lib.js'
+import { PLANS, PRO_PLANS, transferPro, transferProNow } from './r2upload.js'
+import { untilDate } from './transfer.jsx'
 
 const NO_REC = { steps: [], trim: null }
 const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`
@@ -14,13 +16,13 @@ const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) %
 /* The photo before it is sent, full screen (Alex, 21 Nov, from Telegram's editor, sample
    https://claude.ai/artifact/HzvtsMf5inTA3G2i3tYQzE version 2: "βάλ' το"; the pro tools the same day: "Όλα").
    Top: close, "1 of 3", Revert and a hold-to-see-the-original eye once the photo is changed, the ring that keeps or
-   drops this photo. Foot: the caption, a glass capsule of Crop · Draw · Adjust · Looks · Quality (HD) and Send.
+   drops this photo. Foot: the caption, a glass capsule of Crop · Draw · Adjust · Looks · Full Quality and Send.
    Crop: a frame with handles, Free / 1:1 / 4:5 / 4:3 / 16:9 / 1.85 / 2.39 / 9:16, black bars for the wide ones, a ruler to
    straighten, turn, mirror, reset. Draw: Draw (Pen, Arrow, Marker, Neon, Blur, Pixelate, Eraser), Shapes (line, arrow,
    box, circle), Text (four faces, filled / outlined / plain, sized by the wedge, dragged into place), eight colours and
    any colour, Undo, Clear All. Adjust: Light and Colour (13 dials), Curves (light, red, green, blue), HSL (eight colours).
    Looks: eight looks with a strength. ✕ throws a tool's changes away, ✓ bakes them into the photo (a new JPEG, on the
-   device; the pixel work is photoFx.js). HD sends the photo whole instead of lighter. Videos and GIFs show as they are. */
+   device; the pixel work is photoFx.js). Full Quality sends the originals by RoarTransfer. Videos and GIFs show as they are. */
 const ADJ = [
   ['enhance', 'Enhance', 0, 100, <path key="e" d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />],
   ['exposure', 'Exposure', -100, 100, <><circle cx="12" cy="12" r="8.5" /><path d="M7.5 9.5h4M9.5 7.5v4M12.5 15h4" /></>],
@@ -218,10 +220,15 @@ function Trim({ url, dur, trim, at, onChange, onSeek }) {
   )
 }
 
-export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onReplace, onSend }) {
+export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onReplace, onSend, onFull }) {
   const [idx, setIdx] = useState(Math.min(start, files.length - 1))
   const [dropped, setDropped] = useState(() => new Set())
-  const [hd, setHd] = useState(false)
+  // Full Quality (Alex, 24 Dec 2026): the originals go by RoarTransfer as a link in the chat, for the days picked here,
+  // without leaving the editor; the plain Send is always the lighter one
+  const [full, setFull] = useState(false)
+  const [days, setDays] = useState(1)
+  const [pro, setPro] = useState(transferProNow)
+  useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [full])
   const [mode, setMode] = useState('')
   const [busy, setBusy] = useState(false)
   const [img, setImg] = useState(null) // the working picture (a canvas) of the photo shown
@@ -551,17 +558,22 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 50) { tapGuard.current = true; go(idx + (dx < 0 ? 1 : -1)) }
   }
 
-  // only its length cut and not in HD: the iPhone does it itself in seconds, from the video in its library
-  const quick = (f, r) => !hd && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
+  // only its length cut and not in full quality: the iPhone does it itself in seconds, from the video in its library
+  const quick = (f, r) => !full && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
   const slow = vidEdit && changed && vTrim[1] - vTrim[0] > 60 && !quick(file, rec)
+  const plans = pro ? PRO_PLANS : PLANS
+  // a library video is here in its lighter copy: how big the original is shows only once it is fetched
+  const fullSize = kept.some((f) => f.shrunk || f.libId) ? 0 : kept.reduce((n, f) => n + (f.size || 0), 0)
+  const finish = (list) => (full ? onFull(list, days) : onSend(list, true))
   const send = () => {
     if (busy || exporting || !kept.length) return
     const jobs = []
     files.forEach((f, k) => { const r = recipes.get(k); if (!dropped.has(k) && /^video\//.test(f.type) && r && (r.steps.length || r.trim)) jobs.push({ k, f, r }) })
-    if (!jobs.length) { onSend(kept, !hd); return }
+    if (!jobs.length) { finish(kept); return }
     vref.current?.pause()
     // Safari plays a video with its sound only from inside the tap: each is readied now, before anything waits
-    const handles = jobs.map((j) => prepareVideo(j.f))
+    const orig = (f) => full && f.shrunk && f.whole // the lighter copy of a library video: its original is fetched first
+    const handles = jobs.map((j) => (orig(j.f) ? null : prepareVideo(j.f)))
     stopExport.current = false
     setExporting({ i: 0, n: jobs.length, p: 0 })
     ;(async () => {
@@ -570,14 +582,15 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
       for (let i = 0; i < jobs.length && !stopExport.current; i++) {
         setExporting({ i, n: jobs.length, p: 0 })
         const onProgress = (p) => { if (!stopExport.current) setExporting({ i, n: jobs.length, p }) }
+        if (!handles[i]) handles[i] = prepareVideo(await jobs[i].f.whole().catch(() => jobs[i].f))
         let nf = quick(jobs[i].f, jobs[i].r) ? (await shrinkNative(jobs[i].f, onProgress, jobs[i].r.trim))?.file : null
-        if (!nf && !stopExport.current) nf = await exportEdited(handles[i], jobs[i].r, { hd, stopped: () => stopExport.current, onProgress })
+        if (!nf && !stopExport.current) nf = await exportEdited(handles[i], jobs[i].r, { hd: full, stopped: () => stopExport.current, onProgress })
         if (nf) out[jobs[i].k] = nf
       }
-      handles.forEach((h) => releaseVideo(h))
+      handles.forEach((h) => h && releaseVideo(h))
       awake?.release().catch(() => {})
       setExporting(null)
-      if (!stopExport.current) onSend(out.filter((_, k) => !dropped.has(k)), !hd)
+      if (!stopExport.current) finish(out.filter((_, k) => !dropped.has(k)))
     })()
   }
   const toggleKeep = () => setDropped((d) => { const n = new Set(d); if (n.has(idx)) n.delete(idx); else n.add(idx); return n })
@@ -666,9 +679,18 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
       </div>
 
       {!mode && (
-        <div className="phx-foot">
+        <div className={`phx-foot${full ? ' phx-fq-on' : ''}`}>
           {vidEdit && <Trim url={vidUrl} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
           {slow && <small className="phx-note">Getting it ready takes about as long as the video.</small>}
+          {full && (
+            <div className="phx-g phx-fq mo-rise">
+              <div className="phx-fq-top"><b>Full Quality</b><small>{`Sent as a RoarTransfer link${fullSize ? ` · ${fmtBytes(fullSize)}` : ''}`}</small></div>
+              <div className="phx-fq-days" role="radiogroup" aria-label="How long the link lasts">
+                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{x.days === 1 ? '1 day' : `${x.days} days`}</button>)}
+              </div>
+              <small>{`until ${untilDate(Date.now() + days * 864e5)}`}</small>
+            </div>
+          )}
           <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
           <div className="phx-row">
             <div className="phx-g phx-tools">
@@ -676,9 +698,9 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
               <button type="button" disabled={!editable} onClick={() => open('draw')}>{IC.draw}<small>Draw</small></button>
               <button type="button" disabled={!editable} onClick={() => open('adjust')}>{IC.adjust}<small>Adjust</small></button>
               <button type="button" disabled={!editable} onClick={() => open('looks')}>{IC.looks}<small>Looks</small></button>
-              <button type="button" className={hd ? 'on-hd' : ''} onClick={() => { setHd((v) => !v); tick() }} aria-pressed={hd}><span className="phx-hd">HD</span><small>{hd ? 'Full' : 'Quality'}</small></button>
+              {onFull && <button type="button" className={full ? 'on-hd' : ''} onClick={() => { setFull((v) => !v); tick() }} aria-pressed={full} aria-label="Full Quality"><span className="phx-hd">FULL</span><small>Quality</small></button>}
             </div>
-            <button type="button" className="phx-send" disabled={busy || !kept.length} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
+            <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullSize > (plans.find((x) => x.days === days) || plans[0]).max)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
           </div>
         </div>
       )}

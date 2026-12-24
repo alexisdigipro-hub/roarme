@@ -34,6 +34,7 @@ import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
 import { RolesWindow, mentionsMe } from './roles.jsx'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
+import { r2Transfer } from './r2upload.js'
 import { useWalls, wallLook } from './walls.js'
 import { endsText, useGroupEnd } from './groupEnd.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
@@ -916,6 +917,35 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (z === 'file') { toast(files.length === 1 ? `Sending ${files[0].name}` : `Sending ${files.length} files`); sendFiles(files, '', false, false, { asFile: true }) }
     else if (z === 'rt') { setTransferInit({ files }); setTransferHidden(false); setTransferOpen(true) }
     else dropIn(files)
+  }
+  const transferCard = (r, said = '') => {
+    const files = r.sent.map((f) => ({ name: f.name, size: f.size, type: f.type, token: f.token }))
+    const head = r.title || (files.length === 1 ? files[0].name : `${files.length} files`)
+    return sendCard(`${head}\n${r.url}`, { roartransfer: { v: 1, token: r.token, url: r.url, title: r.title, message: r.message, locked: r.locked, expires: r.expires, files } }, said)
+  }
+  // the editor's Full Quality (Alex, 24 Dec 2026): the originals by RoarTransfer for the days picked, with the chat's own
+  // ring while they go up, then one card in the chat; the RoarTransfer window never opens
+  const sendFull = async (files, note, days) => {
+    setAttach(null); setErr('')
+    stick.current = true
+    const id = crypto.randomUUID(), holder = {}
+    let stopped = false
+    holder.abort = () => { stopped = true; dropOut(id) }
+    setOutbox((l) => [...l, { id, name: files.length === 1 ? files[0].name : `${files.length} files`, size: 0, big: true, preview: '', p: 0, stage: 'prep', holder }])
+    try {
+      const list = []
+      for (const f of files) { if (!stopped) list.push(f.whole ? await f.whole() : f) } // from the iPhone's library: the whole original
+      if (stopped) return
+      const total = list.reduce((k, f) => k + f.size, 0) || 1
+      setOut(id, { stage: 'up', size: total })
+      const job = r2Transfer({ onProgress: (d) => setOut(id, { p: Math.min(1, d / total) }) })
+      holder.abort = () => { stopped = true; job.stop(); dropOut(id) }
+      const r = await job.start(list, { days, message: note, notify: true })
+      if (stopped) return
+      if (r.errs.length || !r.url) setErr(r.errs.join(' · ') || 'Nothing was sent')
+      if (r.url) { setOut(id, { stage: 'send', p: 1 }); await transferCard({ ...r, title: '', message: note, locked: false }) }
+    } catch (e) { if (!stopped) setErr(errText(e)) }
+    dropOut(id)
   }
   const dropRef = useRef(dropIn)
   dropRef.current = dropIn
@@ -2998,7 +3028,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           </div>
         </Modal>
       )}
-      {attach && <AttachSheet initial={attach} cameraFirst={attachCam.current} meId={me.id} onResend={resend} onClose={() => setAttach(null)} onSend={(f, c, comp, asFile) => sendFiles(f, c, comp, false, { asFile })}
+      {attach && <AttachSheet initial={attach} cameraFirst={attachCam.current} meId={me.id} onResend={resend} onClose={() => setAttach(null)} onSend={(f, c, comp, asFile) => sendFiles(f, c, comp, false, { asFile })} onFull={sealOn ? undefined : sendFull}
         onTransfer={() => { setTransferHidden(false); setTransferOpen(true) }} transferSlot={setTransferSlot}
         onLocation={(location) => sendCard(location.name, { location }, '', () => setAttach(null))}
         onLive={sendLive}
@@ -3012,10 +3042,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           onClose={() => { setTransferOpen(false); setTransferHidden(false); setTransferPct(0); setTransferInit(null); if (transferSlot) setAttach(null) }}
           onSent={(r) => {
             // one card in the chat for the whole transfer (its files live on roartransfer.com, in Cloudflare R2)
-            const files = r.sent.map((f) => ({ name: f.name, size: f.size, type: f.type, token: f.token }))
-            const head = r.title || (files.length === 1 ? files[0].name : `${files.length} files`)
             const wasHidden = transferHiddenRef.current
-            sendCard(`${head}\n${r.url}`, { roartransfer: { v: 1, token: r.token, url: r.url, title: r.title, message: r.message, locked: r.locked, expires: r.expires, files } }, wasHidden ? 'RoarTransfer sent' : '')
+            transferCard(r, wasHidden ? 'RoarTransfer sent' : '')
             // hidden while it uploaded: nothing more to show, the card is in the chat
             if (wasHidden) { setTransferOpen(false); setTransferHidden(false); setTransferPct(0) }
           }} />

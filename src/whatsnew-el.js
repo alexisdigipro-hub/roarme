@@ -1,5 +1,7 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.": "Full Quality στον editor: τα πρωτότυπα πάνε ως σύνδεσμος RoarTransfer, για όσες μέρες διαλέξεις.",
+  "The Transfer window is smaller, with its button always in sight.": "Πιο μικρό παράθυρο Transfer, με το κουμπί του πάντα μπροστά σου.",
   "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).": "Πιο καθαρά βίντεο, και αρχεία έως 100 MB πάνε κατευθείαν στη συνομιλία (50 πριν).",
   "Crop, trim and edit a video of any length before you send it.": "Κόψε, μίκρυνε και επεξεργάσου βίντεο κάθε διάρκειας πριν το στείλεις.",
   "Adding people to a group: the names show above the keyboard as you type.": "Προσθήκη ατόμων σε ομάδα: τα ονόματα φαίνονται πάνω από το πληκτρολόγιο όσο γράφεις.",

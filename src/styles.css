@@ -5280,6 +5280,15 @@ html:root:root:root:root .rpl .rpl-ntext small { font-size: 11.5px; color: var(-
 .phx-live { display: block; max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.6); cursor: pointer; }
 .phx-playbig { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px; color: #fff; animation: phx-in .22s var(--spring) both; }
 .phx-playbig svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
+.phx-fq { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 26px; text-align: center; }
+.phx-fq-top { display: flex; flex-direction: column; gap: 3px; }
+.phx-fq-top b { font: 700 15px -apple-system, system-ui, sans-serif; }
+.phx-fq small { font: 500 12px -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.65); }
+.phx-fq-days { display: flex; gap: 6px; width: 100%; }
+.phx-fq-days button { flex: 1 1 0; min-width: 0; height: 40px; border: 0; border-radius: 20px; padding: 0 4px; white-space: nowrap; font: 600 14px -apple-system, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); cursor: pointer; transition: transform .16s; }
+.phx-fq-days button:active { transform: scale(.95); }
+.phx-fq-days button.on { background: linear-gradient(170deg, var(--acc-top), var(--acc)); }
+.phx-fq-days button:disabled { opacity: .35; }
 .phx-note { display: block; text-align: center; font: 500 12px -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.55); }
 .phx-trim { display: flex; flex-direction: column; gap: 6px; }
 .phx-trim-strip { position: relative; height: 48px; border-radius: 12px; touch-action: none; cursor: pointer; }
@@ -10050,4 +10059,28 @@ html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg
   html:root:root .people.pfa-on { min-height: 100dvh; align-content: start; justify-content: flex-start; }
   html:root:root .pf-tabs.pfa-tabs { position: static; opacity: 0; pointer-events: none; }
   .pfa-on > .search { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 76px); } /* under the bar with the group's name */
+}
+
+/* RoarTransfer's window, low enough that its Transfer button is always in sight (Alex, 24 Dec 2026) */
+.rtc-days { display: flex; gap: 6px; }
+.rtc-days button { flex: 1 1 0; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; border: 1px solid #fff; border-radius: 20px; background: rgba(255, 255, 255, .7); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform .16s; }
+.rtc-days button:active { transform: scale(.95); }
+.rtc-days .rt-leaf svg { width: 12px; height: 12px; }
+html[data-mode='dark'] .rtc-days button, html[data-mode='dark'] .rtc-opts > input { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+html:root .rtc-days button.on { background: linear-gradient(var(--halo-mine-top), var(--halo-mine)); border-color: rgba(255, 255, 255, .28); color: var(--halo-ink); }
+.rtc-days button.on .rt-leaf { color: inherit; }
+.rtc-line { display: flex; flex-wrap: wrap; justify-content: center; margin: -4px 0 0; font-size: 12px; color: var(--muted); }
+.rtc-line span + span::before { content: '·'; margin: 0 5px; }
+.rtc-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rtc-opts > input { height: 40px; min-width: 0; box-sizing: border-box; padding: 0 14px; border: 1px solid #fff; border-radius: 20px; background: rgba(255, 255, 255, .7); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.rtc-opts > input:focus { border-color: var(--halo); }
+.rtc-opts .rt-check { grid-column: 1 / -1; justify-content: center; font-size: 13px; }
+/* files chosen: everything closer, two or more files scroll in their own short list, so the button stays over the tabs */
+html:root:root .rt.rtc-has { gap: 10px; }
+html:root:root .rt.rtc-has .rt-drop.has { padding: 5px 14px; }
+@media (max-width: 760px) {
+  .rt.rtc-has .rt-files { max-height: 92px; }
+  .rt.rtc-has .rt-files li { flex: none; }
+  .rt.rtc-has .rt-bar { display: none; }
+  .rt.rtc-has .rt-meter { text-align: center; }
 }

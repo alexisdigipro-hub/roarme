@@ -16,7 +16,7 @@ const touchOnly = typeof window !== 'undefined' && window.matchMedia?.('(hover: 
 
 export const TRANSFER_MAX = 3 * 1024 ** 3
 export const TRANSFER_DAYS = 3
-const untilDate = (ms = Date.now() + TRANSFER_DAYS * 864e5) => new Date(ms).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })
+export const untilDate = (ms = Date.now() + TRANSFER_DAYS * 864e5) => new Date(ms).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })
 // the leaf on the recommended durations (Alex, 23 Oct)
 const LEAF = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z" /><path d="M5 19 13 11" /></svg>
 const untilTime = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
@@ -83,7 +83,6 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const [phase, setPhase] = useState('pick')
   const [days, setDays] = useState(1)
   const [name, setName] = useState('')
-  const [note, setNote] = useState('')
   const [pw, setPw] = useState('')
   const [notify, setNotify] = useState(true)
   const [done, setDone] = useState(0)
@@ -119,7 +118,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
 
   const start = async () => {
     setPhase('up'); setDone(0)
-    const opts = { days, title: name.trim(), message: note.trim(), password: pw, notify }
+    const opts = { days, title: name.trim(), message: '', password: pw, notify }
     job.current = r2Transfer({ onProgress: setDone })
     const r = await job.current.start(files, opts)
     setRes(r); setPhase('done')
@@ -135,13 +134,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   }, [slot]) // eslint-disable-line react-hooks/exhaustive-deps
   if (hidden && !slot) return null
 
-  const R = 54
-  const C = 2 * Math.PI * R
-  return (
-    slot ? createPortal(<div className="rt-slot">
-      <div className={`rt is-${phase}`}>
-        <div className="rt-top"><TransferMark />{pro && <span className="rt-pro">PRO</span>}</div>
-        {phase === 'pick' && (
+  const picking = phase === 'pick' && (
           <>
             <button type="button" className={`rt-drop${over ? ' over' : ''}${files.length ? ' has' : ''}`} onClick={() => pick.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
@@ -170,17 +163,17 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
                 <small><b>{fmtBytes(total)}</b>{` of ${max / 1024 ** 3} GB · ${files.length === 1 ? '1 file' : `${files.length} files`}`}</small>
               </div>
             )}
-            {/* how long and how big, as on roartransfer.com: 1 day up to 5 GB (first, chosen, with the leaf), 3 days up to 3 GB,
-                7 days up to 1 GB, and one small line why (Alex, 23 Oct) */}
-            <div className={`rt-plans${plans.length > 3 ? " four" : ""}`} role="radiogroup" aria-label="How long the link lasts">
+            {/* how long it stays, in one low row, with one line for the day picked (Alex, 24 Dec 2026: "the Transfer button is out of
+                sight, the days much lower, title and the rest much smaller, no message") */}
+            <div className="rtc-days" role="radiogroup" aria-label="How long the link lasts">
               {plans.map((x) => (
-                <button key={x.days} type="button" role="radio" aria-checked={days === x.days} className={`rt-tile rt-plan${days === x.days ? ' on' : ''}`} onClick={() => setDays(x.days)}>
-                  <i>{I.timer}</i><b>{x.days === 1 ? '1 day' : `${x.days} days`}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}</b><small><span>{`up to ${x.max / 1024 ** 3} GB`}</span><span>{`until ${untilDate(Date.now() + x.days * 864e5)}`}</span></small>
+                <button key={x.days} type="button" role="radio" aria-checked={days === x.days} className={days === x.days ? 'on' : ''} onClick={() => setDays(x.days)}>
+                  {x.days === 1 ? '1 day' : `${x.days} days`}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}
                 </button>
               ))}
             </div>
-            <p className="rt-eco rt-dls">{I.download}<span>{pro ? 'No download limit: each file can be downloaded as often as needed.' : 'Each file can be downloaded up to 5 times.'}</span></p>
-            <p className="rt-eco">{LEAF}<span>{pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>
+            <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${max / 1024 ** 3} GB`}</span><span>{pro ? 'No download limit' : 'Up to 5 downloads'}</span></p>
+            {!files.length && <p className="rt-eco">{LEAF}<span>{pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
             {sell && (
               <div className="rt-upsell">
                 <span className="rt-pro">PRO</span>
@@ -190,16 +183,22 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
               </div>
             )}
             {files.length > 0 && (
-              <div className="rt-opts">
-                <input className="rt-in" value={name} onChange={(e) => setName(e.target.value.slice(0, 120))} placeholder="Title (optional)" />
-                <textarea className="rt-in" rows={2} value={note} onChange={(e) => setNote(e.target.value.slice(0, 2000))} placeholder="Message (optional)" />
-                <label className="rt-in rt-pw">{I.lock}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value.slice(0, 100))} placeholder="Password (optional)" /></label>
+              <div className="rtc-opts">
+                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 120))} placeholder="Title" aria-label="Title (optional)" />
+                <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value.slice(0, 100))} placeholder="Password" aria-label="Password (optional)" />
                 <label className="rt-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /><span>Email me when it is downloaded</span></label>
               </div>
             )}
             {files.length > 0 && <button type="button" className="rt-send" disabled={tooBig} onClick={start}>{tooBig ? `Over ${max / 1024 ** 3} GB` : 'Transfer'}{!tooBig && I.send}</button>}
           </>
-        )}
+  )
+  const R = 54
+  const C = 2 * Math.PI * R
+  return (
+    slot ? createPortal(<div className="rt-slot">
+      <div className={`rt is-${phase}${phase === 'pick' && files.length ? ' rtc-has' : ''}`}>
+        <div className="rt-top"><TransferMark />{pro && <span className="rt-pro">PRO</span>}</div>
+        {picking}
         {phase === 'up' && (
           <>
             <span className="rt-ring">
@@ -235,67 +234,9 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
       </div>
 </div>, slot) : (
     <Modal title="RoarTransfer" onClose={close}>
-      <div className={`rt is-${phase}`}>
+      <div className={`rt is-${phase}${phase === 'pick' && files.length ? ' rtc-has' : ''}`}>
         <div className="rt-top"><TransferMark />{pro && <span className="rt-pro">PRO</span>}</div>
-        {phase === 'pick' && (
-          <>
-            <button type="button" className={`rt-drop${over ? ' over' : ''}${files.length ? ' has' : ''}`} onClick={() => pick.current?.click()}
-              onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
-              onDrop={(e) => { e.preventDefault(); setOver(false); add([...(e.dataTransfer?.files || [])]) }}>
-              <i>{files.length ? I.plus : I.transfer}</i>
-              <span className="rt-drop-text">
-                <b>{files.length ? 'Add more' : touchOnly ? 'Choose your files' : 'Drop your files here'}</b>
-                <small>{files.length ? (touchOnly ? 'tap to choose more' : 'or drop them here') : (touchOnly ? 'Tap to choose them' : 'or click to choose them')}</small>
-              </span>
-            </button>
-            <input ref={pick} type="file" multiple hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
-            {files.length > 0 && (
-              <ul className="rt-files">
-                {files.map((f, n) => (
-                  <li key={`${f.name}-${n}`}>
-                    <span className="rt-file-ico">{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span>
-                    <span className="rt-file-text"><b>{f.name}</b><small>{fmtBytes(f.size)}</small></span>
-                    <button type="button" className="rt-x" onClick={() => setFiles((l) => l.filter((_, k) => k !== n))} aria-label="Remove">{I.x}</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {files.length > 0 && (
-              <div className={`rt-meter${tooBig ? ' over' : ''}`}>
-                <span className="rt-bar"><i style={{ width: `${Math.min(100, (total / max) * 100)}%` }} /></span>
-                <small><b>{fmtBytes(total)}</b>{` of ${max / 1024 ** 3} GB · ${files.length === 1 ? '1 file' : `${files.length} files`}`}</small>
-              </div>
-            )}
-            {/* how long and how big, as on roartransfer.com: 1 day up to 5 GB (first, chosen, with the leaf), 3 days up to 3 GB,
-                7 days up to 1 GB, and one small line why (Alex, 23 Oct) */}
-            <div className={`rt-plans${plans.length > 3 ? " four" : ""}`} role="radiogroup" aria-label="How long the link lasts">
-              {plans.map((x) => (
-                <button key={x.days} type="button" role="radio" aria-checked={days === x.days} className={`rt-tile rt-plan${days === x.days ? ' on' : ''}`} onClick={() => setDays(x.days)}>
-                  <i>{I.timer}</i><b>{x.days === 1 ? '1 day' : `${x.days} days`}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}</b><small><span>{`up to ${x.max / 1024 ** 3} GB`}</span><span>{`until ${untilDate(Date.now() + x.days * 864e5)}`}</span></small>
-                </button>
-              ))}
-            </div>
-            <p className="rt-eco rt-dls">{I.download}<span>{pro ? 'No download limit: each file can be downloaded as often as needed.' : 'Each file can be downloaded up to 5 times.'}</span></p>
-            <p className="rt-eco">{LEAF}<span>{pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>
-            {sell && (
-              <div className="rt-upsell">
-                <span className="rt-pro">PRO</span>
-                <b>Send bigger, keep longer</b>
-                <ul><li>Up to 50 GB a transfer</li><li>Links up to 30 days</li><li>No download limit</li><li>Your own page to receive files</li></ul>
-                <a className="rt-upsell-go" href={PRICING} target="_blank" rel="noreferrer noopener">See RoarTransfer Pro</a>
-              </div>
-            )}
-            {files.length > 0 && (
-              <div className="rt-opts">
-                <input className="rt-in" value={name} onChange={(e) => setName(e.target.value.slice(0, 120))} placeholder="Title (optional)" />
-                <textarea className="rt-in" rows={2} value={note} onChange={(e) => setNote(e.target.value.slice(0, 2000))} placeholder="Message (optional)" />
-                <label className="rt-in rt-pw">{I.lock}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value.slice(0, 100))} placeholder="Password (optional)" /></label>
-                <label className="rt-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /><span>Email me when it is downloaded</span></label>
-              </div>
-            )}
-            {files.length > 0 && <button type="button" className="rt-send" disabled={tooBig} onClick={start}>{tooBig ? `Over ${max / 1024 ** 3} GB` : 'Transfer'}{!tooBig && I.send}</button>}
-          </>
-        )}
+        {picking}
         {phase === 'up' && (
           <>
             <span className="rt-ring">

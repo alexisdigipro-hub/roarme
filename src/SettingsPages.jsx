@@ -83,7 +83,7 @@ const FIND = [
   ['chats', 'Show Last Message', 'preview list'], ['chats', 'Preview Chats', 'preview'], ['chats', 'Typing', 'enter send keyboard'],
   ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
   ['appearance', 'Day and Night', 'dark light mode theme'], ['appearance', 'Colour', 'accent color theme'],
-  ['appearance', 'Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'],
+  ['appearance', 'Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'],
   ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
@@ -1102,7 +1102,7 @@ function Sessions({ me, setMe, toast }) {
 }
 
 // what Reset Appearance puts back
-const LOOK_KEYS = ['theme', 'mode', 'accent', 'accentHex', 'myBubble', 'theirBubble', 'bubbleR', 'chatTheme', 'font', 'textSize', 'uiText', 'listPanel', 'listPanelOp', 'listPanelFill', 'listPanelGrain', 'contactShape', 'listShape', 'density', 'radius', 'compact', 'background', 'appBackground', 'appWallStrength', 'accentOpacity', 'wallStrength', 'glassBubbles', 'motion', 'focusRings', 'lite']
+const LOOK_KEYS = ['footWords', 'theme', 'mode', 'accent', 'accentHex', 'myBubble', 'theirBubble', 'bubbleR', 'chatTheme', 'font', 'textSize', 'uiText', 'listPanel', 'listPanelOp', 'listPanelFill', 'listPanelGrain', 'contactShape', 'listShape', 'density', 'radius', 'compact', 'background', 'appBackground', 'appWallStrength', 'accentOpacity', 'wallStrength', 'glassBubbles', 'motion', 'focusRings', 'lite']
 const hasChatWalls = () => { try { return Object.keys(JSON.parse(localStorage.getItem('roarme-walls') || '{}')).length > 0 } catch { return false } }
 // the size of every letter in RoarMe (Alex, 13 Nov): the number follows the hand, the app changes when the hand lets go,
 // so the slider does not move under the finger while it is dragged
@@ -1216,6 +1216,7 @@ function Appearance({ p, toast, me, setMe }) {
               <span className="set-text">Contacts</span>
               <Lens className="seg" dep={p.contactShape === 'plain' || !p.contactShape ? 'plain' : 'pill'}>{[['plain', 'Plain'], ['pill', 'Capsule']].map(([k, l]) => <button key={k} type="button" className={((p.contactShape || 'plain') === 'plain' ? 'plain' : 'pill') === k ? 'on' : ''} onClick={() => setPrefs({ contactShape: k })}>{l}</button>)}</Lens>
             </div>
+            <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
             <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
             {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}

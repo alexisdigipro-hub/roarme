@@ -3106,9 +3106,9 @@ html[data-theme]:not([data-theme='studio']) .auth .auth-card .btn-main:disabled 
 .rt-card-msg { margin: 0; font-size: 13.5px; opacity: .85; white-space: pre-wrap; }
 .rt-card-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .rt-card-files li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--glass); font-size: 13px; min-width: 0; }
-.rt-card-files li span { flex: none; display: grid; color: var(--muted); }
-.rt-card-files li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.rt-card-files li small { flex: none; color: var(--muted); }
+.rt-card-files li:not(.rtp) > span { flex: none; display: grid; color: var(--muted); }
+.rt-card-files li:not(.rtp) > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rt-card-files li:not(.rtp) > small { flex: none; color: var(--muted); }
 .rt-card-files li.more { background: none; padding: 0 10px; }
 .rt-card-until { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 12px; color: var(--muted); }
 .rt-card-until svg { width: 13px; height: 13px; }
@@ -10084,3 +10084,14 @@ html:root:root .rt.rtc-has .rt-drop.has { padding: 5px 14px; }
   .rt.rtc-has .rt-bar { display: none; }
   .rt.rtc-has .rt-meter { text-align: center; }
 }
+
+/* a RoarTransfer card plays its videos and songs and shows its pictures (Alex, 24 Dec 2026) */
+html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp { display: block; padding: 0; background: none !important; border-radius: 14px; }
+html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp:empty { display: none; }
+.rtp-media { display: block; border-radius: 14px; overflow: hidden; background: rgba(0, 0, 0, .25); }
+.rtp-media .vid-box { width: 100%; }
+.rtp-media .vid-size { display: none; }
+html:root:root .rtp-media .pic-img { display: block; width: 100%; max-width: 100%; height: auto; min-height: 120px; max-height: min(420px, 60vh); object-fit: cover; margin: 0; border-radius: 14px; }
+html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp-song { padding: 6px 10px; background: color-mix(in srgb, currentColor 12%, transparent) !important; }
+.rtp-song .music { width: 100%; }
+.rtp-song .music-dl:not(.music-open) { display: none; }

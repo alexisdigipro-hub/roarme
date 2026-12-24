@@ -1,11 +1,13 @@
 import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, fmtBytes, supabase, withName } from './lib.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
 import { PLANS, PRO_PLANS, PRICING, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
+import { MusicTile, VideoTile } from './extras.jsx'
+import { isAudioFile } from './player.jsx'
 
 /* RoarTransfer (Alex, 16 Oct): its own window, as on WeTransfer. Pick or drop files, see how big they are against
    the 3 GB, send. The window shows the upload; "Keep chatting" closes it and the upload goes on in the
@@ -276,11 +278,42 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
 }
 
 /* one transfer in the chat: its title, its files, until when, Open and Copy link (the files live on roartransfer.com) */
-export function BundleCard({ t }) {
+/* What a card's videos, songs and pictures are played from (Alex, 24 Dec 2026: "when it is a video let it play straight
+   away, as on RoarTransfer, and sound and pictures too"): the addresses the link's own page plays from, good for an
+   hour; asking for them counts as no open and no download. A link with a password, or one with a download limit (a
+   free sender's), gives none, and its files stay as rows. */
+const plays = new Map() // the link's token -> { at, job }
+const playable = (f) => /^(video|image)\//.test(f.type || '') || isAudioFile(f)
+function playLinks(token) {
+  const had = plays.get(token)
+  if (had && Date.now() - had.at < 50 * 6e4) return had.job
+  const job = fetch(`${SUPABASE_URL}/functions/v1/roar-transfer-get?t=${encodeURIComponent(token)}`).then((r) => r.json())
+    .then((d) => Object.fromEntries((d.files || [d]).map((f) => [f.token || token, f.view || '']))).catch(() => { plays.delete(token); return {} })
+  plays.set(token, { at: Date.now(), job })
+  return job
+}
+function CardMedia({ f, url, from, onView, onCinema }) {
+  const [bad, setBad] = useState(false) // a kind this device cannot show: the row alone, as before
+  if (bad || !url) return null
+  const file = { url, name: f.name, size: f.size, type: f.type }
+  if (isAudioFile(f)) return <MusicTile file={file} from={from} />
+  return (
+    <span className="rtp-media" onErrorCapture={() => setBad(true)}>
+      {/^video\//.test(f.type) ? <VideoTile file={file} onCinema={onCinema} />
+        : <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />}
+    </span>
+  )
+}
+
+export function BundleCard({ t, from = '', onView, onCinema }) {
   const [copied, setCopied] = useState(false)
   const files = t.files || []
   const size = files.reduce((n, f) => n + (f.size || 0), 0)
   const gone = t.expires && new Date(t.expires).getTime() < Date.now()
+  const [views, setViews] = useState({})
+  const live = !gone && !t.locked && !!t.token && files.slice(0, 5).some(playable)
+  useEffect(() => { if (!live) return undefined; let alive = true; playLinks(t.token).then((v) => { if (alive) setViews(v) }); return () => { alive = false } }, [t.token, live])
+  const viewOf = (f) => (live && playable(f) ? views[f.token] || (files.length === 1 ? Object.values(views)[0] : '') || '' : '')
   const copy = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(t.url); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* not allowed */ } }
   return (
     <div className={`rt-card${gone ? ' gone' : ''}`}>
@@ -288,7 +321,15 @@ export function BundleCard({ t }) {
       {t.title && <b className="rt-card-title">{t.title}</b>}
       {t.message && <p className="rt-card-msg">{t.message}</p>}
       <ul className="rt-card-files">
-        {files.slice(0, 5).map((f) => <li key={f.token || f.name}><span>{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>)}
+        {files.slice(0, 5).map((f) => {
+          const url = viewOf(f)
+          return (
+            <Fragment key={f.token || f.name}>
+              {url && <li className={`rtp${isAudioFile(f) ? ' rtp-song' : ''}`}><CardMedia f={f} url={url} from={from} onView={onView} onCinema={onCinema} /></li>}
+              {!(url && isAudioFile(f)) && <li><span>{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>}
+            </Fragment>
+          )
+        })}
         {files.length > 5 && <li className="more"><small>{`and ${files.length - 5} more`}</small></li>}
       </ul>
       <p className="rt-card-until">{t.locked && <>{I.lock}<span>Password</span><span>·</span></>}<span>{gone ? 'Expired' : `Until ${untilDate(new Date(t.expires).getTime())} ${untilTime(new Date(t.expires).getTime())}`}</span></p>

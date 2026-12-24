@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Dateien im + sind für Dokumente; Fotos und Videos gehen über Medien, mit Full Quality.",
+  "Choose Files": "Dateien wählen",
+  "PDF, scripts, ZIP. Sent as they are": "PDF, Skripte, ZIP. Unverändert gesendet",
+  "Bigger? RoarTransfer sends up to 5 GB.": "Größer? RoarTransfer sendet bis 5 GB.",
+  "Bigger? RoarTransfer sends up to 50 GB.": "Größer? RoarTransfer sendet bis 50 GB.",
   "One file at a time": "Eine Datei auf einmal",
   "Only the first file was kept": "Nur die erste Datei wurde behalten",
   "Choose your file": "Wähle deine Datei",
@@ -2934,7 +2939,6 @@ export const EL = {
   "Photos, videos": "Fotos, Videos",
   "Photo or video": "Foto oder Video",
   "Up to 100 MB in the chat": "Bis 100 MB im Chat",
-  "Bigger? RoarTransfer sends up to 3 GB.": "Größer? RoarTransfer sendet bis 3 GB.",
   "Search Settings": "Einstellungen suchen",
   "No settings found": "Nichts gefunden",
   "Days in a chat are thin lines: tap one to see the day, tap the day to open the chat's calendar.": "Tage im Chat sind feine Linien: tippe eine an, um den Tag zu sehen, tippe den Tag an, um den Kalender des Chats zu öffnen.",

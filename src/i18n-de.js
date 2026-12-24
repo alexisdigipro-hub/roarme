@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "An expired RoarTransfer card shrinks to one line.": "Eine abgelaufene RoarTransfer-Karte schrumpft auf eine Zeile.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "RoarTransfer-Karten spielen Videos und Songs ab und zeigen Bilder direkt im Chat.",
   "Sent as a RoarTransfer link": "Geht als RoarTransfer-Link",
   "FULL": "FULL",

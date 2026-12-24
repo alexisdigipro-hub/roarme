@@ -10095,3 +10095,15 @@ html:root:root .rtp-media .pic-img { display: block; width: 100%; max-width: 100
 html:root:root:root:root:root .bubble.rt-b .rt-card-files li.rtp-song { padding: 6px 10px; background: color-mix(in srgb, currentColor 12%, transparent) !important; }
 .rtp-song .music { width: 100%; }
 .rtp-song .music-dl:not(.music-open) { display: none; }
+
+/* an ended RoarTransfer card: one line, with the time at its end (Alex, 24 Dec 2026) */
+html:root:root:root .bubble.rt-b.rt-over { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+.bubble.rt-over > * { grid-column: 1 / -1; min-width: 0; }
+.bubble.rt-over > .meta { float: none; grid-column: 2; margin: 0 0 0 10px; }
+html:root .bubble.rt-over > .rt-card.gone { grid-column: 1; flex-direction: row; align-items: center; gap: 8px; min-width: 0; padding: 0; opacity: .75; }
+.rt-gone-i { flex: none; display: grid; }
+.rt-gone-i svg { width: 17px; height: 17px; }
+.rt-gone-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.rt-gone-x { flex: none; margin-left: auto; font-size: 12px; }
+html:root:root:root:root .msg.mine .bubble.rt-over .rt-card.gone { color: var(--rt-ink); }
+.bubble.rt-b .rt-card-until { justify-content: center; text-align: center; }

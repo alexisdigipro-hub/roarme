@@ -315,8 +315,10 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
   useEffect(() => { if (!live) return undefined; let alive = true; playLinks(t.token).then((v) => { if (alive) setViews(v) }); return () => { alive = false } }, [t.token, live])
   const viewOf = (f) => (live && playable(f) ? views[f.token] || (files.length === 1 ? Object.values(views)[0] : '') || '' : '')
   const copy = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(t.url); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* not allowed */ } }
+  // ended, it is one line: what it was and Expired, with the message's time beside it (Alex, 24 Dec 2026)
+  if (gone) return <div className="rt-card gone"><span className="rt-gone-i">{I.transfer}</span><b className="rt-gone-name">{t.title || (files.length === 1 ? files[0].name : `${files.length} files`)}</b><small className="rt-gone-x">Expired</small></div>
   return (
-    <div className={`rt-card${gone ? ' gone' : ''}`}>
+    <div className="rt-card">
       <div className="rt-card-head"><TransferMark /><small>{`${files.length === 1 ? '1 file' : `${files.length} files`} · ${fmtBytes(size)}`}</small></div>
       {t.title && <b className="rt-card-title">{t.title}</b>}
       {t.message && <p className="rt-card-msg">{t.message}</p>}
@@ -332,13 +334,11 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
         })}
         {files.length > 5 && <li className="more"><small>{`and ${files.length - 5} more`}</small></li>}
       </ul>
-      <p className="rt-card-until">{t.locked && <>{I.lock}<span>Password</span><span>·</span></>}<span>{gone ? 'Expired' : `Until ${untilDate(new Date(t.expires).getTime())} ${untilTime(new Date(t.expires).getTime())}`}</span></p>
-      {!gone && (
-        <div className="rt-card-acts">
-          <a className="btn btn-main" href={t.url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{I.download}<span>Open</span></a>
-          <button type="button" className="btn" onClick={copy}>{copied ? I.check : I.link}<span>{copied ? 'Copied' : 'Copy link'}</span></button>
-        </div>
-      )}
+      <p className="rt-card-until">{t.locked && <>{I.lock}<span>Password</span><span>·</span></>}<span>{`Until ${untilDate(new Date(t.expires).getTime())} ${untilTime(new Date(t.expires).getTime())}`}</span></p>
+      <div className="rt-card-acts">
+        <a className="btn btn-main" href={t.url} target="_blank" rel="noreferrer noopener" onClick={(e) => e.stopPropagation()}>{I.download}<span>Open</span></a>
+        <button type="button" className="btn" onClick={copy}>{copied ? I.check : I.link}<span>{copied ? 'Copied' : 'Copy link'}</span></button>
+      </div>
     </div>
   )
 }

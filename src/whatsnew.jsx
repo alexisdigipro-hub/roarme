@@ -27,6 +27,7 @@ export const NEWS = [
         "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.",
         "The Transfer window is smaller, with its button always in sight.",
         "RoarTransfer cards play their videos and songs and show their pictures right in the chat.",
+        "An expired RoarTransfer card shrinks to one line.",
       ] },
     ],
   },

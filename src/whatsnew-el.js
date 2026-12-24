@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "An expired RoarTransfer card shrinks to one line.": "Μια κάρτα RoarTransfer που έληξε μαζεύεται σε μία γραμμή.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "Οι κάρτες RoarTransfer παίζουν βίντεο και τραγούδια και δείχνουν τις φωτογραφίες μέσα στη συνομιλία.",
   "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.": "Full Quality στον editor: τα πρωτότυπα πάνε ως σύνδεσμος RoarTransfer, για όσες μέρες διαλέξεις.",
   "The Transfer window is smaller, with its button always in sight.": "Πιο μικρό παράθυρο Transfer, με το κουμπί του πάντα μπροστά σου.",

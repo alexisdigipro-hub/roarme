@@ -39,6 +39,7 @@ import { GroupCallHost, joinCall } from './groupcall.jsx'
 import { ReminderCards, reminderText } from './reminders.jsx'
 import { ReportHost } from './report.jsx'
 import { newsLab } from './newsLab.js'
+import { firstOf, joinLine } from './liveLine.js'
 import { part } from './part.js'
 import { mentionsMe } from './roles.jsx'
 import { useWalls, wallLook } from './walls.js'
@@ -859,8 +860,12 @@ export default function Chat({ me, setMe }) {
     // removeChannel tells the old link 'CLOSED' too: once this link is let go it asks for nothing, or every remake would
     // ask for the next one 3 s later, for ever (found 22 Dec 2026: 88% of all requests)
     let gone = false
-    const ch = supabase.channel(`roar-${me.id}-${liveTry}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_messages' }, (ev) => {
+    // one change, from either line (liveLine.js): the first to bring it is used
+    const take = (ev, by) => {
+        if (gone) return
+        if (ev.table === 'roar_members' || ev.table === 'roar_rooms' || ev.table === 'roar_roles') { reloadSoon(); return }
+        if (ev.table !== 'roar_messages') { listeners.current.forEach((fn) => fn(ev)); return }
+        if (!firstOf(ev, by)) return
         listeners.current.forEach((fn) => fn(ev))
         reloadSoon()
         const m = ev.new
@@ -872,12 +877,27 @@ export default function Chat({ me, setMe }) {
           if (m.file?.thumb && (g ? prefsRef.current.dlGroups !== false : prefsRef.current.dlPrivate !== false)) picShaped(thumbOf(m.file)).catch(() => {})
         }
         if (ev.eventType === 'INSERT' && m && m.user_id !== me.id && !m.file?.imported) { if (notedAt.current) notedAt.current[m.room_id] = m.created_at; notifyRef.current(m) }
+    }
+    // the new line: my own channel, where the database sends what is for me. Back after a drop, the list and the open chat
+    // are read again at once, so what came meanwhile is there
+    let up = 0, redoLine = 0, line = null
+    const openLine = () => {
+      line = joinLine(me.id, (ev) => take(ev, 'direct'), (on) => {
+        if (on) { up += 1; if (up > 1 || liveTry) { reloadSoon(); window.dispatchEvent(new Event('roarme-wake')) } return }
+        clearTimeout(redoLine)
+        redoLine = setTimeout(() => { if (gone) return; if (!up) up = 1; line.leave(); openLine() }, 3000 + Math.random() * 3000)
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_members', filter: `user_id=eq.${me.id}` }, reloadSoon)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'roar_rooms' }, reloadSoon)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_reactions' }, (ev) => listeners.current.forEach((fn) => fn(ev)))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_pins' }, (ev) => listeners.current.forEach((fn) => fn(ev)))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_roles' }, reloadSoon)
+    }
+    openLine()
+    // the old line, until the installed apps have the new one
+    const old = (ev) => take(ev, 'old')
+    const ch = supabase.channel(`roar-${me.id}-${liveTry}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_messages' }, old)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_members', filter: `user_id=eq.${me.id}` }, old)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'roar_rooms' }, old)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_reactions' }, old)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_pins' }, old)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'roar_roles' }, old)
       .subscribe((status) => {
         if (gone) return
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
@@ -890,7 +910,7 @@ export default function Chat({ me, setMe }) {
     // back in front with a link that is not joined: make it again
     const back = () => { if (!document.hidden && ch.state !== 'joined') setLiveTry((n) => n + 1) }
     document.addEventListener('visibilitychange', back)
-    return () => { gone = true; clearTimeout(redo); document.removeEventListener('visibilitychange', back); supabase.removeChannel(ch) }
+    return () => { gone = true; clearTimeout(redo); clearTimeout(redoLine); line?.leave(); document.removeEventListener('visibilitychange', back); supabase.removeChannel(ch) }
   }, [me.id, reloadSoon, liveTry])
 
   useEffect(() => {

@@ -60,6 +60,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - The chat list is one request, roar_list(); what the list needs goes in it.
 - Old functions stay while an installed app may still call them.
 - The live line: triggers (supabase/live-direct.sql) send each change to live:<person>, only to who may read it; liveLine.js hears it.
+  It also carries who read (roar_reads), changed people (roar_people, the id only) and typing (roar_typing): many-people.sql. Add no
+  timer that asks again and again: send it on the line, with a slow question behind it (lineUp() says if the line stands).
   A new rule on who reads roar_messages goes in roar_live_message() too. The old postgres_changes run beside it for installed apps:
   never drop them from the publication before those have updated, and add no new unfiltered postgres_changes.
 - Realtime: a subscribe callback that makes its channel again must ignore everything after its own cleanup. A filter on a

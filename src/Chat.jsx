@@ -39,7 +39,7 @@ import { GroupCallHost, joinCall } from './groupcall.jsx'
 import { ReminderCards, reminderText } from './reminders.jsx'
 import { ReportHost } from './report.jsx'
 import { newsLab } from './newsLab.js'
-import { firstOf, joinLine } from './liveLine.js'
+import { firstOf, joinLine, lineUp } from './liveLine.js'
 import { part } from './part.js'
 import { mentionsMe } from './roles.jsx'
 import { useWalls, wallLook } from './walls.js'
@@ -571,12 +571,16 @@ export default function Chat({ me, setMe }) {
   roomsRef.current = rooms
   const activeRef = useRef(activeId)
   activeRef.current = activeId
+  const tabRef = useRef('')
+  tabRef.current = tab
   const prefsRef = useRef(prefs)
   prefsRef.current = prefs
 
   const loadPeople = useCallback(async (ids) => {
     const want = [...new Set(ids)].filter(Boolean)
     if (!want.length) return
+    // a hundred at a time: the ids travel in the address, and past a few hundred it is too long and nobody comes back
+    if (want.length > 100) { for (let i = 0; i < want.length; i += 100) await loadPeople(want.slice(i, i + 100)); return }
     const [{ data }, { data: mine }] = await Promise.all([
       supabase.from('roar_people').select('*').in('id', want),
       supabase.from('roar_contacts').select('person, photo_url, nickname, note').in('person', want),
@@ -613,11 +617,15 @@ export default function Chat({ me, setMe }) {
   const freshRooms = useRef(false) // the list has come from the cloud once (the kept copy does not count)
   const savedAsked = useRef(false)
   const loadRoomsRef = useRef(null)
+  const chatPrefsRef = useRef(null)
+  const listAt = useRef(0) // when the list last came from the cloud
   const pausedRooms = useRef(new Set())
   const loadRooms = useCallback(async () => {
     // everything the list needs in one request (supabase/list-in-one.sql; it was seven, Alex 22 Dec 2026)
     const { data, error } = await supabase.rpc('roar_list')
     if (error || !data) return
+    listAt.current = Date.now()
+    chatPrefsRef.current?.()
     const list = data.rooms || []
     // projects whose admin has PROjects off are left out of the list by the server; their ids keep them quiet in here too
     pausedRooms.current = new Set(data.paused || [])
@@ -666,7 +674,26 @@ export default function Chat({ me, setMe }) {
   // a burst of messages reloads the list once; a message read in the open chat (the message, then one's own read mark,
   // then the server's echo of it) is one reload too, not two or three (Alex, 21 Oct: lighter)
   const reloadTimer = useRef(0)
-  const reloadSoon = useCallback(() => { clearTimeout(reloadTimer.current); reloadTimer.current = setTimeout(loadRooms, 600) }, [loadRooms])
+  // and in a busy hour no more than once every 4 s: each message shows in the list by itself (inList), the reload only
+  // confirms it. A reload already on its way is left to go, or chats that never pause would hold it back for ever
+  const reloadSoon = useCallback(() => {
+    if (reloadTimer.current) return
+    reloadTimer.current = setTimeout(() => { reloadTimer.current = 0; loadRooms() }, Math.max(600, 4000 - (Date.now() - listAt.current)))
+  }, [loadRooms])
+  useEffect(() => () => { clearTimeout(reloadTimer.current); reloadTimer.current = 0 }, [loadRooms])
+  // the open chat was read: its count goes at once
+  const readHere = useCallback(() => {
+    setRooms((list) => (list.some((x) => x.room_id === activeRef.current && x.unread) ? list.map((x) => (x.room_id === activeRef.current ? { ...x, unread: 0, mentions: 0 } : x)) : list))
+    reloadSoon()
+  }, [reloadSoon])
+  // a new message goes into the list as it arrives: its chat first, its words, one more unread
+  const inList = useCallback((m) => setRooms((list) => {
+    const r = list.find((x) => x.room_id === m.room_id)
+    if (!r || m.only_for && m.only_for !== me.id || r.last_message_at && new Date(m.created_at) <= new Date(r.last_message_at)) return list
+    const seen = m.user_id === me.id || (activeRef.current === m.room_id && !document.hidden)
+    const next = { ...r, last_message_at: m.created_at, last_body: m.body, last_kind: m.kind, last_user: m.user_id, last_deleted: false, seen: false, unread: seen ? 0 : Math.min(1000, (r.unread || 0) + 1) }
+    return [next, ...list.filter((x) => x !== r)]
+  }), [me.id])
 
   loadRoomsRef.current = loadRooms
   useEffect(() => { loadRooms() }, [loadRooms])
@@ -713,7 +740,19 @@ export default function Chat({ me, setMe }) {
     beat()
     myDevice(me.id) // this device's keys for Encrypted Chat, made the first time
     const id = setInterval(() => { if (!document.hidden && document.hasFocus()) beat() }, 20 * 1000)
-    const ppl = setInterval(() => { if (!document.hidden) loadPeople(Object.keys(peopleRef.current)) }, 90 * 1000)
+    // who is online: every 90 s, for those whose dot is on screen (the newest chats, the open one; everyone while Contacts is
+    // open). The rest every 15 minutes: a new name, photo or status comes by itself on the live line
+    let round = 0
+    const ppl = setInterval(() => {
+      if (document.hidden) return
+      round += 1
+      const all = Object.keys(peopleRef.current)
+      if (round % 10 === 0 || tabRef.current === 'contacts' || !lineUp()) { loadPeople(all); return }
+      const near = new Set()
+      roomsRef.current.slice(0, 40).forEach((x) => { if (x.kind === 'direct') (x.members || []).forEach((id) => near.add(id)) })
+      ;(roomsRef.current.find((x) => x.room_id === activeRef.current)?.members || []).slice(0, 100).forEach((id) => near.add(id))
+      loadPeople([...near])
+    }, 90 * 1000)
     document.addEventListener('visibilitychange', beat)
     window.addEventListener('focus', beat)
     window.addEventListener('blur', beat)
@@ -730,14 +769,11 @@ export default function Chat({ me, setMe }) {
   }, [me.id, loadPeople])
 
   // each chat's own sound settings (Profile's Mute menu, supabase/mute-more.sql): Disable Sound, Customize
+  // read with the list itself (loadRooms), not at each message that moves a chat up in it
   const chatPrefs = useRef({})
-  useEffect(() => {
-    supabase.from('roar_members').select('*').eq('user_id', me.id).then(({ data }) => {
-      const o = {}
-      ;(data || []).forEach((x) => { o[x.room_id] = { silent: !!x.silent, sound: x.sound || '' } })
-      chatPrefs.current = o
-    })
-  }, [rooms, me.id])
+  chatPrefsRef.current = () => supabase.from('roar_members').select('room_id, silent, sound').eq('user_id', me.id).then(({ data }) => {
+    if (data) chatPrefs.current = Object.fromEntries(data.map((x) => [x.room_id, { silent: !!x.silent, sound: x.sound || '' }]))
+  })
   // a sound and a desktop notification when the window is not looking at that chat
   const notifyRef = useRef(null)
   notifyRef.current = (m, again) => {
@@ -831,9 +867,14 @@ export default function Chat({ me, setMe }) {
   // list shows a chat with a newer message than the last one told, its newest message is told now (Alex, 4 Dec)
   const notedAt = useRef(null)
   const lostLink = useRef(false)
+  const toldFor = useRef(0)
   useEffect(() => {
     if (!rooms.length || !freshRooms.current) return
     if (!notedAt.current) { notedAt.current = Object.fromEntries(rooms.map((r) => [r.room_id, r.last_message_at || ''])); return }
+    // the list as it came from the cloud, not one message put in it by hand (inList): that would use up the lost link
+    // before the missed ones are here
+    if (toldFor.current === listAt.current) return
+    toldFor.current = listAt.current
     // only after the link was lost while RoarMe was in front: in the background the phone's own notification already told
     const lost = lostLink.current
     if (!document.hidden) lostLink.current = false
@@ -852,8 +893,23 @@ export default function Chat({ me, setMe }) {
     return () => { window.removeEventListener('offline', off); window.removeEventListener('online', on) }
   }, [loadRooms])
   useEffect(() => {
-    const id = setInterval(() => { if (!document.hidden) loadRooms() }, 20000)
-    return () => clearInterval(id)
+    // the live line brings what changes, so the whole list is asked every 5 minutes; every 45 s only a light question (when
+    // did anything last come: roar_pulse), and the list if the answer is news. With the line down, every 20 s as before
+    const newest = () => roomsRef.current.reduce((a, r) => Math.max(a, +new Date(r.last_message_at || 0)), 0)
+    let asked = Date.now()
+    const id = setInterval(async () => {
+      if (document.hidden) return
+      const now = Date.now()
+      if (!lineUp() || now - listAt.current > 300e3) { loadRooms(); return }
+      if (now - asked < 44e3) return
+      asked = now
+      const { data } = await supabase.rpc('roar_pulse')
+      if (data && (+new Date(data.at || 0) > newest() || data.n !== roomsRef.current.length)) loadRooms()
+    }, 20000)
+    // back in front after a while: at once
+    const back = () => { if (!document.hidden && Date.now() - listAt.current > 10e3) loadRooms() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', back) }
   }, [loadRooms])
   useEffect(() => {
     let redo = 0
@@ -863,12 +919,19 @@ export default function Chat({ me, setMe }) {
     // one change, from either line (liveLine.js): the first to bring it is used
     const take = (ev, by) => {
         if (gone) return
+        // with the new line up, the old one only stands guard over messages: the rest would be done twice, the second time late
+        if (by === 'old' && ev.table !== 'roar_messages' && lineUp()) return
         if (ev.table === 'roar_members' || ev.table === 'roar_rooms' || ev.table === 'roar_roles') { reloadSoon(); return }
+        // a new name, photo or status: read again a moment later, not by everyone in the same instant
+        if (ev.table === 'roar_people') { const id = ev.new?.id; if (id && peopleRef.current[id]) setTimeout(() => { if (!gone) loadPeople([id]) }, 300 + Math.random() * 2700); return }
+        // someone read up to here: the ticks, in the list and in the open chat
+        if (ev.table === 'roar_reads' && ev.new?.user_id !== me.id) setRooms((list) => (list.some((x) => x.room_id === ev.new.room_id && !x.seen && new Date(ev.new.last_read_at) >= new Date(x.last_message_at)) ? list.map((x) => (x.room_id === ev.new.room_id ? { ...x, seen: true } : x)) : list))
         if (ev.table !== 'roar_messages') { listeners.current.forEach((fn) => fn(ev)); return }
         if (!firstOf(ev, by)) return
         listeners.current.forEach((fn) => fn(ev))
-        reloadSoon()
         const m = ev.new
+        if (ev.eventType === 'INSERT' && m && !m.file?.imported) inList(m)
+        reloadSoon()
         if (ev.eventType === 'UPDATE' && m) fixKept(m)
         if (ev.eventType === 'INSERT' && m && !m.file?.imported) {
           addKept(m)
@@ -911,7 +974,7 @@ export default function Chat({ me, setMe }) {
     const back = () => { if (!document.hidden && ch.state !== 'joined') setLiveTry((n) => n + 1) }
     document.addEventListener('visibilitychange', back)
     return () => { gone = true; clearTimeout(redo); clearTimeout(redoLine); line?.leave(); document.removeEventListener('visibilitychange', back); supabase.removeChannel(ch) }
-  }, [me.id, reloadSoon, liveTry])
+  }, [me.id, reloadSoon, liveTry]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const ask = () => { pushFirstTap(getPrefs().notifyPreview) }
@@ -2257,7 +2320,7 @@ export default function Chat({ me, setMe }) {
         ) : tab === 'media' ? (
           <Library data={lib} room={libRoom} people={people} me={me} rooms={visible} titleOf={titleOf} onChat={libChat} onBack={() => setTab('settings')} toast={toast} />
         ) : active ? (<div className={proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) ? 'prw big' : 'prw-off'}>
-          <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} listen={listen} onRead={reloadSoon} onInfo={hands.onInfo} onBack={hands.onBack}
+          <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} listen={listen} onRead={readHere} onInfo={hands.onInfo} onBack={hands.onBack}
             rooms={rooms} titleOf={titleOf} toast={toast} jump={jump} onJumped={clearJump} prefs={prefs} clearedAt={cleared[active.room_id]} roles={activeRoles.current}
             onAct={hands.onAct} onNewGroup={hands.onNewGroup} onTasks={tasksOn ? hands.onTasks : null} tasksCount={tasksKit.count}
             blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />

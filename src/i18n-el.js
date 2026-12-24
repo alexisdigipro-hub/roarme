@@ -1,5 +1,8 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Sent as a RoarTransfer link": "Πάει ως σύνδεσμος RoarTransfer",
+  "FULL": "FULL",
+  "Up to 5 downloads": "Έως 5 λήψεις",
   "Message Requests": "Αιτήματα",
   "You are sending too fast. Wait a moment.": "Στέλνεις πολύ γρήγορα. Περίμενε λίγο.",
   "Too many new chats today. Try again tomorrow.": "Πολλές νέες συνομιλίες για σήμερα. Δοκίμασε ξανά αύριο.",

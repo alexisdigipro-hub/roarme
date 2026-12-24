@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Sent as a RoarTransfer link": "Geht als RoarTransfer-Link",
+  "FULL": "FULL",
+  "Up to 5 downloads": "Bis zu 5 Downloads",
+  "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.": "Full Quality im Editor: Die Originale gehen als RoarTransfer-Link, für so viele Tage, wie du wählst.",
+  "The Transfer window is smaller, with its button always in sight.": "Das Transfer-Fenster ist kompakter, der Knopf immer in Sicht.",
   "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).": "Schärfere Videos, und Dateien bis 100 MB gehen direkt in den Chat (vorher 50).",
   "Crop, trim and edit a video of any length before you send it.": "Videos jeder Länge vor dem Senden zuschneiden, kürzen und bearbeiten.",
   "Adding people to a group: the names show above the keyboard as you type.": "Personen zu einer Gruppe hinzufügen: Die Namen stehen beim Tippen über der Tastatur.",

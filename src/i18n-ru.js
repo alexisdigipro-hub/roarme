@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Sent as a RoarTransfer link": "Уйдёт ссылкой RoarTransfer",
+  "FULL": "FULL",
+  "Up to 5 downloads": "До 5 скачиваний",
+  "Full Quality in the photo and video editor: the originals go as a RoarTransfer link, for the days you pick.": "Full Quality в редакторе: оригиналы уходят ссылкой RoarTransfer на столько дней, сколько выберешь.",
+  "The Transfer window is smaller, with its button always in sight.": "Окно Transfer стало компактнее, кнопка всегда на виду.",
   "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).": "Видео стали чётче, а файлы до 100 МБ идут прямо в чат (раньше 50).",
   "Crop, trim and edit a video of any length before you send it.": "Кадрируйте, обрезайте и редактируйте видео любой длины перед отправкой.",
   "Adding people to a group: the names show above the keyboard as you type.": "Добавление людей в группу: имена видны над клавиатурой, пока вы пишете.",

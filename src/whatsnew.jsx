@@ -21,6 +21,7 @@ export const NEWS = [
         'Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.',
         "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
         "Chats, lists and settings open faster, above all on an older phone or computer.",
+        "Adding people to a group: the names show above the keyboard as you type.",
       ] },
     ],
   },

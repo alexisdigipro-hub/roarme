@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Adding people to a group: the names show above the keyboard as you type.": "Добавление людей в группу: имена видны над клавиатурой, пока вы пишете.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Чаты, списки и настройки открываются быстрее, особенно на старых телефонах и компьютерах.",
   "Message Requests": "Запросы",
   "You are sending too fast. Wait a moment.": "Слишком быстро. Подождите немного.",

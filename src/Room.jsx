@@ -2398,7 +2398,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : m.file?.poll ? <Suspense fallback={<div className="poll pl-wait"><b>Poll</b></div>}><PollCard id={m.id} me={me.id} people={people} canStop={room.kind === 'group' && room.role === 'admin'} onError={(t) => setErr(t)} /></Suspense>
                       : m.file?.live ? <Suspense fallback={LOC_WAIT}><LiveCard id={m.id} first={m.file.location} mine={mine} onOpen={(loc) => hands.current.setLocView(loc)} /></Suspense>
                       : m.file?.location ? <Suspense fallback={LOC_WAIT}><LocationCard loc={m.file.location} onOpen={() => hands.current.setLocView(m.file.location)} /></Suspense>
-                      : m.file?.roartransfer ? <BundleCard t={m.file.roartransfer} />
+                      : m.file?.roartransfer ? <BundleCard t={m.file.roartransfer} from={title} onCinema={hands.current.setCinema} onView={(f) => setViewer({ items: [{ url: f.url, type: f.type, name: f.name, who: mine ? 'You' : nameOf(who), at: m.created_at }], index: 0 })} />
                       : m.file?.contact ? <SharedContact c={m.file.contact} person={people[m.file.contact.id]} />
                       : m.file?.groupcall?.link ? <LinkCallCard id={m.file.groupcall.id} who={mine ? 'You' : nameOf(who)} onJoin={() => joinCall(m.file.groupcall.id, false, 'Call')} />
                       : m.file?.groupcall ? <GroupCallCard who={mine ? 'You' : nameOf(who)} live={gcLive === m.file.groupcall.id} here={gcLive === m.file.groupcall.id ? gcHere : 0} onJoin={() => window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { room: room.room_id, id: m.file.groupcall.id, video: false } }))} />

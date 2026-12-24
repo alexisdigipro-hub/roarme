@@ -3,6 +3,9 @@
    Add the new version here, at the top, whenever desktop/package.json goes up: the release's text is made from it too
    (.github/workflows/desktop.yml). */
 export const CHANGES = {
+  '1.5.8': [
+    'The red, yellow and green buttons have more room on a Mac',
+  ],
   '1.5.7': [
     'A newer, safer engine under the app',
   ],

@@ -79,8 +79,10 @@ export async function pickAudio() {
 // Gives { file } (the smaller one, file.poster its still, file.shrunk true), { same: true } when it came out no
 // smaller, or null when the phone could not do it (an older build), so the caller falls back to the page's way.
 // trim [from, to] in seconds: only that part (Alex, 24 Dec 2026). A build that does not know it answers without
-// trimmed, and that is null too: the page cuts it itself.
-export async function shrinkNative(file, onP, trim) {
+// trimmed, and that is null too: the page cuts it itself. A cut whose length is not the one asked is null as well.
+// file.job (startJob below): the editor is already making the same lighter copy, so it is waited for, never made twice.
+export async function shrinkNative(file, onP, trim, ctl) {
+  if (file?.job && !trim) { file.job.onP = onP; return file.job.done }
   const C = plug()
   const from = file?.libId ? { identifier: file.libId } : file?.nativePath ? { path: file.nativePath } : null
   if (!C || !from) return null
@@ -95,13 +97,14 @@ export async function shrinkNative(file, onP, trim) {
     }
   }
   tick()
+  if (ctl) ctl.stop = () => { ctl.stopped = true; C.nativePromise('RoarFiles', 'stop', { id }).catch(() => {}) }
   const got = []
   try {
     const r = await C.nativePromise('RoarFiles', 'compress', { id, ...from, ...(trim ? { from: trim[0], to: trim[1] } : {}) })
     if (!r?.path) return null
     got.push(r.path)
     if (r.poster) got.push(r.poster)
-    if (trim && !r.trimmed) return null
+    if (trim && (!r.trimmed || (r.seconds > 0 && Math.abs(r.seconds - (trim[1] - trim[0])) > 1.2))) return null
     const read = async (path) => (await fetch(C.convertFileSrc ? C.convertFileSrc(path) : path)).blob()
     const blob = await read(r.path)
     if (!blob.size) return null
@@ -111,10 +114,33 @@ export async function shrinkNative(file, onP, trim) {
     out.shrunk = true
     if (r.poster) { try { const pb = await read(r.poster); if (pb.size) out.poster = new File([pb], `${base}-still.jpg`, { type: 'image/jpeg' }) } catch {} }
     return { file: out }
-  } catch {
+  } catch (e) {
+    if (!ctl?.stopped) console.warn('RoarFiles.compress', String(e?.message || e))
     return null
   } finally {
     alive = false
     if (got.length) C.nativePromise('RoarFiles', 'drop', { paths: got }).catch(() => {})
   }
+}
+
+/* A library video opened in the editor (Alex, 24 Dec 2026: "it is slow to open the video to cut it"): the editor comes up
+   at once on stills straight from the phone (RoarFiles.frames) while the lighter copy, which it plays and the chat sends,
+   is made behind it. startJob(file) begins that copy: file.job = { done: Promise<{ file } | null>, stop, onP }. */
+export function startJob(file) {
+  if (!file?.libId || file.job) return file?.job
+  const job = { onP: null, stop: () => { job.stopped = true } }
+  job.done = shrinkNative({ libId: file.libId, name: file.name, size: 0 }, (p) => job.onP?.(p), null, job).then((r) => {
+    if (!r?.file) return null
+    r.file.libId = file.libId
+    r.file.whole = file.whole
+    return r
+  })
+  file.job = job
+  return job
+}
+export async function libFrames(id, o) {
+  const C = plug()
+  if (!C || !id) return null
+  const r = await C.nativePromise('RoarFiles', 'frames', { identifier: id, ...o }).catch(() => null)
+  return r?.frames?.length ? { dur: r.dur, frames: r.frames.map((d) => (d ? `data:image/jpeg;base64,${d}` : '')) } : null
 }

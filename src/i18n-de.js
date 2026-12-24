@@ -1,5 +1,8 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "That did not work, so nothing was sent. Try again.": "Das hat nicht geklappt, es wurde nichts gesendet. Versuche es noch einmal.",
+  "A video from your library opens in the editor at once, ready to cut.": "Ein Video aus deiner Mediathek öffnet sich sofort im Editor, bereit zum Schneiden.",
+  "Dragging the cut on a video no longer turns the page under it.": "Beim Ziehen am Schnitt eines Videos blättert die Seite darunter nicht mehr um.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Dateien im + sind für Dokumente; Fotos und Videos gehen über Medien, mit Full Quality.",
   "Choose Files": "Dateien wählen",
   "PDF, scripts, ZIP. Sent as they are": "PDF, Skripte, ZIP. Unverändert gesendet",

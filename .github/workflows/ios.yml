@@ -144,7 +144,7 @@ jobs:
             p = Xcodeproj::Project.open("App.xcodeproj")
             t = p.targets.find { |x| x.name == "App" }
             g = p.main_group["App"]
-            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarAuth.swift RoarFiles.swift RoarContacts.swift RoarViewController.swift].each do |n|
+            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarAuth.swift RoarFiles.swift RoarShrink.swift RoarContacts.swift RoarViewController.swift].each do |n|
               next if g.files.any? { |x| x.path == n }
               t.source_build_phase.add_file_reference(g.new_reference(n))
             end
@@ -245,6 +245,11 @@ jobs:
             t.resources_build_phase.add_file_reference(g.new_reference(n)) unless g.files.any? { |x| x.path == n }
             p.save'
           grep -c "PrivacyInfo.xcprivacy in Resources" App.xcodeproj/project.pbxproj
+      - name: Cut and shrink real clips with the app's own engine
+        if: inputs.mode != 'testflight'
+        run: |
+          swiftc -O mobile/ios-app/RoarShrink.swift mobile/tests/main.swift -o /tmp/shrink
+          /tmp/shrink mobile/tests/*.mp4 mobile/tests/*.mov
       - name: Build for the simulator, unsigned
         if: inputs.mode != 'testflight'
         working-directory: mobile/ios/App

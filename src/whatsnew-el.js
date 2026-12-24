@@ -1,5 +1,7 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "A video from your library opens in the editor at once, ready to cut.": "Ένα βίντεο από τη βιβλιοθήκη σου ανοίγει αμέσως στον editor, έτοιμο για κόψιμο.",
+  "Dragging the cut on a video no longer turns the page under it.": "Όταν σέρνεις το κόψιμο σε ένα βίντεο, δεν αλλάζει πια η σελίδα από κάτω.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Τα Αρχεία στο + είναι για έγγραφα. Φωτογραφίες και βίντεο πάνε από τα Πολυμέσα, με Full Quality.",
   "Transfer sends one file at a time.": "Το Transfer στέλνει ένα αρχείο τη φορά.",
   "An expired RoarTransfer card shrinks to one line.": "Μια κάρτα RoarTransfer που έληξε μαζεύεται σε μία γραμμή.",

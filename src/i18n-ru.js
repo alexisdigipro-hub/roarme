@@ -4,6 +4,7 @@ export const EL = {
   "A video from your library opens in the editor at once, ready to cut.": "Видео из медиатеки сразу открывается в редакторе, его можно тут же обрезать.",
   "Dragging the cut on a video no longer turns the page under it.": "Когда вы двигаете границы обрезки, страница под видео больше не листается.",
   "Menu Labels: show or hide the words under the icons of the menu. Find it in Settings > Appearance > App.": "Подписи меню: показать или скрыть слова под значками меню. Настройки > Оформление > Приложение.",
+  "The bar at the foot is clear glass: what is behind it shows through, softly blurred.": "Нижняя панель теперь из прозрачного стекла: то, что за ней, мягко просвечивает.",
   "B&W: the icons of the bar at the foot are full.": "B&W: значки нижней панели теперь сплошные.",
   "The photo and video editor has the app's own bar and buttons, in Day and Night.": "В редакторе фото и видео та же панель и кнопки, что и во всём приложении, днём и ночью.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Файлы в меню + теперь для документов; фото и видео отправляются из Медиа, с Full Quality.",

@@ -10165,3 +10165,20 @@ html:root:root:root:root[data-nowords][data-skin][data-theme] .side .foot.lens {
 html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button :is(svg, .fi-phone) { width: 26px; height: 26px; margin: 0; }
 html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
 html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme] .side .foot.lens > button.foot-main .foot-ico i { top: -3px; left: 15px; }
+/* The bar at the foot is Telegram's glass (Alex, 24 Dec 2026, his picture: "blurred and see-through, without the white
+   frame"): a soft grey tint measured on it, a fine dark line round it, what passes behind seen blurred. Night: the same
+   in graphite. Power Saving has no blur, so there it is nearly solid. */
+html:root:root:root:root:root[data-glass][data-skin][data-theme][data-mode] .side .foot {
+  background: rgba(212, 212, 217, .5) !important; border-color: rgba(0, 0, 0, .13) !important; box-shadow: 0 4px 14px rgba(20, 20, 40, .07) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important; backdrop-filter: blur(12px) saturate(140%) !important; }
+html:root:root:root:root:root[data-glass][data-skin][data-theme][data-mode='dark'] .side .foot { background: rgba(58, 58, 63, .5) !important; border-color: rgba(0, 0, 0, .45) !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .25) !important; }
+html:root:root:root:root:root[data-lite][data-skin][data-theme][data-mode] .side .foot { background: #e2e2e5 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root:root:root:root:root[data-lite][data-skin][data-theme][data-mode='dark'] .side .foot { background: #34343a !important; }
+/* and the lists run on behind it to the foot of the panel, as Settings already did, with room at their end for the last
+   row to come up above it. --barh: the bar's height, with its words and without */
+html:root .app > .side { --barh: 66px; --barroom: calc(12px + var(--barh) + var(--hfmb, 0px) + var(--hpb, 12px)); }
+html:root[data-nowords] .app > .side { --barh: 48px; }
+html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .rooms-area:not(.bottom) > .rooms-pager,
+html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls) { margin-bottom: calc(0px - var(--barroom)); }
+html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .rooms-area:not(.bottom) > .rooms-pager .rooms::after { content: ''; flex: none; height: calc(var(--barroom) + 6px); }
+html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls)::after { height: calc(var(--barroom) + 6px); }

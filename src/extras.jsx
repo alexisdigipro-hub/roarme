@@ -1266,7 +1266,7 @@ const lightsIco = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" st
    foot, and the right double tap"): a tap plays or pauses, the play sign shows in the middle while paused, a thin line
    at the foot with the time moves through it, a double tap opens it full screen (onDouble). No phone controls, so a
    long press reaches the message's menu. */
-export function MiniPlayer({ src, poster, autoPlay = false, muted = false, loop = false, at = 0, onDouble, className = '', vref }) {
+export function MiniPlayer({ src, poster, autoPlay = false, muted = false, loop = false, at = 0, onDouble, onFull, className = '', vref }) {
   const own = useRef(null)
   const ref = vref || own
   const [on, setOn] = useState(false)
@@ -1299,7 +1299,8 @@ export function MiniPlayer({ src, poster, autoPlay = false, muted = false, loop 
           onPointerMove={(e) => { if (drag.current) seekAt(e) }} onPointerUp={() => { drag.current = false }} onPointerCancel={() => { drag.current = false }}>
           <i style={{ width: `${d ? Math.min(100, (t / d) * 100) : 0}%` }} />
         </span>
-        <small>{d ? `-${mm(d - t)}` : ''}</small>
+        <small className="mini-left">{d ? `-${mm(d - t)}` : ''}</small>
+        {onFull && <button type="button" className="mini-full" onClick={(e) => { e.stopPropagation(); onFull(ref.current?.currentTime || 0) }} aria-label="Full Screen" title="Full Screen">{FULL_I}</button>}
       </span>
     </span>
   )
@@ -1642,6 +1643,18 @@ export function Cinema({ item, onClose }) {
     document.addEventListener('keydown', k)
     return () => document.removeEventListener('keydown', k)
   }, [onClose])
+  // from a card's Full Screen button (item.full): the computer's whole screen, not only the window; Esc or leaving it any
+  // other way closes the video too. The iPhone app has no such thing: there the page's own full view already fills it
+  const root = useRef(null)
+  const shut = useRef(onClose); shut.current = onClose
+  useEffect(() => {
+    const el = root.current
+    if (!item.full || !el?.requestFullscreen || !document.fullscreenEnabled) return undefined
+    const gone = () => { if (!document.fullscreenElement) shut.current() }
+    document.addEventListener('fullscreenchange', gone)
+    el.requestFullscreen().catch(() => {})
+    return () => { document.removeEventListener('fullscreenchange', gone); if (document.fullscreenElement === el || !el.isConnected) document.exitFullscreen?.().catch(() => {}) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // a slide down or to the right closes it, as every window (Alex, 21 Nov: "swipe down or right does not get me out");
   // a touch near the foot is left to the video's own line
   const touch = useRef(null)
@@ -1655,10 +1668,10 @@ export function Cinema({ item, onClose }) {
   const tEnd = () => { if (!touch.current) return; touch.current = null; if (off.y > 110 || off.x > 110) { haptic(8); onClose() } else setOff({ x: 0, y: 0 }) }
   const far = Math.max(off.x, off.y)
   return (
-    <div className="cinema" style={far ? { background: `rgba(0,0,0,${Math.max(0.3, 1 - far / 400)})` } : undefined} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    <div ref={root} className="cinema" style={far ? { background: `rgba(0,0,0,${Math.max(0.3, 1 - far / 400)})` } : undefined} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       onTouchStart={tStart} onTouchMove={tMove} onTouchEnd={tEnd} onTouchCancel={tEnd}>
       {item.kind === 'file'
-        ? <span className="cinema-vid" style={far ? { transform: `translate(${off.x}px, ${off.y}px) scale(${Math.max(0.8, 1 - far / 1200)})`, transition: 'none' } : undefined}><MiniPlayer src={item.src} autoPlay at={item.at} onDouble={onClose} /></span>
+        ? <span className="cinema-vid" style={far ? { transform: `translate(${off.x}px, ${off.y}px) scale(${Math.max(0.8, 1 - far / 1200)})`, transition: 'none' } : undefined}><MiniPlayer src={item.src} autoPlay at={item.at} onDouble={onClose} onFull={item.full ? onClose : undefined} /></span>
         : <iframe src={item.src} title="Video" referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />}
       <button type="button" className="cinema-x" onClick={onClose} aria-label="Lights on" title="Lights on (Esc)">{I.x}</button>
     </div>

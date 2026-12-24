@@ -317,12 +317,13 @@ function CardStill({ f, t, first, onView, onCinema }) {
     setBusy(false)
     if (vid) { if (u) setSrc(u); else if (Object.keys(v).length) setNo(true) } else if (u || still) onView?.({ url: u || still, type: f.type, name: f.name })
   }
+  const big = (at, full) => { document.querySelectorAll('.vid-box video').forEach((v) => v.pause()); onCinema({ kind: 'file', src, at, full }) }
   const box = { aspectRatio: f.thumb && f.tw && f.th ? `${f.tw} / ${f.th}` : '1200 / 630' }
   if (vid && (no || (!can && !still))) return <li><span>{I.play}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>
   if (src) {
     return (
       <li className="rtp"><span className="rtp-media" onErrorCapture={() => { setSrc(''); setNo(true) }}>
-        <span className="vid-box"><MiniPlayer src={src} poster={still || undefined} autoPlay onDouble={onCinema && ((at) => { document.querySelectorAll('.vid-box video').forEach((v) => v.pause()); onCinema({ kind: 'file', src, at }) })} /></span>
+        <span className="vid-box"><MiniPlayer src={src} poster={still || undefined} autoPlay onDouble={onCinema && ((at) => big(at))} onFull={onCinema && ((at) => big(at, true))} /></span>
       </span></li>
     )
   }

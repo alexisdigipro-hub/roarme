@@ -20,6 +20,7 @@ export const NEWS = [
         "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
         "Chats, lists and settings open faster, above all on an older phone or computer.",
         "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.",
+        "RoarTransfer videos in a chat have a Full Screen button at the bottom right.",
         "Adding people to a group: the names show above the keyboard as you type.",
         "Crop, trim and edit a video of any length before you send it.",
         "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).",

@@ -29,6 +29,7 @@ export const EL = {
   "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).": "Schärfere Videos, und Dateien bis 100 MB gehen direkt in den Chat (vorher 50).",
   "Crop, trim and edit a video of any length before you send it.": "Videos jeder Länge vor dem Senden zuschneiden, kürzen und bearbeiten.",
   "Adding people to a group: the names show above the keyboard as you type.": "Personen zu einer Gruppe hinzufügen: Die Namen stehen beim Tippen über der Tastatur.",
+  "RoarTransfer videos in a chat have a Full Screen button at the bottom right.": "RoarTransfer-Videos im Chat haben unten rechts eine Taste für Vollbild.",
   "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.": "Ein Chat bleibt beim Öffnen ruhig: Bilder und Links behalten ihren Platz, während sie laden. RoarMe startet auch leichter.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Chats, Listen und Einstellungen öffnen schneller, vor allem auf älteren Geräten.",
   "Message Requests": "Anfragen",

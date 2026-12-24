@@ -10116,3 +10116,5 @@ html:root .bubble.rt-b .rt-card .rt-mark b { font-size: 15px; line-height: 1.2; 
 html:root .bubble.rt-b .rt-card-until { line-height: 1.2; }
 html:root:root:root .bubble.rt-b .rt-card-acts .btn { height: 34px; min-height: 0; }
 html:root:root:root .bubble.rt-b:not(.rt-over) > .meta { margin-top: 4px; margin-bottom: 0; line-height: 1.2; }
+/* a fainter rim on the card's two buttons (Alex, 24 Dec 2026) */
+html:root:root[data-skin][data-theme][data-bubbles] .bubble.rt-b .rt-card-acts .btn.btn-main { border-color: rgba(255, 255, 255, .13) !important; }

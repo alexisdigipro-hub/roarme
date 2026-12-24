@@ -966,3 +966,4 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - RoarTransfer card (Alex, 24 Dec 2026): Copy link is the same button as Open (corners, glass). A video in it shows a picture from a third of the way in, since one that opens from black stood there as a black box.
 - The card's head, gaps and buttons are closer together, so it is lower still (Alex, 24 Dec 2026).
 - The Transfer window takes one file at a time and says so (Alex, 24 Dec 2026): no Add more, the x takes the file away to choose another; of many dropped the first is kept, with "Only the first file was kept". roartransfer.com and the editor's Full Quality still take several. The Pro offer (browser, free account) stands only before a file is chosen, since it pushed Transfer under the tabs.
+- The rim of the card's Open and Copy link is fainter, .28 to .13 white (Alex, 24 Dec 2026).

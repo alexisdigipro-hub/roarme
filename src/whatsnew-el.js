@@ -2,6 +2,7 @@
 export const NEWS_EL = {
   "A video from your library opens in the editor at once, ready to cut.": "Ένα βίντεο από τη βιβλιοθήκη σου ανοίγει αμέσως στον editor, έτοιμο για κόψιμο.",
   "Dragging the cut on a video no longer turns the page under it.": "Όταν σέρνεις το κόψιμο σε ένα βίντεο, δεν αλλάζει πια η σελίδα από κάτω.",
+  "B&W: the icons of the bar at the foot are full.": "B&W: τα εικονίδια της κάτω μπάρας είναι γεμάτα.",
   "The photo and video editor has the app's own bar and buttons, in Day and Night.": "Ο editor για φωτογραφίες και βίντεο έχει τη μπάρα και τα κουμπιά του app, μέρα και νύχτα.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Τα Αρχεία στο + είναι για έγγραφα. Φωτογραφίες και βίντεο πάνε από τα Πολυμέσα, με Full Quality.",
   "Transfer sends one file at a time.": "Το Transfer στέλνει ένα αρχείο τη φορά.",

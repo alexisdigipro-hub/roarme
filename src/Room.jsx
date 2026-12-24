@@ -2439,8 +2439,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     wallpaper: () => setWallPick(true), seal: () => (sealOn ? turnOff() : askSeal()), group: () => other && onNewGroup(other), schedule: () => setSchedOpen(true),
     export: () => exportChat(), auto: (h) => setAutoDelete(h ?? null), clear: () => act('clear'), roles: () => setRolesOpen(true), delete: () => act('delete'), import: () => setTgOpen(true),
   }
+  // contains: a touch in the editor, a viewer or a sheet over the chat reaches here too (React passes it up from a portal),
+  // and a drag on the video's strip turned the chat under it (Alex, 24 Dec 2026)
   return (
-    <div onTouchStart={chanSwipeOn ? (e) => { const t = e.touches[0]; chanTouch.current = e.touches.length === 1 && !e.target.closest('.bubble, input, textarea, .menu, .seg, .compose-wrap') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null } : undefined}
+    <div onTouchStart={chanSwipeOn ? (e) => { const t = e.touches[0]; chanTouch.current = e.touches.length === 1 && e.currentTarget.contains(e.target) && !e.target.closest('.bubble, input, textarea, .menu, .seg, .compose-wrap') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null } : undefined}
       onTouchEnd={chanSwipeOn ? (e) => {
         const s0 = chanTouch.current; chanTouch.current = null
         if (!s0) return

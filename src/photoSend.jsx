@@ -4,13 +4,24 @@ import { process as runFx, processed, lookValues, isNeutral, lutOf, LOOKS, BANDS
 import { canvasOf, contrastOf, FXPEN, FONTS, turned, makeFx, paint, applySteps } from './photoKit.js'
 import { getGL } from './videoGL.js'
 import { canEditVideo, exportEdited, grabFrame } from './videoEdit.js'
-import { shrinkNative } from './camera.js'
+import { libFrames, shrinkNative, startJob } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { fmtBytes, haptic } from './lib.js'
 import { PLANS, PRO_PLANS, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
 
 const NO_REC = { steps: [], trim: null }
+// one still of a library video at a moment, straight from the phone, as a canvas
+const frameOf = async (f, t, max) => {
+  const r = await libFrames(f.libId, { times: [t], max, exact: true })
+  if (!r?.frames[0]) return null
+  const im = new Image()
+  im.src = r.frames[0]
+  await im.decode()
+  const c = canvasOf(im.naturalWidth, im.naturalHeight)
+  c.getContext('2d').drawImage(im, 0, 0)
+  return c
+}
 const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`
 
 /* The photo before it is sent, full screen (Alex, 21 Nov, from Telegram's editor, sample
@@ -167,13 +178,21 @@ function Curve({ pts, color, onChange }) {
 
 /* Trim (Alex, 21 Nov): a strip of frames from the video, a handle at each end to keep only the part between them, the
    part's length over it, and a line where the video is; a tap on the strip goes there. */
-function Trim({ url, dur, trim, at, onChange, onSeek }) {
+function Trim({ url, lib, dur, trim, at, onChange, onSeek }) {
   const [thumbs, setThumbs] = useState([])
   const strip = useRef(null)
   const drag = useRef(null)
   const N = 9
+  const [asked, setAsked] = useState(!lib) // a library video's stills come from the phone at once, no need to play it
   useEffect(() => {
-    if (!url || !dur) return undefined
+    if (!lib) return undefined
+    let alive = true
+    setThumbs([]); setAsked(false)
+    libFrames(lib, { count: N, max: 240 }).then((r) => { if (!alive) return; if (r) setThumbs(r.frames); else setAsked(true) })
+    return () => { alive = false }
+  }, [lib])
+  useEffect(() => {
+    if (!asked || !url || !dur) return undefined
     let alive = true
     const v = document.createElement('video')
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url
@@ -186,7 +205,7 @@ function Trim({ url, dur, trim, at, onChange, onSeek }) {
     }
     v.addEventListener('loadeddata', () => next(0), { once: true })
     return () => { alive = false; v.removeAttribute('src'); v.load() }
-  }, [url, dur])
+  }, [asked, url, dur])
   const a = trim ? trim[0] : 0, b = trim ? trim[1] : dur
   const frac = (e) => { const r = strip.current.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur }
   const down = (e) => {
@@ -290,6 +309,15 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const file = files[idx]
   const photo = isPhoto(file)
   const isVid = /^video\//.test(file?.type || '')
+  // a video of the iPhone's library (camera.js startJob): stills until its lighter copy is here, then that plays
+  const [copies, setCopies] = useState(() => new Map())
+  const lib = isVid && file.libId && !file.size ? file : null
+  const media = lib ? copies.get(idx) || null : file
+  const [still, setStill] = useState(null) // the still on screen meanwhile, a canvas
+  const [shown, setShown] = useState(false) // the playing copy has its first picture
+  const [again, setAgain] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const wantPlay = useRef(false)
   const vidEdit = isVid && canEditVideo() && vdur > 0 // of any length (Alex, 24 Dec 2026: his was 3:01, a second over the old three minutes)
   const rec = recipes.get(idx) || NO_REC
   const setRec = (fn) => setRecipes((m) => { const n = new Map(m); n.set(idx, fn(m.get(idx) || NO_REC)); return n })
@@ -309,11 +337,53 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   }, [file, photo, idx])
   const [vidUrl, setVidUrl] = useState('')
   useEffect(() => {
-    setVdur(0); setVt(0); setVplay(false)
-    if (photo || !file) { setVidUrl(''); return undefined }
-    const u = URL.createObjectURL(file); setVidUrl(u)
-    return () => URL.revokeObjectURL(u)
+    setVdur(file?.dur || 0); setVt(0); setVplay(false); setStill(null); setFailed(false); wantPlay.current = false
   }, [file, photo])
+  useEffect(() => {
+    setShown(false)
+    if (photo || !media) { setVidUrl(''); return undefined }
+    const u = URL.createObjectURL(media); setVidUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [media, photo])
+  useEffect(() => {
+    if (!lib || media) return undefined
+    let alive = true
+    const job = startJob(lib)
+    job.done.then(async (r) => {
+      if (job.stopped) return
+      const f = r?.file || await lib.whole().catch(() => null) // the phone could not: the whole video is played
+      if (alive && f) setCopies((m) => new Map(m).set(idx, f))
+    })
+    return () => { alive = false }
+  }, [lib, media, idx, again])
+  // the still at a moment, from the phone: one asked at a time, the newest wish next
+  const want = useRef(null)
+  const asking = useRef(false)
+  const stillAt = (t) => {
+    if (!lib) return
+    want.current = { t, lib }
+    if (asking.current) return
+    asking.current = true
+    ;(async () => {
+      while (want.current) {
+        const w = want.current; want.current = null
+        const f = await frameOf(w.lib, w.t, 1000)
+        if (f && w.lib === libNow.current) setStill(f)
+      }
+      asking.current = false
+    })()
+  }
+  const libNow = useRef(null)
+  libNow.current = lib
+  useEffect(() => { if (lib && !media) stillAt(0) }, [lib]) // eslint-disable-line react-hooks/exhaustive-deps
+  const waiting = !!lib && !shown // no picture of the playing copy yet
+  useEffect(() => {
+    const c = live.current
+    if (!waiting || !still || !c || mode) return
+    const out = applySteps(still, peek ? [] : rec.steps, getGL(), {})
+    c.width = out.width; c.height = out.height; c.getContext('2d').drawImage(out, 0, 0)
+  }, [waiting, still, mode, peek, rec.steps])
+  const back = () => { files.forEach((f) => f.job?.stop?.()); onBack() }
 
   // the values the preview and the bake use
   const params = useMemo(() => (mode === 'looks' ? (lookValues(look, strength) || {}) : mode === 'adjust' ? { ...adj, hsl, curves } : {}), [mode, look, strength, adj, hsl, curves])
@@ -372,7 +442,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
 
   // a video with edits plays through them on screen, frame by frame (smaller than when sent)
   useEffect(() => {
-    if (!isVid || mode || !rec.steps.length) return undefined
+    if (!isVid || mode || waiting || !rec.steps.length) return undefined
     const gl = getGL(), pool = {}, src = document.createElement('canvas')
     let id = 0, last = -1
     const loop = () => {
@@ -389,23 +459,33 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     }
     id = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(id)
-  }, [isVid, mode, rec.steps, vidUrl])
+  }, [isVid, mode, rec.steps, vidUrl, waiting])
   const vTrim = rec.trim || [0, vdur]
   const vToggle = () => {
     const v = vref.current
+    if (waiting) { if (tapGuard.current) tapGuard.current = false; else wantPlay.current = !wantPlay.current; return } // it plays by itself once it can
     if (!v) return
     if (tapGuard.current) { tapGuard.current = false; return }
     if (v.paused) { if (v.currentTime < vTrim[0] || v.currentTime >= vTrim[1] - 0.05) v.currentTime = vTrim[0]; v.play().catch(() => {}) } else v.pause()
   }
-  const vSeek = (t) => { const v = vref.current; if (v) { v.currentTime = t; setVt(t) } }
+  const vSeek = (t) => { const v = vref.current; setVt(t); if (v) v.currentTime = t; if (waiting) stillAt(t) }
 
   const reset = () => {
     setRot(0); setFlip(false); setDeg(0); setAspect(0); setBars(false); setCrop({ x: 0, y: 0, w: 1, h: 1 })
     setAdj(ZERO); setCurves(noCurves()); setHsl(noHsl()); setLook('none'); setStrength(100)
     setStrokes([]); setDrawTab('draw'); setSel(null); setPeek(false)
   }
-  const open = (m) => {
-    if (isVid) {
+  const open = async (m) => {
+    if (waiting) {
+      // not playing yet: the tools work on the still at this moment, straight from the phone
+      setBusy(true)
+      const f = await frameOf(lib, vt, 1600).catch(() => null) || still
+      setBusy(false)
+      if (!f || libNow.current !== lib) return
+      const out = applySteps(f, rec.steps, getGL(), {})
+      const c = canvasOf(out.width, out.height); c.getContext('2d').drawImage(out, 0, 0)
+      setImg(c)
+    } else if (isVid) {
       // the frame on screen, with the edits so far, is the still the tools work on
       const v = vref.current
       if (!v || !v.videoWidth) return
@@ -567,30 +647,49 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const finish = (list) => (full ? onFull(list, days) : onSend(list, true))
   const send = () => {
     if (busy || exporting || !kept.length) return
+    setFailed(false)
     const jobs = []
-    files.forEach((f, k) => { const r = recipes.get(k); if (!dropped.has(k) && /^video\//.test(f.type) && r && (r.steps.length || r.trim)) jobs.push({ k, f, r }) })
-    if (!jobs.length) { finish(kept); return }
+    files.forEach((f, k) => { const r = recipes.get(k); if (!dropped.has(k) && /^video\//.test(f.type) && r && (r.steps.length || r.trim)) jobs.push({ k, f, r, m: f.size ? f : copies.get(k) }) })
+    // the copies already made go as they are; one still being made goes on in the chat, under its ring
+    const ready = files.map((f, k) => copies.get(k) || f)
+    if (!jobs.length) { if (full) files.forEach((f) => f.job?.stop?.()); finish(ready.filter((_, k) => !dropped.has(k))); return }
     vref.current?.pause()
     // Safari plays a video with its sound only from inside the tap: each is readied now, before anything waits
-    const orig = (f) => full && f.shrunk && f.whole // the lighter copy of a library video: its original is fetched first
-    const handles = jobs.map((j) => (orig(j.f) ? null : prepareVideo(j.f)))
+    const orig = (f) => full && (f.shrunk || f.libId) && f.whole // the lighter copy of a library video: its original is fetched first
+    const handles = jobs.map((j) => (orig(j.f) || !j.m || quick(j.f, j.r) ? null : prepareVideo(j.m)))
     stopExport.current = false
     setExporting({ i: 0, n: jobs.length, p: 0 })
     ;(async () => {
       const awake = await navigator.wakeLock?.request('screen').catch(() => null) // a screen that locks would stop it
-      const out = files.slice()
+      const out = ready.slice()
+      let ok = true
       for (let i = 0; i < jobs.length && !stopExport.current; i++) {
         setExporting({ i, n: jobs.length, p: 0 })
         const onProgress = (p) => { if (!stopExport.current) setExporting({ i, n: jobs.length, p }) }
-        if (!handles[i]) handles[i] = prepareVideo(await jobs[i].f.whole().catch(() => jobs[i].f))
-        let nf = quick(jobs[i].f, jobs[i].r) ? (await shrinkNative(jobs[i].f, onProgress, jobs[i].r.trim))?.file : null
-        if (!nf && !stopExport.current) nf = await exportEdited(handles[i], jobs[i].r, { hd: full, stopped: () => stopExport.current, onProgress })
-        if (nf) out[jobs[i].k] = nf
+        const { k, f, r, m } = jobs[i]
+        let nf = null
+        if (quick(f, r)) {
+          if (!m) f.job?.stop?.() // only this part of it is wanted now
+          nf = (await shrinkNative(f, onProgress, r.trim))?.file
+        }
+        if (!nf && !stopExport.current) {
+          if (!handles[i]) {
+            const src = orig(f) ? await f.whole().catch(() => null) : m || (f.job && !f.job.stopped && (await f.job.done)?.file) || (f.whole ? await f.whole().catch(() => null) : f)
+            handles[i] = src && prepareVideo(src)
+          }
+          if (!stopExport.current) nf = await exportEdited(handles[i], r, { hd: full, stopped: () => stopExport.current, onProgress })
+        }
+        // never the whole video in the place of the cut one (Alex, 24 Dec 2026: "I cut it and it went out whole")
+        if (nf) out[k] = nf; else { ok = false; break }
       }
       handles.forEach((h) => h && releaseVideo(h))
       awake?.release().catch(() => {})
       setExporting(null)
-      if (!stopExport.current) finish(out.filter((_, k) => !dropped.has(k)))
+      if (ok && !stopExport.current) { finish(out.filter((_, k) => !dropped.has(k))); return }
+      if (!stopExport.current) { setFailed(true); haptic(20) }
+      // still in the editor: a copy that was stopped for the cut is made again
+      files.forEach((f) => { if (f.job?.stopped) f.job = null })
+      setAgain((n) => n + 1)
     })()
   }
   const toggleKeep = () => setDropped((d) => { const n = new Set(d); if (n.has(idx)) n.delete(idx); else n.add(idx); return n })
@@ -616,7 +715,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     <div className={`phx${mode ? ` phx-m-${mode}` : ''}${peek ? ' phx-peeking' : ''}`}>
       {!mode && (
         <div className="phx-top">
-          <button type="button" className="phx-g phx-ic" onClick={onBack} aria-label="Back">{IC.x}</button>
+          <button type="button" className="phx-g phx-ic" onClick={back} aria-label="Back">{IC.x}</button>
           {files.length > 1 ? <span className="phx-g phx-count">{idx + 1} of {files.length}</span> : <span />}
           <div className="phx-topr">
             {changed && <button type="button" className="phx-g phx-ic" onClick={revert} aria-label="Revert to the original">{IC.reset}</button>}
@@ -636,14 +735,15 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
 
       <div className="phx-stage" ref={stage} onPointerDown={stageDown} onPointerUp={stageUp} onPointerCancel={() => { clearTimeout(hold.current); setPeek(false); swipe.current = null }}
         onContextMenu={(e) => e.preventDefault()}>
-        {isVid && vidUrl && (
-          <div className={`phx-vid${mode ? ' off' : ''}${!mode && rec.steps.length && !peek ? ' has-live' : ''}`}>
-            <video ref={vref} className="phx-video" src={`${vidUrl}#t=0.001`} playsInline preload="auto" controls={!vidEdit && vdur !== 0}
-              onLoadedMetadata={(e) => setVdur(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : -1)}
+        {isVid && (vidUrl || lib) && (
+          <div className={`phx-vid${mode ? ' off' : ''}${waiting || (!mode && rec.steps.length && !peek) ? ' has-live' : ''}`}>
+            {vidUrl && <video ref={vref} className="phx-video" src={`${vidUrl}#t=0.001`} playsInline preload="auto" controls={!vidEdit && vdur !== 0}
+              onLoadedMetadata={(e) => { const v = e.currentTarget; setVdur(Number.isFinite(v.duration) ? v.duration : -1); if (lib && vt > 0) v.currentTime = vt }}
+              onLoadedData={(e) => { setShown(true); if (wantPlay.current) { wantPlay.current = false; e.currentTarget.play().catch(() => {}) } }}
               onTimeUpdate={(e) => { const v = e.currentTarget; if (vidEdit && !v.paused && v.currentTime >= vTrim[1] - 0.03) v.currentTime = vTrim[0]; setVt(v.currentTime) }}
-              onPlay={() => setVplay(true)} onPause={() => setVplay(false)} onClick={vidEdit ? vToggle : undefined} />
-            {!mode && rec.steps.length > 0 && !peek && <canvas ref={live} className="phx-live" onClick={vToggle} />}
-            {vidEdit && !vplay && !mode && <button type="button" className="phx-g phx-playbig" onClick={vToggle} aria-label="Play">{IC.play}</button>}
+              onPlay={() => setVplay(true)} onPause={() => setVplay(false)} onClick={vidEdit ? vToggle : undefined} />}
+            {!mode && (waiting ? !!still : rec.steps.length > 0 && !peek) && <canvas ref={live} className="phx-live" onClick={vToggle} />}
+            {vidEdit && !vplay && !mode && <button type="button" className="phx-g phx-playbig" onClick={vToggle} aria-label="Play">{waiting ? <i className="phx-spin" /> : IC.play}</button>}
           </div>
         )}
         {asPic ? (
@@ -680,7 +780,8 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
 
       {!mode && (
         <div className={`phx-foot${full ? ' phx-fq-on' : ''}`}>
-          {vidEdit && <Trim url={vidUrl} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
+          {failed && <small className="phx-note">That did not work, so nothing was sent. Try again.</small>}
+          {vidEdit && <Trim url={vidUrl} lib={lib?.libId} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
           {slow && <small className="phx-note">Getting it ready takes about as long as the video.</small>}
           {full && (
             <div className="phx-g phx-fq mo-rise">

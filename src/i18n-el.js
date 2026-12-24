@@ -2172,6 +2172,7 @@ export const EL = {
   "Leave this photo out": "Άφησέ τη έξω",
   "Clear All": "Καθαρισμός όλων",
   "Size": "Μέγεθος",
+  "That did not work, so nothing was sent. Try again.": "Δεν πέτυχε, οπότε δεν στάλθηκε τίποτα. Δοκίμασε ξανά.",
   "Getting it ready takes about as long as the video.": "Η προετοιμασία κρατάει περίπου όσο το βίντεο.",
   "Looks": "Φίλτρα",
   "Mirror": "Καθρέφτης",

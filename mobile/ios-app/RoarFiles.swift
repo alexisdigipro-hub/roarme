@@ -33,7 +33,8 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
        long clip, so it still fits the chat's 50 MB) with AAC sound, read and written by the hardware (AVAssetReader /
        Writer), so a long clip takes seconds, not its whole length. Takes { path } (a file) or { identifier } (a video of
        the photo library, read where it lies: no copy is made and nothing goes through the page; Alex, 6 Dec 2026:
-       "why is it slow, the others are much faster"). Falls back to Apple's 720p export. Answers { path, size, poster }. */
+       "why is it slow, the others are much faster"). With { from, to } in seconds only that part of it (Alex, 24 Dec 2026).
+       Falls back to Apple's 720p export. Answers { path, size, poster, trimmed }. */
     @objc func compress(_ call: CAPPluginCall) {
         let id = call.getString("id") ?? UUID().uuidString
         let tmp = FileManager.default.temporaryDirectory
@@ -46,20 +47,27 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         if Thread.isMainThread { begin() } else { DispatchQueue.main.sync(execute: begin) }
         setShare(id, 0)
         let fail: (String) -> Void = { m in self.setShare(id, nil); endTask(); call.reject(m) }
+        let from = call.getDouble("from"), to = call.getDouble("to")
         let run: (AVAsset) -> Void = { asset in
+            var part: CMTimeRange? = nil
+            if let a = from, let b = to {
+                let end = min(b, CMTimeGetSeconds(asset.duration))
+                guard a >= 0, end - a >= 0.3 else { fail("bad part"); return }
+                part = CMTimeRange(start: CMTime(seconds: a, preferredTimescale: 600), end: CMTime(seconds: end, preferredTimescale: 600))
+            }
             let finish: (Error?) -> Void = { err in
                 self.setShare(id, nil)
                 if let err = err { endTask(); call.reject(err.localizedDescription); return }
                 let size = ((try? FileManager.default.attributesOfItem(atPath: out.path))?[.size] as? NSNumber)?.intValue ?? 0
-                var ret: [String: Any] = ["path": out.path, "size": size]
-                if self.poster(asset: asset, to: still) { ret["poster"] = still.path }
+                var ret: [String: Any] = ["path": out.path, "size": size, "trimmed": part != nil]
+                if self.poster(asset: asset, part: part, to: still) { ret["poster"] = still.path }
                 endTask()
                 call.resolve(ret)
             }
-            self.shrink(asset: asset, out: out, id: id) { err in
+            self.shrink(asset: asset, part: part, out: out, id: id) { err in
                 if err == nil { finish(nil); return }
                 try? FileManager.default.removeItem(at: out)
-                self.export(asset: asset, out: out, id: id, done: finish)
+                self.export(asset: asset, part: part, out: out, id: id, done: finish)
             }
         }
         if let ident = call.getString("identifier"), !ident.isEmpty {
@@ -107,22 +115,23 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
     }
 
     // one still of the video for the chat, made here so the page need not play the clip to get it
-    private func poster(asset: AVAsset, to url: URL) -> Bool {
+    private func poster(asset: AVAsset, part: CMTimeRange?, to url: URL) -> Bool {
         let gen = AVAssetImageGenerator(asset: asset)
         gen.appliesPreferredTrackTransform = true
         gen.maximumSize = CGSize(width: 640, height: 640)
-        let dur = CMTimeGetSeconds(asset.duration)
-        let at = CMTime(seconds: min(0.5, max(0, dur / 2)), preferredTimescale: 600)
+        let dur = CMTimeGetSeconds(part?.duration ?? asset.duration)
+        let at = CMTime(seconds: CMTimeGetSeconds(part?.start ?? .zero) + min(0.5, max(0, dur / 2)), preferredTimescale: 600)
         guard let cg = try? gen.copyCGImage(at: at, actualTime: nil), let data = UIImage(cgImage: cg).jpegData(compressionQuality: 0.72) else { return false }
         return (try? data.write(to: url)) != nil
     }
 
-    private func export(asset: AVAsset, out: URL, id: String, done: @escaping (Error?) -> Void) {
+    private func export(asset: AVAsset, part: CMTimeRange?, out: URL, id: String, done: @escaping (Error?) -> Void) {
         guard let ex = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1280x720) else {
             done(NSError(domain: "RoarFiles", code: 2, userInfo: [NSLocalizedDescriptionKey: "export not possible"])); return
         }
         ex.outputURL = out
         ex.outputFileType = .mp4
+        if let part = part { ex.timeRange = part }
         ex.shouldOptimizeForNetworkUse = true
         let timer = DispatchSource.makeTimerSource(queue: .global())
         timer.schedule(deadline: .now(), repeating: 0.3)
@@ -134,13 +143,15 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         }
     }
 
-    private func shrink(asset: AVAsset, out: URL, id: String, done: @escaping (Error?) -> Void) {
+    private func shrink(asset: AVAsset, part: CMTimeRange?, out: URL, id: String, done: @escaping (Error?) -> Void) {
         let fail = { (m: String) in done(NSError(domain: "RoarFiles", code: 1, userInfo: [NSLocalizedDescriptionKey: m])) }
         guard let vt = asset.tracks(withMediaType: .video).first else { fail("no video track"); return }
-        let dur = max(0.1, CMTimeGetSeconds(asset.duration))
+        let dur = max(0.1, CMTimeGetSeconds(part?.duration ?? asset.duration))
+        let start = part?.start ?? .zero
         let reader: AVAssetReader
         let writer: AVAssetWriter
         do { reader = try AVAssetReader(asset: asset); writer = try AVAssetWriter(outputURL: out, fileType: .mp4) } catch { done(error); return }
+        if let part = part { reader.timeRange = part }
         writer.shouldOptimizeForNetworkUse = true
         let nat = vt.naturalSize
         let k = min(1, 1280 / max(abs(nat.width), abs(nat.height), 1))
@@ -193,7 +204,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
             if reader.canAdd(aOut) && writer.canAdd(aIn) { reader.add(aOut); writer.add(aIn); pairs.append((aOut, aIn, false)) }
         }
         guard writer.startWriting(), reader.startReading() else { fail("could not start"); return }
-        writer.startSession(atSourceTime: .zero)
+        writer.startSession(atSourceTime: start)
         let group = DispatchGroup()
         for (n, (o, i, isVideo)) in pairs.enumerated() {
             group.enter()
@@ -205,7 +216,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
                     guard reader.status == .reading, let sb = o.copyNextSampleBuffer() else {
                         ended = true; i.markAsFinished(); group.leave(); return
                     }
-                    if isVideo { self.setShare(id, min(0.99, CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sb)) / dur)) }
+                    if isVideo { self.setShare(id, min(0.99, max(0, CMTimeGetSeconds(CMTimeSubtract(CMSampleBufferGetPresentationTimeStamp(sb), start)) / dur))) }
                     if !i.append(sb) { ended = true; reader.cancelReading(); i.markAsFinished(); group.leave(); return }
                 }
             }

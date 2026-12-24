@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Crop, trim and edit a video of any length before you send it.": "Кадрируйте, обрезайте и редактируйте видео любой длины перед отправкой.",
   "Adding people to a group: the names show above the keyboard as you type.": "Добавление людей в группу: имена видны над клавиатурой, пока вы пишете.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Чаты, списки и настройки открываются быстрее, особенно на старых телефонах и компьютерах.",
   "Message Requests": "Запросы",
@@ -2186,7 +2187,7 @@ export const EL = {
   "Leave this photo out": "Убрать фото",
   "Clear All": "Очистить всё",
   "Size": "Размер",
-  "Videos over 3 minutes are sent as they are.": "Видео длиннее 3 минут отправляются как есть.",
+  "Getting it ready takes about as long as the video.": "Подготовка займёт примерно столько же, сколько длится видео.",
   "Looks": "Фильтры",
   "Mirror": "Зеркало",
   "Black bars": "Чёрные полосы",

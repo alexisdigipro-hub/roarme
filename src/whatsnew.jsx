@@ -22,6 +22,7 @@ export const NEWS = [
         "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
         "Chats, lists and settings open faster, above all on an older phone or computer.",
         "Adding people to a group: the names show above the keyboard as you type.",
+        "Crop, trim and edit a video of any length before you send it.",
       ] },
     ],
   },

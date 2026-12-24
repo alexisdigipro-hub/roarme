@@ -78,7 +78,9 @@ export async function pickAudio() {
 // 720p on the phone's hardware and hands back the small file with a still for the chat. onP gets 0..1.
 // Gives { file } (the smaller one, file.poster its still, file.shrunk true), { same: true } when it came out no
 // smaller, or null when the phone could not do it (an older build), so the caller falls back to the page's way.
-export async function shrinkNative(file, onP) {
+// trim [from, to] in seconds: only that part (Alex, 24 Dec 2026). A build that does not know it answers without
+// trimmed, and that is null too: the page cuts it itself.
+export async function shrinkNative(file, onP, trim) {
   const C = plug()
   const from = file?.libId ? { identifier: file.libId } : file?.nativePath ? { path: file.nativePath } : null
   if (!C || !from) return null
@@ -95,14 +97,15 @@ export async function shrinkNative(file, onP) {
   tick()
   const got = []
   try {
-    const r = await C.nativePromise('RoarFiles', 'compress', { id, ...from })
+    const r = await C.nativePromise('RoarFiles', 'compress', { id, ...from, ...(trim ? { from: trim[0], to: trim[1] } : {}) })
     if (!r?.path) return null
     got.push(r.path)
     if (r.poster) got.push(r.poster)
+    if (trim && !r.trimmed) return null
     const read = async (path) => (await fetch(C.convertFileSrc ? C.convertFileSrc(path) : path)).blob()
     const blob = await read(r.path)
     if (!blob.size) return null
-    if (file.size && blob.size >= file.size * 0.9) return { same: true }
+    if (!trim && file.size && blob.size >= file.size * 0.9) return { same: true }
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
     const out = new File([blob], `${base}.mp4`, { type: 'video/mp4', lastModified: Date.now() })
     out.shrunk = true

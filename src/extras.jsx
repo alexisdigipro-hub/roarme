@@ -4,7 +4,7 @@ import { openCamera, pickAudio, shrinkNative } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
 import { createPortal, flushSync } from 'react-dom'
-import { errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
+import { CHAT_MAX, errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
@@ -936,7 +936,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
   const libOn = lib && (tab === 'gallery' || (tab === 'file' && libRaw)) // the app's own library: Photos, or Files > Select from Gallery
   const asFile = pickedRaw || (tab === 'file' && files.length > 0) // anything picked while on the File tab goes raw
-  const big = files.filter((f) => f.size > 50e6 && !(!asFile && /^video\//.test(f.type)) && !(isAudioFile(f) && f.size <= 500 * 1024 * 1024))
+  const big = files.filter((f) => f.size > CHAT_MAX && !(!asFile && /^video\//.test(f.type)) && !(isAudioFile(f) && f.size <= 500 * 1024 * 1024))
   const list = recent ? (tab === 'audio' ? recent.audio : recent.mine) : null
   const psShown = !psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))
   const [, snapTo] = useSnapSheet(sheetRef, bodyRef, onClose, !wideBar && !camFirst && !psShown && !(edit >= 0 && files[edit]))
@@ -991,7 +991,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
                 <button type="button" className="attach-more" onClick={() => (asFile ? doc : gal).current?.click()} aria-label="Add more">{I.plus}</button>
               </div>
               {asFile && <small className="muted attach-raw">Sent as files, exactly as they are.</small>}
-              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? 'Over 50 MB: it goes by RoarTransfer, up to 3 GB, kept 3 days.' : `${big.length} files over 50 MB go by RoarTransfer, kept 3 days.`}</small>}
+              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? 'Over 100 MB: it goes by RoarTransfer, up to 3 GB, kept 3 days.' : `${big.length} files over 100 MB go by RoarTransfer, kept 3 days.`}</small>}
             </>
           ) : tab === 'transfer' && onTransfer ? (
             <div className="as-transfer" ref={transferSlot} />
@@ -1035,7 +1035,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
                 <button type="button" className="asf-tile" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}><span className="asf-ic">{FT_I.gallery}</span><b>Library</b><small>Photos, videos</small></button>
                 {touchOnly && <button type="button" className="asf-tile" onClick={cameraRaw}><span className="asf-ic">{I.camera}</span><b>Camera</b><small>Photo or video</small></button>}
               </div>
-              <div className="asf-limit"><span><b>Up to 50 MB in the chat</b><small>Bigger? RoarTransfer sends up to 3 GB.</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
+              <div className="asf-limit"><span><b>Up to 100 MB in the chat</b><small>Bigger? RoarTransfer sends up to 3 GB.</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>

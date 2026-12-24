@@ -5,10 +5,10 @@
 // own folder in roar-files. An import that stops can be run again: what is already here is skipped.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Avatar, I, Modal } from './ui.jsx'
-import { errText, fmtBytes, nameOf, shrinkImage, supabase, uploadWithProgress, videoPoster } from './lib.js'
+import { CHAT_MAX, errText, fmtBytes, nameOf, shrinkImage, supabase, uploadWithProgress, videoPoster } from './lib.js'
 import { peaksOf } from './extras.jsx'
 
-const FILE_MAX = 50e6 // what a chat's own folder takes; larger files stay out, with a line in their place
+const FILE_MAX = CHAT_MAX // what a chat's own folder takes; larger files stay out, with a line in their place
 const BATCH = 100
 const fold = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
@@ -220,7 +220,7 @@ export function TelegramImport({ room, me, people, onClose, onDone }) {
               <li>Come back here and choose the folder Telegram made.</li>
             </ol>
             <button type="button" className="btn btn-main tgi-go" onClick={() => pick.current?.click()}>{I.file}<span>Choose the Export Folder</span></button>
-            <p className="tgi-hint">Everything is read on this device. Messages come in with their own dates and a small "imported" mark; nobody gets a notification. Files over 50 MB stay out.</p>
+            <p className="tgi-hint">Everything is read on this device. Messages come in with their own dates and a small "imported" mark; nobody gets a notification. Files over 100 MB stay out.</p>
           </>
         )}
         {step === 'chats' && (
@@ -233,7 +233,7 @@ export function TelegramImport({ room, me, people, onClose, onDone }) {
         )}
         {step === 'people' && chat && (
           <>
-            <p className="tgi-hint"><b>{chat.name}</b> · {chat.messages.length.toLocaleString()} messages{sum.media ? ` · ${sum.media.toLocaleString()} photos and files (${fmtBytes(sum.bytes)})` : ''}{sum.out ? ` · ${sum.out.toLocaleString()} left out (not in the export, or over 50 MB)` : ''}</p>
+            <p className="tgi-hint"><b>{chat.name}</b> · {chat.messages.length.toLocaleString()} messages{sum.media ? ` · ${sum.media.toLocaleString()} photos and files (${fmtBytes(sum.bytes)})` : ''}{sum.out ? ` · ${sum.out.toLocaleString()} left out (not in the export, or over 100 MB)` : ''}</p>
             <small className="tgi-cap">Who is who</small>
             <div className="tgi-list">
               {chat.senders.map((s) => (
@@ -265,7 +265,7 @@ export function TelegramImport({ room, me, people, onClose, onDone }) {
         {step === 'done' && (
           <>
             <p className="tgi-big">{prog.added.toLocaleString()} <small>messages imported</small></p>
-            {prog.left > 0 && <p className="tgi-hint">{prog.left.toLocaleString()} photos or files stayed out (not in the export, or over 50 MB); a line stands in their place.</p>}
+            {prog.left > 0 && <p className="tgi-hint">{prog.left.toLocaleString()} photos or files stayed out (not in the export, or over 100 MB); a line stands in their place.</p>}
             {prog.n < prog.all && !err && <p className="tgi-hint">Stopped at {prog.n.toLocaleString()} of {prog.all.toLocaleString()}. Run it again to go on.</p>}
             <div className="tgi-foot"><button type="button" className="btn btn-main" onClick={onClose}>Done</button></div>
           </>

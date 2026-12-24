@@ -1,6 +1,6 @@
 /*
   Videos sent in the chat shrink in the browser before they go up, the way WhatsApp does it (Alex,
-  8 Oct): at most 1280 px on the long side (720p), about 1.8 Mbit/s, the sound kept. No library:
+  8 Oct): at most 1280 px on the long side (720p), about 2.5 Mbit/s, the sound kept. No library:
   the clip plays once, unseen and unheard, while a canvas copy of it is recorded with MediaRecorder,
   so compressing takes about as long as the clip lasts. MP4 where the browser can record it
   (Safari, recent Chrome), WebM otherwise.
@@ -19,7 +19,9 @@
 */
 
 const MAX_SIDE = 1280
-const VIDEO_BPS = 1_800_000
+const VIDEO_BPS = 2_500_000 // Alex, 24 Dec 2026 (1.8 before)
+// a long clip gets fewer bits a second, so the whole of it fits the chat's 100 MB (lib.js CHAT_MAX; RoarFiles.swift the same)
+export const bpsFor = (sec) => Math.round(Math.min(VIDEO_BPS, Math.max(900_000, (94_000_000 * 8) / sec - 128_000)))
 const AUDIO_BPS = 96_000
 
 export const isVideoFile = (f) => (f?.type || '').startsWith('video/')
@@ -104,7 +106,7 @@ export async function compressVideo(h, onProgress) {
     if (!w0 || !h0 || !Number.isFinite(d) || d <= 0) return null
     const k = Math.min(1, MAX_SIDE / Math.max(w0, h0))
     // already small enough: a short clip at 720p or under with a modest bit rate
-    if (k === 1 && (file.size * 8) / d <= (VIDEO_BPS + AUDIO_BPS) * 1.3) return null
+    if (k === 1 && (file.size * 8) / d <= (bpsFor(d) + AUDIO_BPS) * 1.3) return null
     const w = even(w0 * k)
     const ht = even(h0 * k)
     const canvas = document.createElement('canvas')
@@ -118,7 +120,7 @@ export async function compressVideo(h, onProgress) {
     const frame = () => { if (perFrame) vtrack.requestFrame() }
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
     const type = pickType()
-    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: VIDEO_BPS, audioBitsPerSecond: AUDIO_BPS })
+    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bpsFor(d), audioBitsPerSecond: AUDIO_BPS })
     const chunks = []
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
     const stopped = new Promise((resolve, reject) => {

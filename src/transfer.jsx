@@ -464,7 +464,7 @@ export function MyTransfers({ toast }) {
       {err && <p className="adm-err">{err}</p>}
       <div className="adm-list">
         {!list && !err && <p className="muted">Loading…</p>}
-        {list && !shown.length && <p className="muted">{show === 'live' ? 'Nothing live right now.' : 'You have not sent anything with RoarTransfer yet. Files over 50 MB in a chat go with it.'}</p>}
+        {list && !shown.length && <p className="muted">{show === 'live' ? 'Nothing live right now.' : 'You have not sent anything with RoarTransfer yet. Files over 100 MB in a chat go with it.'}</p>}
         {shown.map((t) => {
           const alive = transferAlive(t)
           return (

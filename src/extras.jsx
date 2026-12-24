@@ -4,6 +4,7 @@ import { openCamera, pickAudio } from './camera.js'
 import { TransferMark } from './transfer.jsx'
 import { transferPro, transferProNow } from './r2upload.js'
 import { createPortal, flushSync } from 'react-dom'
+import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { CHAT_MAX, errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
@@ -1317,6 +1318,10 @@ export function VideoTools({ wide, onWide, onCinema }) {
 
 export function VideoTile({ file, auto = true, play = false, wide, onWide, onCinema, onOpen, stillAt = 0 }) {
   const [go, setGo] = useState(auto)
+  const [, learned] = useState(0)
+  const shape = shapeOf(file)
+  const box = boxOf(shape)
+  const wait = <span className="pic-wait" style={box ? { ...box, width: '100%', maxHeight: '125cqw' } : undefined} />
   const [url, setUrl] = useState(() => vidNow(file)) // a video kept on the device is there in the first frame (lib.js vidLink)
   const ref = useRef(null)
   const [left, setLeft] = useState(0) // seconds left, on the chip of a video that plays by itself
@@ -1334,7 +1339,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   // the video itself is fetched when it is tapped (unless videos are set to play by themselves)
   const [poster, setPoster] = useState(() => (file?.thumb ? picNow(thumbOf(file)) : ''))
   const [tapped, setTapped] = useState(false)
-  useEffect(() => { if (!file?.thumb) return undefined; let alive = true; picLink(thumbOf(file)).then((u) => { if (alive) setPoster(u) }); return () => { alive = false } }, [file?.thumb])
+  useEffect(() => { if (!file?.thumb) return undefined; let alive = true; picShaped(thumbOf(file)).then((u) => { if (alive) { setPoster(u); learned(1) } }); return () => { alive = false } }, [file?.thumb])
   // a video with no still of its own: a quiet frame of it (half a second in, past a black start) under the same play sign,
   // with no player controls, so a long press opens the message's menu as on anything else (Alex, 21 Nov)
   /* As Telegram's (Alex, 21 Nov): in the chat a video plays by itself while in sight, muted and round again, no taller
@@ -1344,11 +1349,11 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
     return (
       <span className="vid-box vid-auto" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onOpen() }} onDoubleClick={(e) => e.stopPropagation()}>
         {url
-          ? <video ref={(el) => { ref.current = el; if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute('muted', '') } }} className="pic-img ready" src={url} poster={poster || undefined}
+          ? <video ref={(el) => { ref.current = el; if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute('muted', '') } }} className="pic-img ready" src={url} poster={poster || undefined} style={box}
             muted loop playsInline autoPlay preload="auto" tabIndex={-1}
             onTimeUpdate={(e) => { const v = e.currentTarget; if (Number.isFinite(v.duration)) setLeft(Math.max(0, v.duration - v.currentTime)) }}
-            onLoadedMetadata={(e) => { const v = e.currentTarget; if (Number.isFinite(v.duration)) setLeft(v.duration) }} />
-          : poster ? <img className="pic-img ready" src={poster} alt="" draggable={false} /> : <span className="pic-wait" />}
+            onLoadedMetadata={(e) => { const v = e.currentTarget; if (!shape) keepShape(file?.path, v.videoWidth, v.videoHeight); if (Number.isFinite(v.duration)) setLeft(v.duration) }} />
+          : poster ? <img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /> : wait}
         <span className="vid-chip">{`${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`}<i>{MUTED_I}</i></span>
       </span>
     )
@@ -1356,7 +1361,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   if (!file?.thumb && go && !play && !tapped) {
     return (
       <span className="vid-box vid-poster" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setGo(true); setTapped(true) }}>
-        {url ? <video className="pic-img ready vid-still" src={url} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { try { const d = e.currentTarget.duration || 1; e.currentTarget.currentTime = stillAt ? d * stillAt : Math.min(0.5, d / 2) } catch { /* none */ } }} /> : <span className="pic-wait" />}
+        {url ? <video className="pic-img ready vid-still" style={box} src={url} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { if (!shape) keepShape(file?.path, e.currentTarget.videoWidth, e.currentTarget.videoHeight); try { const d = e.currentTarget.duration || 1; e.currentTarget.currentTime = stillAt ? d * stillAt : Math.min(0.5, d / 2) } catch { /* none */ } }} /> : wait}
         <i className="vid-play">{I.play}</i>
         <small className="vid-size">{fmtBytes(file?.size)}</small>
       </span>
@@ -1365,7 +1370,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   if (file?.thumb && !play && !tapped) {
     return (
       <span className="vid-box vid-poster" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); if (onOpen) onOpen(); else { setGo(true); setTapped(true) } }}>
-        {poster ? <img className="pic-img ready" src={poster} alt="" loading="lazy" decoding="async" draggable={false} /> : <span className="pic-wait" />}
+        {poster ? <img className="pic-img ready" src={poster} style={box} alt="" loading="lazy" decoding="async" draggable={false} /> : wait}
         <i className="vid-play">{I.play}</i>
         <small className="vid-size">{fmtBytes(file?.size)}</small>
       </span>
@@ -1373,7 +1378,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
   }
   if (!go) return <button type="button" className="load-tap" onClick={(e) => { e.stopPropagation(); setGo(true) }}>{I.play}<span>Video · {fmtBytes(file?.size)}</span><small>Tap to load</small></button>
   // videos can play by themselves, silent and on a loop (Settings > Data and Storage)
-  if (!url) return poster ? <span className="vid-box vid-poster"><img className="pic-img ready" src={poster} alt="" draggable={false} /><i className="vid-play spin" /></span> : <span className="pic-wait" />
+  if (!url) return poster ? <span className="vid-box vid-poster"><img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /><i className="vid-play spin" /></span> : wait
   return (
     <span className="vid-box">
       <MiniPlayer vref={ref} src={poster || play || url.startsWith('blob:') ? url : `${url}#t=0.1`} poster={poster} autoPlay={tapped || play} muted={play} loop={play}

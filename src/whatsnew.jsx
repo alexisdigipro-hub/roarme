@@ -6,11 +6,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Modal, useTabSwipe } from './ui.jsx'
 import { lang, locale, tr } from './i18n.js'
+import { newsLabOn } from './newsLab.js'
 import { NEWS_EL } from './whatsnew-el.js'
 
-// a section with lab: true shows only to who sees what is still being built (inThemeLab; Chat.jsx sets it with newsLab)
-let LAB = false
-export const newsLab = (v) => { LAB = !!v }
 
 export const NEWS = [
   {
@@ -21,6 +19,7 @@ export const NEWS = [
         'Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.',
         "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
         "Chats, lists and settings open faster, above all on an older phone or computer.",
+        "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.",
         "Adding people to a group: the names show above the keyboard as you type.",
         "Crop, trim and edit a video of any length before you send it.",
         "Videos look sharper, and files up to 100 MB go straight into the chat (50 before).",
@@ -535,7 +534,7 @@ const markSeen = () => { try { localStorage.setItem(SEEN, newest().id) } catch {
 // B of the sample https://claude.ai/artifact/AU8jUvGrMNKYDnFRb4ijGD (Alex, 22 Nov): a quiet timeline, each change a dot on a
 // fine line, its first words in bold (what comes before ": " when it is short), and All / Phone / Computer to filter
 const WHERE = { 'On a phone': 'phone', 'On a computer': 'computer', RoarMail: 'phone' }
-const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).filter((g) => !g.lab || LAB).flatMap((g) => g.items.map((t) => ({ t, w: WHERE[g.title] || 'all' })))
+const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).filter((g) => !g.lab || newsLabOn()).flatMap((g) => g.items.map((t) => ({ t, w: WHERE[g.title] || 'all' })))
 // the newest entry with something for this person (an entry of lab lines alone is nothing for everyone else)
 const newest = () => NEWS.find((n) => itemsOf(n).length) || NEWS[0]
 function Line({ t: en, w, showTag }) {

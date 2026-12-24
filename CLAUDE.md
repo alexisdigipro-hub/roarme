@@ -87,6 +87,10 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 ## Speed
 - Never `:has()` on html, .app, .main, .side or .room-view: use hasFlags.js. No container-type on a box holding a long list.
 - No backdrop blur on what slides or on many rows; never will-change: opacity, a mask or a filter on the parent of a blur.
+- Nothing in a chat may change height as it loads: shapes.js keeps every picture's size on the device (tw / th in the message's file
+  when it is sent), and a tile takes its final box from the first frame. A new kind of tile with a picture does the same.
+- The start stays small: mail.jsx, pro.jsx, whatsnew.jsx and legal.jsx are fetched when opened (part.js). What the frame or a chat
+  needs of them is in mailCore.jsx, proCore.jsx, newsLab.js, legalTitle.js; never import the big ones statically.
 - Lists and chats show from the device first (cache.js, picLink, vidLink), then from the cloud; what did not change keeps its object.
 - A setting syncs by itself (prefSync.js) unless it is in DEVICE_ONLY. A localStorage key named roarme-… follows its account.
 

@@ -2,6 +2,7 @@
 // site, title and a line, asked of the Edge Function roar-unfurl once it comes into sight, kept on the device.
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './lib.js'
+import { keepShape, shapeAt } from './shapes.js'
 
 const KEY = 'roarme-unfurl'
 const MAX = 300
@@ -100,11 +101,13 @@ export function LinkCard({ url, part = 'out' }) {
     )
   }
   if (shape === 'sq') return null
+  const own = shapeAt(d.image) // its size, known from the last time: the box is there before the picture
   const onLoad = (e) => {
     const { naturalWidth: w, naturalHeight: h } = e.currentTarget
     if (!w || !h) return
     const sh = w / h < 1.3 ? 'sq' : 'wide'
     shapes.set(d.image, sh)
+    keepShape(d.image, w, h)
     if (d.sq === undefined) keep(url, { ...d, sq: sh === 'sq' })
     tell()
   }
@@ -112,7 +115,7 @@ export function LinkCard({ url, part = 'out' }) {
   return (
     <>
       <a className="unf-pic unf-out" href={href} target="_blank" rel="noreferrer noopener" onClick={open} aria-label={d.title || 'Open link'}>
-        <img src={d.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.closest('a').style.display = 'none' }} />
+        <img src={d.image} alt="" style={own ? { aspectRatio: `${own[0]} / ${own[1]}` } : undefined} onLoad={own ? undefined : (e) => keepShape(d.image, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.closest('a').style.display = 'none' }} />
       </a>
     </>
   )

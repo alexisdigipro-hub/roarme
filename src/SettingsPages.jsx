@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
@@ -10,19 +10,24 @@ import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZE
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
 import { useWalls, wallLook } from './walls.js'
-import { LegalDoc, legalTitle } from './legal.jsx'
+import { legalTitle } from './legalTitle.js'
+import { part } from './part.js'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
 import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
 import { Admin } from './admin.jsx'
-import { WhatsNewPage } from './whatsnew.jsx'
 import { phoneBookOn, removeUploaded, setSync, syncFromPhone, syncState } from './book.jsx'
 import { ProjectsPage } from './hub.jsx'
-import { MAIL_I, MailPage, MailPromo, MailWord, mailHere, resetMailPrefs } from './mail.jsx'
+import { MAIL_I, MailWord, mailHere } from './mailCore.jsx'
 import { MyTransfers } from './transfer.jsx'
 import { useNameMarks } from './fancy.jsx'
 import { PhoneField, showPhone, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { badgeSupported, inApp, isIOS, isStandalone, onPhone, pushIsOn, pushOff, pushOn, pushSupported, pushTest, syncPushSound } from './push.js'
 import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate } from './update.jsx'
+
+const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
+const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
+const MailPage = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPage })))
+const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPromo })))
 
 /* Settings as in Telegram (Alex, 16 Oct): a list on the left, the chosen page on the right.
    Anything that needs the database is shown switched off with "Coming soon".
@@ -320,14 +325,14 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         {page === 'features' && <Features p={p} me={me} />}
         {page === 'chats' && <Chats p={p} />}
         {page === 'keys' && <Keys p={p} />}
-        {page === 'news' && <WhatsNewPage />}
+        {page === 'news' && <Suspense fallback={null}><WhatsNewPage /></Suspense>}
         {(page === 'hub' || page === 'projects') && <ProjectsPage toast={toast} me={me} />}
         {page === 'tasks' && inThemeLab(me) && (
           <Box note="Off: nothing of your tasks is lost. They come back when you turn it on. Remind Me in a message's menu is always there for you.">
             <Switch on={p.tasksTab} set={(v) => setPrefs({ tasksTab: v })} hint="To-dos for you and others, reminders and a calendar, in the bar at the foot">Tasks</Switch>
           </Box>
         )}
-        {page === 'mail' && inThemeLab(me) && (mailHere() ? <MailPage /> : <MailPromo />)}
+        {page === 'mail' && inThemeLab(me) && <Suspense fallback={null}>{mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
         {page === 'notify' && <Notify p={p} toast={toast} />}
         {page === 'autoreply' && <AutoReply toast={toast} />}
         {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
@@ -913,7 +918,7 @@ function Privacy({ me, setMe, toast }) {
         <Nav onClick={() => setLegal('privacy')}>{legalTitle('privacy')}</Nav>
         <Nav onClick={() => setLegal('terms')}>{legalTitle('terms')}</Nav>
       </Box>
-      {legal && <Modal title={legalTitle(legal)} onClose={() => setLegal('')} wide><LegalDoc doc={legal} /></Modal>}
+      {legal && <Modal title={legalTitle(legal)} onClose={() => setLegal('')} wide><Suspense fallback={null}><LegalDoc doc={legal} /></Suspense></Modal>}
       <Box title="Account" note="Your profile, chats and pictures go for good. Messages you sent in groups stay, without your name.">
         {!gone.open
           ? <button type="button" className="set-row set-pick danger" onClick={() => setGone({ open: true, typed: '', busy: false })}><span className="set-text">Delete My Account</span></button>
@@ -1245,7 +1250,7 @@ function ResetAll({ toast }) {
     for (const [k, v] of Object.entries(raw)) if (RESET_KEEP.includes(k) || !(k in DEFAULTS)) next[k] = v
     try { localStorage.setItem('roarme-prefs', JSON.stringify(next)); localStorage.removeItem('roarme-walls') } catch { /* private window */ }
     window.dispatchEvent(new Event('roarme-prefs'))
-    resetMailPrefs()
+    import('./mail.jsx').then((m) => m.resetMailPrefs()).catch(() => {})
     syncPushSound()
     toast('All settings are back to how RoarMe starts')
   }

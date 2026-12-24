@@ -1,6 +1,7 @@
 // What a message shows besides words: photos, collages, files, transfers, contacts, the round video while it records, the day line.
 // (out of Chat.jsx, 22 Dec 2026)
 import { useEffect, useRef, useState } from 'react'
+import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { fileLink, fmtBytes, nameOf, picLink, picNow, thumbOf, vidLink, vidNow } from './lib.js'
 import { Avatar, I } from './ui.jsx'
 import { inApp } from './push.js'
@@ -48,7 +49,7 @@ function CgCell({ m, span, more, onOpen, onShape }) {
   const vid = /^video\//.test(f?.type || '')
   const src = f?.thumb ? thumbOf(f) : vid ? null : f
   const [url, setUrl] = useState(() => (src ? picNow(src) : '') || '')
-  useEffect(() => { if (url || !src) return undefined; let alive = true; picLink(src).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [f?.path]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (url || !src) return undefined; let alive = true; picShaped(src).then((u) => { if (alive && u) setUrl(u) }); return () => { alive = false } }, [f?.path]) // eslint-disable-line react-hooks/exhaustive-deps
   /* a video sent with no still of its own (Alex, 16 Dec 2026: grey squares in the collage): a quiet frame of the video itself */
   const bare = vid && !src
   const [vurl, setVurl] = useState(() => (bare ? vidNow(f) : '') || '')
@@ -64,7 +65,7 @@ function CgCell({ m, span, more, onOpen, onShape }) {
 }
 export function Collage({ items, onOpen }) {
   const key = items[0].file?.path || ''
-  const [up, setUp] = useState(() => !!cgUp.get(key))
+  const [up, setUp] = useState(() => { if (cgUp.has(key)) return cgUp.get(key); const s = shapeOf(items[0].file); return !!s && s[1] > s[0] * 1.15 })
   const p = cgPlan(items.length, up)
   const more = items.length - p.show
   return (
@@ -78,9 +79,10 @@ export function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
   const [go, setGo] = useState(auto && !still)
   const [url, setUrl] = useState(() => (auto && !still ? picNow(file) || picNow(thumbOf(file)) : ''))
   const [ready, setReady] = useState(() => !!url0(auto && !still, file))
-  const [tall, setTall] = useState(false) // taller than 4:5: shown as 4:5, cut at top and bottom (Alex, 15 Nov)
+  const shape = shapeOf(file)
+  const [tall, setTall] = useState(() => !!shape && shape[1] > shape[0] * 1.25) // taller than 4:5: shown as 4:5, cut at top and bottom (Alex, 15 Nov)
   const [sharp, setSharp] = useState(false) // the thumb has shown: now the whole photo in its place
-  useEffect(() => { if (!go) return undefined; let alive = true; picLink(picNow(file) ? file : thumbOf(file)).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path, go])
+  useEffect(() => { if (!go) return undefined; let alive = true; picShaped(picNow(file) ? file : thumbOf(file)).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [file?.path, go])
   // the thumb (640 px on photos sent before) is soft on an iPhone's screen (Alex, 21 Nov: "it almost pixelates"), so once
   // it has shown, the whole photo (at most 2048 px, kept on the device like the thumb) takes its place
   useEffect(() => {
@@ -90,7 +92,7 @@ export function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
     return () => { alive = false }
   }, [sharp, file?.path])
   if (!go) return <button type="button" className="load-tap" onClick={(e) => { e.stopPropagation(); setGo(true) }}>{gif ? I.play : I.image}<span>{gif ? 'GIF' : 'Photo'} · {fmtBytes(file?.size)}</span><small>Tap to {gif ? 'play' : 'load'}</small></button>
-  return url ? <img className={`pic-img${ready ? ' ready' : ''}${tall ? ' tall' : ''}`} src={url} alt={file?.name || ''} loading="lazy" decoding="async" onLoad={(e) => { const t = e.currentTarget; setTall(t.naturalHeight > t.naturalWidth * 1.25); setReady(true); setSharp(true) }} draggable={false} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(url) }} /> : <span className="pic-wait" />
+  return url ? <img className={`pic-img${ready ? ' ready' : ''}${tall ? ' tall' : ''}`} src={url} style={boxOf(shape)} alt={file?.name || ''} loading="lazy" decoding="async" onLoad={(e) => { const t = e.currentTarget; if (!shape) keepShape(file?.path, t.naturalWidth, t.naturalHeight); setTall(t.naturalHeight > t.naturalWidth * 1.25); setReady(true); setSharp(true) }} draggable={false} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(url) }} /> : <span className="pic-wait" style={shape ? { ...boxOf(shape), ...(tall ? { maxHeight: 'none' } : {}) } : undefined} />
 }
 
 /* a file in a message, as Telegram's (Alex, 15 Nov): a square with its picture (or its kind) and a round download

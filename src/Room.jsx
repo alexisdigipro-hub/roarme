@@ -10,7 +10,7 @@ import { PinSheet } from './pinSheet.jsx'
 import { NoticeView, NoticeWriter } from './notice.jsx'
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
-import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './pro.jsx'
+import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { REACTIONS, TEXT_SIZES, chime, inThemeLab, isEmojiOnly, setPrefs, swapEmoji, useLocal } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
@@ -39,6 +39,7 @@ import { useWalls, wallLook } from './walls.js'
 import { endsText, useGroupEnd } from './groupEnd.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
 import { shrinkNative } from './camera.js'
+import { withShape } from './shapes.js'
 import { attachLight, cardStill, dropLight, needsLight, readyLight, sameLight } from './light.js'
 import { AttachSheet, AudioNote, Cinema, LinkVideo, MediaViewer, MusicTile, NoteTile, SharedMedia, VideoTile, WallTiles, YtViewer, isAudioFile, peaksOf, videoLinkOf } from './extras.jsx'
 import { Collage, DayLine, FileTile, LiveWave, Pic, RecClock, SharedContact, TransferTile, VideoRec } from './chatTiles.jsx'
@@ -815,10 +816,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         const file = /^image\/(jpeg|png|webp)$/.test(raw.type) && editFile.compress ? await shrinkImage(raw, 2048, 0.85) : raw
         const meta = await upload(file)
         if (/^image\/(jpeg|png|webp)$/.test(file.type) && !meta.bucket) {
-          try { const small = await shrinkImage(file, 1080, 0.8); if (small !== file) meta.thumb = (await upload(small)).path } catch { /* the whole photo shows */ }
+          try { const small = await shrinkImage(file, 1080, 0.8); if (small !== file) meta.thumb = (await upload(small)).path; await withShape(meta, small) } catch { /* the whole photo shows */ }
         }
         if (/^video\//.test(file.type) && !meta.bucket) {
-          try { const poster = file.poster || raw.poster || await videoPoster(file, 640); if (poster) meta.thumb = (await upload(poster)).path } catch { /* the first frame shows */ }
+          try { const poster = file.poster || raw.poster || await videoPoster(file, 640); if (poster) { meta.thumb = (await upload(poster)).path; await withShape(meta, poster) } } catch { /* the first frame shows */ }
         }
         const kind = /^image\//.test(file.type) && !/gif|svg/.test(file.type) && !meta.bucket ? 'image' : 'file'
         const { error } = await supabase.rpc('roar_replace_media', { msg: editing.id, f: meta, k: kind })
@@ -1029,14 +1030,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             // lighter in the chat (Alex, 15 Nov), yet sharp on an iPhone's screen (21 Nov: "it almost pixelates"): 1080 px at
             // .8; the whole photo opens full screen
             const small = await shrinkImage(file, asFile ? 320 : 1080, 0.8)
-            if (small !== file) meta.thumb = (await upload(small)).path
+            if (small !== file) meta.thumb = (await upload(small)).path; await withShape(meta, small)
           } catch { /* the chat shows the whole photo */ }
         }
         // a video shows in the chat as one still frame; the video itself loads only when it is played (Alex, 15 Nov)
         if (/^video\//.test(file.type) && !meta.bucket) {
           try {
             const poster = raw.poster || file.poster || await videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640)
-            if (poster) meta.thumb = (await upload(poster)).path
+            if (poster) { meta.thumb = (await upload(poster)).path; await withShape(meta, poster) }
           } catch { /* the chat reads the video's first frame itself */ }
         }
         stick.current = true

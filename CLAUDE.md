@@ -59,6 +59,9 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Every table has RLS; a SECURITY DEFINER function has a fixed search_path and checks auth.uid() itself.
 - The chat list is one request, roar_list(); what the list needs goes in it.
 - Old functions stay while an installed app may still call them.
+- The live line: triggers (supabase/live-direct.sql) send each change to live:<person>, only to who may read it; liveLine.js hears it.
+  A new rule on who reads roar_messages goes in roar_live_message() too. The old postgres_changes run beside it for installed apps:
+  never drop them from the publication before those have updated, and add no new unfiltered postgres_changes.
 - Realtime: a subscribe callback that makes its channel again must ignore everything after its own cleanup. A filter on a
   column other than the key never hears a DELETE.
 - roar-push sends every notification (APNs, VoIP, Web Push). One tag per message, never per chat.

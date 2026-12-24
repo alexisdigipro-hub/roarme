@@ -1500,6 +1500,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       box = document.createElement('div')
       box.className = 'msg-lift'
       box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`
+      // what a message takes from its chat, its widths and its text size: without them the copy came out bigger
+      for (const v of ['--sw', '--media-w', '--gap-msg', '--fs', 'font-size']) { const x = cs.getPropertyValue(v); if (x) box.style.setProperty(v, x) }
       box.appendChild(c)
       document.body.appendChild(box)
       // measured on the copy, which stands still at the very same place: the real message is sunk or mid-pop under the

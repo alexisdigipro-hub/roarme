@@ -3,6 +3,7 @@ export const EL = {
   "That did not work, so nothing was sent. Try again.": "Das hat nicht geklappt, es wurde nichts gesendet. Versuche es noch einmal.",
   "A video from your library opens in the editor at once, ready to cut.": "Ein Video aus deiner Mediathek öffnet sich sofort im Editor, bereit zum Schneiden.",
   "Dragging the cut on a video no longer turns the page under it.": "Beim Ziehen am Schnitt eines Videos blättert die Seite darunter nicht mehr um.",
+  "B&W: the icons of the bar at the foot are full.": "B&W: Die Symbole der unteren Leiste sind jetzt gefüllt.",
   "The photo and video editor has the app's own bar and buttons, in Day and Night.": "Der Foto- und Videoeditor hat jetzt die Leiste und Tasten der App, bei Tag und Nacht.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Dateien im + sind für Dokumente; Fotos und Videos gehen über Medien, mit Full Quality.",
   "Choose Files": "Dateien wählen",

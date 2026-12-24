@@ -10147,3 +10147,12 @@ html[data-mode='light'] .phx { --pe-ink: #1d1d24; --pe-soft: #3d3d47; --pe-bar: 
 .phx .phx-done { width: 58px; height: 58px; }
 .phx .phx-row > .phx-seg { min-width: 0; }
 .phx .phx-seg-w button { min-width: 0; padding: 0 14px; }
+/* B&W: the bar's icons are full, the count lies on the second bubble in the same ink (Alex, 24 Dec 2026: "in B&W the
+   icons full, like this"); every other colour keeps the fine lines */
+.fi-full { display: none; }
+html[data-bw] .foot .fi-thin, html:root[data-bw][data-skin][data-theme] .foot .fi-line { display: none; }
+html[data-bw] .foot .fi-full, html:root[data-bw][data-skin][data-theme] .foot .fi-solid { display: inline; stroke: none; fill: currentColor; }
+html[data-bw] .foot .fi-phone::before { -webkit-mask-image: var(--full); mask-image: var(--full); }
+html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { top: -5px; right: auto; left: 12px; min-width: 16px; color: inherit; background: currentColor; box-shadow: none; }
+html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #fff; }
+html:root[data-bw][data-skin][data-theme][data-mode='dark'] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #1b1b20; }

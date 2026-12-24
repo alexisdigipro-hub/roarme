@@ -33,6 +33,19 @@ jobs:
         with:
           node-version: 20
       - run: npm ci --no-audit --no-fund
+      # the page's own window buttons, tried in a real window on a Mac before a change to the apps is merged
+      - if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          ROAR_SHOT="$RUNNER_TEMP/shots" npx electron test/win-buttons.js
+      - if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: window-pictures
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
       # Developer ID signing and Apple's notarization for the Mac (3 Dec: the downloaded app opens with no warning):
       # scripts/devid.py makes the .p12 from the App Store Connect key and hands electron-builder CSC_LINK and the
       # notarization key (APPLE_API_KEY*); nothing of it is kept after the run

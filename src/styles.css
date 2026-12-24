@@ -10192,3 +10192,16 @@ html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .roo
 html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls) { margin-bottom: calc(0px - var(--barroom)); }
 html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .rooms-area:not(.bottom) > .rooms-pager .rooms::after { content: ''; flex: none; height: calc(var(--barroom) + 6px); }
 html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls)::after { height: calc(var(--barroom) + 6px); }
+
+/* the Mac app's own window buttons (Alex, 24 Dec; src/winButtons.js): in the middle of the 40px strip, a grey of the strip's own
+   tone until the pointer is over any of the three. The strip that drags the window starts after them. */
+html[data-mwb] body::after { left: 104px !important; }
+.mwb { position: fixed; left: 0; top: 0; z-index: 100000; display: flex; gap: 9px; height: 40px; padding: 0 10px 0 22px; align-items: center; color: var(--text, #1b1e23); -webkit-app-region: no-drag; }
+html:root:root:root:root .mwb > button { all: unset; box-sizing: border-box; display: block; flex: none; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, currentColor 13%, transparent); cursor: default; -webkit-app-region: no-drag; }
+.mwb svg { display: block; width: 16px; height: 16px; opacity: 0; fill: none; stroke: rgba(0, 0, 0, .58); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+html:root:root:root:root .mwb:hover > button { box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .14); }
+html:root:root:root:root .mwb:hover > .mwb-close { background: #ff5f57; }
+html:root:root:root:root .mwb:hover > .mwb-min { background: #febc2e; }
+html:root:root:root:root .mwb:hover > .mwb-full { background: #28c840; }
+html:root:root:root:root .mwb > button:active { filter: brightness(.82); }
+.mwb:hover svg { opacity: 1; }

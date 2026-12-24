@@ -13,6 +13,7 @@ app.commandLine.appendSwitch('ignore-gpu-blocklist')
 const fs = require('fs')
 const path = require('path')
 const updater = require('./updater')
+const winButtons = require('./winButtons')
 
 // The Mac App Store's copy (process.mas, Alex 20 Nov) carries the built site inside it (Resources/www, served as
 // app://roarme/), as the iPhone app does: Apple does not let an App Store app load its code from a website, and it
@@ -127,6 +128,7 @@ function band(w) {
 
 function guard(w) {
   band(w)
+  winButtons.watch(w)
   // a chat opened "In Window" gets a window of its own; anything else opens in the browser
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (inApp(url)) return { action: 'allow', overrideBrowserWindowOptions: { width: 900, height: 780, ...look, show: true } }

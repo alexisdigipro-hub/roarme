@@ -36,6 +36,9 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Addresses: roarme.app is the public page (landing/), the web app is roarme.app/app/. A person's link is roarme.app/u/?n=name.
   lib.js appUrl() gives the site's address inside the apps, never location.
 
+- The Mac app is the one downloaded from our page (desktop.yml, .dmg, with Windows beside it): this is the one we work on
+  (Alex, 24 Dec 2026). The Mac App Store's copy (mac-appstore.yml) stays aside: never build it, offer it or ask about it unless he does.
+
 ## Code map
 - React + Vite, plain CSS, no UI framework, no code from another site at run time (Apple 2.5.2).
 - Chat.jsx: the app's frame, chat list, folders, tabs, windows. Room.jsx: an open chat. chatTiles.jsx (photos, files, collage,

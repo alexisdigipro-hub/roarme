@@ -5,6 +5,8 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('roarDesktop', {
   platform: process.platform,
   tallBar: process.platform === 'darwin', // the window's buttons stand lower (main.js y 13), so the page gives them the taller strip
+  // the page draws the window's buttons itself on a Mac (winButtons.js): own, close, min, full, zoom
+  win: process.platform === 'darwin' ? (what) => ipcRenderer.send('roar:win', String(what || '')) : undefined,
   arch: process.arch, // arm64 on a Mac with Apple chips, for the right download
   setBadge: (n) => ipcRenderer.send('roar:badge', Number(n) || 0),
   getSettings: () => ipcRenderer.invoke('roar:get'),

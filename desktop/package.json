@@ -1,7 +1,7 @@
 {
   "name": "roar",
   "productName": "RoarMe",
-  "version": "1.5.8",
+  "version": "1.5.9",
   "description": "RoarMe for Mac and Windows: the chat in an app of its own",
   "author": "THEMADLIONS",
   "private": true,
@@ -26,6 +26,7 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "winButtons.js",
       "package.json",
       "trayTemplate.png",
       "trayTemplate@2x.png"

@@ -3,6 +3,7 @@ export const EL = {
   "That did not work, so nothing was sent. Try again.": "Не получилось, поэтому ничего не отправлено. Попробуйте ещё раз.",
   "A video from your library opens in the editor at once, ready to cut.": "Видео из медиатеки сразу открывается в редакторе, его можно тут же обрезать.",
   "Dragging the cut on a video no longer turns the page under it.": "Когда вы двигаете границы обрезки, страница под видео больше не листается.",
+  "The photo and video editor has the app's own bar and buttons, in Day and Night.": "В редакторе фото и видео та же панель и кнопки, что и во всём приложении, днём и ночью.",
   "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Файлы в меню + теперь для документов; фото и видео отправляются из Медиа, с Full Quality.",
   "Choose Files": "Выбрать файлы",
   "PDF, scripts, ZIP. Sent as they are": "PDF, сценарии, ZIP. Без изменений",

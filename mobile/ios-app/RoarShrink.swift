@@ -141,6 +141,9 @@ final class RoarShrink {
         writer.startSession(atSourceTime: start)
         setStop(id) { reader.cancelReading() }
         if isStopped(id) { reader.cancelReading() }
+        // the phone stops the encoder when the app is left for a moment: the writer has failed by itself then, and telling a
+        // failed writer that its input is over is an exception that closes the app
+        let over = { (i: AVAssetWriterInput) in if writer.status == .writing { i.markAsFinished() } }
         let group = DispatchGroup()
         for (n, (o, i, isVideo)) in pairs.enumerated() {
             group.enter()
@@ -149,17 +152,17 @@ final class RoarShrink {
             i.requestMediaDataWhenReady(on: q) {
                 if ended { return }
                 while i.isReadyForMoreMediaData {
-                    guard reader.status == .reading, let sb = o.copyNextSampleBuffer() else {
-                        ended = true; i.markAsFinished(); group.leave(); return
+                    guard writer.status == .writing, reader.status == .reading, let sb = o.copyNextSampleBuffer() else {
+                        ended = true; over(i); group.leave(); return
                     }
                     if isVideo { self.setShare(id, min(0.99, max(0, CMTimeGetSeconds(CMTimeSubtract(CMSampleBufferGetPresentationTimeStamp(sb), start)) / dur))) }
-                    if !i.append(sb) { ended = true; reader.cancelReading(); i.markAsFinished(); group.leave(); return }
+                    if !i.append(sb) { ended = true; reader.cancelReading(); over(i); group.leave(); return }
                 }
             }
         }
         group.notify(queue: .global()) {
-            if reader.status == .failed || reader.status == .cancelled || writer.status == .failed {
-                reader.cancelReading(); writer.cancelWriting()
+            if reader.status == .failed || reader.status == .cancelled || writer.status != .writing {
+                reader.cancelReading(); if writer.status == .writing { writer.cancelWriting() }
                 done(writer.error ?? reader.error ?? NSError(domain: "RoarFiles", code: 4, userInfo: [NSLocalizedDescriptionKey: "shrink failed"]))
                 return
             }

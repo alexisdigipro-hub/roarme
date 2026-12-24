@@ -18,6 +18,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         CAPPluginMethod(name: "progress", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "frames", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "original", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "drop", returnType: CAPPluginReturnPromise),
     ]
     private let engine = RoarShrink()
@@ -42,7 +43,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         let max = call.getInt("max") ?? 300, count = call.getInt("count") ?? 0, exact = call.getBool("exact") ?? false
         let asked = (call.getArray("times") ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
         let run: (AVAsset) -> Void = { asset in
-            let dur = CMTimeGetSeconds(asset.duration)
+            let raw = CMTimeGetSeconds(asset.duration), dur = raw.isFinite ? raw : 0   // never a NaN on its way to the page: that closes the app
             let times = count > 0 ? (0..<count).map { (Double($0) + 0.5) / Double(count) * dur } : asked
             let gen = AVAssetImageGenerator(asset: asset)
             gen.appliesPreferredTrackTransform = true
@@ -56,7 +57,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
                 guard let cg = try? gen.copyCGImage(at: at, actualTime: nil) else { return "" }
                 return UIImage(cgImage: cg).jpegData(compressionQuality: 0.75)?.base64EncodedString() ?? ""
             }
-            call.resolve(["dur": dur, "frames": out])
+            call.resolve(["dur": dur.isFinite ? dur : 0, "frames": out])
         }
         frameQ.async {
             if let c = self.lastClip, c.0 == ident { run(c.1); return }
@@ -97,7 +98,7 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
                 if let err = err { fail(err.localizedDescription); return }
                 self.engine.end(id)
                 let size = ((try? FileManager.default.attributesOfItem(atPath: out.path))?[.size] as? NSNumber)?.intValue ?? 0
-                var ret: [String: Any] = ["path": out.path, "size": size, "trimmed": part != nil, "seconds": CMTimeGetSeconds(AVURLAsset(url: out).duration)]
+                var ret: [String: Any] = ["path": out.path, "size": size, "trimmed": part != nil, "seconds": self.secondsOf(out)]
                 if self.poster(asset: asset, part: part, to: still) { ret["poster"] = still.path }
                 endTask()
                 call.resolve(ret)
@@ -118,6 +119,36 @@ public class RoarFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDeleg
         guard let raw = call.getString("path") else { fail("no path"); return }
         let src = raw.hasPrefix("file://") ? (URL(string: raw) ?? URL(fileURLWithPath: raw)) : URL(fileURLWithPath: raw)
         DispatchQueue.global(qos: .userInitiated).async { run(AVURLAsset(url: src)) }
+    }
+
+    private func secondsOf(_ u: URL) -> Double { let s = CMTimeGetSeconds(AVURLAsset(url: u).duration); return s.isFinite ? s : 0 }
+
+    /* The whole video of the library, untouched, for Full Quality (Alex, 24 Dec 2026: the app closed): the file system
+       copies it, nothing of it goes through memory. The library plugin read all of it at once, and a long 4K clip is
+       more than an iPhone lets an app hold. Answers { path }. */
+    @objc func original(_ call: CAPPluginCall) {
+        guard let ident = call.getString("identifier"), let ph = PHAsset.fetchAssets(withLocalIdentifiers: [ident], options: nil).firstObject else { call.reject("video not found"); return }
+        sweep()
+        let o = PHVideoRequestOptions()
+        o.isNetworkAccessAllowed = true
+        o.deliveryMode = .highQualityFormat
+        o.version = .current
+        let name = "roar-shrink-" + UUID().uuidString
+        PHImageManager.default().requestAVAsset(forVideo: ph, options: o) { av, _, _ in
+            guard let av = av else { call.reject("video not readable"); return }
+            let tmp = FileManager.default.temporaryDirectory
+            if let u = (av as? AVURLAsset)?.url {
+                let out = tmp.appendingPathComponent(name + "." + (u.pathExtension.isEmpty ? "mov" : u.pathExtension.lowercased()))
+                do { try FileManager.default.copyItem(at: u, to: out); call.resolve(["path": out.path]) } catch { call.reject(error.localizedDescription) }
+                return
+            }
+            // slow motion is put together by the phone: written out as one file
+            let out = tmp.appendingPathComponent(name + ".mov")
+            guard let ex = AVAssetExportSession(asset: av, presetName: AVAssetExportPresetHighestQuality) else { call.reject("export not possible"); return }
+            ex.outputURL = out
+            ex.outputFileType = .mov
+            ex.exportAsynchronously { if ex.status == .completed { call.resolve(["path": out.path]) } else { call.reject(ex.error?.localizedDescription ?? "export failed") } }
+        }
     }
 
     // the page has read what it was given: the copies go

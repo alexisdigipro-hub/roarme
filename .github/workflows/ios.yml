@@ -249,7 +249,7 @@ jobs:
         if: inputs.mode != 'testflight'
         run: |
           swiftc -O mobile/ios-app/RoarShrink.swift mobile/tests/main.swift -o /tmp/shrink
-          /tmp/shrink mobile/tests/*.mp4 mobile/tests/*.mov
+          /tmp/shrink mobile/tests/tall.mp4 mobile/tests/hdr.mov
       - name: Build for the simulator, unsigned
         if: inputs.mode != 'testflight'
         working-directory: mobile/ios/App

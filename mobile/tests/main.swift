@@ -31,4 +31,32 @@ for p in CommandLine.arguments.dropFirst() {
     run(u, nil, nil)
     run(u, nil, nil, stopAfter: 0.05)
 }
+// what a person does in the editor, over and over on a 4K clip: opened, scrubbed, stopped at any moment and cut at once,
+// closed and opened again (Alex, 24 Dec 2026: the app closed by itself)
+setbuf(stdout, nil)
+let big = URL(fileURLWithPath: "mobile/tests/big.mov"), bigClip = AVURLAsset(url: big), all = CMTimeGetSeconds(bigClip.duration)
+for n in 0..<24 {
+    let id = UUID().uuidString, id2 = UUID().uuidString, g = DispatchGroup(), tmp = FileManager.default.temporaryDirectory
+    let a = tmp.appendingPathComponent(id + ".mp4"), b = tmp.appendingPathComponent(id2 + ".mp4")
+    var cutErr: Error?
+    g.enter(); engine.begin(id)
+    engine.make(asset: bigClip, from: nil, to: nil, out: a, id: id) { _, _ in engine.end(id); g.leave() }
+    g.enter()
+    DispatchQueue.global().async {
+        for k in 0..<6 {
+            let gen = AVAssetImageGenerator(asset: bigClip); gen.maximumSize = CGSize(width: 1000, height: 1000)
+            _ = try? gen.copyCGImage(at: CMTime(seconds: Double(k) * all / 6, preferredTimescale: 600), actualTime: nil)
+        }
+        g.leave()
+    }
+    Thread.sleep(forTimeInterval: Double(n) * 0.04)
+    engine.stop(id)
+    g.enter(); engine.begin(id2)
+    engine.make(asset: bigClip, from: 2, to: 5, out: b, id: id2) { e, _ in cutErr = e; engine.end(id2); g.leave() }
+    let late = g.wait(timeout: .now() + 60) == .timedOut
+    let got = CMTimeGetSeconds(AVURLAsset(url: b).duration)
+    if late || cutErr != nil || abs(got - 3) > 0.3 { bad += 1; print("FAIL stress", n, late, cutErr?.localizedDescription ?? "", got) }
+    try? FileManager.default.removeItem(at: a); try? FileManager.default.removeItem(at: b)
+}
+print("stress done, bad so far", bad)
 exit(bad == 0 ? 0 : 1)

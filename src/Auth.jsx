@@ -177,7 +177,7 @@ export function Auth() {
 
   // email and password, as RoarMe began (Alex, 14 Nov: the sign-in by a 6-digit email code is gone again)
   return (
-    <div className={`auth ax${bg ? ' auth-own' : ''}${shown ? ' open' : ''}`} style={bg ? { '--auth-img': `url("${bg}")` } : undefined}>
+    <div className={`auth ax${bg.tall ? ' auth-own' : ''}${bg.wide ? ' auth-wide' : ''}${shown ? ' open' : ''}`} style={{ ...(bg.tall && { '--auth-img': `url("${bg.tall}")` }), ...(bg.wide && { '--auth-wide': `url("${bg.wide}")` }) }}>
       <div className="ax-intro" aria-hidden={shown ? 'true' : undefined}>
         <div className="ax-wm"><Wordmark /></div>
         <div className="ax-acts">

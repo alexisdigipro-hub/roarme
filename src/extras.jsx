@@ -588,9 +588,7 @@ function RecentFile({ m, onPick, on }) {
 }
 // the File tab's three ways in, as Telegram's: line signs and words in the accent
 const FT_I = {
-  gallery: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="15.5" cy="9.5" r="1.6" /><path d="M4 17l4.6-4.6a1.4 1.4 0 0 1 2 0L16 17.8M13.5 15.3l1.6-1.6a1.4 1.4 0 0 1 2 0L20 16.6" /></svg>,
-  files: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.6 9.1 4.7 4.7 0 0 0 7 18.5z" /></svg>,
-  scan: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V8M20 16v1.5a2.5 2.5 0 0 1-2.5 2.5H16M8 20H6.5A2.5 2.5 0 0 1 4 17.5V16" /><path d="M9 7.5h4l2.5 2.5v6.5H9z" /><path d="M13 7.5V10h2.5" /></svg>,
+  folder: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>,
 }
 
 function ContactPick({ contacts, who, setWho, searching, onContact }) {
@@ -653,7 +651,7 @@ function FilesPane({ list, sel, setSel, children }) {
   const [sort, setSort] = useState(() => kept('roarme-files-sort', 'date'))
   const [view, setView] = useState(() => kept('roarme-files-view', 'list'))
   const [sortOpen, setSortOpen] = useState(false)
-  const all = list || []
+  const all = (list || []).filter((m) => !/^(img|vid)$/.test(kindOf(m.file)) && !/^(image|video)\//.test(m.file?.type || ''))
   const kinds = [...FKIND.map((k) => k[0]), 'oth'].filter((k) => all.some((m) => kindOf(m.file) === k))
   const shown = all.filter((m) => (kind === 'all' || kindOf(m.file) === kind) && (!q.trim() || foldHas(m.file?.name || '', q)))
   shown.sort((a, b) => (sort === 'name' ? (a.file?.name || '').localeCompare(b.file?.name || '') : sort === 'size' ? (b.file?.size || 0) - (a.file?.size || 0) : sort === 'kind' ? kindOf(a.file).localeCompare(kindOf(b.file)) || new Date(b.created_at) - new Date(a.created_at) : new Date(b.created_at) - new Date(a.created_at)))
@@ -799,10 +797,6 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   const [lib, setLib] = useState(() => !!mediaCall()) // the photo library inside the sheet (iPhone app)
   const [libPicked, setLibPicked] = useState([])
   const [libBusy, setLibBusy] = useState(false)
-  // Files > Select from Gallery inside the iPhone app (Alex, 21 Nov: a video picked there came compressed): the phone's own
-  // picker shrinks every video it hands to a page, so the app's library is shown instead and the pick goes as it is
-  const [libRaw, setLibRaw] = useState(false)
-  const [fileQ, setFileQ] = useState(null) // the File tab's search, null while closed
   const [pollOut, setPollOut] = useState(null) // the poll editor's finished poll, null while it is not complete
   const [pollBusy, setPollBusy] = useState(false)
   const sendPoll = async () => { if (!pollOut || pollBusy) return; setPollBusy(true); const ok = await onPoll(pollOut()); setPollBusy(false); if (ok !== false) onClose() }
@@ -812,9 +806,8 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     setLibBusy(true)
     try {
       const got = []
-      const raw = libRaw && tab === 'file'
-      for (let k = 0; k < libPicked.length; k++) got.push(await libFile(libPicked[k], k, raw, 'stub')) // eslint-disable-line no-await-in-loop
-      onSend(got, caption.trim(), !raw, raw)
+      for (let k = 0; k < libPicked.length; k++) got.push(await libFile(libPicked[k], k, false, 'stub')) // eslint-disable-line no-await-in-loop
+      onSend(got, caption.trim(), true, false)
     } catch { setLibBusy(false); setLib(false) }
   }
   // a tap on a photo of the library opens it full screen with the ones picked (Alex, 21 Nov: the editor as Telegram's)
@@ -851,20 +844,12 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   // the bar's tabs, shown at the foot of the camera too (Alex, 21 Nov), and where a tap there leads back in the sheet
   const camTabs = () => ['camera', 'gallery', onTransfer && 'transfer', onLocation && 'location', 'audio', (onContact || onPoll) && 'more'].filter(Boolean)
   const goTab = (k) => { if (k === 'more') setMoreOpen(true); else setTab(k) }
-  const camera = async (asScan = false) => {
-    const r = await openCamera(asScan ? { only: 'photo' } : {})
-    if (r === undefined) { (asScan ? scan : cam).current?.click(); return }
+  const camera = async () => {
+    const r = await openCamera({})
+    if (r === undefined) { cam.current?.click(); return }
     if (r === 'gallery') { if (lib) setTab('gallery'); else gal.current?.click(); return }
     if (r?.tab) { goTab(r.tab); return }
-    if (r?.files?.length) add(r.files, asScan || r.raw)
-  }
-  // the Files tab's Camera (Alex, 5 Dec 2026): a photo or a video, sent exactly as taken
-  const cameraRaw = async () => {
-    const r = await openCamera({})
-    if (r === undefined) { camRaw.current?.click(); return }
-    if (r === 'gallery') { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click(); return }
-    if (r?.tab) { goTab(r.tab); return }
-    if (r?.files?.length) add(r.files, true)
+    if (r?.files?.length) add(r.files, r.raw)
   }
   // the chat's + opens the camera first (Alex, 21 Nov): the sheet waits unseen behind it; the camera's library picture
   // brings the Gallery, its X the whole sheet, a photo or video goes on to the editor as any picked one
@@ -882,9 +867,6 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
     })()
   }, [])
   const doc = useRef(null)
-  const galRaw = useRef(null)
-  const camRaw = useRef(null) // the Files tab's Camera where RoarMe's own is not there
-  const scan = useRef(null) // Scan Document: the camera, the picture sent as a file, untouched
   const aud = useRef(null)
   const touchOnly = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches
   const add = (list, raw) => { if (!files.length) setAsFile(!!raw); setFiles((f) => [...f, ...list]) }
@@ -930,14 +912,14 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   ].filter(Boolean)
   const MORE = wideBar ? [] : [onContact && ['contact', 'Contact', AS_I.contact], onPoll && ['poll', 'Poll', AS_I.poll], onNotice && ['notice', 'Notice', AS_I.notice], onDivider && ['divider', 'Divider', AS_I.divider], onMoji && ['moji', 'RoarMoji', AS_I.moji]].filter(Boolean)
   const NAMES = [...TABS, ...MORE]
-  const go = (k) => { if (k === 'notice') { onNotice(); return } if (k === 'divider') { onDivider(); return } if (k === 'topic') { onTopic(); return } if (k === 'camera') { camera(); return } setLibRaw(false); setLibPicked([]); setFsel([]); setTab(k) }
+  const go = (k) => { if (k === 'notice') { onNotice(); return } if (k === 'divider') { onDivider(); return } if (k === 'topic') { onTopic(); return } if (k === 'camera') { camera(); return } setLibPicked([]); setFsel([]); setTab(k) }
   // RoarTransfer opens in the sheet's body when its tab is chosen
   useEffect(() => { if (tab === 'transfer' && !files.length) onTransfer?.() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
-  const libOn = lib && (tab === 'gallery' || (tab === 'file' && libRaw)) // the app's own library: Photos, or Files > Select from Gallery
+  const libOn = lib && tab === 'gallery' // the app's own library
   const asFile = pickedRaw || (tab === 'file' && files.length > 0) // anything picked while on the File tab goes raw
   const big = files.filter((f) => f.size > CHAT_MAX && !(!asFile && /^video\//.test(f.type)) && !(isAudioFile(f) && f.size <= 500 * 1024 * 1024))
-  const list = recent ? (tab === 'audio' ? recent.audio : recent.mine) : null
+  const list = recent ? recent.audio : null
   const psShown = !psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))
   const [, snapTo] = useSnapSheet(sheetRef, bodyRef, onClose, !wideBar && !camFirst && !psShown && !(edit >= 0 && files[edit]))
   const ALB_NAMES = [['all', 'Recents'], ['photos', 'Photos'], ['videos', 'Videos'], ...albums.map((a) => [a.identifier, a.name])]
@@ -972,8 +954,6 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
             ? <button type="button" className={`pill-btn pl-send${pollOut ? ' on' : ''}`} disabled={!pollOut || pollBusy} onClick={sendPoll}>Send</button>
             : tab === 'contact' && !files.length
             ? <button type="button" className="round" onClick={() => { setWhoOpen((v) => !v); setWho('') }} aria-label="Search contacts">{whoOpen ? I.x : I.search}</button>
-            : tab === 'file' && libRaw && !files.length
-            ? <button type="button" className="pill-btn asf-done" onClick={() => { setLibRaw(false); setLibPicked([]) }}>Files</button>
             : <span className="as-head-pad" />}
         </div>
         <div className="as-body" ref={bodyRef}>
@@ -1008,9 +988,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           ) : tab === 'poll' && onPoll ? (
             <Suspense fallback={null}><PollEditor onReady={(fn) => setPollOut(() => fn)} /></Suspense>
           ) : libOn ? (
-            tab === 'file'
-              ? <LibraryGrid picked={libPicked} onPick={pickLib} onOpen={pickLib} onFail={() => setLib(false)} />
-              : <LibraryGrid picked={libPicked} onPick={pickLib} onOpen={openLib} onFail={() => setLib(false)} onCamera={() => camera()} cat={alb} onCat={setAlb} onAlbums={setAlbums} />
+            <LibraryGrid picked={libPicked} onPick={pickLib} onOpen={openLib} onFail={() => setLib(false)} onCamera={() => camera()} cat={alb} onCat={setAlb} onAlbums={setAlbums} />
           ) : tab === 'gallery' ? (
             <>
               <div className="as-tiles">
@@ -1029,36 +1007,19 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
             </>
           ) : tab === 'file' ? (
             <FilesPane list={recent?.mine} sel={fsel} setSel={setFsel}>
-              {/* everything here goes exactly as it is (Alex, 5 Dec 2026, B: "only files, raw, organised"): three ways in and the limit */}
-              <p className="asf-raw"><i />Sent as they are, full quality</p>
-              <div className="asf-tiles">
-                <button type="button" className="asf-tile" onClick={() => doc.current?.click()}><span className="asf-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><b>Files</b><small>Any file</small></button>
-                <button type="button" className="asf-tile" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}><span className="asf-ic">{FT_I.gallery}</span><b>Library</b><small>Photos, videos</small></button>
-                {touchOnly && <button type="button" className="asf-tile" onClick={cameraRaw}><span className="asf-ic">{I.camera}</span><b>Camera</b><small>Photo or video</small></button>}
-              </div>
-              <div className="asf-limit"><span><b>Up to 100 MB in the chat</b><small>Bigger? RoarTransfer sends up to 3 GB.</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
+              {/* papers only, sent exactly as they are (Alex, 24 Dec 2026: "keep Files only for documents"); photos and videos
+                  go from Media, with Full Quality there */}
+              <div className="as-tiles"><AsTile wide icon={FT_I.folder} title="Choose Files" sub="PDF, scripts, ZIP. Sent as they are" onClick={() => doc.current?.click()} /></div>
+              <div className="asf-limit"><span><b>Up to 100 MB in the chat</b><small>{proHead ? 'Bigger? RoarTransfer sends up to 50 GB.' : 'Bigger? RoarTransfer sends up to 5 GB.'}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>
-              {tab === 'audio' ? (
-                <div className="as-tiles"><AsTile wide icon={I.play} title="Choose a Sound File" sub="MP3, WAV, M4A, FLAC and the rest" onClick={async () => { const got = await pickAudio(); if (got === undefined) aud.current?.click(); else if (got.length) add(got) }} /></div>
-              ) : fileQ !== null ? (
-                <label className="search as-search">{I.search}<input autoFocus value={fileQ} onChange={(e) => setFileQ(e.target.value)} placeholder="Search sent files" /></label>
-              ) : (
-                // as Telegram's (Alex, 15 Nov): three ways in, each sent exactly as it is
-                <div className="as-card as-ways">
-                  <button type="button" className="as-row as-way" onClick={() => { if (lib) { setLibPicked([]); setLibRaw(true) } else galRaw.current?.click() }}>{FT_I.gallery}<span>Select from Gallery</span></button>
-                  <button type="button" className="as-row as-way" onClick={() => doc.current?.click()}>{FT_I.files}<span>Select from Files</span></button>
-                  {touchOnly && <button type="button" className="as-row as-way" onClick={() => camera(true)}>{FT_I.scan}<span>Scan Document</span></button>}
-                </div>
-              )}
-              <small className="as-label">{tab === 'audio' ? 'Sound in your chats' : 'Recently sent files'}</small>
+              <div className="as-tiles"><AsTile wide icon={I.play} title="Choose a Sound File" sub="MP3, WAV, M4A, FLAC and the rest" onClick={async () => { const got = await pickAudio(); if (got === undefined) aud.current?.click(); else if (got.length) add(got) }} /></div>
+              <small className="as-label">Sound in your chats</small>
               <div className="as-card">
                 {!list && <span className="as-row as-wait">Loading…</span>}
-                {list && !list.length && <span className="as-row as-wait">{tab === 'audio' ? 'No sound files in your chats yet.' : 'Files you send from here will wait here, to send again with a tap.'}</span>}
-                {tab === 'audio'
-                  ? list?.map((m) => <RecentRow key={m.id} m={m} onPick={pick} />)
-                  : list?.filter((m) => !fileQ || foldHas(m.file?.name || "", fileQ)).map((m) => <RecentFile key={m.id} m={m} onPick={pick} />)}
+                {list && !list.length && <span className="as-row as-wait">No sound files in your chats yet.</span>}
+                {list?.map((m) => <RecentRow key={m.id} m={m} onPick={pick} />)}
               </div>
             </>
           )}
@@ -1101,11 +1062,8 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
           </>
         )}
         <input ref={gal} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
-        <input ref={camRaw} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])], true); e.target.value = '' }} />
         <input ref={cam} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
         <input ref={doc} type="file" multiple hidden onChange={(e) => { add([...(e.target.files || [])], tab === 'file' || asFile); e.target.value = '' }} />
-        <input ref={scan} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add([...(e.target.files || [])], true); e.target.value = '' }} />
-        <input ref={galRaw} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { add([...(e.target.files || [])], true); e.target.value = '' }} />
         <input ref={aud} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.opus" multiple hidden onChange={(e) => { add([...(e.target.files || [])]); e.target.value = '' }} />
       </div>
     </div>,

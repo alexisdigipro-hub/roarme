@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Τα Αρχεία στο + είναι για έγγραφα. Φωτογραφίες και βίντεο πάνε από τα Πολυμέσα, με Full Quality.",
   "Transfer sends one file at a time.": "Το Transfer στέλνει ένα αρχείο τη φορά.",
   "An expired RoarTransfer card shrinks to one line.": "Μια κάρτα RoarTransfer που έληξε μαζεύεται σε μία γραμμή.",
   "RoarTransfer cards play their videos and songs and show their pictures right in the chat.": "Οι κάρτες RoarTransfer παίζουν βίντεο και τραγούδια και δείχνουν τις φωτογραφίες μέσα στη συνομιλία.",

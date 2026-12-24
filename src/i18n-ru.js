@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Files in the + is for documents; photos and videos go from Media, with Full Quality.": "Файлы в меню + теперь для документов; фото и видео отправляются из Медиа, с Full Quality.",
+  "Choose Files": "Выбрать файлы",
+  "PDF, scripts, ZIP. Sent as they are": "PDF, сценарии, ZIP. Без изменений",
+  "Bigger? RoarTransfer sends up to 5 GB.": "Больше? RoarTransfer отправит до 5 ГБ.",
+  "Bigger? RoarTransfer sends up to 50 GB.": "Больше? RoarTransfer отправит до 50 ГБ.",
   "One file at a time": "По одному файлу",
   "Only the first file was kept": "Оставлен только первый файл",
   "Choose your file": "Выбери файл",
@@ -2934,7 +2939,6 @@ export const EL = {
   "Photos, videos": "Фото, видео",
   "Photo or video": "Фото или видео",
   "Up to 100 MB in the chat": "До 100 МБ в чате",
-  "Bigger? RoarTransfer sends up to 3 GB.": "Больше? RoarTransfer отправит до 3 ГБ.",
   "Search Settings": "Поиск настроек",
   "No settings found": "Ничего не найдено",
   "Days in a chat are thin lines: tap one to see the day, tap the day to open the chat's calendar.": "Дни в чате стали тонкими линиями: нажмите на линию, чтобы увидеть день, нажмите на день, чтобы открыть календарь чата.",

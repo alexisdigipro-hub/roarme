@@ -1,5 +1,9 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Choose Files": "Διάλεξε αρχεία",
+  "PDF, scripts, ZIP. Sent as they are": "PDF, σενάρια, ZIP. Πάνε όπως είναι",
+  "Bigger? RoarTransfer sends up to 5 GB.": "Μεγαλύτερο; Το RoarTransfer στέλνει έως 5 GB.",
+  "Bigger? RoarTransfer sends up to 50 GB.": "Μεγαλύτερο; Το RoarTransfer στέλνει έως 50 GB.",
   "One file at a time": "Ένα αρχείο τη φορά",
   "Only the first file was kept": "Κρατήθηκε μόνο το πρώτο αρχείο",
   "Choose your file": "Διάλεξε το αρχείο σου",
@@ -2796,7 +2800,6 @@ export const EL = {
   "Photos, videos": "Φωτό, βίντεο",
   "Photo or video": "Φωτό ή βίντεο",
   "Up to 100 MB in the chat": "Έως 100 MB στη συνομιλία",
-  "Bigger? RoarTransfer sends up to 3 GB.": "Μεγαλύτερο; Το RoarTransfer στέλνει έως 3 GB.",
   "Search Settings": "Αναζήτηση ρυθμίσεων",
   "No settings found": "Δεν βρέθηκαν ρυθμίσεις",
   "Your iPhone's contacts kept in your Roar Account, and RoarMe's saved to your iPhone.": "Οι επαφές του iPhone σου στο Roar Account σου, και του RoarMe στο iPhone σου.",

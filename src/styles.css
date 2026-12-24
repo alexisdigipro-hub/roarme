@@ -10106,3 +10106,4 @@ html:root .bubble.rt-over > .rt-card.gone { grid-column: 1; flex-direction: row;
 .rt-gone-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
 .rt-gone-x { flex: none; margin-left: auto; font-size: 12px; }
 html:root:root:root:root .msg.mine .bubble.rt-over .rt-card.gone { color: var(--rt-ink); }
+.bubble.rt-b .rt-card-until { justify-content: center; text-align: center; }

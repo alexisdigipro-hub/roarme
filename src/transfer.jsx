@@ -292,13 +292,11 @@ function playLinks(token) {
   plays.set(token, { at: Date.now(), job })
   return job
 }
-function CardMedia({ f, url, from, onView, onCinema }) {
-  const [bad, setBad] = useState(false) // a kind this device cannot show: the row alone, as before
-  if (bad || !url) return null
+function CardMedia({ f, url, from, onView, onCinema, onBad }) {
   const file = { url, name: f.name, size: f.size, type: f.type }
   if (isAudioFile(f)) return <MusicTile file={file} from={from} />
   return (
-    <span className="rtp-media" onErrorCapture={() => setBad(true)}>
+    <span className="rtp-media" onErrorCapture={onBad}>
       {/^video\//.test(f.type) ? <VideoTile file={file} onCinema={onCinema} />
         : <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />}
     </span>
@@ -313,7 +311,8 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
   const [views, setViews] = useState({})
   const live = !gone && !t.locked && !!t.token && files.slice(0, 5).some(playable)
   useEffect(() => { if (!live) return undefined; let alive = true; playLinks(t.token).then((v) => { if (alive) setViews(v) }); return () => { alive = false } }, [t.token, live])
-  const viewOf = (f) => (live && playable(f) ? views[f.token] || (files.length === 1 ? Object.values(views)[0] : '') || '' : '')
+  const [bad, setBad] = useState({}) // a kind this device cannot show: its row, as before
+  const viewOf = (f) => (live && playable(f) && !bad[f.token] ? views[f.token] || (files.length === 1 ? Object.values(views)[0] : '') || '' : '')
   const copy = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(t.url); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* not allowed */ } }
   // ended, it is one line: what it was and Expired, with the message's time beside it (Alex, 24 Dec 2026)
   if (gone) return <div className="rt-card gone"><span className="rt-gone-i">{I.transfer}</span><b className="rt-gone-name">{t.title || (files.length === 1 ? files[0].name : `${files.length} files`)}</b><small className="rt-gone-x">Expired</small></div>
@@ -327,8 +326,8 @@ export function BundleCard({ t, from = '', onView, onCinema }) {
           const url = viewOf(f)
           return (
             <Fragment key={f.token || f.name}>
-              {url && <li className={`rtp${isAudioFile(f) ? ' rtp-song' : ''}`}><CardMedia f={f} url={url} from={from} onView={onView} onCinema={onCinema} /></li>}
-              {!(url && isAudioFile(f)) && <li><span>{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>}
+              {url && <li className={`rtp${isAudioFile(f) ? ' rtp-song' : ''}`}><CardMedia f={f} url={url} from={from} onView={onView} onCinema={onCinema} onBad={() => setBad((b) => ({ ...b, [f.token]: true }))} /></li>}
+              {!url && <li><span>{/^video\//.test(f.type) ? I.play : /^image\//.test(f.type) ? I.image : I.file}</span><b>{f.name}</b><small>{fmtBytes(f.size)}</small></li>}
             </Fragment>
           )
         })}

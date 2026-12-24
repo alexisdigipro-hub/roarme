@@ -22,7 +22,8 @@ import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './schedu
 import { MiniNow, NowMini, NowPlaying, player } from './player.jsx'
 import { PayButton } from './pay.jsx'
 import { keepMsgs, keptMsgs, lsGet, lsSet, readMsgs } from './cache.js'
-import { onTyping, sendTyping } from './typing.js'
+import { onTyping, sendTyping, typingHere } from './typing.js'
+import { lineUp } from './liveLine.js'
 import { inApp, onPhone } from './push.js'
 import { startLive } from './live.js'
 import { batteryText, onComputer } from './battery.js'
@@ -239,6 +240,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // the others see "typing…" in their list until the box is empty again (sent, or wiped)
   useEffect(() => { if (!text.trim()) sendTyping(room.room_id, me.id, false) }, [text, room.room_id, me.id])
   useEffect(() => () => sendTyping(room.room_id, me.id, false), [room.room_id, me.id])
+  useEffect(() => typingHere(room.room_id), [room.room_id])
   // while typing it is kept quietly on the device (the list does not show this chat's own draft while it is open, so
   // nothing needs drawing again); on leaving the chat the list is told, and shows Draft: (Alex, 21 Oct: lighter)
   const withDraft = (d, t) => {
@@ -538,7 +540,26 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   useEffect(() => { if (rawMsgs.length) keepMsgs(room.room_id, rawMsgs.filter((m) => !hidden.has(m.id))) }, [rawMsgs, hidden, room.room_id])
 
   // reactions and how far each person has read
-  const loadReacts = useCallback(() => supabase.from('roar_reactions').select('message_id, user_id, emoji').eq('room_id', room.room_id).then(({ data }) => setReacts(data || [])), [room.room_id])
+  // the newest 400; in a chat with more, those of the messages loaded are asked by their messages (the server gives at most
+  // 1,000 rows, so a chat with more lost the rest: found 24 Dec 2026)
+  const manyReacts = useRef(false)
+  const smallRoom = useRef(true)
+  const loadedIds = useRef([])
+  loadedIds.current = rawMsgs.filter((m) => !m.pending).map((m) => m.id)
+  const reactsOn = useCallback(async (ids) => {
+    const out = []
+    for (let i = 0; i < ids.length; i += 50) out.push(supabase.from('roar_reactions').select('message_id, user_id, emoji').in('message_id', ids.slice(i, i + 50)).then(({ data }) => data || []))
+    return (await Promise.all(out)).flat()
+  }, [])
+  const loadReacts = useCallback(async () => {
+    const { data } = await supabase.from('roar_reactions').select('message_id, user_id, emoji').eq('room_id', room.room_id).order('created_at', { ascending: false }).limit(400)
+    if (!data) return
+    data.reverse()
+    manyReacts.current = data.length === 400
+    if (!manyReacts.current) { setReacts(data); return }
+    const mine = new Set(loadedIds.current), extra = await reactsOn([...mine])
+    setReacts([...data.filter((x) => !mine.has(x.message_id)), ...extra])
+  }, [room.room_id, reactsOn])
   // who has read up to where: the same answer again changes nothing on screen
   const loadReads = useCallback(() => supabase.from('roar_members').select('user_id, last_read_at').eq('room_id', room.room_id).then(({ data }) => {
     const n = Object.fromEntries((data || []).map((x) => [x.user_id, x.last_read_at]))
@@ -597,18 +618,29 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const loadPins = useCallback(() => supabase.from('roar_pins').select('message_id, pinned_by, pinned_at').eq('room_id', room.room_id).order('pinned_at').then(({ data }) => setPinRows(data || [])), [room.room_id])
   useEffect(() => {
     loadReacts(); loadReads(); loadPins()
-    const id = setInterval(() => { if (!document.hidden) loadReads() }, 15000)
+    // who read what comes by itself on the live line (supabase/many-people.sql), in a chat of up to 30; asked now and then
+    // to be sure, more often in a bigger one, and every 15 s while the line is down
+    let n = 0
+    const id = setInterval(() => { n += 1; if (!document.hidden && n % (!lineUp() ? 1 : smallRoom.current ? 8 : 3) === 0) loadReads() }, 15000)
     return () => clearInterval(id)
   }, [loadReacts, loadReads, loadPins])
 
   // live messages and reactions for this room
   const readsSoon = useRef(0)
+  smallRoom.current = (room.members || []).length <= 30
   useEffect(() => () => clearTimeout(readsSoon.current), [])
   useEffect(() => listen((ev) => {
     if (ev.table === 'roar_pins') { if ((ev.new?.room_id || ev.old?.room_id || room.room_id) === room.room_id) loadPins(); return }
     if (ev.table === 'roar_reactions') {
       const r = ev.new?.room_id ? ev.new : ev.old
-      if (r?.room_id === room.room_id) loadReacts()
+      if (r?.room_id !== room.room_id) return
+      if (!lineUp()) { loadReacts(); return }
+      setReacts((l) => { const rest = l.filter((x) => !(x.message_id === r.message_id && x.user_id === r.user_id)); return ev.eventType === 'DELETE' ? rest : [...rest, { message_id: r.message_id, user_id: r.user_id, emoji: r.emoji }] })
+      return
+    }
+    if (ev.table === 'roar_reads') {
+      const x = ev.new
+      if (x?.room_id === room.room_id) setReads((o) => (o[x.user_id] && new Date(o[x.user_id]) >= new Date(x.last_read_at) ? o : { ...o, [x.user_id]: x.last_read_at }))
       return
     }
     const m = ev.new
@@ -616,7 +648,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (ev.eventType === 'INSERT' && m.kind === 'system' && (m.body === E2E_ON || m.body === E2E_OFF)) reloadSeal()
     // a burst of messages asks once who has read them
     if (ev.eventType === 'INSERT' && m.file?.imported) return // history brought from Telegram: it shows when the chat is read again
-    if (ev.eventType === 'INSERT') { setMsgs((list) => (list.some((x) => x.id === m.id) ? list : [...list, m])); clearTimeout(readsSoon.current); readsSoon.current = setTimeout(loadReads, 1500) }
+    if (ev.eventType === 'INSERT') { setMsgs((list) => (list.some((x) => x.id === m.id) ? list : [...list, m])); 
+      if (lineUp() && smallRoom.current) { if (m.user_id) setReads((o) => (o[m.user_id] && new Date(o[m.user_id]) >= new Date(m.created_at) ? o : { ...o, [m.user_id]: m.created_at })) } // who writes has read
+      else { clearTimeout(readsSoon.current); readsSoon.current = setTimeout(loadReads, 1500) }
+    }
     if (ev.eventType === 'UPDATE') setMsgs((list) => list.map((x) => (x.id === m.id ? m : x)))
   }), [listen, room.room_id, loadReacts, loadReads, loadPins, reloadSeal])
 
@@ -696,6 +731,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const h = el.scrollHeight
       try {
         const older = await load(msgs[0].created_at)
+        if (manyReacts.current && older?.length) reactsOn(older.map((m) => m.id)).then((got) => { const has = new Set(got.map((x) => x.message_id)); setReacts((l) => [...l.filter((x) => !has.has(x.message_id)), ...got]) })
         if (older.length) {
           setMsgs((list) => { const have = new Set(list.map((m) => m.id)); return [...older.filter((m) => !have.has(m.id)), ...list] })
           requestAnimationFrame(() => { el.scrollTop = el.scrollHeight - h + el.scrollTop })
@@ -879,7 +915,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // a sound file up to AUDIO_MAX stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
     const big = isBig(file, viaTransfer)
     if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
-    await (big || file.size > 50e6 ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
+    await (big || file.size > 20e6 ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
     if (outId) setOut(outId, { stage: 'send', p: 1 })
     // RoarTransfer: past 100 MB the file goes to its own place and is kept 3 days (Alex, 16 Oct)
     const tr = big ? { bucket: TRANSFER_BUCKET, expires: new Date(Date.now() + TRANSFER_DAYS * 864e5).toISOString() } : {}
@@ -957,6 +993,19 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const dropRef = useRef(dropIn)
   dropRef.current = dropIn
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id && e.detail.files?.length) dropRef.current(e.detail.files) }; window.addEventListener('roarme-drop', f); return () => window.removeEventListener('roarme-drop', f) }, [room.room_id])
+  // the message of a file that has gone up: a cut line or "too fast" (a hundred photos at once) waits and tries again, with
+  // the same id, so it can neither be lost nor come twice
+  const addRow = async (row) => {
+    const id = crypto.randomUUID()
+    for (let n = 0; ; n++) {
+      const { data, error, status } = await supabase.from('roar_messages').insert({ id, ...row }).select().single()
+      if (!error) return data
+      if (error.code === '23505') { const got = await supabase.from('roar_messages').select('*').eq('id', id).single(); if (got.data) return got.data }
+      const fast = /too fast/i.test(error.message || '')
+      if (fast ? n >= 30 : (status && status < 500) || n >= 5) throw error
+      await new Promise((ok) => setTimeout(ok, fast ? 3000 : 1000 * (n + 1)))
+    }
+  }
   const sendFiles = async (files, caption = '', compress = true, viaTransfer = false, hooks = {}) => {
     if (sealOn) { setAttach(null); setErr('While Encrypted Chat is on, only text can be sent. Turn it off to send photos, files, places and voice messages.'); return }
     // from the attach sheet's File tab: sent exactly as they are, as files (Alex, 15 Nov: photos raw, untouched)
@@ -984,37 +1033,41 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       }).catch(() => {})
     })
     setOutbox((l) => [...l, ...tiles])
-    let n = 0
-    for (const picked of ok) {
+    // three go up side by side (Alex, 24 Dec 2026: "many files"), but they are made smaller one at a time, so a phone never
+    // holds three big photos open, and they land in the chat in the order they were picked
+    let line = Promise.resolve()
+    const alone = (fn) => { const p = line.then(fn); line = p.catch(() => {}); return p }
+    const landed = ok.map(() => { let done; const p = new Promise((res) => { done = res }); p.done = done; return p })
+    const one = async (picked, i) => {
       let raw = picked
-      const tile = tiles[n]
-      n += 1
-      if (hooks.stopped?.()) { dropOut(tile.id); continue }
+      const tile = tiles[i]
+      const n = i + 1
+      if (hooks.stopped?.()) { dropOut(tile.id); return }
       try {
         // a library video the iPhone made smaller for the editor, sent in HD after all: the whole video is fetched now
-        if (!compress && raw.shrunk && raw.whole) { raw = await raw.whole(); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
+        if (!compress && raw.shrunk && raw.whole) { raw = await alone(() => picked.whole()); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
         const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
-        let file = isImg && compress ? await shrinkImage(raw, 2048, 0.85) : raw
+        let file = isImg && compress ? await alone(() => shrinkImage(raw, 2048, 0.85)) : raw
         // in the iPhone app the phone makes the video smaller itself, quick, straight from the library with no copy of
         // the whole clip (Alex, 6 Dec 2026); the page's way is the fallback
         let handle = handles.get(raw)
         let fine = !!raw.shrunk // what goes up is light enough to play as it is
         if (compress && !raw.shrunk && (raw.libId || raw.nativePath) && isVideoFile(raw)) {
           setOut(tile.id, { stage: 'shrink', p: 0 })
-          const r = await shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }))
+          const r = await alone(() => shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p })))
           if (r?.file) file = r.file
           fine = !!r
           if (r) { releaseVideo(handle); handle = null }
           else if (raw.libId) {
             // an older build of the app: the whole video after all, then the page's own way
-            raw = await raw.whole(); file = raw
+            raw = await alone(() => raw.whole()); file = raw
             handle = canCompressVideo() ? prepareVideo(raw) : null
           }
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
         if (handle) {
-          const small = await compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true })
+          const small = await alone(() => compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true }))
           if (small?.file) file = small.file
           fine = !!small
           setOut(tile.id, { stage: 'prep', p: 0 })
@@ -1029,24 +1082,24 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           try {
             // lighter in the chat (Alex, 15 Nov), yet sharp on an iPhone's screen (21 Nov: "it almost pixelates"): 1080 px at
             // .8; the whole photo opens full screen
-            const small = await shrinkImage(file, asFile ? 320 : 1080, 0.8)
+            const small = await alone(() => shrinkImage(file, asFile ? 320 : 1080, 0.8))
             if (small !== file) meta.thumb = (await upload(small)).path; await withShape(meta, small)
           } catch { /* the chat shows the whole photo */ }
         }
         // a video shows in the chat as one still frame; the video itself loads only when it is played (Alex, 15 Nov)
         if (/^video\//.test(file.type) && !meta.bucket) {
           try {
-            const poster = raw.poster || file.poster || await videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640)
+            const poster = raw.poster || file.poster || await alone(() => videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640))
             if (poster) { meta.thumb = (await upload(poster)).path; await withShape(meta, poster) }
           } catch { /* the chat reads the video's first frame itself */ }
         }
         stick.current = true
         const last = n === ok.length
-        const { data, error } = await supabase.from('roar_messages').insert({
+        if (i) await landed[i - 1]
+        const data = await addRow({
           room_id: room.room_id, user_id: me.id, kind: !asFile && /^image\//.test(file.type) && !/gif|svg/.test(file.type) && !meta.bucket ? 'image' : 'file', body: last ? caption : '',
           file: meta, reply_to: reply?.id || null,
-        }).select().single()
-        if (error) throw error
+        })
         stick.current = true
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
         if (meta.light === false) attachLight(data.id, null, room.room_id, file)
@@ -1058,6 +1111,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       releaseVideo(handles.get(picked))
       dropOut(tile.id)
     }
+    let next = 0
+    const lane = async () => { while (next < ok.length) { const i = next++; try { await one(ok[i], i) } finally { landed[i].done() } } }
+    await Promise.all([lane(), lane(), lane()])
     hooks.onEnd?.()
   }
 

@@ -47,7 +47,7 @@ export const dropLight = (files) => files.forEach((f) => { jobs.get(f)?.drop(); 
 
 const put = async (roomId, file, name, type) => {
   const path = `${roomId}/${crypto.randomUUID()}-${name}`
-  await (file.size > 50e6 ? tusUpload : uploadWithProgress)('roar-files', path, file, type, () => {}, {})
+  await (file.size > 20e6 ? tusUpload : uploadWithProgress)('roar-files', path, file, type, () => {}, {})
   return path
 }
 

@@ -5,11 +5,13 @@
    Admin > Errors (only that it happened, nothing of the message); a while with none and the old line goes. */
 import { supabase } from './lib.js'
 import { reportError } from './errlog.js'
+import { heardTyping } from './typing.js'
 
 const WAIT = 15000
 const seen = new Map() // a change -> { at, by }
 export const liveTally = { both: 0, direct: 0, old: 0, missed: 0 }
 if (typeof window !== 'undefined') window.roarLive = liveTally
+export const lineUp = () => joinedAt > 0
 let joinedAt = 0 // since when the new line has been up without a break, 0 = down
 
 // a change's own name, the same on both lines
@@ -48,6 +50,7 @@ export function joinLine(meId, take, state) {
     if (data.session) supabase.realtime.setAuth(data.session.access_token)
     ch = supabase.channel(`live:${meId}`, { config: { private: true, broadcast: { self: false } } })
       .on('broadcast', { event: 'row' }, ({ payload }) => { if (!gone && payload?.table) take(payload) })
+      .on('broadcast', { event: 't' }, ({ payload }) => { if (!gone && payload?.r) heardTyping(payload.r, payload) })
       .subscribe((s) => {
         if (gone) return
         if (s === 'SUBSCRIBED') { joinedAt = Date.now(); state(true) } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { joinedAt = 0; state(false) }

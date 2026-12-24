@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Crop, trim and edit a video of any length before you send it.": "Κόψε, μίκρυνε και επεξεργάσου βίντεο κάθε διάρκειας πριν το στείλεις.",
   "Adding people to a group: the names show above the keyboard as you type.": "Προσθήκη ατόμων σε ομάδα: τα ονόματα φαίνονται πάνω από το πληκτρολόγιο όσο γράφεις.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Οι συνομιλίες, οι λίστες και οι ρυθμίσεις ανοίγουν πιο γρήγορα, κυρίως σε παλιότερο κινητό ή υπολογιστή.",
   "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Αιτήματα: όταν σου γράφει πρώτη φορά κάποιος που δεν ξέρεις, περιμένει στα Αιτήματα, χωρίς ειδοποίηση, μέχρι να αποδεχτείς ή να μπλοκάρεις.",

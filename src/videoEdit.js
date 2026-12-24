@@ -8,7 +8,6 @@ import { applySteps } from './photoKit.js'
 import { getGL } from './videoGL.js'
 import { once, even, pickType, releaseVideo } from './videoCompress.js'
 
-export const VIDEO_EDIT_MAX = 180 // seconds a video may last to be edited
 export const canEditVideo = () => typeof window !== 'undefined' && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream && !!pickType()
 
 // one frame of a video into a canvas, its long side at most max
@@ -64,7 +63,9 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const frame = () => { if (perFrame) vtrack.requestFrame() }
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
     const type = pickType()
-    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: hd ? 8_000_000 : 2_000_000, audioBitsPerSecond: 128_000 })
+    // a long part gets fewer bits a second, so it still fits the chat's 50 MB (as RoarFiles.swift does)
+    const bps = hd ? 8_000_000 : Math.min(2_000_000, Math.max(900_000, (46_000_000 * 8) / (b - a) - 128_000))
+    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.round(bps), audioBitsPerSecond: 128_000 })
     const chunks = []
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
     const done = new Promise((resolve, reject) => { rec.onstop = resolve; rec.onerror = (e) => reject(e.error || new Error('Recording failed')) })
@@ -101,6 +102,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     if (!blob.size) return null
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
     const nf = new File([blob], `${base}.${mime === 'video/mp4' ? 'mp4' : 'webm'}`, { type: mime, lastModified: Date.now() })
+    if (!hd) nf.shrunk = true // light already: the chat does not play it all again to make it smaller
     if (poster) nf.poster = new File([poster], `${base}-still.jpg`, { type: 'image/jpeg' })
     return nf
   } catch (e) {

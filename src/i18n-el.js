@@ -2161,7 +2161,7 @@ export const EL = {
   "Leave this photo out": "Άφησέ τη έξω",
   "Clear All": "Καθαρισμός όλων",
   "Size": "Μέγεθος",
-  "Videos over 3 minutes are sent as they are.": "Βίντεο πάνω από 3 λεπτά στέλνονται όπως είναι.",
+  "Getting it ready takes about as long as the video.": "Η προετοιμασία κρατάει περίπου όσο το βίντεο.",
   "Looks": "Φίλτρα",
   "Mirror": "Καθρέφτης",
   "Black bars": "Μαύρες μπάρες",

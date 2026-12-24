@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { process as runFx, processed, lookValues, isNeutral, lutOf, LOOKS, BANDS, noHsl, noCurves } from './photoFx.js'
 import { canvasOf, contrastOf, FXPEN, FONTS, turned, makeFx, paint, applySteps } from './photoKit.js'
 import { getGL } from './videoGL.js'
-import { canEditVideo, exportEdited, grabFrame, VIDEO_EDIT_MAX } from './videoEdit.js'
+import { canEditVideo, exportEdited, grabFrame } from './videoEdit.js'
+import { shrinkNative } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { haptic } from './lib.js'
 
@@ -282,7 +283,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const file = files[idx]
   const photo = isPhoto(file)
   const isVid = /^video\//.test(file?.type || '')
-  const vidEdit = isVid && canEditVideo() && vdur > 0 && vdur <= VIDEO_EDIT_MAX
+  const vidEdit = isVid && canEditVideo() && vdur > 0 // of any length (Alex, 24 Dec 2026: his was 3:01, a second over the old three minutes)
   const rec = recipes.get(idx) || NO_REC
   const setRec = (fn) => setRecipes((m) => { const n = new Map(m); n.set(idx, fn(m.get(idx) || NO_REC)); return n })
   const kept = files.filter((_, k) => !dropped.has(k))
@@ -550,6 +551,9 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 50) { tapGuard.current = true; go(idx + (dx < 0 ? 1 : -1)) }
   }
 
+  // only its length cut and not in HD: the iPhone does it itself in seconds, from the video in its library
+  const quick = (f, r) => !hd && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
+  const slow = vidEdit && changed && vTrim[1] - vTrim[0] > 60 && !quick(file, rec)
   const send = () => {
     if (busy || exporting || !kept.length) return
     const jobs = []
@@ -561,13 +565,17 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     stopExport.current = false
     setExporting({ i: 0, n: jobs.length, p: 0 })
     ;(async () => {
+      const awake = await navigator.wakeLock?.request('screen').catch(() => null) // a screen that locks would stop it
       const out = files.slice()
       for (let i = 0; i < jobs.length && !stopExport.current; i++) {
         setExporting({ i, n: jobs.length, p: 0 })
-        const nf = await exportEdited(handles[i], jobs[i].r, { hd, stopped: () => stopExport.current, onProgress: (p) => setExporting({ i, n: jobs.length, p }) })
+        const onProgress = (p) => { if (!stopExport.current) setExporting({ i, n: jobs.length, p }) }
+        let nf = quick(jobs[i].f, jobs[i].r) ? (await shrinkNative(jobs[i].f, onProgress, jobs[i].r.trim))?.file : null
+        if (!nf && !stopExport.current) nf = await exportEdited(handles[i], jobs[i].r, { hd, stopped: () => stopExport.current, onProgress })
         if (nf) out[jobs[i].k] = nf
       }
       handles.forEach((h) => releaseVideo(h))
+      awake?.release().catch(() => {})
       setExporting(null)
       if (!stopExport.current) onSend(out.filter((_, k) => !dropped.has(k)), !hd)
     })()
@@ -660,7 +668,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
       {!mode && (
         <div className="phx-foot">
           {vidEdit && <Trim url={vidUrl} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
-          {isVid && vdur > VIDEO_EDIT_MAX && <small className="phx-note">Videos over 3 minutes are sent as they are.</small>}
+          {slow && <small className="phx-note">Getting it ready takes about as long as the video.</small>}
           <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
           <div className="phx-row">
             <div className="phx-g phx-tools">

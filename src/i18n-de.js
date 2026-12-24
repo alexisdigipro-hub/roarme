@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Crop, trim and edit a video of any length before you send it.": "Videos jeder Länge vor dem Senden zuschneiden, kürzen und bearbeiten.",
   "Adding people to a group: the names show above the keyboard as you type.": "Personen zu einer Gruppe hinzufügen: Die Namen stehen beim Tippen über der Tastatur.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Chats, Listen und Einstellungen öffnen schneller, vor allem auf älteren Geräten.",
   "Message Requests": "Anfragen",
@@ -2186,7 +2187,7 @@ export const EL = {
   "Leave this photo out": "Foto weglassen",
   "Clear All": "Alles löschen",
   "Size": "Größe",
-  "Videos over 3 minutes are sent as they are.": "Videos über 3 Minuten werden unverändert gesendet.",
+  "Getting it ready takes about as long as the video.": "Die Vorbereitung dauert etwa so lange wie das Video.",
   "Looks": "Looks",
   "Mirror": "Spiegeln",
   "Black bars": "Schwarze Balken",

@@ -4,7 +4,7 @@ import { pickPhoto } from './photoPick.jsx'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
 import { errText, fold, fileLink, thumbOf, fmtBytes, lastSeenText, nameOf, statusOf, supabase, timeOf, picLink } from './lib.js'
-import { Avatar, CropModal, I, Modal, OnTop, svg, useSeen, useTabSwipe } from './ui.jsx'
+import { Avatar, calm, CropModal, I, Modal, OnTop, svg, useSeen, useTabSwipe } from './ui.jsx'
 import { AudioNote, MediaViewer, MusicTile, isAudioFile } from './extras.jsx'
 import { SOUNDS, chime } from './prefs.js'
 import { CopyLink } from './transfer.jsx'
@@ -254,6 +254,26 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
     return () => { alive = false; clearTimeout(id) }
   }, [q, adding, me.id, room.members, known])
 
+  /* Adding people on a phone: the keyboard lay over the names found (Alex, 24 Dec 2026). The field goes up to the head of
+     the page, so they show between it and the keyboard, and Done brings the page back to where it stood. */
+  const addRef = useRef(null)
+  useEffect(() => {
+    if (!adding || tab !== 'members' || !window.matchMedia('(max-width: 820px) and (pointer: coarse)').matches) return undefined
+    const box = addRef.current
+    let pane = box?.parentElement
+    while (pane && !/auto|scroll/.test(window.getComputedStyle(pane).overflowY)) pane = pane.parentElement
+    if (!pane) return undefined
+    const was = pane.scrollTop
+    let t = 0
+    const up = () => {
+      clearTimeout(t)
+      t = setTimeout(() => pane.scrollTo({ top: pane.scrollTop + box.getBoundingClientRect().top - pane.getBoundingClientRect().top - (parseFloat(window.getComputedStyle(box).scrollMarginTop) || 0), behavior: calm() ? 'auto' : 'smooth' }), 30)
+    }
+    up()
+    window.addEventListener('roarme-kb-move', up, { once: true }) // as the keyboard rises; later the page is theirs to scroll
+    return () => { clearTimeout(t); window.removeEventListener('roarme-kb-move', up); pane.scrollTo({ top: was }) }
+  }, [adding, tab])
+
   const setMine = async (patch, done) => {
     setMore(false)
     const { error } = await supabase.from('roar_members').update(patch).eq('room_id', room.room_id).eq('user_id', me.id)
@@ -476,7 +496,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
         {group && <GroupEndBox roomId={room.room_id} admin={admin} />}
         {err && <p className="auth-err">{err}</p>}
 
-        <nav className="pf-tabs" ref={tabsRef}>
+        <nav className={`pf-tabs${adding && tab === 'members' ? ' pfa-tabs' : ''}`} ref={tabsRef}>
           {tabs.map(([k, l, n]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{n > 0 && <small>{n}</small>}</button>)}
         </nav>
 
@@ -485,9 +505,9 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
           {items === null && tab !== 'members' && tab !== 'groups' && <p className="muted pf-empty">Loading…</p>}
 
           {tab === 'members' && (
-            <div className="people">
+            <div className={`people${adding ? ' pfa-on' : ''}`}>
               {(adding
-                ? <label className="search">{I.search}<input autoFocus type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add people by name" /><button type="button" className="link" onClick={() => { setAdding(false); setQ('') }}>Done</button></label>
+                ? <label className="search" ref={addRef}>{I.search}<input autoFocus type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add people by name" /><button type="button" className="link" onClick={() => { setAdding(false); setQ('') }}>Done</button></label>
                 : <button type="button" className="pf-row" onClick={() => setAdding(true)}><span className="pf-row-ico add">{I.plus}</span><span className="pf-row-text"><b>Add people</b></span></button>)}
               {!adding && admin && room.project && teamOut.length > 0 && <button type="button" className="pf-row" onClick={addTeam}><span className="pf-row-ico add">{I.plus}</span><span className="pf-row-text"><b>Add All Team</b><small>{teamOut.length} of your Hub Members, each in their chats</small></span></button>}
               {adding && admin && (

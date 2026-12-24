@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Adding people to a group: the names show above the keyboard as you type.": "Personen zu einer Gruppe hinzufügen: Die Namen stehen beim Tippen über der Tastatur.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Chats, Listen und Einstellungen öffnen schneller, vor allem auf älteren Geräten.",
   "Message Requests": "Anfragen",
   "You are sending too fast. Wait a moment.": "Du sendest zu schnell. Warte kurz.",

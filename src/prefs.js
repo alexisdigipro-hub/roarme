@@ -18,6 +18,7 @@ export const DEFAULTS = {
   glassBubbles: true, // your own messages see-through with an accent edge, like a RoarTransfer (Alex, 17 Oct)
   listPreview: true, // the last message and its time in the chat list; on since 12 Nov, when Alex picked the list as a glass panel that shows them (it was off since 17 Oct)
   compact: false,
+  footWords: true, // the words under the icons of the bar at the foot (Alex, 24 Dec 2026)
   enterSends: true,
   fmtBar: false, // the Formatting Bar over the writing box (Alex, 29 Nov: off until turned on in Settings > Chats > Typing)
   roarEmoji: false, // Roar Emoji: our own glossy pack in place of the phone's emoji (Alex, 14 Dec 2026), off until turned on
@@ -395,6 +396,7 @@ export function applyLook(p0) {
   if (frost) r.dataset.frost = '1'; else delete r.dataset.frost
   if (!frost && p.accent === 'h-bw') r.dataset.bw = '1'; else delete r.dataset.bw
   delete r.dataset.frostShape
+  if (p0.footWords === false) r.dataset.nowords = '1'; else delete r.dataset.nowords
   const hex = (/^#[0-9a-f]{6}$/i.test(p.accentHex || '') && p.accentHex) || ACCENTS.find(([k]) => k === p.accent)?.[2]
   if (hex) { r.style.setProperty('--accent', hex); r.style.setProperty('--accent-2', hex); r.style.setProperty('--accent-ink', inkOn(hex)) } else { ['--accent', '--accent-2', '--accent-ink'].forEach((v) => r.style.removeProperty(v)) }
   // in Halo one of its own colours stands in for the orange: on your messages, Send, the chosen things

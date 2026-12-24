@@ -296,7 +296,7 @@ export default function Chat({ me, setMe }) {
     return () => { el.removeEventListener('scroll', check); ro.disconnect() }
   }, [tab, prefs.folderTabs, myFolders.length, !q.trim()]) // eslint-disable-line react-hooks/exhaustive-deps
   const [tasksOpen, setTasksOpen] = useState(() => { try { return localStorage.getItem('roarme-tasks') === '1' } catch { return false } })
-  const footLens = useLens(`${tab}|${prefs.callsTab}|${tasksOn}|${picking}|${tasksOpen}|${inMail}|${mailStep}`) // the Settings page open on the right
+  const footLens = useLens(`${tab}|${prefs.callsTab}|${prefs.footWords}|${tasksOn}|${picking}|${tasksOpen}|${inMail}|${mailStep}`) // the Settings page open on the right
   useLiquid(footLens, `${tab}|${picking}|${inMail}|${mailStep}`)
   // holding Settings in the bar at the foot (or a right click on it) shows the accounts on this device, to switch in a
   // tap (Alex, 26 Nov, from Telegram's); the tap that ends the hold does not open Settings

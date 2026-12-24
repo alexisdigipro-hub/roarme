@@ -10156,3 +10156,12 @@ html[data-bw] .foot .fi-phone::before { -webkit-mask-image: var(--full); mask-im
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { top: -5px; right: auto; left: 12px; min-width: 16px; color: inherit; background: currentColor; box-shadow: none; }
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #fff; }
 html:root[data-bw][data-skin][data-theme][data-mode='dark'] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #1b1b20; }
+/* Menu Labels off (Alex, 24 Dec 2026, Settings > Appearance > App): the bar at the foot is icons alone, lower; the words
+   stay for VoiceOver */
+html:root:root:root:root[data-nowords] .side .foot.lens > button { position: relative; height: 40px; min-height: 0; }
+html:root:root:root:root[data-nowords] .side .foot.lens > button > span:last-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* measured on Telegram's own bar, which he laid over ours: 48px high, the icons about 25px of ink */
+html:root:root:root:root[data-nowords][data-skin][data-theme] .side .foot.lens { padding-top: 3px; padding-bottom: 3px; }
+html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button :is(svg, .fi-phone) { width: 26px; height: 26px; margin: 0; }
+html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
+html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme] .side .foot.lens > button.foot-main .foot-ico i { top: -3px; left: 15px; }

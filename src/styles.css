@@ -5528,6 +5528,9 @@ html:root:root:root:root[data-glass][data-theme] .auth:not(.ob) .auth-card .auth
    12px between the panels. The three buttons sit in the middle of that 30px strip, 18px from the left (main.js
    trafficLightPosition x 18, y 9), above the list's own corner. Windows keeps its 32px strip. */
 html[data-desktop='darwin'] { --bar: 22px; }
+/* 10px taller since the new macOS draws the three buttons at 14px (Alex, 24 Dec): a 40px strip, the buttons in its middle,
+   22px from the left (main.js x 22, y 13). Only with an app that places them there (preload.js tallBar). */
+html[data-desktop='darwin'][data-tallbar] { --bar: 32px; }
 @media (min-width: 761px) {
   html[data-desktop='darwin'][data-theme] .app { padding: 8px 12px 12px; gap: 12px; }
 }

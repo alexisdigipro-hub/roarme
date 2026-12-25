@@ -42,6 +42,44 @@ async function putBig(key: string, url: string, size: number, type: string) {
     throw e
   }
 }
+// words as they come, squeezed and sent in pieces: the whole is never in memory, however big it is
+async function putWords(key: string, words: () => AsyncGenerator<string>) {
+  const enc = new TextEncoder(), it = words()
+  const src = new ReadableStream<Uint8Array>({ async pull(c) { try { const { value, done } = await it.next(); if (done) c.close(); else c.enqueue(enc.encode(value)) } catch (e) { c.error(e) } } })
+  const rd = src.pipeThrough(new CompressionStream('gzip')).getReader()
+  let bits: Uint8Array[] = [], held = 0, total = 0, id = ''
+  const tags: string[] = []
+  const take = (n: number) => { const o = new Uint8Array(n); let p = 0; while (p < n) { const b = bits[0], m = Math.min(b.length, n - p); o.set(b.subarray(0, m), p); p += m; if (m === b.length) bits.shift(); else bits[0] = b.subarray(m) } held -= n; return o }
+  const send = async (body: Uint8Array) => {
+    const p = await r2.fetch(`${at(key)}?partNumber=${tags.length + 1}&uploadId=${encodeURIComponent(id)}`, { method: 'PUT', body })
+    if (!p.ok) throw new Error(`R2 ${p.status}`)
+    tags.push(p.headers.get('etag') || ''); await p.body?.cancel()
+  }
+  try {
+    for (;;) {
+      const { value, done } = await rd.read()
+      if (done) break
+      bits.push(value); held += value.length; total += value.length
+      while (held > PART) {
+        if (!id) {
+          const st = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': 'application/gzip' } })
+          id = ((await st.text()).match(/<UploadId>(.+?)<\/UploadId>/) || [])[1] || ''
+          if (!id) throw new Error(`R2 ${st.status}`)
+        }
+        await send(take(PART))
+      }
+    }
+    if (!id) { await put(key, take(held), 'application/gzip'); return total }
+    await send(take(held))
+    const fin = await r2.fetch(`${at(key)}?uploadId=${encodeURIComponent(id)}`, { method: 'POST', body: `<CompleteMultipartUpload>${tags.map((t, i) => `<Part><PartNumber>${i + 1}</PartNumber><ETag>${t}</ETag></Part>`).join('')}</CompleteMultipartUpload>` })
+    const said = await fin.text()
+    if (!fin.ok || /<Error>/.test(said)) throw new Error(`R2 ${fin.status}`)
+    return total
+  } catch (e) {
+    if (id) await r2.fetch(`${at(key)}?uploadId=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {})
+    throw e
+  }
+}
 const del = async (key: string) => { const r = await r2.fetch(at(key), { method: 'DELETE' }); await r.body?.cancel(); if (!r.ok && r.status !== 404) throw new Error(`R2 ${r.status}`) }
 
 Deno.serve(async (req) => {
@@ -57,12 +95,29 @@ Deno.serve(async (req) => {
       const key = `db/${String(last.at).slice(0, 10)}.json.gz`
       const { data: had } = await sb.from('roar_offsite').select('key').eq('key', key).maybeSingle()
       if (!had) {
-        const { data: full, error } = await sb.from('roar_backups').select('*').eq('id', last.id).single()
-        if (error) throw new Error(error.message)
-        const gz = new Uint8Array(await new Response(new Blob([JSON.stringify(full)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())
-        await put(key, gz, 'application/gzip')
-        await sb.from('roar_offsite').upsert({ key, size: gz.length })
-        out.db = `${key} ${gz.length}`
+        // one table after another, piece by piece (supabase/backup-parts.sql), into the same one file as before
+        const parts: { n: number; tbl: string }[] = []
+        for (;;) { // the server gives at most 1,000 at a time
+          const { data: some, error } = await sb.from('roar_backup_parts').select('n, tbl').eq('backup_id', last.id).order('n').range(parts.length, parts.length + 999)
+          if (error) throw new Error(error.message)
+          parts.push(...(some || []))
+          if ((some || []).length < 1000) break
+        }
+        if (!parts.length) throw new Error('the backup has no pieces')
+        const size = await putWords(key, async function* () {
+          yield `{"id":${last.id},"at":${JSON.stringify(last.at)},"data":{`
+          let tbl = '', any = false
+          for (const p of parts) {
+            const { data: one, error: e } = await sb.from('roar_backup_parts').select('data').eq('backup_id', last.id).eq('n', p.n).single()
+            if (e) throw new Error(e.message)
+            if (p.tbl !== tbl) { yield `${tbl ? '],' : ''}${JSON.stringify(p.tbl)}:[`; tbl = p.tbl; any = false }
+            const words = JSON.stringify(one.data).slice(1, -1)
+            if (words) { yield (any ? ',' : '') + words; any = true }
+          }
+          yield ']}}'
+        })
+        await sb.from('roar_offsite').upsert({ key, size })
+        out.db = `${key} ${size}`
       }
     }
     // photos and files not there yet, then what was deleted long enough ago

@@ -331,16 +331,35 @@ function AdminService({ blockedSet, onBlock }) {
     const { data, error } = await supabase.rpc('roar_admin_backup')
     setBusy('')
     if (error) { setErr(errText(error)); return }
+    if (data.soon) { setNote('The backup is being made. It shows here in a few minutes.'); setTimeout(loadBackups, 9e4); return }
     setNote(`Backup made: ${data.tables} tables, ${data.rows.toLocaleString()} rows, ${fmtBytes(data.bytes)}.`)
     loadBackups()
   }
   const download = async (b) => {
     setBusy(`dl${b.id}`)
-    const { data, error } = await supabase.rpc('roar_admin_backup_get', { i: b.id })
+    // piece by piece (supabase/backup-parts.sql) into one file, so a big one comes too
+    const parts = []
+    let error = null
+    for (;;) { // the server gives at most 1,000 at a time
+      const got = await supabase.rpc('roar_admin_backup_parts', { i: b.id }).range(parts.length, parts.length + 999)
+      error = got.error
+      parts.push(...(got.data || []))
+      if (error || (got.data || []).length < 1000) break
+    }
+    const words = [`{"at":${JSON.stringify(b.at)},"kind":${JSON.stringify(b.kind)},"data":{`]
+    let bad = error, tbl = '', any = false
+    for (const p of bad ? [] : parts) {
+      const { data, error: e } = await supabase.rpc('roar_admin_backup_part', { i: b.id, part: p.n })
+      if (e || !data) { bad = e || new Error('That backup is gone.'); break }
+      if (p.tbl !== tbl) { words.push(`${tbl ? '],' : ''}\n${JSON.stringify(p.tbl)}:[`); tbl = p.tbl; any = false }
+      const rows = JSON.stringify(data).slice(1, -1)
+      if (rows) { words.push((any ? ',\n' : '') + rows); any = true }
+    }
     setBusy('')
-    if (error || !data) { setErr(error ? errText(error) : 'That backup is gone.'); return }
+    if (bad || !parts.length) { setErr(bad ? errText(bad) : 'That backup is gone.'); return }
+    words.push(']}}')
     const name = `roarme-backup-${new Date(b.at).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`
-    const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' })
+    const file = new File(words, name, { type: 'application/json' })
     try {
       if (window.matchMedia?.('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return }
     } catch { return }

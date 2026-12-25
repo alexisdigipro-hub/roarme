@@ -62,7 +62,7 @@ final class Session: ObservableObject {
 
     func signOut() {
         if let t = stored?.access {
-            var r = API.request(Config.base.appendingPathComponent("auth/v1/logout"), method: "POST", body: [String: Any](), auth: t)
+            var r = API.request(URL(string: "auth/v1/logout?scope=local", relativeTo: Config.base)!, method: "POST", body: [String: Any](), auth: t)
             r.timeoutInterval = 8
             URLSession.shared.dataTask(with: r).resume()
         }

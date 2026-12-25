@@ -119,7 +119,7 @@ async function apnsToken() {
 // RoarMe's own message sounds, as files inside the iPhone app (mobile/sounds, Alex, 14 Nov): the one each device picked
 // (roar_push_subs.sound, supabase/push-sound.sql), none while its sound is off, Glass when nothing is known yet
 // and since 30 Nov the new ones of src/sounds.js (scripts/push-sounds-synth.mjs): ten for messages, four for mentions and Urgent
-const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar', 'pebble', 'bubble', 'dew', 'velvet', 'spark', 'wood', 'breeze', 'bell', 'nudge', 'purr', 'lion', 'rawr', 'alertbell', 'triple', 'lionroar', 'siren']
+const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar', 'pebble', 'bubble', 'dew', 'velvet', 'spark', 'wood', 'breeze', 'bell', 'nudge', 'purr', 'lion', 'rawr', 'deeppurr', 'softpurr', 'prrrt', 'alertbell', 'triple', 'lionroar', 'siren']
 // 'iphone': the iPhone's own sound, which Apple plays for 'default' (Alex, 20 Nov)
 // 'ring': a call's ring (mobile/sounds/ring.wav, 30 Nov); a phone whose build lacks it plays Apple's own sound
 const soundFile = (k?: string | null) => (k === 'off' ? undefined : k === 'iphone' ? 'default' : k === 'ring' ? 'ring.wav' : `${SOUNDS.includes(k || '') ? k : 'glass'}.wav`)

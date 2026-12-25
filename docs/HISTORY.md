@@ -1006,4 +1006,4 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 
 - 25 Dec 2026, two real roars (Alex picked 1 and 2 of eight samples): SOUNDS 'lion' and 'rawr' are recordings, not synth: public/sounds/*.mp3 in the
   app (prefs.js playTape), mobile/sounds/*.wav for the iPhone's notifications, supabase/sounds-lion.sql and roar-push's SOUNDS. Made with Higgsfield
-  (Mirelo SFX); the bass is lifted into the mids or a phone's speaker loses it. An iPhone hears them on the lock screen from the next build, once roar-push is deployed with them (not yet: it waits for the purr Alex picks).
+  (Mirelo SFX); the bass is lifted into the mids or a phone's speaker loses it. An iPhone hears them on the lock screen from the next build, roar-push deployed with them the same day. Then three purrs the same way (his A, B, Δ of six): 'deeppurr', 'softpurr', 'prrrt'.

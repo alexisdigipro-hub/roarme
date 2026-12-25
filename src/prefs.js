@@ -189,9 +189,12 @@ export const SOUNDS = [
   ['iphone', 'iPhone', 'sine', [[1319, 0], [1760, 0.08], [1319, 0.16]], true],
   // ten more (Alex, 30 Nov, M1 to M10 of the sample): drawn by sounds.js
   ...MSG_NEW.map(([k, l]) => [k, l, 'synth']),
-  // two real roars (Alex, 25 Dec 2026): recordings, public/sounds/<key>.mp3, and mobile/sounds/<key>.wav for the lock screen
+  // two real roars and three purrs (Alex, 25 Dec 2026): recordings, public/sounds/<key>.mp3, and mobile/sounds/<key>.wav for the lock screen
   ['lion', 'Lion Roar', 'file'],
   ['rawr', 'Short Roar', 'file'],
+  ['deeppurr', 'Deep Purr', 'file'],
+  ['softpurr', 'Soft Purr', 'file'],
+  ['prrrt', 'Prrrt', 'file'],
 ]
 export { RINGS }
 /* One sound engine for the chime and the call's ring (Alex, 30 Nov: "the call does not ring"). On an iPhone a WebAudio

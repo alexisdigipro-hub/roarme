@@ -35,6 +35,7 @@ export const EL = {
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Чаты, списки и настройки открываются быстрее, особенно на старых телефонах и компьютерах.",
   "Message Requests": "Запросы",
   "You are sending too fast. Wait a moment.": "Слишком быстро. Подождите немного.",
+  "A group can have up to 500 people.": "В группе может быть до 500 человек.",
   "Too many new chats today. Try again tomorrow.": "Слишком много новых чатов за сегодня. Попробуйте завтра.",
   "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Запросы: если вам впервые пишет незнакомый человек, сообщение ждёт в «Запросах» без уведомления, пока вы не примете или не заблокируете.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Сообщения: отправленное видно сразу. Без связи сообщение ждёт с маленькими часами и уходит само, даже если закрыть RoarMe.",

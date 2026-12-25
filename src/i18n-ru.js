@@ -1362,7 +1362,7 @@ export const EL = {
   "Spacing": "Отступы",
   "How much room the chat list, menus and settings get": "Сколько места получают список чатов, меню и настройки",
   "Menu Labels": "Подписи меню",
-  "App Icon": "Значок приложения",
+  'Toys': 'Игрушки', "App Icon": "Значок приложения",
   "Mane": "Грива",
   "Gummy": "Мармелад",
   "Lava": "Лава",

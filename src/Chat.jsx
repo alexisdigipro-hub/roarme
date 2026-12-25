@@ -42,6 +42,7 @@ import { newsLab } from './newsLab.js'
 import { firstOf, joinLine, lineUp } from './liveLine.js'
 import { part } from './part.js'
 import { mentionsMe } from './roles.jsx'
+import { useToy } from './toys.js'
 import { useWalls, wallLook } from './walls.js'
 import { hubLink, hubStart, proSwitchLoad, proSwitchNow } from './hub.jsx'
 import { MAIL_I, MailWord, mailBackNow, mailCanBack, mailHere, mailHomeNext, mailSwitchNow, openMailFromUnread, syncMailWatch, useMailUnread } from './mailCore.jsx'
@@ -92,6 +93,7 @@ export default function Chat({ me, setMe }) {
   const mailOn = mailHere() && mailSwitch && inThemeLab(me) // ROARMAIL only for the admin again (Alex, 26 Nov: "only me, the admin"; it was open to everyone on a phone from 25 Nov)
   const [newsDue, setNewsDue] = useState(false) // What's New is read a moment after the start, when it can no longer slow it
   useEffect(() => { const t = setTimeout(() => setNewsDue(true), 1500); return () => clearTimeout(t) }, [])
+  useToy(prefs, me) // Gummy and Balloon, only for the lab
   newsLab(inThemeLab(me)) // What's New shows the lines of what is still being built only to who sees it
   // every account's unread mail joins the app's Unread (Alex, 24 Nov), counted and fetched ahead in the background
   const mailUn = useMailUnread(mailOn)

@@ -10,6 +10,7 @@ import { QrScan } from './qrLogin.jsx'
 import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
+import { TOYS } from './toys.js'
 import { useWalls, wallLook } from './walls.js'
 import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
@@ -1108,7 +1109,7 @@ function Sessions({ me, setMe, toast }) {
 }
 
 // what Reset Appearance puts back
-const LOOK_KEYS = ['footWords', 'theme', 'mode', 'accent', 'accentHex', 'myBubble', 'theirBubble', 'bubbleR', 'chatTheme', 'font', 'textSize', 'uiText', 'listPanel', 'listPanelOp', 'listPanelFill', 'listPanelGrain', 'contactShape', 'listShape', 'density', 'radius', 'compact', 'background', 'appBackground', 'appWallStrength', 'accentOpacity', 'wallStrength', 'glassBubbles', 'motion', 'focusRings', 'lite']
+const LOOK_KEYS = ['toy', 'footWords', 'theme', 'mode', 'accent', 'accentHex', 'myBubble', 'theirBubble', 'bubbleR', 'chatTheme', 'font', 'textSize', 'uiText', 'listPanel', 'listPanelOp', 'listPanelFill', 'listPanelGrain', 'contactShape', 'listShape', 'density', 'radius', 'compact', 'background', 'appBackground', 'appWallStrength', 'accentOpacity', 'wallStrength', 'glassBubbles', 'motion', 'focusRings', 'lite']
 const hasChatWalls = () => { try { return Object.keys(JSON.parse(localStorage.getItem('roarme-walls') || '{}')).length > 0 } catch { return false } }
 // the size of every letter in RoarMe (Alex, 13 Nov): the number follows the hand, the app changes when the hand lets go,
 // so the slider does not move under the finger while it is dragged
@@ -1208,6 +1209,9 @@ function Appearance({ p, toast, me, setMe }) {
               </div>
             </div>
           </Box>
+          {inThemeLab(me) && <Box title="Toys">
+            <div className="set-row toy-pick"><Lens className="seg" dep={p.toy || 'off'}>{TOYS.map(([k, l]) => <button key={k} type="button" className={(p.toy || '') === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{l}</button>)}</Lens></div>
+          </Box>}
           {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
           <Box title="App">
             <AppTextSize p={p} />

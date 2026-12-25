@@ -107,7 +107,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Inside the iPhone app: nothing about buying elsewhere, installing, or the Home Screen (inApp()).
 
 ## Only Alex sees (inThemeLab)
-ROARMAIL, Tasks, Remind Me. PROjects is everyone's, off until switched on in Settings.
+ROARMAIL, Tasks, Remind Me, Toys (Gummy and Balloon looks: toys.js, toys.css). PROjects is everyone's, off until switched on in Settings.
 
 ## Taken out: never bring back unless he asks
 Articles, GIFs, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the

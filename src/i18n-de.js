@@ -1362,7 +1362,7 @@ export const EL = {
   "Spacing": "Abstände",
   "How much room the chat list, menus and settings get": "Wie viel Platz Chatliste, Menüs und Einstellungen bekommen",
   "Menu Labels": "Menütext",
-  'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Zwei echte Löwengebrülle und drei Schnurrlaute für deine Nachrichten: Einstellungen > Mitteilungen und Töne > Nachrichtenton.', 'Deep Purr': 'Tiefes Schnurren', 'Soft Purr': 'Sanftes Schnurren', 'Lion Roar': 'Löwengebrüll', 'Short Roar': 'Kurzes Brüllen', 'Toys': 'Spielzeug', "App Icon": "App-Symbol",
+  'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Zwei echte Löwengebrülle und drei Schnurrlaute für deine Nachrichten: Einstellungen > Mitteilungen und Töne > Nachrichtenton.', 'Deep Purr': 'Tiefes Schnurren', 'Soft Purr': 'Sanftes Schnurren', 'Choose the app icon you like: Settings > Appearance > App Icon': 'Wähle dein App-Symbol: Einstellungen > Aussehen > App-Symbol', 'Lion Roar': 'Löwengebrüll', 'Short Roar': 'Kurzes Brüllen', 'Toys': 'Spielzeug', "App Icon": "App-Symbol",
   "Mane": "Mähne",
   "Gummy": "Gummi",
   "Lava": "Lava",

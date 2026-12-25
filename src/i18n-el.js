@@ -1316,7 +1316,7 @@ export const EL = {
   'Text Size': 'Μέγεθος κειμένου',
   'Layout': 'Διάταξη',
   'Spacing': 'Αποστάσεις',
-  'Deep Purr': 'Βαθύ γουργουρητό', 'Soft Purr': 'Απαλό γουργουρητό', 'Lion Roar': 'Βρυχηθμός', 'Short Roar': 'Κοφτός βρυχηθμός', 'Toys': 'Παιχνίδια', "App Icon": "Εικονίδιο εφαρμογής",
+  'Deep Purr': 'Βαθύ γουργουρητό', 'Soft Purr': 'Απαλό γουργουρητό', 'Choose the app icon you like: Settings > Appearance > App Icon': 'Διάλεξε το εικονίδιο που θέλεις: Ρυθμίσεις > Εμφάνιση > Εικονίδιο εφαρμογής', 'Lion Roar': 'Βρυχηθμός', 'Short Roar': 'Κοφτός βρυχηθμός', 'Toys': 'Παιχνίδια', "App Icon": "Εικονίδιο εφαρμογής",
   "Mane": "Χαίτη",
   "Gummy": "Ζελεδάκι",
   "Lava": "Λάβα",

@@ -1362,7 +1362,7 @@ export const EL = {
   "Spacing": "Отступы",
   "How much room the chat list, menus and settings get": "Сколько места получают список чатов, меню и настройки",
   "Menu Labels": "Подписи меню",
-  'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Два настоящих рыка и три мурлыканья для сообщений: Настройки > Уведомления и звуки > Звук сообщения.', 'Deep Purr': 'Глубокое мурлыканье', 'Soft Purr': 'Мягкое мурлыканье', 'Lion Roar': 'Рык льва', 'Short Roar': 'Короткий рык', 'Toys': 'Игрушки', "App Icon": "Значок приложения",
+  'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Два настоящих рыка и три мурлыканья для сообщений: Настройки > Уведомления и звуки > Звук сообщения.', 'Deep Purr': 'Глубокое мурлыканье', 'Soft Purr': 'Мягкое мурлыканье', 'Choose the app icon you like: Settings > Appearance > App Icon': 'Выберите значок приложения: Настройки > Оформление > Значок приложения', 'Lion Roar': 'Рык льва', 'Short Roar': 'Короткий рык', 'Toys': 'Игрушки', "App Icon": "Значок приложения",
   "Mane": "Грива",
   "Gummy": "Мармелад",
   "Lava": "Лава",

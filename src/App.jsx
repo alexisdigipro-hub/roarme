@@ -140,7 +140,7 @@ export default function App() {
   if (!session) return <Auth />
   if (!aal) return <Splash />
   if (aal === 'need') return <MfaGate onDone={() => setAal('ok')} />
-  if (locked) return <LockScreen onUnlock={unlock} onSignOut={() => { clearLock(); supabase.auth.signOut() }} />
+  if (locked) return <LockScreen onUnlock={unlock} onSignOut={() => { clearLock(); supabase.auth.signOut({ scope: 'local' }) }} />
   if (recovering) return <NewPassword onDone={() => setRecovering(false)} />
   if (blocked) {
     return (
@@ -148,7 +148,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
         <b>This account is blocked</b>
         <p>It can no longer use RoarMe. If you think this is a mistake, write to info@themadlions.com.</p>
-        <button type="button" className="btn" onClick={() => supabase.auth.signOut()}>Sign Out</button>
+        <button type="button" className="btn" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign Out</button>
       </div>
     )
   }

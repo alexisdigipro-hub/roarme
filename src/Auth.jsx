@@ -366,7 +366,7 @@ export function Onboarding({ user, onDone }) {
             <button type="submit" className={`ob-go${okShape && free !== false ? ' on' : ''}`} aria-label="Continue">{GO}</button>
           </div>
           <p className={`ob-hint${free === false || err ? ' bad' : free ? ' good' : ''}`}>{err || (free === false ? 'That username is taken. Try another.' : free && okShape ? 'Free ✓' : '3 to 32 characters. a to z, 0 to 9 and _ only.')}</p>
-          <div className="ob-links"><button type="button" className="btn btn-sm" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+          <div className="ob-links"><button type="button" className="btn btn-sm" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button></div>
         </form>
       ) : step === 'phone' ? (
         <form className="ob-step" onSubmit={sendCode}>
@@ -432,7 +432,7 @@ export function MfaGate({ onDone }) {
         <label className="field"><span>Code</span><input className="input mfa-code" inputMode="numeric" autoComplete="one-time-code" autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" /></label>
         {err && <p className="auth-err">{err}</p>}
         <button type="submit" className="btn btn-main" disabled={busy || code.length !== 6}>{busy ? '…' : 'Continue'}</button>
-        <div className="auth-links"><button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+        <div className="auth-links"><button type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button></div>
       </form>
     </div>
   )

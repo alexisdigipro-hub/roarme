@@ -19,6 +19,7 @@ export const NEWS = [
         'Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.',
         "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.",
         "Chats, lists and settings open faster, above all on an older phone or computer.",
+        "Sign Out signs out only the device you are on. Your other devices and connections stay signed in.",
         "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.",
         "RoarTransfer videos in a chat have a Full Screen button at the bottom right.",
         "Adding people to a group: the names show above the keyboard as you type.",

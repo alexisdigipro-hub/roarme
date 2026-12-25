@@ -30,6 +30,7 @@ export const EL = {
   "Crop, trim and edit a video of any length before you send it.": "Кадрируйте, обрезайте и редактируйте видео любой длины перед отправкой.",
   "Adding people to a group: the names show above the keyboard as you type.": "Добавление людей в группу: имена видны над клавиатурой, пока вы пишете.",
   "RoarTransfer videos in a chat have a Full Screen button at the bottom right.": "У видео RoarTransfer в чате есть кнопка «На весь экран» справа внизу.",
+  "Sign Out signs out only the device you are on. Your other devices and connections stay signed in.": "Выход завершает сеанс только на этом устройстве. Другие устройства и подключения остаются в сети.",
   "A chat stays still when you open it: pictures and links keep their place while they load. RoarMe also starts lighter.": "Чат не прыгает при открытии: фото и ссылки держат своё место, пока загружаются. И сам RoarMe запускается легче.",
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Чаты, списки и настройки открываются быстрее, особенно на старых телефонах и компьютерах.",
   "Message Requests": "Запросы",

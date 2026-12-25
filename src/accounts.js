@@ -88,7 +88,7 @@ export async function signOutHere() {
   save(rest)
   if (rest.length) await pushForget()
   await callKitForget(me) // its calls stop ringing on this phone (callkit.js)
-  await supabase.auth.signOut()
+  await supabase.auth.signOut({ scope: 'local' })
   const next = [...rest].sort((a, b) => b.at - a.at)[0]
   if (!next) return
   try { localStorage.setItem(AUTH, JSON.stringify(next.s)) } catch { return }

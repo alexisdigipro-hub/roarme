@@ -18,6 +18,7 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.",
         "RoarMe's own icon has a bigger bubble.",
+        'Two real roars for your messages: Settings > Notifications and Sounds > Message Sound.',
       ] },
     ],
   },

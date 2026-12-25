@@ -189,6 +189,9 @@ export const SOUNDS = [
   ['iphone', 'iPhone', 'sine', [[1319, 0], [1760, 0.08], [1319, 0.16]], true],
   // ten more (Alex, 30 Nov, M1 to M10 of the sample): drawn by sounds.js
   ...MSG_NEW.map(([k, l]) => [k, l, 'synth']),
+  // two real roars (Alex, 25 Dec 2026): recordings, public/sounds/<key>.mp3, and mobile/sounds/<key>.wav for the lock screen
+  ['lion', 'Lion Roar', 'file'],
+  ['rawr', 'Short Roar', 'file'],
 ]
 export { RINGS }
 /* One sound engine for the chime and the call's ring (Alex, 30 Nov: "the call does not ring"). On an iPhone a WebAudio
@@ -226,10 +229,21 @@ export function chime(kind) {
     else playChime(kind)
   } catch { /* no sound here */ }
 }
+// a sound that is a recording: fetched once, kept decoded
+const tapes = {}
+function playTape(key) {
+  tapes[key] = tapes[key] || fetch(`${import.meta.env.BASE_URL}sounds/${key}.mp3`).then((r) => { if (!r.ok) throw new Error('no sound'); return r.arrayBuffer() }).then((b) => new Promise((ok, no) => { ctx.decodeAudioData(b, ok, no) }))
+  tapes[key].then((b) => {
+    const s = ctx.createBufferSource(), g = ctx.createGain()
+    s.buffer = b; g.gain.value = 0.6
+    s.connect(g).connect(ctx.destination); s.start()
+  }).catch(() => { delete tapes[key] })
+}
 function playChime(kind) {
   try {
     const want = kind || getPrefs().soundKind
     // the sounds of sounds.js (new message, sent, mentions and Urgent): one synth for all
+    if (SOUNDS.some(([k, , w]) => k === want && w === 'file')) { playTape(want); return }
     if (SPEC[want]) { synth(ctx, ctx.destination, SPEC[want]); return }
     const t = ctx.currentTime
     const [, , wave, notes, mallet] = SOUNDS.find(([k]) => k === (kind || getPrefs().soundKind)) || SOUNDS[0]

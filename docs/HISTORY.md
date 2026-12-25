@@ -1003,3 +1003,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   puts html[data-toy] (gummy1, gummy2, balloon) for inThemeLab only; Settings > Appearance > Toys, prefs.toy, off at the start. src/toys.css is
   fetched only when one is on: pictures of candy and foil (src/assets/toys) stretched by border-image, no blur, no filter. The balloon's rim goes
   5px outside its box (--t-out) and the middle of the picture is flat, or the shine lies on the words. The small preview in Appearance keeps the usual look.
+
+- 25 Dec 2026, two real roars (Alex picked 1 and 2 of eight samples): SOUNDS 'lion' and 'rawr' are recordings, not synth: public/sounds/*.mp3 in the
+  app (prefs.js playTape), mobile/sounds/*.wav for the iPhone's notifications, supabase/sounds-lion.sql and roar-push's SOUNDS. Made with Higgsfield
+  (Mirelo SFX); the bass is lifted into the mids or a phone's speaker loses it. An iPhone hears them on the lock screen from the next build, once roar-push is deployed with them (not yet: it waits for the purr Alex picks).

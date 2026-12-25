@@ -74,7 +74,7 @@ export function Settings({ me, setMe, onClose, inline = false }) {
       {err && <p className="auth-err">{err}</p>}
     </>
   )
-  const acts = <><button type="button" className="btn btn-danger" onClick={() => supabase.auth.signOut()}>Sign out</button><button type="button" className="btn btn-main" onClick={saveAll} disabled={busy}>{busy ? '…' : saved ? 'Saved' : 'Save'}</button></>
+  const acts = <><button type="button" className="btn btn-danger" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button><button type="button" className="btn btn-main" onClick={saveAll} disabled={busy}>{busy ? '…' : saved ? 'Saved' : 'Save'}</button></>
   if (inline) {
     // My Profile as version C of the sample (Alex, 18 Dec 2026): the picture at the left with the name, @username and two
     // small pills, the fields as plain lines with a small label over each, Sign Out and Save side by side at the foot;
@@ -114,7 +114,7 @@ export function Settings({ me, setMe, onClose, inline = false }) {
         <p className="mpf-hint">Your contacts get a reminder on the day. The year is only for you.</p>
         {err && <p className="auth-err">{err}</p>}
         <div className="mpf-foot">
-          <button type="button" className="mpf-pill red" onClick={() => supabase.auth.signOut()}>Sign Out</button>
+          <button type="button" className="mpf-pill red" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign Out</button>
           <button type="button" className={`mpf-pill go${dirty ? ' lit' : ''}`} onClick={saveAll} disabled={busy}>{busy ? '…' : saved && !dirty ? 'Saved' : 'Save'}</button>
         </div>
       </div>

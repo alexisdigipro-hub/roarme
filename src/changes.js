@@ -3,6 +3,9 @@
    Add the new version here, at the top, whenever desktop/package.json goes up: the release's text is made from it too
    (.github/workflows/desktop.yml). */
 export const CHANGES = {
+  '1.5.10': [
+    'Sign Out signs out only the device you are on. Your other devices and connections stay signed in.',
+  ],
   '1.5.9': [
     'The Mac window buttons a touch bigger, grey until the pointer is over them',
   ],

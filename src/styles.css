@@ -10223,3 +10223,11 @@ html:root:root:root:root .mwb:hover > .mwb-min { background: #febc2e; }
 html:root:root:root:root .mwb:hover > .mwb-full { background: #28c840; }
 html:root:root:root:root .mwb > button:active { filter: brightness(.82); }
 .mwb:hover svg { opacity: 1; }
+
+/* App Icon (Alex, 25 Dec 2026): the icons to choose from, five in a row, the last row centred */
+html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flow: row wrap; justify-content: center; gap: 12px 0; padding-top: 12px; padding-bottom: 14px; }
+.apic { flex: none; width: 20%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.apic img { display: block; width: 54px; height: 54px; border-radius: 23%; }
+.apic.on img { outline: 2.5px solid var(--halo-mine); outline-offset: 2.5px; }
+.apic small { font-size: 11px; line-height: 1.2; opacity: .7; max-width: 100%; }
+.apic.on small { opacity: 1; font-weight: 600; }

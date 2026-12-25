@@ -1,3 +1,4 @@
+import { AppIcons, useAppIcon } from './appIcon.jsx'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
@@ -92,7 +93,7 @@ const FIND = [
   ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
-  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'],
+  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'], ...(inApp() ? [['appearance', 'App Icon', 'icon home screen']] : []),
   ['autoreply', 'Auto-Reply', 'away reply vacation'],
   ['language', 'Language', 'greek english russian german'],
   ['features', 'Calls Tab', 'calls'], ['features', 'Call devices', 'microphone camera speaker'],
@@ -1128,6 +1129,7 @@ function AppTextSize({ p }) {
 }
 
 function Appearance({ p, toast, me, setMe }) {
+  const [icon, setIcon] = useAppIcon()
   const [accentPick, setAccentPick] = useState(false)
   // B&W wears a plain white (black by Night) wallpaper; the one worn before comes back with any other colour (17 Dec)
   const pickAccent = (patch) => {
@@ -1206,6 +1208,7 @@ function Appearance({ p, toast, me, setMe }) {
               </div>
             </div>
           </Box>
+          {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
           <Box title="App">
             <AppTextSize p={p} />
             <div className="set-row apx-line">

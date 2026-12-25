@@ -12,6 +12,16 @@ import { NEWS_EL } from './whatsnew-el.js'
 
 export const NEWS = [
   {
+    id: '2026-12-25',
+    date: '25 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.",
+        "RoarMe's own icon has a bigger bubble.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-22',
     date: '22 December 2026',
     sections: [

@@ -16,6 +16,7 @@ export const NEWS = [
     date: '25 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.',
         "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.",
         "RoarMe's own icon has a bigger bubble.",
         'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.',

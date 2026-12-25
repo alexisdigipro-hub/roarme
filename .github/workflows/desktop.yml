@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           ROAR_SHOT="$RUNNER_TEMP/shots" npx electron test/win-buttons.js
+          ROAR_SHOT="$RUNNER_TEMP/shots" npx electron test/app-icon.js
       - if: runner.os == 'macOS' && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:

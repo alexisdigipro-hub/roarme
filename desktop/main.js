@@ -14,6 +14,7 @@ const fs = require('fs')
 const path = require('path')
 const updater = require('./updater')
 const winButtons = require('./winButtons')
+const appIcon = require('./appIcon')
 
 // The Mac App Store's copy (process.mas, Alex 20 Nov) carries the built site inside it (Resources/www, served as
 // app://roarme/), as the iPhone app does: Apple does not let an App Store app load its code from a website, and it
@@ -303,6 +304,9 @@ ipcMain.on('roar:badge', (_e, n) => {
   updateTray()
 })
 ipcMain.handle('roar:get', () => ({ ...settings, openAtLogin: app.getLoginItemSettings().openAtLogin, platform: process.platform }))
+// App Icon in Settings > Appearance (appIcon.js)
+ipcMain.handle('roar:icon', () => appIcon.known(settings.icon))
+ipcMain.handle('roar:icon-set', (_e, name) => { settings.icon = appIcon.set(String(name || '')); saveSettings(); return settings.icon })
 // Touch ID for RoarMe's passcode lock (Alex, 26 Nov): a page inside the app cannot make a passkey that asks for the
 // finger, so the lock asks the Mac itself (LocalAuthentication through Electron)
 ipcMain.handle('roar:touchid-can', () => { try { return process.platform === 'darwin' && systemPreferences.canPromptTouchID() } catch { return false } })
@@ -385,6 +389,7 @@ app.whenReady().then(async () => {
     done(ALLOWED.includes(permission) && inApp(contents.getURL()))
   })
   session.defaultSession.setPermissionCheckHandler((contents, permission) => ALLOWED.includes(permission) && (!contents || inApp(contents.getURL())))
+  try { appIcon.set(settings.icon) } catch { /* the usual icon stays */ }
   open()
   updateTray()
   app.on('activate', show)

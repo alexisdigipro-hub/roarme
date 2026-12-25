@@ -83,6 +83,7 @@ export const DEFAULTS = {
   accentHex: '', // any accent colour of one's own (accent 'h-custom'); none at the start since 22 Nov
   myBubble: '#3AA7E8', // the colour of one's own messages: the accent's (applyLook sets it from the accent)
   theirBubble: '', // the colour of the others' messages
+  toy: '', // Gummy or Balloon (toys.js), only for the lab
   bubbleR: 13, // Message Corners in px (0 = the theme's own); 13 px is how RoarMe starts and what Reset goes back to (Alex, 22 Nov; 6 on 21 Nov)
 }
 export const WALLS = [['soft', 'Plain'], ['dots', 'Pattern'], ['grid', 'Grid'], ['night', 'Night'], ['ocean', 'Ocean'], ['dusk', 'Dusk'], ['forest', 'Forest'], ['ember', 'Ember'], ['stone', 'Frost']]

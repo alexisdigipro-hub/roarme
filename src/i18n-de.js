@@ -1362,7 +1362,7 @@ export const EL = {
   "Spacing": "Abstände",
   "How much room the chat list, menus and settings get": "Wie viel Platz Chatliste, Menüs und Einstellungen bekommen",
   "Menu Labels": "Menütext",
-  "App Icon": "App-Symbol",
+  'Toys': 'Spielzeug', "App Icon": "App-Symbol",
   "Mane": "Mähne",
   "Gummy": "Gummi",
   "Lava": "Lava",

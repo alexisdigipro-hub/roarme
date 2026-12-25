@@ -10231,3 +10231,8 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .apic.on img { outline: 2.5px solid var(--halo-mine); outline-offset: 2.5px; }
 .apic small { font-size: 11px; line-height: 1.2; opacity: .7; max-width: 100%; }
 .apic.on small { opacity: 1; font-weight: 600; }
+
+/* Toys, only for the lab (toys.js): the choice, all in one row */
+.toy-pick { justify-content: center; }
+.toy-pick > .seg { flex: 1; max-width: 420px; }
+.toy-pick > .seg > button { flex: 1; padding-left: 4px; padding-right: 4px; white-space: nowrap; }

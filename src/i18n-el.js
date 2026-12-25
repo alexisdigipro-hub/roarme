@@ -13,6 +13,7 @@ export const EL = {
   "Up to 5 downloads": "Έως 5 λήψεις",
   "Message Requests": "Αιτήματα",
   "You are sending too fast. Wait a moment.": "Στέλνεις πολύ γρήγορα. Περίμενε λίγο.",
+  "A group can have up to 500 people.": "Μια ομάδα χωράει έως 500 άτομα.",
   "Too many new chats today. Try again tomorrow.": "Πολλές νέες συνομιλίες για σήμερα. Δοκίμασε ξανά αύριο.",
   "Close Player": "Κλείσιμο player",
   "Show the player \u00b7 hold to close it": "Άνοιγμα player · κράτα για κλείσιμο",

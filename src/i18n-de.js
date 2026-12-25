@@ -34,6 +34,7 @@ export const EL = {
   "Chats, lists and settings open faster, above all on an older phone or computer.": "Chats, Listen und Einstellungen öffnen schneller, vor allem auf älteren Geräten.",
   "Message Requests": "Anfragen",
   "You are sending too fast. Wait a moment.": "Du sendest zu schnell. Warte kurz.",
+  "A group can have up to 500 people.": "Eine Gruppe kann bis zu 500 Personen haben.",
   "Too many new chats today. Try again tomorrow.": "Zu viele neue Chats heute. Versuche es morgen wieder.",
   "Message requests: when someone you don't know writes to you first, it waits in Message Requests, with no notification, until you accept or block.": "Anfragen: Schreibt dir jemand Unbekanntes zum ersten Mal, wartet es ohne Mitteilung unter Anfragen, bis du annimmst oder blockierst.",
   "Messages: what you send shows at once. With no connection it waits with a small clock and goes by itself, even if you close RoarMe.": "Nachrichten: Was du sendest, erscheint sofort. Ohne Verbindung wartet es mit einer kleinen Uhr und geht von selbst raus, auch wenn du RoarMe schließt.",

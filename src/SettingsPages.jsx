@@ -1,4 +1,4 @@
-import { AppIcons, useAppIcon } from './appIcon.jsx'
+import { AppIcons, canIcon, useAppIcon } from './appIcon.jsx'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
@@ -94,7 +94,7 @@ const FIND = [
   ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
-  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'], ...(inApp() ? [['appearance', 'App Icon', 'icon home screen']] : []),
+  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'], ...(canIcon() ? [['appearance', 'App Icon', 'icon home screen dock']] : []),
   ['autoreply', 'Auto-Reply', 'away reply vacation'],
   ['language', 'Language', 'greek english russian german'],
   ['features', 'Calls Tab', 'calls'], ['features', 'Call devices', 'microphone camera speaker'],

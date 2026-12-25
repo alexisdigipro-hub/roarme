@@ -1007,3 +1007,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 25 Dec 2026, two real roars (Alex picked 1 and 2 of eight samples): SOUNDS 'lion' and 'rawr' are recordings, not synth: public/sounds/*.mp3 in the
   app (prefs.js playTape), mobile/sounds/*.wav for the iPhone's notifications, supabase/sounds-lion.sql and roar-push's SOUNDS. Made with Higgsfield
   (Mirelo SFX); the bass is lifted into the mids or a phone's speaker loses it. An iPhone hears them on the lock screen from the next build, roar-push deployed with them the same day. Then three purrs the same way (his A, B, Δ of six): 'deeppurr', 'softpurr', 'prrrt'.
+
+- 25 Dec 2026, App Icon on the computer (Alex: "change it on the MacBook too"): desktop/appIcon.js and desktop/icons (the phone's pictures in the Mac
+  icon's shape, 512 px), roarDesktop.icon {get, set}, the same grid in Settings > Appearance; hidden in an app older than 1.5.11. The Dock shows it
+  while RoarMe runs (app.dock.setIcon); keeping it on a closed app needs a Dock plug-in in the bundle, never a change to the signed app file.

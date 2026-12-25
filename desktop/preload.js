@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('roarDesktop', {
   setBadge: (n) => ipcRenderer.send('roar:badge', Number(n) || 0),
   getSettings: () => ipcRenderer.invoke('roar:get'),
   setSetting: (key, value) => ipcRenderer.invoke('roar:set', key, value),
+  // the app's icon on the Dock or the taskbar (appIcon.js)
+  icon: { get: () => ipcRenderer.invoke('roar:icon'), set: (name) => ipcRenderer.invoke('roar:icon-set', String(name || '')) },
   // the Mac App Store's copy: updates come from the App Store, so it has no update below and the page offers no downloads
   store: !!process.mas,
   // Touch ID for the passcode lock (Mac only)

@@ -1376,6 +1376,7 @@ export const EL = {
   "Thermal": "Тепло",
   "The icon did not change. Try again.": "Значок не изменился. Попробуйте ещё раз.",
   "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.": "Приложение для iPhone: выберите значок RoarMe из тринадцати. Настройки > Внешний вид > Значок приложения.",
+  'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Приложение для Mac и Windows 1.5.11: свой значок и там, в Dock или на панели задач. Настройки > Оформление > Значок.',
   "RoarMe's own icon has a bigger bubble.": "На значке RoarMe облачко стало больше.",
   "The words under the icons of the menu": "Слова под значками меню",
   "Compact Messages": "Плотные сообщения",

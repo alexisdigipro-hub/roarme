@@ -55,7 +55,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)
 - Shared with the other Roar apps: only roar_* here. Every change is a file in supabase/*.sql, safe to run again.
-- Backups: roar_backups in the database every night, and roar-offsite copies it and all files to Cloudflare R2 (roarme-offsite).
+- Never try a big size on the live database (25 Dec 2026: 300 MB filled its disk and it restarted): PostgreSQL is in the container.
+- Backups: roar_backups (its words in roar_backup_parts, ~4 MB each) in the database every night, and roar-offsite copies it and all files to Cloudflare R2 (roarme-offsite).
 - Every table has RLS; a SECURITY DEFINER function has a fixed search_path and checks auth.uid() itself.
 - The chat list is one request, roar_list(); what the list needs goes in it.
 - Old functions stay while an installed app may still call them.

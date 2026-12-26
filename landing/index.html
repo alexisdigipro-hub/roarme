@@ -23,7 +23,7 @@
 <meta name="description" content="RoarMe is a free messenger for iPhone, Mac, Windows and the web. Chat, call and send photos, videos and files in full quality with just an @name, no phone number needed. No ads, nothing sold. And PROjects, a workspace for teams who make things together.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://roarme.app/">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#121316">
 <meta name="application-name" content="RoarMe">
 <meta name="apple-mobile-web-app-title" content="RoarMe">
 <meta property="og:type" content="website">
@@ -93,11 +93,11 @@
 }
 </script>
 <style>
-/* Night: a black room, the app lit in it (after glasses.google, Alex, 26 Dec 2026). Titles 500, never bolder; one blue, the
+/* Night: a room of very dark grey (#121316; Alex, 26 Dec 2026: "grey it a little"), the app lit in it (after glasses.google, Alex, 26 Dec 2026). Titles 500, never bolder; one blue, the
    app's own; gold only for PROjects. Fonts are our own files, so nothing is asked of another site. */
 @font-face { font-family: 'Figtree'; src: url(fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: 'Jost'; src: url(fonts/jost.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { --bg: #000; --ink: #fff; --soft: #a2a7ae; --line: #34373c; --tile: #0d0e10; --blue: #55b4ee; --blue-2: #3aa1e2; --gold: #e8b44c;
+:root { --bg: #121316; --bg-0: rgba(18, 19, 22, 0); --ink: #fff; --soft: #a9aeb5; --line: #3d4046; --tile: #191a1e; --blue: #55b4ee; --blue-2: #3aa1e2; --gold: #e8b44c;
   --ease: cubic-bezier(.16, 1, .3, 1); --r: 40px; color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 main { overflow-x: clip; }
@@ -121,12 +121,12 @@ h3 { font-size: 17px; line-height: 1.4; font-weight: 600; }
 .glyph { display: block; margin: 0 auto; }
 
 /* the bar */
-.bar { position: fixed; inset: 0 0 auto; z-index: 20; height: 80px; padding: 0 max(24px, calc((100vw - 1356px) / 2)); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#000 55%, rgba(0, 0, 0, .72) 78%, transparent); }
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; height: 80px; padding: 0 max(24px, calc((100vw - 1356px) / 2)); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(var(--bg) 55%, rgba(18, 19, 22, .74) 78%, var(--bg-0)); }
 .wm { font: 300 23px/1 'Jost', sans-serif; letter-spacing: .04em; text-decoration: none; padding: 12px 0; } .wm b { font-weight: 700; }
 .bar .btn { min-height: 44px; }
 
 /* the links that float at the foot of the screen */
-.jump { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0; max-width: calc(100vw - 32px); display: flex; padding: 0 34px; border-radius: 60px; border: 1px solid #26282c; background: rgba(8, 9, 10, .72); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); overflow-x: auto; scrollbar-width: none; transition: opacity .4s, transform .6s var(--ease); }
+.jump { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0; max-width: calc(100vw - 32px); display: flex; padding: 0 34px; border-radius: 60px; border: 1px solid #34363b; background: rgba(27, 28, 32, .78); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); overflow-x: auto; scrollbar-width: none; transition: opacity .4s, transform .6s var(--ease); }
 .jump::-webkit-scrollbar { display: none; }
 .jump a { flex: none; padding: 17px 13px; color: #bdc1c6; text-decoration: none; font-weight: 500; transition: color .25s; }
 .jump a:hover, .jump a.on { color: #fff; } .jump a.on { font-weight: 600; }
@@ -147,7 +147,7 @@ h3 { font-size: 17px; line-height: 1.4; font-weight: 600; }
 .say h1 span { display: block; text-wrap: balance; }
 .say p { font-size: clamp(17px, 1.5vw, 21px); max-width: 36ch; margin: 22px 0 32px; color: #e4e7ea; text-shadow: 0 1px 20px #000; text-wrap: balance; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.hello { position: absolute; inset: 0; z-index: 3; display: none; place-content: center; background: #000; font-size: clamp(46px, 6vw, 84px); font-weight: 500; letter-spacing: -.02em; pointer-events: none; }
+.hello { position: absolute; inset: 0; z-index: 3; display: none; place-content: center; background: var(--bg); font-size: clamp(46px, 6vw, 84px); font-weight: 500; letter-spacing: -.02em; pointer-events: none; }
 .intro .hello { display: grid; animation: gone .9s 2.15s ease forwards; }
 .hello span { grid-area: 1 / 1; text-align: center; opacity: 0; animation: word .56s calc(var(--i) * .5s + .1s) ease both; }
 @keyframes word { 25%, 75% { opacity: 1; } } @keyframes gone { to { opacity: 0; visibility: hidden; } }
@@ -190,11 +190,11 @@ h3 { font-size: 17px; line-height: 1.4; font-weight: 600; }
 .msg b { font-weight: 400; } .js .msg b u { text-decoration: none; opacity: 0; } .js .msg b u.on { opacity: 1; } .msg u { text-decoration: none; }
 
 /* what opens from a card */
-dialog { width: min(1168px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: 32px; background: #000; color: #fff; box-shadow: 0 0 0 1px #2a2c30; overscroll-behavior: contain; scrollbar-width: none; }
+dialog { width: min(1168px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: 32px; background: #1a1b1f; color: #fff; box-shadow: 0 0 0 1px #2a2c30; overscroll-behavior: contain; scrollbar-width: none; }
 dialog::-webkit-scrollbar { display: none; }
-dialog::backdrop { background: rgba(28, 29, 32, .88); }
+dialog::backdrop { background: rgba(8, 9, 11, .78); }
 dialog[open] { animation: up .7s var(--ease); }
-dialog .x { position: sticky; z-index: 2; top: 14px; float: right; margin: 14px 14px 0 0; width: 48px; height: 48px; padding: 13px; border-radius: 50%; background: #1b1c1f; } dialog .x svg { display: block; }
+dialog .x { position: sticky; z-index: 2; top: 14px; float: right; margin: 14px 14px 0 0; width: 48px; height: 48px; padding: 13px; border-radius: 50%; background: #2b2d32; } dialog .x svg { display: block; }
 dialog .in { padding: 52px 48px 64px; }
 dialog .kick { text-align: center; padding-left: 62px; } dialog h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.25; text-align: center; max-width: 21em; margin: 0 auto 48px; }
 dialog .pic { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; } dialog .pic > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
@@ -202,11 +202,14 @@ dialog .two { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 7
 dialog .two > div > h3 { font-size: 28px; font-weight: 500; margin-bottom: 28px; }
 dialog li { padding: 18px 0; border-top: 1px solid var(--line); color: var(--soft); } dialog li b { display: block; color: #fff; font-weight: 600; }
 
+dialog.get { width: min(520px, 100vw - 32px); } dialog.get .in { padding: 52px 40px 48px; text-align: center; } dialog.get .x { position: absolute; top: 0; right: 0; } .get .sign svg { width: 52px; height: 52px; margin: 0 auto 20px; display: block; }
+dialog.get h2 { font-size: 32px; margin-bottom: 10px; } .get .ctas { margin: 28px 0; } .get .ctas .btn { min-width: 160px; } .get .soft { font-size: 15px; text-wrap: balance; }
+
 /* outlined tiles */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tile { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s; } .tile:hover { border-color: #5d6268; }
-.tile .crop { height: 270px; overflow: hidden; background: radial-gradient(80% 90% at 50% 100%, #17415e, #06090c); }
+.tile .crop { height: 270px; overflow: hidden; background: radial-gradient(80% 90% at 50% 100%, #1b4664, #0d1216); }
 .tile .crop img { width: 78%; margin: 30px auto 0; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px #3d4146, 0 0 0 6px #08090a, 0 0 0 7px #4a4f55; transition: transform 1s var(--ease); } .tile:hover .crop img { transform: translateY(-10px); }
 .tile .crop .low { margin-top: -120px; }
 .tile .t { padding: 26px 24px 34px; } .tile .t p { color: var(--soft); margin-top: 6px; }
@@ -239,7 +242,7 @@ details { border-bottom: 1px solid var(--line); } summary { list-style: none; cu
 summary svg { flex: none; width: 24px; height: 24px; color: var(--soft); transition: transform .5s var(--ease); } details[open] summary svg { transform: rotate(45deg); } details p { color: var(--soft); padding: 0 48px 28px 0; max-width: 66ch; }
 .last { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; justify-items: center; text-align: center; padding: 0 24px 150px; margin-top: 60px; isolation: isolate; }
 .last > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
-.last::before { content: ''; position: absolute; z-index: -1; inset: 0; z-index: 0; background: linear-gradient(#000, transparent 26%, rgba(0, 0, 0, .1) 40%, #000 94%); } .last > div { position: relative; z-index: 1; } .last p { margin: 16px 0 28px; font-size: 18px; color: #e4e7ea; }
+.last::before { content: ''; position: absolute; z-index: -1; inset: 0; z-index: 0; background: linear-gradient(var(--bg), var(--bg-0) 26%, rgba(18, 19, 22, .1) 40%, var(--bg) 94%); } .last > div { position: relative; z-index: 1; } .last p { margin: 16px 0 28px; font-size: 18px; color: #e4e7ea; }
 footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .wrap { display: flex; align-items: center; gap: 12px 28px; } footer img { width: 132px; filter: brightness(0) invert(1); } footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-left: auto; order: 3; } footer nav a { padding: 10px 0; } footer .c { white-space: nowrap; } footer a { text-decoration: none; } footer a:hover { color: #fff; }
 @media (max-width: 1240px) { footer .wrap { flex-direction: column; text-align: center; } footer nav { margin: 0; justify-content: center; order: 0; } footer .c { white-space: normal; } }
 
@@ -260,7 +263,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   .pro .tiles, #download .tiles { grid-template-columns: minmax(0, 1fr); } #download .tile svg { margin-bottom: 20px; }
   .side { top: auto; width: auto; max-width: none; left: 24px; right: 24px; bottom: 90px; translate: none; font-size: 21px; text-align: center; } .side.l { right: 24px; text-align: center; bottom: 158px; } .side.r { left: 24px; } .side span { font-size: 15px; margin-top: 2px; }
   .desk .screen { width: 100%; border-radius: 12px; } .screen img { border-radius: 7px; } .desk { padding-bottom: 34%; } .desk .lap { width: 66%; left: -2%; } .desk .phone { --w: 25vw; right: 2%; }
-  dialog { width: 100vw; max-height: calc(100dvh - 28px); margin: auto 0 0; border-radius: 28px 28px 0 0; } dialog .in { padding: 34px 20px 48px; } dialog h2 { margin-bottom: 28px; } dialog .pic { aspect-ratio: 4 / 3; } dialog .two { grid-template-columns: minmax(0, 1fr); margin-top: 36px; } dialog .phone { margin: 0 auto; }
+  dialog, dialog.get { width: 100vw; max-height: calc(100dvh - 28px); margin: auto 0 0; border-radius: 28px 28px 0 0; } dialog .in { padding: 34px 20px 48px; } dialog h2 { margin-bottom: 28px; } dialog .pic { aspect-ratio: 4 / 3; } dialog .two { grid-template-columns: minmax(0, 1fr); margin-top: 36px; } dialog .phone { margin: 0 auto; }
   .wide { aspect-ratio: 4 / 3; } .wide img { height: 100%; object-fit: cover; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -383,8 +386,8 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
     <div class="wrap">
       <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Download</p><h2 id="h-d">Get RoarMe. It is free.</h2><p>Make an account once and use it everywhere. The computer apps update themselves.</p></div>
       <div class="tiles">
-        <article class="tile rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg><h3>Mac</h3><p>For Macs with Apple silicon or Intel.</p><a class="btn" href="/download/">Download</a></article>
-        <article class="tile rv" style="--n:1"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3><p>Windows 10 and 11.</p><a class="btn" href="/download/">Download</a></article>
+        <article class="tile rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg><h3>Mac</h3><p>For Macs with Apple silicon or Intel.</p><a class="btn" href="/download/" data-get="mac">Download</a></article>
+        <article class="tile rv" style="--n:1"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3><p>Windows 10 and 11.</p><a class="btn" href="/download/" data-get="windows">Download</a></article>
         <article class="tile rv" style="--n:2"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 5h2"/></svg><h3>iPhone</h3><p>Coming soon to the App Store. Until then, open it in Safari and add it to your Home Screen.</p><a class="btn line" href="/app/">Open in Safari</a></article>
         <article class="tile rv" style="--n:3"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><h3>Browser</h3><p>Chrome, Safari, Edge, Firefox. Nothing to install.</p><a class="btn" href="/app/">Open RoarMe</a></article>
       </div>
@@ -446,6 +449,11 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   </div>
 </dialog>
 
+<dialog class="get" id="d-get" aria-labelledby="t-get">
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in"><div class="sign" id="get-sign"></div><h2 id="t-get">Get RoarMe</h2><p id="get-ask"></p><div class="ctas" id="get-files"></div><p class="soft" id="get-how"></p></div>
+</dialog>
+
 <footer>
   <div class="wrap">
     <a href="https://themadlions.com/" aria-label="The Mad Lions"><img src="wordmark.png" alt="The Mad Lions" width="180" height="22"></a>
@@ -503,6 +511,28 @@ links.forEach((a) => at.observe(document.querySelector(a.hash)))
 // the windows
 $('[data-open]').forEach((b) => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.open); d.showModal(); d.scrollTop = 0; document.documentElement.style.overflow = 'hidden' }))
 $('dialog').forEach((d) => { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close() }); d.addEventListener('close', () => { document.documentElement.style.overflow = '' }) })
+
+// Download opens a small window here. The files' addresses are read from the Download page, their one place: this page itself
+// carries no .dmg or .exe (Meta's crawler, 18 Dec 2026). With no answer from it, the link goes to that page as before.
+const GET = {
+  mac: ['RoarMe for Mac', 'Which Mac do you have?', 'Macs since late 2020 have Apple silicon. To be sure, open the Apple menu and choose About This Mac. Then open the file and drag RoarMe to Applications.'],
+  windows: ['RoarMe for Windows', 'For Windows 10 and 11.', 'Open the file when it has come down and RoarMe installs itself.'],
+}
+$('[data-get]').forEach((a) => a.addEventListener('click', async (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return
+  e.preventDefault()
+  const os = a.dataset.get, d = document.getElementById('d-get'), put = (id, t) => { document.getElementById(id).textContent = t }
+  try {
+    const r = await fetch('/download/'); if (!r.ok) throw 0
+    const page = new DOMParser().parseFromString(await r.text(), 'text/html')
+    const files = [...page.querySelectorAll(os === 'mac' ? 'a[href$=".dmg"]' : 'a[href$=".exe"]')]; if (!files.length) throw 0
+    const [title, ask, how] = GET[os]
+    put('t-get', title); put('get-ask', ask); put('get-how', how)
+    document.getElementById('get-sign').replaceChildren(a.closest('.tile').querySelector('svg').cloneNode(true))
+    document.getElementById('get-files').replaceChildren(...files.map((x) => { const b = document.createElement('a'); b.className = 'btn'; b.href = x.href; b.textContent = x.textContent; b.addEventListener('click', () => put('get-ask', 'Your download is starting.')); return b }))
+    if (!d.open) d.showModal(); document.documentElement.style.overflow = 'hidden'
+  } catch { location.href = a.href }
+}))
 
 // the Workspace's screens
 const tabs = $('.pick button'), shots = $('#work img')

@@ -14,6 +14,7 @@ struct UpFile: Codable, Identifiable {
     var type: String
     var key: String?
     var uploadId: String?
+    var part: Int64?            // the piece the server asks for (bigger for a file over 128 GB); nil: UploadEngine.part
     var etags: [Int: String] = [:]
     var token: String?
     var filed = false           // MyDrive: its own link and its folder are made
@@ -21,8 +22,9 @@ struct UpFile: Codable, Identifiable {
     var restarts = 0
     var asks = 0                // refusals of the server in a row
 
-    var parts: Int { max(1, Int((size + UploadEngine.part - 1) / UploadEngine.part)) }
-    func length(_ n: Int) -> Int64 { min(UploadEngine.part, size - Int64(n - 1) * UploadEngine.part) }
+    var parts: Int { max(1, Int((size + piece - 1) / piece)) }
+    var piece: Int64 { max(1, part ?? UploadEngine.part) }
+    func length(_ n: Int) -> Int64 { min(piece, size - Int64(n - 1) * piece) }
     var url: URL { UploadEngine.outbox.appendingPathComponent(id, isDirectory: true).appendingPathComponent(name) }
     var open: Bool { token == nil && error == nil }
     var picked: Picked { Picked(url: url, name: name, size: size, type: type) }
@@ -237,7 +239,7 @@ final class UploadEngine: NSObject {
         if inFront { return 6 }
         let v = try? UploadEngine.outbox.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         let free = v?.volumeAvailableCapacityForImportantUsage ?? 0
-        return min(50, max(3, Int((free - 700_000_000) / UploadEngine.part)))
+        return min(50, max(3, Int((free - 700_000_000) / (job?.files.map { $0.piece }.max() ?? UploadEngine.part))))
     }
 
     private func file(_ id: String) -> UpFile? { job?.files.first { $0.id == id } }
@@ -288,7 +290,7 @@ final class UploadEngine: NSObject {
                         _ = try? await API.bridge(["action": "abort", "key": made.key, "uploadId": made.uploadId], as: [String: Bool].self)
                         return
                     }
-                    edit(id) { $0.key = made.key; $0.uploadId = made.uploadId; $0.etags = [:]; $0.asks = 0 }
+                    edit(id) { $0.key = made.key; $0.uploadId = made.uploadId; $0.part = made.part; $0.etags = [:]; $0.asks = 0 }
                     save()
                 } catch {
                     guard job?.id == j.id else { return }
@@ -313,7 +315,7 @@ final class UploadEngine: NSObject {
             for n in next {
                 let k = "\(id)|\(n)"
                 guard let s = urls[k], let u = URL(string: s) else { edit(id) { $0.error = "Could not sign the upload." }; break }
-                let src = f.url, from = Int64(n - 1) * UploadEngine.part, len = f.length(n)
+                let src = f.url, from = Int64(n - 1) * f.piece, len = f.length(n)
                 do {
                     try await Task.detached(priority: .userInitiated) { try UploadEngine.cut(src, from: from, length: len, to: UploadEngine.piece(k)) }.value
                 } catch {

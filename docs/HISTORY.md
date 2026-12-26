@@ -1063,3 +1063,29 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   1, 3 or 7 days Pro (roartransfer.com keeps its 5 GB); accounts on a device 2 and 10; a gold badge. The app itself still has the old limits: the
   page with these numbers goes live together with them. Settled (Alex, 26 Dec, 16:59): 4.99 € a month
   or 39.99 € a year with VAT, 50 GB of space (files over 150 MB and the RoarTransfer links while they live), kept 14 days after Pro ends, with a mail. Its badge is a gold paw (Alex, 17:37).
+- RoarTransfer Pro, one space (Alex, 26 Dec 2026: "if they have 100 GB in the Studio or in transfers already sent, they can send the 400 GB that are left in one transfer, for 1, 3, 7 days or the days left; with a yearly subscription also 30 days and 3 months"): supabase/transfer-space.sql (applied) adds roar_transfer_pro.billing (month / year) and space_gb (empty = 500; ready for a bigger plan) and roar_transfer_space(user), service role only: what is used (Studio files of the projects they own, sent, received, Bin), what is left, and the days a link may last. roartransfer-r2 (create, sign, complete, pro), roarstudio (upload-create, upload-complete, usage, pro-grant), roarstudio-transfer and roartransfer-pro (grant, link, edit) ask it; the old PRO_GB by days is gone. Admins have no limit; Studio takes new files only while the project's owner has Pro. Files past 128 GB go in 64 MB pieces ('create' answers part), a Pro's unfinished upload is kept 6 days, a download's address of a file past 50 GB holds 48 hours. R2's backstop rule on pro/ is 125 days (was 30). RoarMe's own Pro choices (r2upload.js PRO_PLANS, 50 / 40 / 30 / 20 GB) are as before and a longer ask is shortened by the server. Whoever takes the payment must write until and billing. The functions were deployed with an index.ts that imports the file of this repository at a fixed commit.
+
+## 26 Dec 2026: Paying for RoarTransfer Pro, through Paddle (closed until its keys are in)
+
+Alex: "let us go on with Paddle too". New function roartransfer-pay (verify_jwt off): makes the order for the signed-in account, opens
+at roarstars.com/checkout/ (the address Paddle approved), and hears Paddle's subscription.* and adjustment.* at ?hook=live. SQL:
+supabase/transfer-paddle.sql (roar_pro_subs; roar_pro_paddle keeps each subscription and roar_pro_settle writes until and billing on
+roar_transfer_pro). A gift by hand is never shortened by a payment and stands again after it. A failed card keeps Pro 14 days while
+Paddle tries again; a full refund ends it. Buying opens by itself once the two live price ids are in PRICES and Alex has set the secrets
+PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE. An account that is deleted does not cancel its subscription at Paddle by itself.
+
+## 26 Dec 2026: The Studio's files after Pro ends, and 200 GB a transfer
+
+Alex chose 14 days with an email. supabase/studio-after-pro.sql + roarstudio `ending-sweep` (cron roarstudio-ending, 08:20 UTC): an email
+when Pro has ended, one 3 days before, then the files and their notes go; the projects stay, empty. The days count from the
+first email, a mail that failed is tried the next morning, and nothing goes without the second one. Pro again stops it. Admins
+and accounts that never had Pro are left alone. Also: one transfer is up to 200 GB (`SEND` in roartransfer-r2), or what is left.
+
+**26 Dec 2026, RoarTransfer for iPhone: the new Pro numbers.** The app said 50 / 40 / 30 / 20 GB and links up to 30 days. Now it
+reads Pro's space from roartransfer-r2 'pro': the days it may give (1, 3, 7, what is left, or 30 days and 3 months on a yearly
+one) and how big a transfer may be (200 GB, or what is left of the 500). A file over 128 GB goes up in the 64 MB pieces the
+server asks for (`UpFile.piece`). Not sent to TestFlight.
+
+**26 Dec 2026, RoarTransfer Pro: the live prices.** The two live Paddle prices (25 euro a month, 250 a year) are in
+roartransfer-pay. It stays closed until PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE are set, and those go in last,
+together with the client token in roarstars.com's site.js, or people would reach a checkout that does not open.

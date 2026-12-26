@@ -276,10 +276,10 @@ async function handle(req: Request): Promise<Response> {
 
   if (b.action === 'health') return json({ ok: !!(account && Deno.env.get('R2_ACCESS_KEY_ID')) })
 
-  if (b.action === 'notify-sweep') {
+  if (b.action === 'notify-sweep' || b.action === 'ending-sweep') {
     const { data: conf } = await sb.from('roarstudio_conf').select('hook_token').eq('id', 1).maybeSingle()
     if (!conf || req.headers.get('x-roarstudio-hook') !== conf.hook_token) return json({ error: 'not allowed' }, 403)
-    return json(await notifySweep())
+    return json(b.action === 'ending-sweep' ? await endingSweep() : await notifySweep())
   }
 
   // the waiting list from the pricing pages (Alex, 8 Nov 2026: "pre-order, leave your name, next to Coming soon"); no account needed
@@ -549,11 +549,27 @@ async function handle(req: Request): Promise<Response> {
 
   const project = String(b.project || '')
   const role = await roleOf(uid, project)
+  // the space of whoever owns the project, shared with their transfers (Alex, 26 Dec 2026; supabase/transfer-space.sql).
+  // New files go in only while the owner has Pro. Answers what is wrong, or null.
+  const noRoom = async (size: number): Promise<string | null> => {
+    const { data: p } = await sb.from('roarstudio_projects').select('owner').eq('id', project).maybeSingle()
+    const { data: s, error } = p ? await sb.rpc('roar_transfer_space', { u: p.owner }) : { data: null, error: null }
+    if (error || !s) return 'Could not check the space. Try again in a minute.'
+    const own = p?.owner === uid
+    if (!s.pro) return own ? 'Your RoarTransfer Pro has ended. Renew it to add files.' : 'The owner of this project no longer has RoarTransfer Pro, so no files can be added.'
+    if (!s.admin && size > Number(s.left)) {
+      const g = Math.floor(Number(s.left) / 1e8) / 10
+      return own ? `You have ${g} GB left of your ${Math.floor(Number(s.limit) / 1e9)} GB. Delete a file or a transfer to make room.` : 'There is no room left for this file. Ask the owner of the project to make some.'
+    }
+    return null
+  }
 
   if (b.action === 'upload-create') {
     if (!can(role, 'editor')) return json({ error: 'not allowed' }, 403)
     const size = Number(b.size) || 0
     if (size <= 0 || size > MAX_FILE) return json({ error: 'Files can be up to 20 GB.' }, 400)
+    const no = await noRoom(size)
+    if (no) return json({ error: no }, 400)
     const key = `studio/${project}/${crypto.randomUUID()}-${safeName(b.name)}`
     const r = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': String(b.type || 'application/octet-stream') } })
     const uploadId = tag(await r.text(), 'UploadId')
@@ -587,6 +603,9 @@ async function handle(req: Request): Promise<Response> {
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     if (size > MAX_FILE) { await deleteKeys([b.key], project); return json({ error: 'Files can be up to 20 GB.' }, 400) }
+    // files sent side by side: the room is looked at again when each one is up
+    const no = await noRoom(size)
+    if (no) { await deleteKeys([b.key], project); return json({ error: no }, 400) }
     // a stem of a version (Alex, 8 Nov): kept beside the version, not as a new file
     if (isId(b.stem_of)) {
       const { data: pv } = await sb.from('roarstudio_versions').select('id').eq('id', b.stem_of).eq('project_id', project).maybeSingle()
@@ -849,6 +868,7 @@ async function handle(req: Request): Promise<Response> {
       if (!isId(id)) return json({ error: 'bad request' }, 400)
       const months = Number(b.months) || 0
       const until = months > 0 ? new Date(Date.now() + months * 30 * 864e5).toISOString() : null
+      const billing = months === 0 || months >= 12 ? 'year' : 'month'
       const { data: had } = await sb.from('roarstudio_pro').select('transfer_until, gave_transfer').eq('user_id', id).maybeSingle()
       const { data: tp } = await sb.from('roar_transfer_pro').select('until').eq('user_id', id).maybeSingle()
       // the RoarTransfer Pro this grant gave before counts as ours; a longer one of their own stays as it is
@@ -856,7 +876,7 @@ async function handle(req: Request): Promise<Response> {
       const longer = !!tp && !ours && live(tp.until) && (tp.until === null || (until !== null && new Date(tp.until).getTime() >= new Date(until).getTime()))
       let gave = false
       if (!longer) {
-        const { error: te } = tp ? await sb.from('roar_transfer_pro').update({ until }).eq('user_id', id) : await sb.from('roar_transfer_pro').insert({ user_id: id, until })
+        const { error: te } = tp ? await sb.from('roar_transfer_pro').update({ until, billing }).eq('user_id', id) : await sb.from('roar_transfer_pro').insert({ user_id: id, until, billing })
         if (te) return json({ error: te.message }, 500)
         gave = true
       }
@@ -936,7 +956,9 @@ async function handle(req: Request): Promise<Response> {
   if (b.action === 'usage') {
     const { data: ps } = await sb.from('roarstudio_projects').select('id, title').eq('owner', uid)
     const ids = (ps || []).map((p: any) => p.id)
-    if (!ids.length) return json({ bytes: 0, projects: [] })
+    // the whole space, with their transfers, for the bar in Settings
+    const { data: space } = await sb.rpc('roar_transfer_space', { u: uid })
+    if (!ids.length) return json({ bytes: 0, projects: [], space })
     const { data: vs } = await sb.from('roarstudio_versions').select('size, project_id, mime, file_name, final_at').in('project_id', ids)
     const per: Record<string, { bytes: number, files: number, finals: number }> = {}
     const kinds: Record<string, number> = { audio: 0, video: 0, image: 0 }
@@ -947,7 +969,7 @@ async function handle(req: Request): Promise<Response> {
       kinds[k] += Number(v.size || 0)
     }
     const projects = (ps || []).map((p: any) => ({ id: p.id, title: p.title, ...(per[p.id] || { bytes: 0, files: 0, finals: 0 }) })).sort((a: any, z: any) => z.bytes - a.bytes)
-    return json({ bytes: projects.reduce((a: number, p: any) => a + p.bytes, 0), projects, kinds })
+    return json({ bytes: projects.reduce((a: number, p: any) => a + p.bytes, 0), projects, kinds, space })
   }
 
   return json({ error: 'unknown action' }, 400)
@@ -1000,6 +1022,52 @@ async function notifySweep() {
   // what is older than 30 days goes
   await sb.from('roarstudio_events').delete().lt('created_at', new Date(Date.now() - 30 * 864e5).toISOString())
   return { sent }
+}
+
+// Pro has ended (Alex, 26 Dec 2026): the Studio's files stay 14 days, with an email at the start and one 3 days before they
+// go. Which step whom, and the last look before anything is deleted, are in the database (supabase/studio-after-pro.sql).
+// An email that did not go out is tried again the next morning, and nothing is counted or deleted without it.
+async function endingSweep() {
+  const { data: due, error } = await sb.rpc('roarstudio_ending_due')
+  if (error) return { error: error.message }
+  const n = { first: 0, warned: 0, cleared: 0, failed: 0 }
+  for (const p of due || []) {
+    if (p.step === 'first' || p.step === 'warn') {
+      const first = p.step === 'first', day = first ? new Date(Date.now() + 14 * 864e5) : new Date(Math.max(new Date(p.delete_at).getTime(), Date.now() + 2 * 864e5))
+      const m = endingMail(p.name, Number(p.files), Number(p.bytes), day, first)
+      if (!p.email || (await sendMail(p.email, m.subject, m.html, m.text)) !== true) { n.failed++; continue }
+      const { error: e } = first
+        ? await sb.from('roarstudio_ending').insert({ user_id: p.user_id, ended_at: p.ended_at, delete_at: day.toISOString() })
+        : await sb.from('roarstudio_ending').update({ warned_at: new Date().toISOString(), delete_at: day.toISOString() }).eq('user_id', p.user_id)
+      if (e) { console.error('ending', e.message); n.failed++ } else if (first) n.first++; else n.warned++
+      continue
+    }
+    const { data: keys } = p.step === 'clear' ? await sb.rpc('roarstudio_ending_clear', { u: p.user_id }) : { data: p.trash }
+    if (!keys) continue
+    const left = []
+    for (const [project, k] of keys) {
+      if (!isId(project) || !String(k).startsWith(`studio/${project}/`) || String(k).includes('..')) continue
+      let ok = false
+      try { ok = (await r2.fetch(at(k), { method: 'DELETE' })).ok } catch (e) { console.error('delete', k, e) }
+      if (!ok) left.push([project, k])
+    }
+    await sb.from('roarstudio_ending').update({ trash: left.length ? left : null }).eq('user_id', p.user_id)
+    n.cleared++; if (left.length) n.failed++
+  }
+  return n
+}
+function endingMail(name: string, files: number, bytes: number, day: Date, first: boolean) {
+  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+  const on = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' })
+  const what = `${files} file${files === 1 ? '' : 's'}${bytes >= 1e8 ? ` (${(bytes / 1e9).toFixed(1)} GB)` : ''}`
+  const head = first ? 'Your Pro has ended' : 'Your Studio files are about to be deleted'
+  const body = [
+    first ? `Your Studio still holds ${what}. We keep everything until ${on}, so nothing is lost if you come back.` : `Your Pro has ended, and the ${what} in your Studio will be deleted on ${on}, with their versions and notes.`,
+    'Renew Pro before then and it all stays as you left it. If you are done with it, open your Studio and download what you want to keep.',
+  ]
+  const pill = (href: string, word: string, main: boolean) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 24px;border-radius:999px;background:${main ? '#e5483f' : '#2a2d33'};color:#fff;text-decoration:none;font:600 14px ${font}">${word}</a>`
+  const html = `<div style="background:#f3f3f1;padding:30px 12px"><table role="presentation" style="max-width:560px;margin:0 auto;background:#16181c;border-radius:22px;padding:26px" width="100%"><tr><td style="font:500 22px Jost,Futura,${font};color:#fff;padding-bottom:14px">RoarTransfer <b>Studio</b></td></tr>${name ? `<tr><td style="font:14px ${font};color:#9aa1ab;padding-bottom:4px">Hi ${escH(name)},</td></tr>` : ''}<tr><td style="font:600 20px ${font};color:#fff;padding:4px 0 10px">${head}</td></tr>${body.map((t) => `<tr><td style="font:15px/1.6 ${font};color:#d6dbe1;padding-bottom:12px">${t}</td></tr>`).join('')}<tr><td style="padding-top:8px">${pill('https://roartransfer.com/pricing/', 'Renew Pro', true)}${pill('https://roartransfer.com/studio/', 'Open my Studio', false)}</td></tr></table></div>`
+  return { subject: first ? `Your Pro has ended. Your Studio files stay until ${on}` : `Your Studio files will be deleted on ${on}`, html, text: `${head}\n\n${body.join('\n\n')}\n\nRenew Pro: https://roartransfer.com/pricing/\nOpen my Studio: https://roartransfer.com/studio/` }
 }
 async function sendMail(to: string, subject: string, html: string, text: string): Promise<true | string> {
   const key = Deno.env.get('RESEND_API_KEY')

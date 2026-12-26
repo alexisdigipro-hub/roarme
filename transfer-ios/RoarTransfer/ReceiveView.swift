@@ -73,8 +73,8 @@ struct ReceiveView: View {
                         ProBadge()
                     }
                     VStack(spacing: 8) {
-                        proPoint(t("Up to 50 GB a transfer"))
-                        proPoint(t("Links up to 30 days, unlimited downloads"))
+                        proPoint(t("Up to 200 GB in one transfer"))
+                        proPoint(t("500 GB of space, unlimited downloads"))
                         proPoint(t("Your brand and your own Receive files page"))
                     }
                 }

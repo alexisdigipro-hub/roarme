@@ -230,6 +230,18 @@ const SONG = '30000000-0000-4000-8000-000000000002'
 const wave = Array.from({ length: 160 }, (_, i) => Math.round((0.18 + 0.72 * Math.abs(Math.sin(i / 11) * Math.cos(i / 4.3)) * (i < 14 ? i / 14 : 1) + 0.1 * ((i * 7919) % 10) / 10) * 100) / 100)
 const note = (t, w) => ({ body: `🎵 ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${w}`, reply_to: SONG, file: { songNote: { t } } })
 const SCENES = {
+  // the first screen of the page, with Alex's own two lions (26 Dec 2026)
+  lions: { topics: [['posters', 'Posters'], ['trip', 'Weekend']], msgs: S(R(1), [
+    [uid(2), 70, 'I need two ideas for the poster 🎨', { channel: 't:posters' }],
+    [ME, 40, '', { channel: 't:posters', kind: 'image', file: pic(R(1), 'king', 1600, 896) }],
+    [uid(2), 34, '', { channel: 't:posters', kind: 'image', file: pic(R(1), 'orbit', 1600, 900) }],
+    [uid(2), 33, 'And mine, from outer space 👽', { channel: 't:posters' }],
+    [ME, 28, 'That one goes on the T-shirts 😎', { channel: 't:posters' }],
+    [uid(2), 12, 'Both. We print both 🔥', { channel: 't:posters' }],
+    [ME, 8, 'See you at 8!', { channel: 't:posters' }],
+    [uid(2), 6, 'Can’t wait 💛', { channel: 't:posters' }],
+    [uid(2), 60, 'Which boat do we take?', { channel: 't:trip' }], [ME, 58, 'The 9:30 from Piraeus ⛴️', { channel: 't:trip' }],
+  ]) },
   locked: { msgs: S(R(1), [
     [uid(2), 95, 'You land on Saturday, right?'], [ME, 92, 'Saturday at noon ✈️'],
     [uid(2), 90, 'I left you two messages. No cheating 😄'],
@@ -293,7 +305,7 @@ const user = { id: ME, aud: 'authenticated', role: 'authenticated', email: 'nina
 const session = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', expires_in: 86400 * 30, expires_at: exp, user }
 
 // the pictures in chats and in Location Scout: RoarTransfer's own stills (public/transfer/stills), so nothing is fetched
-const PICS = { sea: '@harbour', roof: '@plate', harbour: 'salon', road: 'corridor', neon: 'silhouette', cafe: 'shoes', car: 'shoes', city: 'silhouette' }
+const PICS = { king: '@king', orbit: '@orbit', sea: '@harbour', roof: '@plate', harbour: 'salon', road: 'corridor', neon: 'silhouette', cafe: 'shoes', car: 'shoes', city: 'silhouette' }
 const photos = {}
 const photo = async (name) => {
   if (name in photos) return photos[name]
@@ -425,7 +437,7 @@ const chan = (key) => ({ [`roarme-chan-${PROJ}`]: key })
 
 await shot('phone-chats')
 await shot('phone-chat', { hash: `#c=${R(1)}` })
-await shot('hero-chat', { hash: `#c=${R(1)}`, dev: CLOSE })
+await shot('hero-chat', { hash: `#c=${R(1)}`, dev: CLOSE, scene: 'lions', store: { [`roarme-chan-${R(1)}`]: 't:posters' } })
 await shot('phone-group', { hash: `#c=${R(2)}` })
 await shot('phone-calls', { go: async (page) => { await calls_(page); await page.waitForTimeout(1200) } })
 await shot('phone-day', { mode: 'light', hash: `#c=${R(1)}` })

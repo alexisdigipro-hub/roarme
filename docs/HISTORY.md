@@ -1135,3 +1135,7 @@ subscription (the Terms say so). Opened before a real file over the limit had be
 **26 Dec 2026, a refund pressed in Paddle is heard.** The first real refund (RoarTransfer Pro, the whole 31 euro) was skipped: Paddle's own page sends it as
 type "partial" with every item "full". roartransfer-pay now takes that as the whole amount too, for RoarTransfer Pro, RoarMe Pro and RoarFx Mask. A truly partial
 refund still changes nothing.
+
+**26 Dec 2026, roarme.app: the phone at the top.** Alex sent two pictures of his own (a lion with a crown of gold, a lion in sunglasses under a flying
+saucer) for the first screen, "and it should have two topics". It is the scene `lions` in scripts/landing-shots.mjs: Posters and Weekend. The other
+screens keep the chat with the harbour. hero-chat.webp?v=2: raise the number when that picture changes.

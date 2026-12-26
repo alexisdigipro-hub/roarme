@@ -241,7 +241,7 @@ section { padding-block: 90px; }
 details { border-bottom: 1px solid var(--line); } summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; font-size: 20px; font-weight: 500; } summary::-webkit-details-marker { display: none; }
 summary svg { flex: none; width: 24px; height: 24px; color: var(--soft); transition: transform .5s var(--ease); } details[open] summary svg { transform: rotate(45deg); } details p { color: var(--soft); padding: 0 48px 28px 0; max-width: 66ch; }
 .last { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; justify-items: center; text-align: center; padding: 0 24px 150px; margin-top: 60px; isolation: isolate; }
-.last > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+.last > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 40%; }
 .last::before { content: ''; position: absolute; z-index: -1; inset: 0; z-index: 0; background: linear-gradient(var(--bg), var(--bg-0) 26%, rgba(13, 14, 16, .1) 40%, var(--bg) 94%); } .last > div { position: relative; z-index: 1; } .last p { margin: 16px 0 28px; font-size: 18px; color: #e4e7ea; }
 footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .wrap { display: flex; align-items: center; gap: 12px 28px; } footer img { width: 132px; filter: brightness(0) invert(1); } footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-left: auto; order: 3; } footer nav a { padding: 10px 0; } footer .c { white-space: nowrap; } footer a { text-decoration: none; } footer a:hover { color: #fff; }
 @media (max-width: 1240px) { footer .wrap { flex-direction: column; text-align: center; } footer nav { margin: 0; justify-content: center; order: 0; } footer .c { white-space: normal; } }
@@ -304,7 +304,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
       <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Features</p><h2 id="h-f">Stay close to your people</h2><p>Chats, calls and files that feel like being there.</p></div>
       <div class="cards">
       <article class="card rv" id="chats" style="--at:58% 50%;--n:0">
-        <img src="photos/friends-taverna.webp" srcset="photos/friends-taverna-s.webp 900w, photos/friends-taverna.webp 1800w" sizes="(max-width: 720px) 100vw, 890px" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one holds up a phone">
+        <img style="object-position:43% 50%" src="photos/friends-taverna.webp" srcset="photos/friends-taverna-s.webp 900w, photos/friends-taverna.webp 1800w" sizes="(max-width: 720px) 100vw, 890px" width="1800" height="1013" loading="lazy" alt="Four friends at a taverna table laughing at something on a phone">
         <h3>Be at the same table</h3>
         <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4H5.5A2.5 2.5 0 0 1 3 13.5v-7A2.5 2.5 0 0 1 5.5 4z"/></svg><b>Who is in for Saturday?</b></div>
         <button class="plus" type="button" data-open="d-chats" aria-label="More about: Chats and groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -316,7 +316,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
         <button class="plus" type="button" data-open="d-calls" aria-label="More about: Voice and video calls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </article>
       <article class="card rv" id="files" style="--at:50% 50%;--n:0">
-        <img src="photos/files-ferry.webp" srcset="photos/files-ferry-s.webp 900w, photos/files-ferry.webp 1350w" sizes="(max-width: 720px) 100vw, 503px" width="1350" height="1800" loading="lazy" alt="A young woman on the deck of an island ferry with her phone and laptop">
+        <img src="photos/files-ferry.webp" srcset="photos/files-ferry-s.webp 900w, photos/files-ferry.webp 1350w" sizes="(max-width: 720px) 100vw, 503px" width="1350" height="1800" loading="lazy" alt="A young woman on the deck of an island ferry looking at her phone">
         <h3>Send the original</h3>
         <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="m3 16 5-5 4 4 3-3 6 5"/></svg><b>Sending you the real ones, not blurry copies</b></div>
         <button class="plus" type="button" data-open="d-files" aria-label="More about: Photos, videos and files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -377,7 +377,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   <section id="privacy" aria-labelledby="h-v">
     <div class="wrap">
       <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Privacy</p><h2 id="h-v">Quiet by design</h2><p>RoarMe makes no money from you. There are no ads, no tracking across apps, and your number is never needed.</p></div>
-      <div class="wide rv" style="aspect-ratio:16/9"><img src="photos/privacy-sofa.webp" width="1350" height="1800" loading="lazy" alt="A woman on a sofa at night smiling at her phone under a warm lamp" style="height:100%;object-fit:cover;object-position:50% 62%"></div>
+      <div class="wide rv" style="aspect-ratio:16/9"><img src="photos/privacy-sofa.webp" width="1800" height="1013" loading="lazy" alt="A woman on a sofa in the evening with her phone and a cup, a warm lamp behind her" style="height:100%;object-fit:cover;object-position:50% 50%"></div>
       <div class="tiles"><article class="tile rv" style="--n:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div class="t"><h3>Encrypted Chat</h3><p>Turn it on with the small lock in the writing box.</p></div></article><article class="tile rv" style="--n:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.5V12c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6.5z"/></svg><div class="t"><h3>Find friends privately</h3><p>Only coded fingerprints of your contacts leave the phone.</p></div></article><article class="tile rv" style="--n:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><div class="t"><h3>Report and block</h3><p>In two taps. Reports are looked at within 24 hours.</p></div></article><article class="tile rv" style="--n:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/></svg><div class="t"><h3>Leave when you like</h3><p>Delete your account inside the app, any time.</p></div></article></div>
     </div>
   </section>
@@ -407,7 +407,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   </section>
 
   <section class="last" aria-labelledby="h-l">
-    <img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="100vw" width="1800" height="1013" loading="lazy" alt="A couple laughing over a phone on a rooftop at sunset">
+    <img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="100vw" width="1800" height="1013" loading="lazy" alt="A couple smiling over a phone on a rooftop at dusk">
     <div class="rv"><h2 id="h-l">Someone is waiting to hear from you.</h2><p>Free on every screen.</p><div class="ctas"><a class="btn" href="/app/">Open RoarMe</a><a class="btn line" href="#download">Download</a></div></div>
   </section>
 </main>
@@ -417,7 +417,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   <div class="in">
     <p class="kick">Chats and groups</p>
     <h2 id="t-chats">Plan the weekend, settle the dinner with a poll, send the photo of the view.</h2>
-    <div class="pic" style="--at:50% 32%"><img src="photos/friends-taverna.webp" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one holds up a phone"></div>
+    <div class="pic" style="--at:50% 32%"><img src="photos/friends-taverna.webp" width="1800" height="1013" loading="lazy" alt="Four friends at a taverna table laughing at something on a phone"></div>
     <div class="two"><div><h3>Explore it</h3><ul><li><b>Links show their picture</b>A YouTube link plays right in the chat.</li><li><b>Polls, replies and reactions</b>And voice and round video messages when typing is too slow.</li><li><b>Locked messages</b>They open at a time you choose, or only at a place.</li><li><b>Live location</b>For 15 minutes, an hour or until you stop it.</li><li><b>Saved Messages</b>Your own chat for notes, links and tickets.</li></ul></div><div class="phone "><div class="scr"><img src="screens/phone-group.webp" width="600" height="1303" loading="lazy" alt="A group chat in RoarMe with a photo, a reply and a poll"></div></div></div>
   </div>
 </dialog>
@@ -426,7 +426,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   <div class="in">
     <p class="kick">Voice and video calls</p>
     <h2 id="t-calls">On iPhone a RoarMe call comes in on the phone’s own call screen, even when it is locked.</h2>
-    <div class="pic" style="--at:50% 50%"><img src="photos/calls-dad.webp" width="1800" height="1013" loading="lazy" alt="A father and his little daughter waving on a video call on a tablet"></div>
+    <div class="pic" style="--at:50% 50%"><img src="photos/calls-dad.webp" width="1800" height="1013" loading="lazy" alt="A father and his little daughter on a sofa smiling at a video call on a phone"></div>
     <div class="two"><div><h3>Explore it</h3><ul><li><b>One person or the whole family</b>Group video chats in any group, with screen sharing on a computer.</li><li><b>Call links</b>Anyone can join with one, and you can schedule a call ahead.</li><li><b>Your own ringtone</b>And your own sounds, chosen for each chat.</li></ul></div><div class="phone "><div class="scr"><img src="screens/phone-calls.webp" width="600" height="1303" loading="lazy" alt="Recent calls in RoarMe"></div></div></div>
   </div>
 </dialog>
@@ -435,7 +435,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   <div class="in">
     <p class="kick">Photos, videos and files</p>
     <h2 id="t-files">Up to 100 MB straight into the chat. Bigger ones go with RoarTransfer, built in, up to 5 GB for free.</h2>
-    <div class="pic" style="--at:50% 32%"><img src="photos/files-ferry.webp" width="1800" height="1013" loading="lazy" alt="A young woman on the deck of an island ferry with her phone and laptop"></div>
+    <div class="pic" style="--at:50% 32%"><img src="photos/files-ferry.webp" width="1800" height="1013" loading="lazy" alt="A young woman on the deck of an island ferry looking at her phone"></div>
     <div class="two"><div><h3>Explore it</h3><ul><li><b>Files go exactly as they are</b>PDFs, scripts, ZIPs, photos: any file from your device.</li><li><b>A photo and video editor</b>Crop, draw, pick a look or trim before you send.</li><li><b>PDFs open inside the app</b>No other app to install, no waiting.</li><li><b>Pictures are kept on your phone</b>So chats open at once.</li></ul></div><div class="phone "><div class="scr"><img src="screens/tour-files.webp" width="600" height="1303" loading="lazy" alt="The Files sheet in RoarMe, up to 100 MB in the chat"></div></div></div>
   </div>
 </dialog>

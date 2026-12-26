@@ -1046,3 +1046,6 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, one size in the Dock (Alex: "RoarMail's icon is smaller than RoarMe's, make it the same, the inside too"; of two samples he chose 2,
   both a little bigger than the rest). Measured on his Dock: macOS draws an app file's icon at the usual 80 %, dock.setIcon at the picture's own 86 %.
   RoarMail 1.0.18 draws its own while open and its envelope is as wide as our bubble; RoarMe 1.5.12 draws Classic at the start too (appIcon.js, now = null).
+- 26 Dec 2026, new photographs on roarme.app (Alex: "no contrast, not Soul Cinema, try Seedream 5.5", then "put in the ones you propose"): all eight
+  made again in Seedream 5.5 with soft natural light and a calm grade, the same file names in landing/photos (1800 and 900 wide). Crops moved with
+  them: the #chats card 43 %, the last photograph 53 %, the Privacy one is now wide. Any new photograph there keeps this look, never a contrasty one.

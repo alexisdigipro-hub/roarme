@@ -13,11 +13,10 @@ const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const live = (until: string | null) => !until || new Date(until).getTime() > Date.now()
 const BRAND = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/roartransfer-brand/`
 const DAY = 864e5
-// how long a file can stay at most, from when it was sent: free/ 3 days, pro/ 30, and a big Pro file only as long as its
-// size was allowed (Alex, 26 Oct: 1 day up to 50 GB, 3 days 40, 7 days 30, 30 days 20; roartransfer-r2 PRO_GB);
-// week/ has no rule of its own (the hourly sweep follows the link)
-const GB = 1024 ** 3
-const keepMax = (path: string, size = 0) => (/^free\//.test(path) ? 3 : size > 40 * GB ? 1 : size > 30 * GB ? 3 : size > 20 * GB ? 7 : 30) * DAY
+// how long a file can stay at most: free/ 3 days from when it was sent, week/ 7; a Pro's file as long as what they paid
+// for, 3 months from when it was sent at most, and 7 days in any case (Alex, 26 Dec 2026; supabase/transfer-space.sql)
+const keepUntil = (path: string, sent: number, until: number | null) => /^free\//.test(path) ? sent + 3 * DAY : /^week\//.test(path) ? sent + 7 * DAY
+  : Math.min(sent + 90 * DAY, until ? Math.max(sent + 7 * DAY, until) : Infinity)
 async function sha(s: string) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
   return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('')
@@ -76,7 +75,7 @@ Deno.serve(async (req) => {
     const { data: bundles } = await sb.from('roar_transfer_bundles').select('token, tokens, expires_at, password_hash, created_at').contains('tokens', [t]).eq('created_by', uid)
     const tokens = [...new Set([t, ...(bundles || []).flatMap((x: any) => x.tokens)])]
     const { data: files } = await sb.from('roar_transfer_links').select('token, path, size, created_at, expires_at, stopped_at').in('token', tokens).eq('created_by', uid)
-    const max = Math.min(...(files || [file]).map((f: any) => new Date(f.created_at).getTime() + keepMax(f.path, Number(f.size) || 0)))
+    const max = Math.min(...(files || [file]).map((f: any) => keepUntil(f.path, new Date(f.created_at).getTime(), admin || !me?.until ? null : new Date(me.until).getTime())))
     if (b.action === 'link') {
       const { data: ev } = await sb.from('roar_transfer_events').select('token, kind, at, country, device')
         .in('token', [...tokens, ...(bundles || []).map((x: any) => x.token)]).order('at', { ascending: false }).limit(300)
@@ -152,10 +151,11 @@ Deno.serve(async (req) => {
     if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: 'bad request' }, 400)
     const months = Number(b.months) || 0
     const until = months > 0 ? new Date(Date.now() + months * 30 * 864e5).toISOString() : null
+    const billing = months === 0 || months >= 12 ? 'year' : 'month'
     const { data: had } = await sb.from('roar_transfer_pro').select('user_id').eq('user_id', id).maybeSingle()
     const { error } = had
-      ? await sb.from('roar_transfer_pro').update({ until }).eq('user_id', id)
-      : await sb.from('roar_transfer_pro').insert({ user_id: id, until })
+      ? await sb.from('roar_transfer_pro').update({ until, billing }).eq('user_id', id)
+      : await sb.from('roar_transfer_pro').insert({ user_id: id, until, billing })
     if (error) return json({ error: error.message }, 500)
     // Pro Trial (Alex, 2 Nov 2026): three months as a thank-you, with an email that says so and what Pro gives
     let mailed = false
@@ -199,8 +199,8 @@ const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;',
 function trialMail(name: string, until: string) {
   const day = new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' })
   const perks = [
-    ['Up to 50 GB a transfer', '50 GB for 1 day, 40 GB for 3 days, 30 GB for 7 days, 20 GB for 30 days'],
-    ['Links up to 30 days', 'Choose 1, 3, 7 or 30 days for every link'],
+    ['500 GB of space', 'For your Studio and your transfers. One transfer can be as big as the space you have left'],
+    ['Links as long as your Pro', 'Choose 1, 3 or 7 days, or all the days left of your Pro'],
     ['Unlimited downloads', 'Send once, share with as many people as you like'],
     ['Receive files', 'Your own page: anyone sends you up to 20 GB a file, no account needed, kept 30 days'],
     ['Your brand', 'Your name, logo and backgrounds on every page people open from your links'],

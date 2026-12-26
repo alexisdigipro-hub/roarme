@@ -125,6 +125,9 @@ const dlHead = (q: URLSearchParams, name: string) => {
   return h
 }
 
+// how long a download's address holds: six hours, two days for a file past 50 GB (26 Dec 2026: Pro sends up to 500 GB)
+const hold = (f: any) => (Number(f.size) > 50 * 1024 ** 3 ? 48 : 6) * 3600
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const q = new URL(req.url).searchParams
@@ -146,12 +149,12 @@ Deno.serve(async (req) => {
   }
   // a download of one R2 file: count it, then on to R2 (six hours, so a big file can finish and resume)
   if (q.get('dl') === '1') {
-    const { data: f } = await sb.from('roar_transfer_links').select('token, path, name, expires_at, store, downloads, max_downloads, created_by, stopped_at').eq('token', t).maybeSingle()
+    const { data: f } = await sb.from('roar_transfer_links').select('token, path, name, size, expires_at, store, downloads, max_downloads, created_by, stopped_at').eq('token', t).maybeSingle()
     const page = `${PAGE}${t}`
     const c = q.get('c') || ''
     // an admin's download: any live link, past its limit, not counted
     if (f && f.store === 'r2' && c && !f.stopped_at && new Date(f.expires_at).getTime() > Date.now() && await isTicket(t, c)) {
-      const to = await r2Url(f.path, dlHead(q, f.name || 'file'), 6 * 3600)
+      const to = await r2Url(f.path, dlHead(q, f.name || 'file'), hold(f))
       return new Response(null, { status: 302, headers: { ...cors, Location: to, 'Cache-Control': 'no-store' } })
     }
     // awaiting payment: no file, back to the link's page (which says so)
@@ -160,7 +163,7 @@ Deno.serve(async (req) => {
     if (f && c && inGrace(f) && /^[0-9a-f-]{36}$/.test(c)) {
       const { data: cl } = await sb.from('roar_transfer_claims').update({ used_at: new Date().toISOString() }).eq('id', c).eq('token', t).is('used_at', null).select('id').maybeSingle()
       if (!cl) return Response.redirect(page, 302)
-      const to = await r2Url(f.path, dlHead(q, f.name || 'file'), 6 * 3600)
+      const to = await r2Url(f.path, dlHead(q, f.name || 'file'), hold(f))
       return new Response(null, { status: 302, headers: { ...cors, Location: to, 'Cache-Control': 'no-store' } })
     }
     if (!f || f.store !== 'r2' || new Date(f.expires_at).getTime() <= Date.now() || used(f)) return Response.redirect(page, 302)
@@ -168,7 +171,7 @@ Deno.serve(async (req) => {
     if (!(c && await isPwTicket(t, c)) && await pwGuard(sb, [t])) return Response.redirect(page, 302)
     // counted with the country and device of whoever downloads (Cloudflare's header in front of Supabase)
     if (req.method === 'GET') await sb.rpc('roar_transfer_hit', { t, dl: true, country: req.headers.get('cf-ipcountry'), agent: req.headers.get('user-agent') })
-    const to = await r2Url(f.path, dlHead(q, f.name || 'file'), 6 * 3600)
+    const to = await r2Url(f.path, dlHead(q, f.name || 'file'), hold(f))
     return new Response(null, { status: 302, headers: { ...cors, Location: to, 'Cache-Control': 'no-store' } })
   }
   // who is asking (signed in on the download page), for the one last download

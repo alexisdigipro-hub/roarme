@@ -5,7 +5,9 @@
 // Files go to free/<account id>/… (7-day ones to week/<account id>/…); the hourly sweep below deletes each one as soon as its link has ended (R2's own
 // lifecycle rule, free/ after 6 days (3 past the longest Free link, Alex 26 Oct), pro/ after 30, stays as a backstop).
 // Secrets (Supabase > Edge Functions > Secrets): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY; RESEND_API_KEY for email.
-// Pro (25 Oct): 1 to 30 days (50 GB for 1 day down to 20 GB for 30), no download limit, under pro/<id>/.
+// Pro (26 Dec 2026, supabase/transfer-space.sql): one space of 500 GB shared by the Studio, what they sent and what they
+// received; a transfer may be as big as what is left of it, for 1, 3, 7 days or the days left of what they paid for
+// (a yearly one: 30 days and 3 months too). No download limit, under pro/<id>/.
 // Free (Alex, 21 Oct): 1 day up to 5 GB, or 3 days up to 3 GB. One link per upload (bundle) with an optional title,
 // message, password, emails to the people it is for, and an email to the sender when someone downloads.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
@@ -16,11 +18,22 @@ const GB = 1024 ** 3
 // 7 days up to 1 GB (Alex, 23 Oct); those go under week/, which R2's 6-day rule on free/ does not touch: the hourly sweep
 // deletes them when their link ends
 const plan = (days: unknown) => (Number(days) === 1 ? { days: 1, max: 5 * GB } : Number(days) === 7 ? { days: 7, max: 1 * GB } : { days: 3, max: 3 * GB })
-// Pro (Alex, 25 Oct): kept 1, 3, 7 or 30 days, downloaded without limit; under pro/<id>/, which R2's own 30-day rule on
-// pro/ backs up (the hourly sweep follows the link as for everyone). The shorter, the bigger (Alex, 26 Oct): 1 day up to
-// 50 GB, 3 days 40, 7 days 30, 30 days 20 (the page's PRO_GB; roartransfer-pro keeps a later new expiry within it)
-const PRO_GB: Record<number, number> = { 1: 50, 3: 40, 7: 30, 30: 20 }
-const proPlan = (days: unknown) => { const d = PRO_GB[Number(days)] ? Number(days) : 7; return { days: d, max: PRO_GB[d] * GB } }
+// Pro (Alex, 26 Dec 2026): roar_transfer_space says how much of the 500 GB is left and how long a link may last. R2's own
+// rule on pro/ (125 days) only backs up the hourly sweep, which follows the link as for everyone.
+type Space = { pro: boolean, admin: boolean, until: string | null, billing: string, limit: number | null, used: number, left: number,
+  studio: number, sent: number, received: number, bin: number, daysLeft: number | null, days: number[], most: number }
+async function spaceOf(id: string): Promise<Space> {
+  const { data, error } = await sb.rpc('roar_transfer_space', { u: id })
+  if (error || !data) throw new Error(error?.message || 'no space')
+  return data as Space
+}
+// an app that asks for longer than they may (30 days with 12 left) gets the longest they may
+const proDays = (days: unknown, s: Space) => Math.min(Math.max(1, Math.round(Number(days)) || 7), s.most)
+// past a week a link ends with what they paid for, not some hours after it
+const proEnd = (d: number, s: Space) => { const t = Date.now() + d * 864e5; return d > 7 && s.until ? Math.min(t, Math.max(Date.now() + 7 * 864e5, new Date(s.until).getTime())) : t }
+// in GB as a Mac counts them, like the space itself
+const gb = (n: number) => { const g = n / 1e9; return g >= 10 ? String(Math.floor(g)) : (Math.floor(g * 10) / 10).toString() }
+const full = (s: Space) => json({ error: s.left < 1e8 ? `Your ${gb(s.limit || 0)} GB are full. Delete something from the Studio or your transfers to make room.` : `You have ${gb(s.left)} GB left of your ${gb(s.limit || 0)} GB.`, space: s }, 400)
 const dayText = (d: number) => (d === 1 ? '1 day' : `${d} days`)
 // without an account (Alex, 21 Oct: a way to get to know us): link only, 24 hours, up to 1 GB, 3 transfers a day
 const GUEST = { days: 1, max: 1 * GB, perDay: 3, downloads: 1 }
@@ -35,6 +48,9 @@ const MAILS_PER_DAY = { free: 50, pro: 200, fresh: 10 }
 const FRESH_DAYS = 7
 // the page sends files in 16 MB pieces; a file is never more pieces than its largest allowed size needs
 const PART = 16 * 1024 * 1024
+// R2 takes at most 10,000 pieces, so a file past 128 GB goes in pieces of 64 MB ('create' says which)
+const BIG_PART = 64 * 1024 * 1024
+const partOf = (size: number) => (size > 128 * GB ? BIG_PART : PART)
 // Pro "Receive files" (Alex, 23 Oct; supabase/transfer-pro.sql): roartransfer.com/u/<slug> takes files for a Pro from
 // anyone, without an account: up to 20 GB a file, kept 30 days, with limits per sender's address so it cannot be flooded
 const INBOX = { max: 20 * GB, days: 30, perDayFiles: 200, perDayBytes: 100 * GB, perDaySends: 30 }
@@ -188,7 +204,8 @@ async function handle(req: Request): Promise<Response> {
     if (up.ok) {
       for (const u of (await up.text()).split('<Upload>').slice(1)) {
         const key = tag(u, 'Key'), id = tag(u, 'UploadId')
-        if (key && id && new Date(tag(u, 'Initiated')).getTime() < Date.now() - 864e5) {
+        // a Pro's big file may take days to go up and goes on where it stopped (26 Dec 2026): six days, the rest one
+        if (key && id && new Date(tag(u, 'Initiated')).getTime() < Date.now() - (key.startsWith('pro/') && !key.includes('/inbox/') ? 6 : 1) * 864e5) {
           const d = await r2.fetch(`${at(key)}?uploadId=${encodeURIComponent(id)}`, { method: 'DELETE' })
           if (d.ok || d.status === 404) out.aborted++
         }
@@ -229,7 +246,7 @@ async function handle(req: Request): Promise<Response> {
     const { data: me } = await sb.from('roar_transfer_pro').select('slug, name').eq('user_id', uid).maybeSingle()
     const { data: got } = await sb.from('roar_transfer_inbox').select('id, bundle, sender_name, sender_email, message, files, bytes, created_at')
       .eq('owner', uid).gte('created_at', new Date(Date.now() - INBOX.days * 864e5).toISOString()).order('created_at', { ascending: false }).limit(200)
-    return json({ pro: true, slug: me?.slug || '', name: me?.name || '', received: got || [], days: INBOX.days, max: INBOX.max })
+    return json({ pro: true, slug: me?.slug || '', name: me?.name || '', received: got || [], days: INBOX.days, max: INBOX.max, space: await spaceOf(uid) })
   }
   if (b.action === 'pro-set') {
     if (!uid || !(await isPro(uid))) return json({ error: 'not allowed' }, 403)
@@ -310,14 +327,23 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
   }
   const freeAccount = !guest && !box && !proMe
 
+  // the Pro's own space, or that of the one whose Receive-files page this is
+  const space = (proMe || (box && ['create', 'complete'].includes(b.action))) ? await spaceOf(box ? box.user_id : uid as string) : null
+  const boxFull = () => json({ error: `${box?.name || box?.slug || 'This page'} has no room for this file right now. Tell them, so they can make some.` }, 400)
+  const planNow = () => (box ? INBOX : guest ? GUEST : proMe && space ? { days: proDays(b.days, space), max: space.left } : plan(b.days))
+
   if (b.action === 'create') {
     const size = Number(b.size) || 0
-    const { days, max } = box ? INBOX : guest ? GUEST : proMe ? proPlan(b.days) : plan(b.days)
+    const { days, max } = planNow()
     // a file for someone's Receive-files page: its own size and the sender's limits for the day
     if (box) {
       if (size <= 0 || size > max) return json({ error: `Files can be up to ${max / GB} GB.` }, 400)
       const { data: today } = await sb.from('roar_transfer_links').select('size').like('path', 'pro/%/inbox/%').eq('ip', ip).gte('created_at', dayAgo)
       if ((today || []).length >= INBOX.perDayFiles || (today || []).reduce((a: number, r: any) => a + Number(r.size || 0), 0) + size > INBOX.perDayBytes) return json({ error: 'limit', limit: true }, 429)
+      if (space && size > space.left) return boxFull()
+    } else if (proMe && space) {
+      if (size <= 0) return json({ error: 'This file is empty.' }, 400)
+      if (size > space.left) return full(space)
     } else if (size <= 0 || size > max) return json({ error: guest ? 'Without an account, files can be up to 1 GB. Sign up free for up to 5 GB.' : `Files kept ${dayText(days)} can be up to ${max / GB} GB.` }, 400)
     if (freeAccount && (await freeToday()) + size > FREE_PER_DAY) return json({ error: 'daily', daily: true }, 429)
     if (guest && !box) {
@@ -330,15 +356,16 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     const r = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': b.type || 'application/octet-stream' } })
     const uploadId = tag(await r.text(), 'UploadId')
     if (!r.ok || !uploadId) return json({ error: `Could not start the upload (${r.status})` }, 502)
-    return json({ key, uploadId })
+    return json({ key, uploadId, part: proMe ? partOf(size) : PART })
   }
 
   if (b.action === 'sign') {
     if (!mine(b.key) || !b.uploadId) return json({ error: 'not allowed' }, 403)
     // what has gone up so far can never pass the largest size this kind of sender may send (security check, Alex
     // 26 Oct): else the upload is aborted, so nobody can fill the storage with pieces of a file they never finish
-    const cap = box ? INBOX.max : guest ? GUEST.max : (await isPro(uid)) && !asFree ? 50 * GB : 5 * GB
-    const most = Math.ceil(cap / PART)
+    const proUp = !box && !guest && !asFree && (await isPro(uid))
+    const cap = box ? INBOX.max : guest ? GUEST.max : proUp ? (await spaceOf(uid as string)).left : 5 * GB
+    const most = proUp ? 10000 : Math.ceil(cap / PART)
     let up = 0, marker = ''
     for (let i = 0; i < 10; i++) {
       const lr = await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(b.uploadId)}&max-parts=1000${marker ? '&part-number-marker=' + marker : ''}`)
@@ -348,9 +375,9 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       marker = tag(lx, 'NextPartNumberMarker')
       if (tag(lx, 'IsTruncated') !== 'true' || !marker) break
     }
-    if (up > cap + PART) {
+    if (up > cap + (proUp ? BIG_PART : PART)) {
       await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(b.uploadId)}`, { method: 'DELETE' })
-      return json({ error: `Files can be up to ${cap / GB} GB.` }, 400)
+      return json({ error: proUp ? 'There is no room left for this file.' : `Files can be up to ${cap / GB} GB.` }, 400)
     }
     const parts = (Array.isArray(b.parts) ? b.parts : []).map(Number).filter((n: number) => n >= 1 && n <= most).slice(0, 50)
     const urls: Record<number, string> = {}
@@ -369,12 +396,14 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     // the real size, from R2 itself
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
-    const { days, max } = box ? INBOX : guest ? GUEST : proMe ? proPlan(b.days) : plan(b.days)
+    const { days, max } = planNow()
+    // files sent side by side: the room is looked at again when each one is up
+    if (space && size > space.left) { await r2.fetch(at(b.key), { method: 'DELETE' }); return box ? boxFull() : full(space) }
     if (size > max) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: `Files can be up to ${max / GB} GB.` }, 400) }
     // the day's 15 GB again, for files started side by side
     if (freeAccount && (await freeToday()) + size > FREE_PER_DAY) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: 'daily', daily: true }, 429) }
     const token = newToken()
-    const expires = new Date(Date.now() + days * 864e5).toISOString()
+    const expires = new Date(proMe && space ? proEnd(days, space) : Date.now() + days * 864e5).toISOString()
     // how many times each file can be downloaded (Alex, 23 Oct): FastTransfer once, an account 5 times, the admins without limit
     const { data: admin } = guest || box ? { data: null } : await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()
     const maxDownloads = box ? null : guest ? GUEST.downloads : (admin && !asFree) || proMe ? null : FREE_DOWNLOADS

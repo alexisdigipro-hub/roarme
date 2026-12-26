@@ -4933,24 +4933,46 @@ html:root:root .av-on.dnd::after { content: ''; position: absolute; left: 22%; r
 .st-dot.st-dnd { background: #ff3b30; }
 .st-dot.st-dnd::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2.5px; margin-top: -1.25px; border-radius: 2px; background: #fff; }
 .st-dot.st-invisible { background: transparent; box-shadow: inset 0 0 0 3.5px #8e8e93; }
-.st { display: flex; flex-direction: column; gap: 12px; }
-.st-box { margin: 0; }
-.st-row { align-items: center; gap: 10px; }
-.st-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .35; margin-left: auto; }
-.st-radio.on { opacity: 1; box-shadow: inset 0 0 0 6px var(--halo-mine, #1bb4fb); background: #fff; }
-.st-h { margin: 6px 6px -4px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; opacity: .55; }
-.st-custom { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-.st-line { display: flex; gap: 8px; }
-.st-line input { height: 42px; border-radius: 21px; border: 0; padding: 0 14px; font: inherit; font-size: 15px; color: inherit; background: rgba(127, 127, 127, .12); outline: none; }
-.st-emoji { width: 54px; text-align: center; padding: 0 !important; font-size: 20px !important; }
-.st-text { flex: 1; min-width: 0; }
-.st-clear { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-.st-clear > span { opacity: .6; }
 .st-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .st-pills .pill-btn { height: 32px; padding: 0 12px; font-size: 13px; }
-.st-acts { display: flex; justify-content: flex-end; gap: 8px; }
-html:root:root:root:root .st-pills .pill-btn.on, html:root:root:root:root .st-save:not(:disabled) { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; box-shadow: none !important; }
+html:root:root:root:root .st-pills .pill-btn.on { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; box-shadow: none !important; }
 .st-open .set-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the Status window (Alex, 26 Dec 2026): my picture in the middle, my words as a thought above it, four signs in a row */
+.sn { display: flex; flex-direction: column; gap: 14px; margin: 0; text-align: center; --sn-t: rgba(255, 255, 255, .72); --sn-b: #eceef4; --sn-sh: 0 6px 18px rgba(30, 45, 80, .09), inset 0 0 0 1px rgba(255, 255, 255, .85); }
+html[data-mode='dark'] .sn { --sn-t: rgba(255, 255, 255, .075); --sn-b: #2a2d34; --sn-sh: 0 6px 18px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.sn-bub { position: relative; align-self: center; max-width: 100%; box-sizing: border-box; height: 50px; padding: 0 6px; display: flex; align-items: center; border-radius: 25px; background: var(--sn-t); box-shadow: var(--sn-sh); margin-bottom: 4px; }
+.sn-bub::before, .sn-bub::after { content: ''; position: absolute; left: 50%; border-radius: 50%; background: var(--sn-t); box-shadow: var(--sn-sh); pointer-events: none; }
+.sn-bub::before { width: 12px; height: 12px; margin-left: 12px; bottom: -9px; }
+.sn-bub::after { width: 6px; height: 6px; margin-left: 8px; bottom: -17px; }
+html:root:root .sn-bub input { border: 0 !important; outline: 0; box-shadow: none !important; margin: 0; color: inherit; font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; min-height: 0; }
+html:root:root .sn-bub .sn-em { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; text-align: center; font-size: 21px; background: var(--sn-t) !important; }
+/* the field is as wide as its words: an unseen copy of them gives the width */
+.sn-tx { position: relative; display: block; flex: 0 1 auto; min-width: 96px; height: 40px; overflow: hidden; }
+.sn-tx i { display: block; padding: 0 12px; visibility: hidden; font-style: normal; font-size: 16px; white-space: pre; overflow: hidden; }
+html:root:root .sn-tx input { position: absolute; inset: 0; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; background: none !important; border-radius: 0; }
+.sn-x { flex: none; width: 36px; height: 40px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; opacity: .55; cursor: pointer; }
+.sn-x svg { width: 16px; height: 16px; }
+.sn-face { position: relative; width: 104px; height: 104px; margin: 0 auto; }
+.sn-badge { position: absolute; right: -2px; bottom: -2px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sn-b); }
+.sn-sign { position: relative; display: block; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(160deg, #5fe083, #2db84f); }
+.sn-sign.sn-away { background: linear-gradient(160deg, #ffd257, #f0a51c); -webkit-mask: radial-gradient(circle at 26% 26%, transparent 36%, #000 38%); mask: radial-gradient(circle at 26% 26%, transparent 36%, #000 38%); }
+.sn-sign.sn-dnd { background: linear-gradient(160deg, #ff6f61, #f0281d); }
+.sn-sign.sn-dnd::after { content: ''; position: absolute; left: 23%; right: 23%; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: #fff; }
+.sn-sign.sn-invisible { background: none; box-shadow: inset 0 0 0 5px #93939a; }
+.sn-now { margin: 0; min-height: 48px; animation: mo-through .22s ease both; }
+.sn-now b { display: block; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.sn-now span { font-size: 13px; line-height: 1.35; opacity: .62; }
+.sn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sn-tile { --sn-c: #34c759; height: 64px; padding: 0; border: 0; border-radius: 24px; display: grid; place-items: center; background: var(--sn-t); box-shadow: var(--sn-sh); cursor: pointer; transition: transform .15s; }
+.sn-tile:active { transform: scale(.95); }
+.sn-t-away { --sn-c: #f0ad24; } .sn-t-dnd { --sn-c: #ff3b30; } .sn-t-invisible { --sn-c: #8e8e93; }
+.sn-tile.on { background: color-mix(in srgb, var(--sn-c) 13%, var(--sn-t)); box-shadow: 0 8px 22px color-mix(in srgb, var(--sn-c) 26%, transparent), inset 0 0 0 2px var(--sn-c); }
+.sn-cap { margin: 0 0 -6px; font-size: 13px; opacity: .62; }
+.sn .sn-seg { display: flex; width: 100%; box-sizing: border-box; margin: 0; }
+.sn .sn-seg button { flex: 1; min-width: 0; }
+.sn-go { height: 50px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); cursor: pointer; transition: opacity .2s, transform .15s; }
+.sn-go:active { transform: scale(.98); }
+.sn-go:disabled { opacity: .4; }
 
 /* Send's long press and slide (Alex, 20 Nov): a menu above Send (Send Without Sound, Schedule Message, Send Locked Message),
    and a slide up that picks Normal, Important or Urgent; marks on the message's time row */

@@ -1377,6 +1377,7 @@ export const EL = {
   "The icon did not change. Try again.": "Das Symbol wurde nicht geändert. Versuch es noch einmal.",
   "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.": "iPhone-App: Wähle das Symbol von RoarMe aus dreizehn. Einstellungen > Aussehen > App-Symbol.",
   'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Mac- und Windows-App 1.5.11: eigenes App-Symbol auch dort, im Dock oder in der Taskleiste. Einstellungen > Aussehen > App-Symbol.',
+  'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.': 'Neues Status-Fenster: dein Bild, wie andere es sehen, deine Worte darüber und vier Zeichen darunter. Einstellungen, unter deinem Namen.',
   "RoarMe's own icon has a bigger bubble.": "Das RoarMe-Symbol hat eine größere Sprechblase.",
   "The words under the icons of the menu": "Die Wörter unter den Symbolen des Menüs",
   "Compact Messages": "Kompakte Nachrichten",

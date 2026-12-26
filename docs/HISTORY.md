@@ -1054,3 +1054,6 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   song's second, Urgent, repeating messages, roars and Claws, PROjects) and eight small tiles; .all, the full list, before Download. The page says
   "most messengers", never "only here", and names no other app. New screens only-*.webp from scripts/landing-shots.mjs (SCENES; LANDING_PORT runs
   several at once). 24 colours, not 25. Never on the page: what only Alex sees (ROARMAIL, Tasks in the list, Remind Me).
+  Then, the same day: the 13 app icons (.faces, landing/icons), topics said as "Two chats inside one" with Trip and Work side by side, no Greek
+  names on any screen (Alex Kayne for Sofia, Emma Price for Elena; the little chat of Settings > Appearance is renamed in the shots only), a
+  Light / Dark / Claws switch that dresses one chat (.looks), and a new iPhone frame (scripts/landing-phone.py, landing/phone.webp).

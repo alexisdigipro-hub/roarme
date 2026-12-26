@@ -1142,3 +1142,7 @@ screens keep the chat with the harbour. hero-chat.webp?v=2: raise the number whe
 
 **26 Dec 2026, roarme.app: the lions under Light / Dark / Claws too.** Alex: "ok, let's go". look-dark, look-light (wallpaper Sky) and the new look-claws are
 the scene `lions`; the card about Claws higher up keeps only-claws.webp with the harbour.
+
+**26 Dec 2026, RoarFx Mask: a key for the plugin.** Alex: the login must not be in the plugin, "it must be with a key again", like EditPanel. supabase/roarmask-keys.sql
+and the function roarfx-mask-key: one key (RFM-…) for each account that has RoarFx Mask, on up to 2 computers, seen and renewed in the tool on the web. The plugin sends
+only its key and a fingerprint of the computer; the key reads that account's masks and gets the effects made (roarfx-mask-make, private), and nothing else of the account.

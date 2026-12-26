@@ -1029,3 +1029,5 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, the roars and purrs did not play inside the iPhone app (Alex): Capacitor's WebViewAssetHandler answers media extensions (.mp3, .wav,
   .m4a, .mp4 ...) with a plain URLResponse, so fetch sees status 0 and r.ok is false. The five files are now public/sounds/*.snd (mp3 inside).
   Any sound or film of ours that is fetched, not played by a tag, needs a name that is not a media one.
+- 26 Dec 2026, Claws: the three claws behind a chat at 30% (Alex, from his iPhone). The strength is in the picture itself (c-tears.webp's alpha), so
+  nothing is blended by CSS while a chat scrolls.

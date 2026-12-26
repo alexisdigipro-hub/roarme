@@ -16,6 +16,7 @@ export const NEWS = [
     date: '25 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.',
         'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.',
         'The roars and purrs now play inside the iPhone app too.',
         'My Profile has a card in the colours of your own photo, and everything about you in one box under it.',

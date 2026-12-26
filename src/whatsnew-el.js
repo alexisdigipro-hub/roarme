@@ -6,6 +6,7 @@ export const NEWS_EL = {
   'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.': 'Νέο παράθυρο Κατάσταση: η φωτογραφία σου όπως σε βλέπουν οι άλλοι, τα λόγια σου από πάνω και τέσσερα σήματα από κάτω. Ρυθμίσεις, κάτω από το όνομά σου.',
   'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'Το προφίλ σου έχει μια κάρτα στα χρώματα της φωτογραφίας σου και όλα τα στοιχεία σου σε ένα κουτί από κάτω.',
   'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.': 'Νυχιές: ντύσε όλο το RoarMe με σκισμένο χαρτί. Ρυθμίσεις > Εμφάνιση > Παιχνίδια.',
+  'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.': 'Μια συζήτηση που έμεινε ανοιχτή στον υπολογιστή δεν μετράει πια τα νέα μηνύματα ως διαβασμένα όσο λείπεις: το κινητό σου τα δείχνει όλα.',
   'The roars and purrs now play inside the iPhone app too.': 'Οι βρυχηθμοί και τα γουργουρητά παίζουν πια και μέσα στην εφαρμογή του iPhone.',
   "RoarMe's own icon has a bigger bubble.": "Το εικονίδιο του RoarMe έχει μεγαλύτερο συννεφάκι.",
   "A video from your library opens in the editor at once, ready to cut.": "Ένα βίντεο από τη βιβλιοθήκη σου ανοίγει αμέσως στον editor, έτοιμο για κόψιμο.",

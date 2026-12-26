@@ -24,6 +24,7 @@ import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
 import { MAX_ACCOUNTS, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
+import { looking, onLook } from './here.js'
 import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
@@ -692,7 +693,7 @@ export default function Chat({ me, setMe }) {
   const inList = useCallback((m) => setRooms((list) => {
     const r = list.find((x) => x.room_id === m.room_id)
     if (!r || m.only_for && m.only_for !== me.id || r.last_message_at && new Date(m.created_at) <= new Date(r.last_message_at)) return list
-    const seen = m.user_id === me.id || (activeRef.current === m.room_id && !document.hidden)
+    const seen = m.user_id === me.id || (activeRef.current === m.room_id && looking())
     const next = { ...r, last_message_at: m.created_at, last_body: m.body, last_kind: m.kind, last_user: m.user_id, last_deleted: false, seen: false, unread: seen ? 0 : Math.min(1000, (r.unread || 0) + 1) }
     return [next, ...list.filter((x) => x !== r)]
   }), [me.id])
@@ -732,7 +733,7 @@ export default function Chat({ me, setMe }) {
   // new messages; hidden, in the background or closed, notifications come (Alex, 18 Oct; roar_push_targets)
   useEffect(() => {
     const beat = () => {
-      const here = !document.hidden && document.hasFocus()
+      const here = looking() && document.hasFocus()
       const now = Date.now()
       // a short window (35 s, a beat every 20 s): a phone that loses its network while RoarMe is open cannot say it left,
       // so the phone stays quiet only that long (Alex, 4 Dec: "off Wi-Fi, then on, no notification")
@@ -741,7 +742,8 @@ export default function Chat({ me, setMe }) {
     }
     beat()
     myDevice(me.id) // this device's keys for Encrypted Chat, made the first time
-    const id = setInterval(() => { if (!document.hidden && document.hasFocus()) beat() }, 20 * 1000)
+    const id = setInterval(() => { if (looking() && document.hasFocus()) beat() }, 20 * 1000)
+    const offLook = onLook(beat) // back at the computer
     // who is online: every 90 s, for those whose dot is on screen (the newest chats, the open one; everyone while Contacts is
     // open). The rest every 15 minutes: a new name, photo or status comes by itself on the live line
     let round = 0
@@ -761,7 +763,7 @@ export default function Chat({ me, setMe }) {
     window.addEventListener('pagehide', beat)
     window.addEventListener('online', beat)
     return () => {
-      clearInterval(id); clearInterval(ppl)
+      clearInterval(id); clearInterval(ppl); offLook()
       window.removeEventListener('online', beat)
       document.removeEventListener('visibilitychange', beat)
       window.removeEventListener('focus', beat)
@@ -790,7 +792,7 @@ export default function Chat({ me, setMe }) {
     if (room?.muted && !atMe) return
     // Do Not Disturb (Settings > Status, status.jsx): no sound and no banner while it is on
     if (me.presence === 'dnd') return
-    if (!document.hidden && activeRef.current === m.room_id) return
+    if (looking() && activeRef.current === m.room_id) return
     const own = chatPrefs.current[m.room_id]
     if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) chime(atMe || Number(m.file?.level) > 0 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Important / Urgent message takes its own sound (30 Nov)
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return

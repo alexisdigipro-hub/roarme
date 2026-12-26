@@ -1,5 +1,6 @@
 // One open chat: its messages, the writing box, menus, search, recording and sending.
 // (out of Chat.jsx, 22 Dec 2026)
+import { looking, onLook } from './here.js'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CHAT_MAX, TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
 import { Avatar, I, Lens, Modal, OnTop, burst, calm, colorOf, svg } from './ui.jsx'
@@ -660,12 +661,11 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   useEffect(() => {
     if (!lastId || room.request) return // a request read before it is accepted does not tell its sender
     const mark = () => {
-      if (document.hidden) return
+      if (!looking()) return // here.js: a chat open behind other windows, or with nobody at the computer, is not read
       supabase.from('roar_members').update({ last_read_at: new Date().toISOString() }).eq('room_id', room.room_id).eq('user_id', me.id).then(onRead)
     }
     mark()
-    document.addEventListener('visibilitychange', mark)
-    return () => document.removeEventListener('visibilitychange', mark)
+    return onLook(mark)
   }, [lastId, room.room_id, room.request, me.id, onRead])
 
   // keep to the bottom unless one has scrolled up to read

@@ -1157,3 +1157,6 @@ or only-claws). A tap on Light or Dark (dress() in landing/index.html) changes e
 at 1200 x 630. The same pictures: roarstars.com img/p/u-me.webp (desk-chat) and themadlions.com lab/roarme.jpg (desk-pro-overview). After a change of
 the look, all of them again. Four things did not read in B&W and were put right at the end of styles.css: quotes in one's own messages by Day and in others' by
 Night, the (i) of a call by Night, and (every colour) the time beside a photo's words by Day.
+
+**27 Dec 2026, roarme.app starts in Light** (Alex: "make the site start with the light theme, not the dark; RoarMe's"). The page is written with the light screens
+(screens/light/), `<html class="lit">` and `.looks data-look="light"`, so nothing changes under the reader's eyes; Dark is a tap away. The page's own ground stays dark.

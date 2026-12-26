@@ -1,11 +1,13 @@
+import { inApp } from './push.js'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
 import { pickPhoto } from './photoPick.jsx'
 import { openCamera, pickAudio } from './camera.js'
 import { TransferMark } from './transfer.jsx'
-import { transferPro, transferProNow } from './r2upload.js'
+import { plansFor, transferPro, transferProNow } from './r2upload.js'
 import { createPortal, flushSync } from 'react-dom'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
-import { CHAT_MAX, errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
+import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
+import { errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
@@ -917,7 +919,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   const title = files.length ? `${files.length} selected` : tab === 'poll' ? 'New Poll' : NAMES.find(([k]) => k === tab)?.[1] || 'Send'
   const libOn = lib && tab === 'gallery' // the app's own library
   const asFile = pickedRaw || (tab === 'file' && files.length > 0) // anything picked while on the File tab goes raw
-  const big = files.filter((f) => f.size > CHAT_MAX && !(!asFile && /^video\//.test(f.type)) && !(isAudioFile(f) && f.size <= 500 * 1024 * 1024))
+  const big = files.filter((f) => f.size > chatMax(isAudioFile(f)) && !(!asFile && /^video\//.test(f.type)) && !proFile(f, isAudioFile(f)))
   const list = recent ? recent.audio : null
   const psShown = !psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))
   const [, snapTo] = useSnapSheet(sheetRef, bodyRef, onClose, !wideBar && !camFirst && !psShown && !(edit >= 0 && files[edit]))
@@ -971,7 +973,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
                 <button type="button" className="attach-more" onClick={() => (asFile ? doc : gal).current?.click()} aria-label="Add more">{I.plus}</button>
               </div>
               {asFile && <small className="muted attach-raw">Sent as files, exactly as they are.</small>}
-              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? 'Over 100 MB: it goes by RoarTransfer, up to 3 GB, kept 3 days.' : `${big.length} files over 100 MB go by RoarTransfer, kept 3 days.`}</small>}
+              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? `Over ${chatMax() / 1e6} MB: it goes by RoarTransfer, up to ${PRO_OPEN ? 1 : 3} GB, kept 3 days.` : `${big.length} files over ${chatMax() / 1e6} MB go by RoarTransfer, kept 3 days.`}</small>}
             </>
           ) : tab === 'transfer' && onTransfer ? (
             <div className="as-transfer" ref={transferSlot} />
@@ -1009,7 +1011,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
               {/* papers only, sent exactly as they are (Alex, 24 Dec 2026: "keep Files only for documents"); photos and videos
                   go from Media, with Full Quality there */}
               <div className="as-tiles"><AsTile wide icon={FT_I.folder} title="Choose Files" sub="PDF, scripts, ZIP. Sent as they are" onClick={() => doc.current?.click()} /></div>
-              <div className="asf-limit"><span><b>Up to 100 MB in the chat</b><small>{proHead ? 'Bigger? RoarTransfer sends up to 50 GB.' : 'Bigger? RoarTransfer sends up to 5 GB.'}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
+              <div className="asf-limit"><span><b>{proOn() ? 'Up to 2 GB in the chat' : `Up to ${chatMax() / 1e6} MB in the chat`}</b><small>{`Bigger? RoarTransfer sends up to ${plansFor(proHead)[0].max / 1024 ** 3} GB.`}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>
@@ -1079,6 +1081,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   const [saving, setSaving] = useState(false)
   const saveSong = async () => {
     if (saving) return
+    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'song'); if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener'); return } // up to 2 GB: never through memory
     setSaving(true)
     try {
       const blob = await (await fetch(url)).blob()
@@ -1200,6 +1203,7 @@ function usePeaks(file, url) {
   const [peaks, setPeaks] = useState(() => (Array.isArray(file?.peaks) && file.peaks.length ? file.peaks : peakCache[key] || null))
   useEffect(() => {
     if (peaks || !url) return undefined
+    if (file?.store === 'pro') { setPeaks(calmPeaks(key)); return undefined }
     let alive = true
     fetch(url).then((r) => r.arrayBuffer()).then((b) => peaksOf(b)).then((p) => {
       const v = p || calmPeaks(key)

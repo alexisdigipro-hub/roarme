@@ -350,7 +350,23 @@ export async function vidLink(file) {
   try { return await job } finally { vidWait.delete(key) }
 }
 
+/* a chat's big file, sent with RoarMe Pro (26 Dec 2026): it lives in R2 (file.store 'pro'), and roartransfer-r2 gives its address
+   to whoever can read the message. Anyone receives it, Pro or not */
+async function bigLink(file, download = '') {
+  const key = `pro|${file.path}|${download}`
+  const hit = signed.get(key)
+  if (hit && hit.until > Date.now()) return hit.url
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) return ''
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/roartransfer-r2`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify({ action: 'chat-link', key: file.path, download }) })
+    const { url = '' } = await r.json()
+    if (url) signed.set(key, { url, until: Date.now() + 3500 * 1000 })
+    return url
+  } catch { return '' }
+}
 export async function fileLink(file, download = '') {
+  if (file?.store === 'pro') return bigLink(file, download)
   const path = typeof file === 'string' ? file : file?.path
   if (!path) return (typeof file === 'object' && file?.url) || '' // a file that lives elsewhere (the Production Hub's songs and photos)
   const bucket = (typeof file === 'object' && file?.bucket) || 'roar-files'

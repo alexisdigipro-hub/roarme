@@ -5,8 +5,9 @@ import { SUPABASE_KEY, SUPABASE_URL, fileLink, fmtBytes, picLink, picNow, supaba
 import { dropLight, lightPath, readyLight } from './light.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
-import { PLANS, PRO_PLANS, PRICING, r2Transfer, transferPro, transferProNow } from './r2upload.js'
+import { PRICING, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
+import { proOn } from './mePro.js'
 import { MiniPlayer, MusicTile } from './extras.jsx'
 import { isAudioFile } from './player.jsx'
 
@@ -97,10 +98,11 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   // a Pro account gets Pro's choices (up to 50 GB, up to 30 days, no download limit); the server checks it again
   const [pro, setPro] = useState(transferProNow)
   useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [])
-  const plans = pro ? PRO_PLANS : PLANS
+  const plans = plansFor(pro)
+  const free = !pro && !proOn()
   const { max } = plans.find((x) => x.days === days) || plans[0]
   // the call to Pro is not shown inside the App Store apps (Apple 3.1.1: no buying outside the store from inside them)
-  const sell = !pro && !inApp() && !(typeof window !== 'undefined' && window.roarDesktop?.store)
+  const sell = free && !inApp() && !(typeof window !== 'undefined' && window.roarDesktop?.store)
   const total = files.reduce((n, f) => n + f.size, 0)
   const tooBig = total > max
   // one file at a time (Alex, 24 Dec 2026): it plays in the chat as its own card; of many dropped, the first is kept and said so
@@ -178,8 +180,8 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
                 </button>
               ))}
             </div>
-            <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${max / 1024 ** 3} GB`}</span><span>{pro ? 'No download limit' : 'Up to 5 downloads'}</span></p>
-            {!files.length && <p className="rt-eco">{LEAF}<span>{pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
+            <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${max / 1024 ** 3} GB`}</span><span>{!free ? 'No download limit' : 'Up to 5 downloads'}</span></p>
+            {!files.length && <p className="rt-eco">{LEAF}<span>{!pro && plans[0].max === plans[1].max ? 'The greener choice: most files are picked up the same day, so a 1-day link spends less time on our servers.' : pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
             {sell && !files.length && (
               <div className="rt-upsell">
                 <span className="rt-pro">PRO</span>

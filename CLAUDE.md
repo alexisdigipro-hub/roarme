@@ -47,6 +47,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - ui.jsx (Modal, Avatar, Lens, icons I / FOOT_I, slides), extras.jsx (attach sheet, viewer, players in a chat), player.jsx (songs),
   calls.jsx + callkit.js (calls), groupcall.jsx, Profile.jsx, SettingsPages.jsx, prefs.js (settings, applyLook), book.jsx (address
   book), pro.jsx + hub.jsx + hubCal.jsx (PROjects), mail.jsx (ROARMAIL), photoSend.jsx (editor), lib.js (Supabase, files), cache.js.
+- RoarMe Pro: mePro.js (who has it, limits, paws, PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Every size a chat or a transfer
+  takes is read from there, never written again elsewhere. Closed until Alex says; what opening needs is in HISTORY (26 Dec 2026).
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
 - Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.
@@ -108,7 +110,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Inside the iPhone app: nothing about buying elsewhere, installing, or the Home Screen (inApp()).
 
 ## Only Alex sees (inThemeLab)
-ROARMAIL, Tasks, Remind Me. Claws (the torn paper look, Settings > Appearance > Toys: toys.js, toys.css) is everyone's, off at first. PROjects is everyone's, off until switched on in Settings.
+ROARMAIL, Tasks, Remind Me, RoarMe Pro (never inside the iPhone app). Claws (the torn paper look, Settings > Appearance > Toys: toys.js, toys.css) is everyone's, off at first. PROjects is everyone's, off until switched on in Settings.
 
 ## Taken out: never bring back unless he asks
 Articles, GIFs, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the

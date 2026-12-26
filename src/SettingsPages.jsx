@@ -4,7 +4,9 @@ import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
 import { PRESENCE, PresenceDot, StatusSheet } from './status.jsx'
-import { MAX_ACCOUNTS, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
+import { proShown, useMePro } from './mePro.js'
+import { PAW } from './chatCommon.jsx'
+import { roomForAccount, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
 import { RINGS, SENT, URGENT } from './sounds.js'
 import { QrScan } from './qrLogin.jsx'
 import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
@@ -29,6 +31,7 @@ import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, use
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
 const MailPage = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPage })))
+const MeProPage = part(() => import('./meProPage.jsx').then((m) => ({ default: m.MeProPage })))
 const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPromo })))
 
 /* Settings as in Telegram (Alex, 16 Oct): a list on the left, the chosen page on the right.
@@ -62,7 +65,7 @@ const TUCKED = ['transfer']
 // the menu in three boxes (Alex, 30 Nov, from the sample https://claude.ai/artifact/BLmyPid9g1iVDpZJfme1ct): what reaches
 // you and who sees you; how chats look and work; the rest
 const MENU = [['notify', 'privacy', 'contacts', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
-export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
+export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
    few words people may type for it. A tap opens the page and lights the row. A new setting gets a line here. */
@@ -281,6 +284,12 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
           {inThemeLab(me) && <button type="button" className={`set-row set-pick set-nav${page === 'admin' ? ' on' : ''}`} onClick={() => onPage('admin')}><span className="nav-ico" style={{ '--c': '#d40000' }}>{I.people}</span><span className="set-text">Admin<small>Only you see this</small></span><i className="set-chev">{I.right}</i></button>}
         </div>
       )}
+      {/* RoarMe Pro (Alex, 26 Dec 2026): over PROjects; never inside the iPhone app */}
+      {proShown(me) && (
+        <div className="set-box">
+          <button type="button" className={`set-row set-pick set-nav${page === 'pro' ? ' on' : ''}`} onClick={() => onPage('pro')}><span className="nav-ico set-proj-ico">{PAW}</span><span className="set-text">RoarMe Pro<small>More room for what you send</small></span><i className="set-chev">{I.right}</i></button>
+        </div>
+      )}
       {/* PROjects, the gold door (Alex, 22 Nov: "in Settings the tab is the gold Projects, and inside it the hub you join, and the subscription"), on a phone and a computer */}
       <div className="set-box">
         <button type="button" className={`set-row set-pick set-nav set-proj${page === 'projects' || page === 'hub' ? ' on' : ''}`} onClick={() => onPage('projects')}><span className="nav-ico set-proj-ico">{FOOT_I.pro}</span><span className="set-text"><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></span><i className="set-chev">{I.right}</i></button>
@@ -335,6 +344,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
           </Box>
         )}
         {page === 'mail' && inThemeLab(me) && <Suspense fallback={null}>{mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
+        {page === 'pro' && proShown(me) && <Suspense fallback={null}><MeProPage me={me} toast={toast} /></Suspense>}
         {page === 'notify' && <Notify p={p} toast={toast} />}
         {page === 'autoreply' && <AutoReply toast={toast} />}
         {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
@@ -1533,6 +1543,7 @@ function Folders({ p, folders, onFolders, onFolderMenu }) {
 const ADD_ACC_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="10" cy="8" r="3.6" /><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9M18 14v6M15 17h6" /></svg>
 function AccountsBox({ me }) {
   const [list, setList] = useState(accounts)
+  useMePro()
   const [busy, setBusy] = useState('')
   useEffect(() => { const f = () => setList(accounts()); window.addEventListener('roarme-accounts', f); return () => window.removeEventListener('roarme-accounts', f) }, [])
   const rows = [...list].sort((a, b) => (a.id === me.id ? -1 : b.id === me.id ? 1 : 0))
@@ -1550,7 +1561,7 @@ function AccountsBox({ me }) {
           </button>
         )
       })}
-      {list.length < MAX_ACCOUNTS && (
+      {roomForAccount() && (
         <button type="button" className="set-row set-pick set-acc-add" disabled={!!busy} onClick={() => { setBusy('add'); addAccount() }}>
           <span className="nav-ico set-acc-plus">{ADD_ACC_I}</span><span className="set-text">Add Account</span>
         </button>

@@ -15,7 +15,7 @@ import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, isSealed, myDevice, previewText } from './e2e.js'
-import { OFFICIAL, SubFly, arrowOpen, isSavedRoom } from './chatCommon.jsx'
+import { OFFICIAL, PAW_MARK, SubFly, arrowOpen, isSavedRoom } from './chatCommon.jsx'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
@@ -23,7 +23,8 @@ import { addKept, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
 import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
-import { MAX_ACCOUNTS, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
+import { loadMePro, loadPaws, useMePro, usePaws } from './mePro.js'
+import { roomForAccount, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { looking, onLook } from './here.js'
 import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
@@ -487,6 +488,12 @@ export default function Chat({ me, setMe }) {
   // the official RoarMe account (Alex, 19 Oct; supabase/official.sql): a badge beside its name, and its chat from Settings
   const [officialIds, setOfficialIds] = useState([])
   useEffect(() => { supabase.from('roar_official').select('user_id').order('main', { ascending: false }).then(({ data }) => setOfficialIds((data || []).map((x) => x.user_id))) }, [])
+  // RoarMe Pro (mePro.js): mine, and who wears the paw, a moment after the start
+  const paws = usePaws()
+  useMePro()
+  useEffect(() => { const t = setTimeout(() => loadMePro(me), 1200); return () => clearTimeout(t) }, [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const known = Object.keys(people).length
+  useEffect(() => { const t = setTimeout(() => loadPaws([me.id, ...Object.keys(people)]), 2500); return () => clearTimeout(t) }, [me.id, known]) // eslint-disable-line react-hooks/exhaustive-deps
   const [isAdmin, setIsAdmin] = useState(false)
   useEffect(() => { supabase.rpc('roar_is_admin').then(({ data }) => setIsAdmin(data === true)) }, [])
   const [inboxOpen, setInboxOpen] = useState(false)
@@ -1958,7 +1965,7 @@ export default function Chat({ me, setMe }) {
   const roomRow = (r, ghost = false) => {
     const other = otherOf(r)
     const key = [r, other, dotOf(other), other?.status_text, other?.status_emoji, titleOf(r), picked.includes(r.room_id), picking, r.room_id === activeId, roomMenu?.r.room_id === r.room_id, prefs,
-      drafts[r.room_id], cleared[r.room_id], people[r.last_user] ? nameOf(people[r.last_user]) : '', officialIds.includes(other?.id),
+      drafts[r.room_id], cleared[r.room_id], people[r.last_user] ? nameOf(people[r.last_user]) : '', officialIds.includes(other?.id), paws.includes(other?.id),
       marked.includes(r.room_id), pins.includes(r.room_id), tagsOf(r).join('\n'), typingIn[r.room_id] || '']
     const id = `${r.room_id}${ghost ? ' ghost' : ''}`
     const had = roomRows.current.get(id)
@@ -1987,7 +1994,7 @@ export default function Chat({ me, setMe }) {
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
         <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
         <span className="room-main">
-          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
+          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}{r.kind === 'direct' && paws.includes(otherOf(r)?.id) && PAW_MARK}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
           <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
@@ -2186,7 +2193,7 @@ export default function Chat({ me, setMe }) {
                       <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
                         <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
                         <span className="room-main">
-                          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
+                          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}{r.kind === 'direct' && paws.includes(otherOf(r)?.id) && PAW_MARK}</strong><small>{listTime(h.created_at)}</small></span>
                           <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
                         </span>
                       </button>
@@ -2310,7 +2317,7 @@ export default function Chat({ me, setMe }) {
             const nm = mine ? nameOf(me) : a.name || (a.username ? '@' + a.username : a.email)
             return <button key={a.id} type="button" role="menuitem" className={mine ? 'on' : ''} onClick={() => { setAccMenu(null); if (!mine) switchAccount(a.id) }}><Avatar src={mine ? me.avatar_url : a.avatar} name={nm} size={22} /><span>{nm}</span>{mine && <i className="acc-tick">{I.check}</i>}</button>
           })}
-          {accounts().length < MAX_ACCOUNTS && <><hr /><button type="button" role="menuitem" onClick={() => { setAccMenu(null); addAccount() }}>{I.plus}<span>Add Account</span></button></>}
+          {roomForAccount() && <><hr /><button type="button" role="menuitem" onClick={() => { setAccMenu(null); addAccount() }}>{I.plus}<span>Add Account</span></button></>}
         </div>
       </>, document.body)}
       {gPull > 0 && createPortal(<div className={`ptr ptr-fixed${gPull >= 1 ? ' ready' : ''}${gPull === 2 ? ' spin' : ''}`} style={{ '--p': Math.min(gPull, 1) }} aria-hidden="true">{svg(<><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>, 20)}</div>, document.body)}
@@ -2324,7 +2331,7 @@ export default function Chat({ me, setMe }) {
         ) : tab === 'media' ? (
           <Library data={lib} room={libRoom} people={people} me={me} rooms={visible} titleOf={titleOf} onChat={libChat} onBack={() => setTab('settings')} toast={toast} />
         ) : active ? (<div className={proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) ? 'prw big' : 'prw-off'}>
-          <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} listen={listen} onRead={readHere} onInfo={hands.onInfo} onBack={hands.onBack}
+          <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} paws={paws} listen={listen} onRead={readHere} onInfo={hands.onInfo} onBack={hands.onBack}
             rooms={rooms} titleOf={titleOf} toast={toast} jump={jump} onJumped={clearJump} prefs={prefs} clearedAt={cleared[active.room_id]} roles={activeRoles.current}
             onAct={hands.onAct} onNewGroup={hands.onNewGroup} onTasks={tasksOn ? hands.onTasks : null} tasksCount={tasksKit.count}
             blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />

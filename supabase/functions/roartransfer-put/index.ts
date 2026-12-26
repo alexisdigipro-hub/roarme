@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const { data: who } = jwt ? await sb.auth.getUser(jwt) : { data: { user: null } }
     const uid = who?.user?.id
     const mine = !key.split('/').some((p) => p === '..' || p === '.') && (uid
-      ? (key.startsWith(`free/${uid}/`) || key.startsWith(`week/${uid}/`) || key.startsWith(`pro/${uid}/`))
+      ? (key.startsWith(`free/${uid}/`) || key.startsWith(`week/${uid}/`) || ['pro', 'me', 'chat'].some((d) => key.startsWith(`${d}/${uid}/`)))
       : /^free\/guest\/[0-9a-f-]{36}\//.test(key))
     if (!mine || !uploadId || part < 1 || part > MOST) return json({ error: 'not allowed' }, 403)
     const bytes = await req.arrayBuffer()

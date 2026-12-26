@@ -27,6 +27,17 @@ const ago = (s) => s.replace(/^now$/, 'τώρα').replace(/^(\d+) min ago$/, 'π
 
 // texts with names and numbers in them
 const PATTERNS = [
+  // RoarMe Pro (26 Dec 2026)
+  [/^([\d.]+ GB) of ([\d.]+ GB)$/, (_, a, b) => `${a} από ${b}`],
+  [/^([\d.]+ GB) left$/, (_, a) => `Μένουν ${a}`],
+  [/^Yours until (.+)\.$/, (_, a) => `Δικό σου ως ${a}.`],
+  [/^Renews on (.+)\.$/, (_, a) => `Ανανεώνεται στις ${a}.`],
+  [/^(.+) is over 2 GB\. Send it with RoarTransfer\.$/, (_, a) => `Το ${a} είναι πάνω από 2 GB. Στείλ' το με RoarTransfer.`],
+  [/^(.+) is over 1 GB, the most RoarTransfer takes\.$/, (_, a) => `Το ${a} είναι πάνω από 1 GB, το όριο του RoarTransfer.`],
+  [/^Up to 150 MB in the chat$/, () => "Ως 150 MB στη συνομιλία"],
+  [/^Bigger\? RoarTransfer sends up to (1|20) GB\.$/, (_, a) => `Πιο μεγάλο; Το RoarTransfer στέλνει ως ${a} GB.`],
+  [/^Over 150 MB: it goes by RoarTransfer, up to 1 GB, kept 3 days\.$/, () => "Πάνω από 150 MB: πάει με RoarTransfer, ως 1 GB, και μένει 3 μέρες."],
+  [/^(\d+) files over 150 MB go by RoarTransfer, kept 3 days\.$/, (_, a) => `${a} αρχεία πάνω από 150 MB πάνε με RoarTransfer και μένουν 3 μέρες.`],
   [/^(.+) wants to message you\. They will not know you have read this until you accept\.$/, (_, n) => `Θέλει να σου γράψει: ${n}. Δεν θα δει ότι το διάβασες, μέχρι να αποδεχτείς.`],
   [/^(.+) goes into your phone's contacts too\.$/, (_, n) => `Η επαφή ${n} θα μπει και στις επαφές του κινητού σου.`],
   [/^Call (\d+) People$/, (_, n) => `Κλήση σε ${n} άτομα`],

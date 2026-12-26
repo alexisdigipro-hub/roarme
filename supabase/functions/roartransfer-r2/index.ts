@@ -49,6 +49,11 @@ const MAILS_PER_DAY = { free: 50, pro: 200, fresh: 10 }
 // an account younger than this sends at most MAILS_PER_DAY.fresh (security check, 15 Nov 2026: no spam or phishing from
 // noreply@themadlions.com through new accounts)
 const FRESH_DAYS = 7
+// RoarMe Pro (Alex, 26 Dec 2026; supabase/roarme-pro.sql): the app says app: 'roarme'. Free there sends up to 1 GB for 1 or
+// 3 days (roartransfer.com keeps its own 5 GB); Pro up to 20 GB for 1, 3 or 7, under me/<id>/, and puts files up to 2 GB in
+// its chats, under chat/<id>/, which have no link and no end: a message shows them. Both count in its 50 GB.
+const ME = { max: 20 * GB, chat: 2 * GB, free: 1 * GB }
+type MeSpace = { pro: boolean, limit: number, used: number, left: number, chat: number, transfers: number }
 // the page sends files in 16 MB pieces; a file is never more pieces than its largest allowed size needs
 const PART = 16 * 1024 * 1024
 // R2 takes at most 10,000 pieces, so a file past 128 GB goes in pieces of 64 MB ('create' says which)
@@ -173,10 +178,19 @@ async function handle(req: Request): Promise<Response> {
       }
     }
     let live: any[], bundles: any[]
+    const chats = new Set<string>()
     try {
       const nowIso = new Date().toISOString(), graceIso = new Date(Date.now() - 3 * 864e5).toISOString()
       live = await everyRow(() => sb.from('roar_transfer_links').select('token, path, expires_at').eq('store', 'r2').gt('expires_at', graceIso).is('stopped_at', null))
       bundles = await everyRow(() => sb.from('roar_transfer_bundles').select('token').gt('expires_at', nowIso))
+      // the chats' big files (RoarMe Pro) that a message still shows; asked page by page as the links
+      for (let after = ''; ;) {
+        const { data, error } = await sb.rpc('roar_me_pro_keep', { after })
+        if (error || !data) throw new Error(error?.message || 'Could not read the chat files')
+        const keys = (data as any[]).map((x) => (typeof x === 'string' ? x : x.roar_me_pro_keep))
+        if (!keys.length) break
+        keys.forEach((k) => chats.add(k)); after = keys[keys.length - 1]
+      }
     } catch (e) { return json({ error: (e as Error).message }, 500) }
     const freeAcc = (p: string) => /^(free|week)\//.test(p) && !/^free\/guest\//.test(p)
     const keep = new Set(live.filter((r: any) => freeAcc(r.path) || new Date(r.expires_at).getTime() > Date.now()).map((r: any) => r.path))
@@ -196,9 +210,9 @@ async function handle(req: Request): Promise<Response> {
         // RoarTransfer Studio's files (studio/<project>/…) live as long as their project, never by link (Alex, 8 Nov 2026:
         // this sweep was deleting them six hours after they went up); studio.ts deletes them with their version or project
         if (key.startsWith('studio/')) { out.kept++; continue }
-        if (keep.has(key) || new Date(tag(c, 'LastModified')).getTime() > old) { out.kept++; continue }
+        if (keep.has(key) || chats.has(key) || new Date(tag(c, 'LastModified')).getTime() > old) { out.kept++; continue }
         const d = await r2.fetch(at(key), { method: 'DELETE' })
-        if (d.ok || d.status === 404) { out.removed++; out.bytes += size }
+        if (d.ok || d.status === 404) { out.removed++; out.bytes += size; if (key.startsWith('chat/')) await sb.from('roar_me_pro_files').delete().eq('key', key) }
       }
       next = tag(xml, 'NextContinuationToken')
       if (tag(xml, 'IsTruncated') !== 'true' || !next) break
@@ -213,6 +227,13 @@ async function handle(req: Request): Promise<Response> {
           if (d.ok || d.status === 404) out.aborted++
         }
       }
+    }
+    // RoarMe Pro ended with big files still in their chats: a word at once, and one more three days before they go
+    const { data: ending } = await sb.rpc('roar_me_pro_ending')
+    for (const p of ending || []) if (p.email) {
+      const m = meEnding(p)
+      const sent = await sendMail({ to: p.email, ...m })
+      if (sent !== true) console.error('roarme pro ending', sent)
     }
     return json(out)
   }
@@ -318,7 +339,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     return Math.max(0, GUEST.perDay - (count || 0))
   }
   if (b.action === 'guest') return json({ left: await guestLeft(), ...GUEST })
-  const mine = (key: string) => typeof key === 'string' && !key.includes('..') && (box ? key.startsWith(`pro/${box.user_id}/inbox/`) : guest ? /^free\/guest\/[0-9a-f-]{36}\//.test(key) : (key.startsWith(`free/${uid}/`) || key.startsWith(`week/${uid}/`) || key.startsWith(`pro/${uid}/`)))
+  const mine = (key: string) => typeof key === 'string' && !key.includes('..') && (box ? key.startsWith(`pro/${box.user_id}/inbox/`) : guest ? /^free\/guest\/[0-9a-f-]{36}\//.test(key) : (key.startsWith(`free/${uid}/`) || key.startsWith(`week/${uid}/`) || key.startsWith(`pro/${uid}/`) || key.startsWith(`me/${uid}/`) || key.startsWith(`chat/${uid}/`)))
   // the caller is Pro (their own uploads, not someone's Receive-files page)
   // an admin's "View as Free user" (Alex, 26 Oct) sends as: 'free': the upload is a real Free one. It can only lower.
   const asFree = b.as === 'free'
@@ -328,12 +349,23 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     const { data } = await sb.from('roar_transfer_links').select('size, path').eq('created_by', uid).gte('created_at', dayAgo)
     return (data || []).filter((r: any) => /^(free|week)\//.test(r.path || '')).reduce((a: number, r: any) => a + Number(r.size || 0), 0)
   }
-  const freeAccount = !guest && !box && !proMe
+  // RoarMe's own rules, for an upload from the app by someone who is not a RoarTransfer Pro; a file for a chat always
+  const chat = !guest && !box && (b.to === 'chat' || String(b.key || '').startsWith('chat/'))
+  const fromMe = !guest && !box && !asFree && ['create', 'sign', 'complete'].includes(b.action) && (chat || String(b.key || '').startsWith('me/') || (b.app === 'roarme' && !proMe))
+  const me: MeSpace | null = fromMe ? await (async () => {
+    const { data, error } = await sb.rpc('roar_me_pro_space', { u: uid })
+    if (error || !data) throw new Error(error?.message || 'no space')
+    return data as MeSpace
+  })() : null
+  const mePro = !!me?.pro
+  const meMax = () => Math.min(me!.left, chat ? ME.chat : ME.max)
+  const meFull = (size: number) => size > (chat ? ME.chat : ME.max) ? json({ error: `Files ${chat ? 'in a chat ' : ''}can be up to ${chat ? 2 : 20} GB.` }, 400) : json({ error: `You have ${gb(me!.left)} GB left of your ${gb(me!.limit)} GB.`, space: me }, 400)
+  const freeAccount = !guest && !box && !proMe && !mePro
 
   // the Pro's own space, or that of the one whose Receive-files page this is
   const space = (proMe || (box && ['create', 'complete'].includes(b.action))) ? await spaceOf(box ? box.user_id : uid as string) : null
   const boxFull = () => json({ error: `${box?.name || box?.slug || 'This page'} has no room for this file right now. Tell them, so they can make some.` }, 400)
-  const planNow = () => (box ? INBOX : guest ? GUEST : proMe && space ? { days: proDays(b.days, space), max: room(space) } : plan(b.days))
+  const planNow = () => (box ? INBOX : guest ? GUEST : mePro ? { days: Number(b.days) === 7 ? 7 : Number(b.days) === 1 ? 1 : 3, max: meMax() } : me ? { days: Number(b.days) === 1 ? 1 : 3, max: ME.free } : proMe && space ? { days: proDays(b.days, space), max: room(space) } : plan(b.days))
 
   if (b.action === 'create') {
     const size = Number(b.size) || 0
@@ -344,6 +376,10 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       const { data: today } = await sb.from('roar_transfer_links').select('size').like('path', 'pro/%/inbox/%').eq('ip', ip).gte('created_at', dayAgo)
       if ((today || []).length >= INBOX.perDayFiles || (today || []).reduce((a: number, r: any) => a + Number(r.size || 0), 0) + size > INBOX.perDayBytes) return json({ error: 'limit', limit: true }, 429)
       if (space && size > space.left) return boxFull()
+    } else if (chat && !mePro) return json({ error: 'Files over 150 MB in a chat need RoarMe Pro.' }, 403)
+    else if (mePro) {
+      if (size <= 0) return json({ error: 'This file is empty.' }, 400)
+      if (size > meMax()) return meFull(size)
     } else if (proMe && space) {
       if (size <= 0) return json({ error: 'This file is empty.' }, 400)
       if (size > room(space)) return full(space, size)
@@ -355,7 +391,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       const { data: today } = await sb.from('roar_transfer_links').select('size').is('created_by', null).eq('ip', ip).gte('created_at', new Date(Date.now() - 864e5).toISOString())
       if ((today || []).reduce((a: number, r: any) => a + Number(r.size || 0), 0) + size > GUEST.max * GUEST.perDay) return json({ error: 'limit', limit: true }, 429)
     }
-    const key = box ? `pro/${box.user_id}/inbox/${crypto.randomUUID()}-${safeName(b.name)}` : guest ? `free/guest/${crypto.randomUUID()}/${safeName(b.name)}` : proMe ? `pro/${uid}/${crypto.randomUUID()}-${safeName(b.name)}` : `${days === 7 ? 'week' : 'free'}/${uid}/${crypto.randomUUID()}-${safeName(b.name)}`
+    const key = box ? `pro/${box.user_id}/inbox/${crypto.randomUUID()}-${safeName(b.name)}` : guest ? `free/guest/${crypto.randomUUID()}/${safeName(b.name)}` : mePro ? `${chat ? 'chat' : 'me'}/${uid}/${crypto.randomUUID()}-${safeName(b.name)}` : proMe ? `pro/${uid}/${crypto.randomUUID()}-${safeName(b.name)}` : `${days === 7 ? 'week' : 'free'}/${uid}/${crypto.randomUUID()}-${safeName(b.name)}`
     const r = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': b.type || 'application/octet-stream' } })
     const uploadId = tag(await r.text(), 'UploadId')
     if (!r.ok || !uploadId) return json({ error: `Could not start the upload (${r.status})` }, 502)
@@ -366,8 +402,9 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     if (!mine(b.key) || !b.uploadId) return json({ error: 'not allowed' }, 403)
     // what has gone up so far can never pass the largest size this kind of sender may send (security check, Alex
     // 26 Oct): else the upload is aborted, so nobody can fill the storage with pieces of a file they never finish
-    const proUp = !box && !guest && !asFree && (await isPro(uid))
-    const cap = box ? INBOX.max : guest ? GUEST.max : proUp ? room(await spaceOf(uid as string)) : 5 * GB
+    const meUp = /^(me|chat)\//.test(b.key)
+    const proUp = !box && !guest && !asFree && !meUp && (await isPro(uid))
+    const cap = box ? INBOX.max : guest ? GUEST.max : meUp ? (mePro ? meMax() : 0) : proUp ? room(await spaceOf(uid as string)) : 5 * GB
     const most = proUp ? 10000 : Math.ceil(cap / PART)
     let up = 0, marker = ''
     for (let i = 0; i < 10; i++) {
@@ -380,7 +417,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     }
     if (up > cap + (proUp ? BIG_PART : PART)) {
       await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(b.uploadId)}`, { method: 'DELETE' })
-      return json({ error: proUp ? 'There is no room left for this file.' : `Files can be up to ${cap / GB} GB.` }, 400)
+      return json({ error: proUp || meUp ? 'There is no room left for this file.' : `Files can be up to ${cap / GB} GB.` }, 400)
     }
     const parts = (Array.isArray(b.parts) ? b.parts : []).map(Number).filter((n: number) => n >= 1 && n <= most).slice(0, 50)
     const urls: Record<number, string> = {}
@@ -400,16 +437,23 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     const { days, max } = planNow()
+    if (/^(me|chat)\//.test(b.key) && (!mePro || size > meMax())) { await r2.fetch(at(b.key), { method: 'DELETE' }); return mePro ? meFull(size) : json({ error: 'This needs RoarMe Pro.' }, 403) }
+    // a chat's file: no link, no end; the message that shows it keeps it
+    if (chat) {
+      const { error } = await sb.from('roar_me_pro_files').insert({ key: b.key, user_id: uid, size })
+      if (error) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: error.message }, 500) }
+      return json({ key: b.key, size })
+    }
     // files sent side by side: the room is looked at again when each one is up
-    if (space && size > (box ? space.left : room(space))) { await r2.fetch(at(b.key), { method: 'DELETE' }); return box ? boxFull() : full(space, size) }
+    if (space && !mePro && size > (box ? space.left : room(space))) { await r2.fetch(at(b.key), { method: 'DELETE' }); return box ? boxFull() : full(space, size) }
     if (size > max) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: `Files can be up to ${max / GB} GB.` }, 400) }
     // the day's 15 GB again, for files started side by side
     if (freeAccount && (await freeToday()) + size > FREE_PER_DAY) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: 'daily', daily: true }, 429) }
     const token = newToken()
-    const expires = new Date(proMe && space ? proEnd(days, space) : Date.now() + days * 864e5).toISOString()
+    const expires = new Date(proMe && space && !mePro ? proEnd(days, space) : Date.now() + days * 864e5).toISOString()
     // how many times each file can be downloaded (Alex, 23 Oct): FastTransfer once, an account 5 times, the admins without limit
     const { data: admin } = guest || box ? { data: null } : await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()
-    const maxDownloads = box ? null : guest ? GUEST.downloads : (admin && !asFree) || proMe ? null : FREE_DOWNLOADS
+    const maxDownloads = box ? null : guest ? GUEST.downloads : (admin && !asFree) || proMe || mePro ? null : FREE_DOWNLOADS
     const { error } = await sb.from('roar_transfer_links').insert({ token, path: b.key, name: String(b.name || 'file').slice(0, 300), size, type: String(b.type || ''), expires_at: expires, created_by: box ? box.user_id : uid || null, ip: guest || box ? ip : null, store: 'r2', max_downloads: maxDownloads })
     if (error) return json({ error: error.message }, 500)
     return json({ token, expires, size, downloads: maxDownloads })
@@ -492,6 +536,18 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     return json({ token, expires, mailed, mailErrors, payLock })
   }
 
+  // the address of a chat's big file, for an hour: whoever can read a message that shows it (the question is asked as them,
+  // so the chat's own rules answer: members, topics, history)
+  if (b.action === 'chat-link') {
+    const key = String(b.key || '')
+    if (!/^chat\/[0-9a-f-]{36}\/[^/]+$/.test(key)) return json({ error: 'not allowed' }, 403)
+    const asThem = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: `Bearer ${jwt}` } }, auth: { persistSession: false } })
+    const { data: m } = await asThem.from('roar_messages').select('id, file').eq('file->>path', key).is('deleted_at', null).limit(1)
+    if (!m?.length) return json({ error: 'This file is not there any more.', gone: true }, 404)
+    const name = String(b.download || '').slice(0, 200)
+    return json({ url: await presign('GET', key, name ? { 'response-content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16))}` } : {}) })
+  }
+
   if (b.action === 'abort') {
     if (!mine(b.key) || !b.uploadId) return json({ error: 'not allowed' }, 403)
     await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(b.uploadId)}`, { method: 'DELETE' })
@@ -503,8 +559,8 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     const key = String(b.key || '')
     const { data: admin } = await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()
     // one's own file (free|week|pro/<id>/<file>, a Pro's inbox/<file>) or, for an admin, any of these and the guests' ones; never with ..
-    const own = /^(free|week|pro)\/[0-9a-f-]{36}\/(inbox\/)?[^/]+$/.test(key) && key.split('/')[1] === uid
-    const any = /^((free|week|pro)\/[0-9a-f-]{36}\/(inbox\/)?[^/]+|free\/guest\/[0-9a-f-]{36}\/[^/]+)$/.test(key)
+    const own = /^(free|week|pro|me)\/[0-9a-f-]{36}\/(inbox\/)?[^/]+$/.test(key) && key.split('/')[1] === uid
+    const any = /^((free|week|pro|me)\/[0-9a-f-]{36}\/(inbox\/)?[^/]+|free\/guest\/[0-9a-f-]{36}\/[^/]+)$/.test(key)
     if (key.includes('..') || !(own || (admin && any))) return json({ error: 'not allowed' }, 403)
     await sb.from('roar_transfer_links').update({ stopped_at: new Date().toISOString(), expires_at: new Date().toISOString() }).eq('path', key)
     await r2.fetch(at(key), { method: 'DELETE' })
@@ -556,6 +612,15 @@ ${rows}
 </table></td></tr></table>
 <p style="margin:22px 0 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a3a8b0">Powered by <a href="https://www.themadlions.com" style="color:#5f6570;text-decoration:none;font-weight:600">The Mad Lions</a></p>
 </td></tr></table></body></html>`
+}
+// the two emails after RoarMe Pro ends
+function meEnding(p: { step: string, goes: string, files: number, bytes: number }) {
+  const what = p.files === 1 ? '1 big file' : `${p.files} big files`, day = fmtDate(p.goes)
+  const subject = p.step === 'last' ? `Your ${what} in RoarMe will be deleted in 3 days` : 'Your RoarMe Pro has ended'
+  const say = `You have ${what} (${fmtSize(Number(p.bytes))}) in your chats. They stay until ${day}, then they are deleted. Download what you want to keep, or get Pro again and they stay. Your chats, photos and every other file stay as they are.`
+  return { subject, html: frame(`<tr><td style="color:#ffffff;font-size:24px;font-weight:700;line-height:1.25;padding-bottom:16px">${subject}</td></tr>
+<tr><td style="color:#d9dde2;font-size:15px;line-height:1.55;padding-bottom:26px">${say}</td></tr>
+<tr><td align="center">${button('https://roarme.app/app/', 'Open RoarMe', '#2b2f36', '#ffffff')}</td></tr>`).replace('<span style="font-weight:200">ROAR</span><span style="font-weight:800">TRANSFER</span>', '<span style="font-weight:200">ROAR</span><span style="font-weight:800">ME</span>'), text: `${subject}\n\n${say}\n\nhttps://roarme.app/app/` }
 }
 const button = (href: string, label: string, bg = '#d40000', fg = '#ffffff') =>
   `<a href="${href}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:700;font-size:15px;padding:14px 34px;border-radius:999px">${label}</a>`

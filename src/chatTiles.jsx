@@ -127,6 +127,13 @@ export function FileTile({ file, onView, onPdf }) {
     if (Date.now() - (window.roarHeldAt || 0) < 800) return // the finger lifting from a long press, which opened the menu (Alex, 16 Dec 2026)
     if (p >= 0 && p < 1) return
     if (fileDone.has(key)) { open(fileDone.get(key)); return }
+    // a big Pro file never goes through the page's memory: it plays from its address, or the browser saves it by its name
+    if (file?.store === 'pro') {
+      const l = await fileLink(file, media && onView ? '' : file.name || 'file')
+      if (l && media && onView) onView(l)
+      else if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener')
+      return
+    }
     const u = await fileLink(file)
     if (!u) return
     setP(0)

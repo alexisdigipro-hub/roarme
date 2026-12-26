@@ -1378,6 +1378,7 @@ export const EL = {
   "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.": "Приложение для iPhone: выберите значок RoarMe из тринадцати. Настройки > Внешний вид > Значок приложения.",
   'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Приложение для Mac и Windows 1.5.11: свой значок и там, в Dock или на панели задач. Настройки > Оформление > Значок.',
   'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.': 'Новое окно статуса: ваше фото, каким его видят другие, ваши слова над ним и четыре значка под ним. Настройки, под вашим именем.',
+  'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'В профиле теперь карточка в цветах вашего фото, а все данные собраны под ней.',
   "RoarMe's own icon has a bigger bubble.": "На значке RoarMe облачко стало больше.",
   "The words under the icons of the menu": "Слова под значками меню",
   "Compact Messages": "Плотные сообщения",

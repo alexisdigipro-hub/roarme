@@ -4,6 +4,7 @@ export const NEWS_EL = {
   'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Δύο αληθινοί βρυχηθμοί και τρία γουργουρητά για τα μηνύματά σου: Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος μηνύματος.',
   'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Εφαρμογή Mac και Windows 1.5.11: διάλεξε κι εκεί εικονίδιο, στο Dock ή στη γραμμή εργασιών. Ρυθμίσεις > Εμφάνιση > Εικονίδιο.',
   'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.': 'Νέο παράθυρο Κατάσταση: η φωτογραφία σου όπως σε βλέπουν οι άλλοι, τα λόγια σου από πάνω και τέσσερα σήματα από κάτω. Ρυθμίσεις, κάτω από το όνομά σου.',
+  'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'Το προφίλ σου έχει μια κάρτα στα χρώματα της φωτογραφίας σου και όλα τα στοιχεία σου σε ένα κουτί από κάτω.',
   "RoarMe's own icon has a bigger bubble.": "Το εικονίδιο του RoarMe έχει μεγαλύτερο συννεφάκι.",
   "A video from your library opens in the editor at once, ready to cut.": "Ένα βίντεο από τη βιβλιοθήκη σου ανοίγει αμέσως στον editor, έτοιμο για κόψιμο.",
   "Dragging the cut on a video no longer turns the page under it.": "Όταν σέρνεις το κόψιμο σε ένα βίντεο, δεν αλλάζει πια η σελίδα από κάτω.",

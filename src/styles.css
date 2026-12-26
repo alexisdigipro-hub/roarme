@@ -4158,7 +4158,7 @@ html:root:root:root:root .loc-live-back > .menu.loc-live-menu { position: relati
 
 /* the poll in a chat: the question, the kind of poll, the options as rows (a circle, or a square when several answers
    are allowed), then the results as bars with the share, a tick on mine, green and red for a quiz, faces of voters */
-.poll { display: flex; flex-direction: column; gap: 4px; min-width: min(280px, 70vw); max-width: 340px; padding: 4px 2px 2px; }
+.poll { display: flex; flex-direction: column; gap: 4px; min-width: min(280px, 58vw); max-width: min(340px, 100%); box-sizing: border-box; padding: 4px 2px 2px; }
 .poll-q { font-size: 15.5px; font-weight: 650; line-height: 1.3; }
 .poll-d { font-size: 14px; opacity: .85; }
 .poll-kind { font-size: 12px; opacity: .65; margin-bottom: 4px; }
@@ -10257,6 +10257,7 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .apic.on small { opacity: 1; font-weight: 600; }
 
 /* Toys, only for the lab (toys.js): the choice, all in one row */
-.toy-pick { justify-content: center; }
-.toy-pick > .seg { flex: 1; max-width: 420px; }
+.toy-pick { flex-direction: column; align-items: center; gap: 8px; }
+.toy-pick > .seg { width: 100%; max-width: 420px; box-sizing: border-box; }
+.toy-pick > .seg + .seg { max-width: 160px; }
 .toy-pick > .seg > button { flex: 1; padding-left: 4px; padding-right: 4px; white-space: nowrap; }

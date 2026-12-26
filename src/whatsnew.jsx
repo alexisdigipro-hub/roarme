@@ -16,6 +16,8 @@ export const NEWS = [
     date: '25 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        'Toys: dress the whole of RoarMe as Gummy candy, a Balloon or the torn paper of Claws. Settings > Appearance > Toys.',
+        'The roars and purrs now play inside the iPhone app too.',
         'My Profile has a card in the colours of your own photo, and everything about you in one box under it.',
         'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.',
         'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.',

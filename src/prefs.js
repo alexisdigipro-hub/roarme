@@ -232,10 +232,11 @@ export function chime(kind) {
     else playChime(kind)
   } catch { /* no sound here */ }
 }
-// a sound that is a recording: fetched once, kept decoded
+// a sound that is a recording: fetched once, kept decoded. The files are mp3 named .snd: inside the iPhone app Capacitor
+// answers a .mp3 with no HTTP status, so r.ok is false there and nothing ever played (Alex, 26 Dec: "these do not work")
 const tapes = {}
 function playTape(key) {
-  tapes[key] = tapes[key] || fetch(`${import.meta.env.BASE_URL}sounds/${key}.mp3`).then((r) => { if (!r.ok) throw new Error('no sound'); return r.arrayBuffer() }).then((b) => new Promise((ok, no) => { ctx.decodeAudioData(b, ok, no) }))
+  tapes[key] = tapes[key] || fetch(`${import.meta.env.BASE_URL}sounds/${key}.snd`).then((r) => { if (!r.ok && r.status) throw new Error('no sound'); return r.arrayBuffer() }).then((b) => new Promise((ok, no) => { ctx.decodeAudioData(b, ok, no) }))
   tapes[key].then((b) => {
     const s = ctx.createBufferSource(), g = ctx.createGain()
     s.buffer = b; g.gain.value = 0.6

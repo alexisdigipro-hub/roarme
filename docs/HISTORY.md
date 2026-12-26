@@ -1019,3 +1019,13 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, My Profile again (Alex: "this needs work too", then "the card with the photo's colours", version 2 of three samples): myProfile.jsx inline,
   .mpf-card (the picture itself blurred behind it; with no picture the colours of one's initials, ui.jsx inkOf), round glass camera and trash, the
   fields in .mpf-box, the birthday's lens bar, Save over Sign Out. It replaces version C of 18 Dec; what is saved did not change.
+
+- 26 Dec 2026, Claws (Alex: "a theme out of the Claws icon", then "everything you made is very nice": both looks): a third toy in
+  toys.css. claws1 = yellow paper by day, own messages pink; claws2 = white paper, own messages yellow; both black by night. The pictures (cs- a
+  sheet, cd- a disc, cw- a wall, c-tears the icon's three claws, cut out of Claws.jpg) are drawn so the tear repeats along an edge: border-image
+  uses round, not stretch. The tears sit on .room-view, only behind a chat. Settings > Appearance > Toys: the toy first, then 1 or 2.
+- 26 Dec 2026, Toys for everyone (Alex: "make these for everyone"): no inThemeLab in toys.js or on the Toys box; off until picked. Checked with
+  them on: voice messages, polls, files, replies, My Profile, Status. A poll was wider than its bubble on a phone (.poll min-width), fixed.
+- 26 Dec 2026, the roars and purrs did not play inside the iPhone app (Alex): Capacitor's WebViewAssetHandler answers media extensions (.mp3, .wav,
+  .m4a, .mp4 ...) with a plain URLResponse, so fetch sees status 0 and r.ok is false. The five files are now public/sounds/*.snd (mp3 inside).
+  Any sound or film of ours that is fetched, not played by a tag, needs a name that is not a media one.

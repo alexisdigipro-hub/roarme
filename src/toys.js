@@ -1,12 +1,12 @@
 // Toy looks (Alex, 25 Dec 2026: "a theme out of the Gummy icon, everything as if it were gummy candy", then Balloon the same
-// way, "so that only I see it"): src/toys.css over the usual look, for who is in the lab (inThemeLab). Settings > Appearance >
-// Toys keeps the choice in prefs.toy. The style sheet and its pictures are fetched only when one is on.
+// way; Claws, the icon's torn paper, on 26 Dec, and "make these for everyone"): src/toys.css over the usual look. Settings >
+// Appearance > Toys keeps the choice in prefs.toy. The style sheet and its pictures are fetched only when one is on.
 import { useEffect } from 'react'
-import { inThemeLab } from './prefs.js'
 
-export const TOYS = [['', 'Off'], ['gummy1', 'Gummy 1'], ['gummy2', 'Gummy 2'], ['balloon', 'Balloon']]
+// [a toy's name, its looks]: a toy with two looks shows a second bar with 1 and 2
+export const TOYS = [['Off', ['']], ['Gummy', ['gummy1', 'gummy2']], ['Balloon', ['balloon']], ['Claws', ['claws1', 'claws2']]]
 export function useToy(p, me) {
-  const t = inThemeLab(me) && TOYS.some(([k]) => k && k === p.toy) ? p.toy : ''
+  const t = me && p.toy && TOYS.some(([, looks]) => looks.includes(p.toy)) ? p.toy : ''
   useEffect(() => {
     const d = document.documentElement.dataset
     if (!t) { delete d.toy; return undefined }

@@ -1146,3 +1146,6 @@ the scene `lions`; the card about Claws higher up keeps only-claws.webp with the
 **26 Dec 2026, RoarFx Mask: a key for the plugin.** Alex: the login must not be in the plugin, "it must be with a key again", like EditPanel. supabase/roarmask-keys.sql
 and the function roarfx-mask-key: one key (RFM-…) for each account that has RoarFx Mask, on up to 2 computers, seen and renewed in the tool on the web. The plugin sends
 only its key and a fingerprint of the computer; the key reads that account's masks and gets the effects made (roarfx-mask-make, private), and nothing else of the account.
+- 26 Dec 2026, the open chat in the list (Alex, a screenshot of the Mac: "very ugly, very old, fresher and softer"; he chose 1 of
+  https://claude.ai/artifact/MTsBM49uPxCxACcpsgDi3P): the bright gradient with a white edge was the light glass showing in Night too, and hid the time.
+  Now a flat tint (white 7.5 % at Night, ink 4.5 % by Day), no edge, no shadow, corners 20px (styles.css .rooms .room:is(.on, .menu-on)).

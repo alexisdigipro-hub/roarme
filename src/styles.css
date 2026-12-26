@@ -1379,7 +1379,12 @@ html[data-theme='stone'] .foot-ico i { background: var(--mint); color: #10301f; 
 /* chats: soft rows; the open one raised frosted glass, as the reference's Dashboard row */
 html[data-theme='stone'] .room { border-radius: 18px; border: 1px solid transparent; }
 html[data-theme='stone'] .room:hover { background: rgba(255, 255, 255, .14); }
-html[data-theme='stone'] .room.on, html[data-theme='stone'] .room.menu-on, html[data-theme='stone'] .set-nav.on { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .26)); border-color: rgba(255, 255, 255, .7); box-shadow: 0 10px 24px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8); }
+/* the open chat in the list (Alex, 26 Dec 2026: "very old-looking, fresher and softer"; 1 of three samples): a quiet flat tint, no
+   edge and no shadow, so its time and words read as in the other rows */
+html[data-theme='stone'] .rooms .room:is(.on, .menu-on) { background: rgba(255, 255, 255, .075); border-color: transparent; box-shadow: none; }
+html[data-theme='stone'][data-mode='light'] .rooms .room:is(.on, .menu-on) { background: rgba(16, 32, 58, .045); }
+html[data-theme='stone'] .rooms .room:is(.on, .menu-on, :hover) { border-radius: 20px !important; }
+html[data-theme='stone'] .set-nav.on { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .26)); border-color: rgba(255, 255, 255, .7); box-shadow: 0 10px 24px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8); }
 html[data-theme='stone'] .av { color: #fff; background: linear-gradient(160deg, #5a5a5d, #232325); box-shadow: 0 4px 10px rgba(0, 0, 0, .18); }
 /* counts as small round chips; unread ones charcoal */
 html[data-theme='stone'] .badge { background: var(--rail); color: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }

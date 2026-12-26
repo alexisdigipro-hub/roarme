@@ -37,6 +37,7 @@ import { report } from './report.jsx'
 import { RolesWindow, mentionsMe } from './roles.jsx'
 import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
 import { chatUpload } from './r2upload.js'
+import { Words, askWords, canWord } from './words.jsx'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
 import { r2Transfer } from './r2upload.js'
 import { useWalls, wallLook } from './walls.js'
@@ -2490,7 +2491,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : m.file?.event ? <EventCard ev={m.file.event} sent={m.created_at} who={title} onJoin={(v) => (room.kind === 'group' ? startGroupCall(room.room_id, v) : hands.current.onCall(v))} />
                       : cgLead && cgOn ? <Collage items={cg.items} onOpen={(x) => hands.current.openPhoto(x)} />
                       : m.kind === 'image' || isGifFile ? (m.file?.editedCopy ? <span className="ecopy-wrap"><span className="ecopy">{I.edit}Edited copy</span><Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} /></span> : <Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} />)
-                      : m.kind === 'voice' ? <AudioNote file={m.file} />
+                      : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} /><Words m={m} /></span>
                       : isTransfer ? <TransferTile file={m.file} onCinema={hands.current.setCinema} />
                       : isVideo && m.file?.round ? <NoteTile file={m.file} />
                       : isVideo ? <VideoTile file={m.file} auto={autoDl} play={prefs.autoplayVideos} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} onOpen={() => hands.current.openPhoto(m)} />
@@ -2499,6 +2500,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
                     {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.kind === 'text' && <Words m={m} />}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
@@ -3020,6 +3022,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             <div className="menu-list">
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
               {menu.m.body && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
+              {canWord(menu.m) && <button type="button" onClick={() => { const m = menu.m; setMenu(null); askWords(m, textOf(m)).catch((e) => setErr(e.message)) }}>{canWord(menu.m) === 'voice' ? I.edit : I.translate}<span>{canWord(menu.m) === 'voice' ? 'To Text' : 'Translate'}</span></button>}
               {urlIn(menu.m) && <button type="button" onClick={() => { copy(urlIn(menu.m), 'Link copied'); setMenu(null) }}>{I.link}<span>Copy Link</span></button>}
               {/* Remove Preview (Alex, 5 Dec: "for everyone"): the sender takes the link's picture away for the whole chat */}
               {menu.m.user_id === me.id && menu.m.kind === 'text' && !menu.m.file && !menu.m.sealed && !menu.m.deleted_at && firstUrl(menu.m.body) && <button type="button" onClick={async () => {

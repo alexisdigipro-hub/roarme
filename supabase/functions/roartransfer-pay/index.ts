@@ -15,7 +15,9 @@ const PRICES: Record<Env, { month: string; year: string }> = {
   sandbox: { month: '', year: '' },
 }
 // RoarMe Pro (Alex, 26 Dec 2026; supabase/roarme-pro.sql) comes through here too: the same notification address and secrets.
-// The RoarMe app adds app: 'roarme' to status, checkout and portal
+// The RoarMe app adds app: 'roarme' to status, checkout and portal. ME_OPEN is the switch of its sale: false until Alex says,
+// together with PRO_OPEN in src/mePro.js; what Paddle sends is heard either way
+const ME_OPEN = false
 const ME_PRICES: Record<Env, { month: string; year: string }> = {
   live: { month: 'pri_01maseheda3ayc8f1dp7jayeq1', year: 'pri_01masej672w1e9rxhgr9v6c410' }, // 4.99 and 39.99 euro, VAT in
   sandbox: { month: '', year: '' },
@@ -106,16 +108,16 @@ Deno.serve(async (req) => {
   const uid = who?.user?.id
   const admin = uid ? !!(await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()).data : false
   const env: Env = !ready('live') && admin && ready('sandbox') ? 'sandbox' : 'live'
-  const me = b.app === 'roarme', P = (me ? ME_PRICES : PRICES)
+  const me = b.app === 'roarme', P = (me ? ME_PRICES : PRICES), open = ready(env) && (!me || ME_OPEN)
   const { data: subs } = uid ? await sb.from(me ? 'roar_me_pro_subs' : 'roar_pro_subs').select('id, env, customer_id, status, billing, ends_at, ends_for_good').eq('user_id', uid).order('event_at', { ascending: false }) : { data: [] }
   const sub = (subs || []).find((s: any) => ['active', 'trialing', 'past_due', 'paused'].includes(s.status)) || null
 
   if (b.action === 'status') {
-    return json({ open: ready(env), test: env === 'sandbox', sub: sub && { status: sub.status, billing: sub.billing, ends: sub.ends_at, stops: sub.ends_for_good }, had: !!subs?.length })
+    return json({ open, test: env === 'sandbox', sub: sub && { status: sub.status, billing: sub.billing, ends: sub.ends_at, stops: sub.ends_for_good }, had: !!subs?.length })
   }
   if (!uid) return json({ error: 'signed-out' }, 401)
   if (b.action === 'checkout') {
-    if (!ready(env)) return json({ error: 'Pro is not open yet.' }, 409)
+    if (!open) return json({ error: 'Pro is not open yet.' }, 409)
     if (sub) return json({ error: 'already', sub: true }, 409)
     const price = b.billing === 'year' ? P[env].year : P[env].month
     if (!price) return json({ error: 'Pro is not open yet.' }, 409)

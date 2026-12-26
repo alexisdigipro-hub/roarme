@@ -1104,7 +1104,6 @@ Alex: "now RoarMe Pro, as Telegram's", then "1 the paw, 2 yes, put it up" on the
   it for an hour, only if the asker may read a message that shows it. Its row is in roar_me_pro_files.
 - 50 GB hold those and the transfers sent from RoarMe (`me/<owner>/…`). After Pro ends they stay 14 days, with two emails, and at
   least 3 days after the second. SQL: supabase/roarme-pro.sql. Paddle comes through roartransfer-pay (ME_PRICES).
-- Voice to text and translation are not in yet, so the page does not list them.
 
 **26 Dec 2026, RoarFx Mask's order (not the chat).** Alex: "the mask is two tools together, online you make the mask and there you
 download the plugin for DaVinci; without a subscription the plugin will not work", and on the card: draw and save free, export and
@@ -1114,3 +1113,12 @@ here, `roartransfer-pay?hook=live`: it now hands Mask's subscriptions, its lifet
 roarmask_paddle(). Everybody signed in may use everything until `roarmask_sale.open` is true; that is the switch that opens the sale.
 The plugin's effects are written by the function `roarfx-mask-make`, whose source is not in this public repository
 (project files, roarfx-mask/). Tested against a PostgreSQL here with made up Paddle events, not with a real payment.
+
+**26 Dec 2026, RoarMe Pro: voice to text and translation, and the switch of its sale.** To Text on a voice message and Translate on a
+written one, in the message's menu (words.jsx), for who has Pro and so only Alex now; never on an encrypted message. The worker
+roarme-ai (cloudflare/roarme-ai.js, https://roarme-ai.alexisdigipro.workers.dev, put up through Cloudflare's API) runs Whisper large v3
+turbo and DeepSeek V4.1 Flash on Workers AI, chosen on Greek sentences of our own; it keeps and logs nothing, and asks roar_me_pro_use() as
+the caller: 300 minutes and 1000 translations a month (supabase/roarme-pro-words.sql counts seconds and thousands of letters only).
+The text stays on the device (roarme-words, the last 200). Greek speech was not measured before it went up. When Pro opens, the Privacy
+Policy must say that the sound or words of that one message go to Cloudflare to be written or translated, and are not kept.
+roartransfer-pay has ME_OPEN = false: no RoarMe Pro order can be made even with Paddle's secrets in. Open it together with PRO_OPEN.

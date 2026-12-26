@@ -48,7 +48,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   calls.jsx + callkit.js (calls), groupcall.jsx, Profile.jsx, SettingsPages.jsx, prefs.js (settings, applyLook), book.jsx (address
   book), pro.jsx + hub.jsx + hubCal.jsx (PROjects), mail.jsx (ROARMAIL), photoSend.jsx (editor), lib.js (Supabase, files), cache.js.
 - RoarMe Pro: mePro.js (who has it, limits, paws, PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Every size a chat or a transfer
-  takes is read from there, never written again elsewhere. Closed until Alex says; what opening needs is in HISTORY (26 Dec 2026).
+  takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js).
+  Closed until Alex says; what opening needs is in HISTORY (26 Dec 2026).
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
 - Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.

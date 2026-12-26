@@ -15,9 +15,9 @@ const PRICES: Record<Env, { month: string; year: string }> = {
   sandbox: { month: '', year: '' },
 }
 // RoarMe Pro (Alex, 26 Dec 2026; supabase/roarme-pro.sql) comes through here too: the same notification address and secrets.
-// The RoarMe app adds app: 'roarme' to status, checkout and portal. ME_OPEN is the switch of its sale: false until Alex says,
-// together with PRO_OPEN in src/mePro.js; what Paddle sends is heard either way
-const ME_OPEN = false
+// The RoarMe app adds app: 'roarme' to status, checkout and portal. ME_OPEN is the switch of its sale, open since
+// 26 Dec 2026 together with PRO_OPEN in src/mePro.js; what Paddle sends is heard either way
+const ME_OPEN = true
 const ME_PRICES: Record<Env, { month: string; year: string }> = {
   live: { month: 'pri_01maseheda3ayc8f1dp7jayeq1', year: 'pri_01masej672w1e9rxhgr9v6c410' }, // 4.99 and 39.99 euro, VAT in
   sandbox: { month: '', year: '' },

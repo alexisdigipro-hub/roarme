@@ -23,7 +23,7 @@ import { addKept, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
 import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
-import { loadMePro, loadPaws, useMePro, usePaws } from './mePro.js'
+import { loadMePro, loadPaws, proShown, useMePro, usePaws } from './mePro.js'
 import { roomForAccount, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { looking, onLook } from './here.js'
 import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
@@ -524,6 +524,8 @@ export default function Chat({ me, setMe }) {
       const c = window.location.hash.match(/^#c=([0-9a-f-]{36})(?:&to=([0-9a-f-]{36}))?$/)
       if (c && openForAccount(c[2], c[1], me.id)) { history.replaceState(null, '', window.location.pathname); return }
       if (c) { setTab('chats'); setActiveId(c[1]); history.replaceState(null, '', window.location.pathname); return }
+      // from roarme.app's Get Pro (26 Dec 2026)
+      if (window.location.hash === '#pro') { history.replaceState(null, '', window.location.pathname); if (proShown(me)) { setTab('settings'); setSetPage('pro') } return }
       const m = window.location.hash.match(/^#m=([0-9a-f-]{36})\/([0-9a-f-]{36})$/)
       if (!m) return
       setTab('chats'); setActiveId(m[1]); setJump(m[2])

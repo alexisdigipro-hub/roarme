@@ -11,7 +11,7 @@ import { legalTitle } from './legalTitle.js'
    chat needs, has no ads, no trackers and no analytics, and sells nothing. Greek when the app is in Greek.
    Shown in Settings > Privacy and Security, and as public pages: ?legal=privacy and ?legal=terms. */
 
-const UPDATED = { en: '24 December 2026', el: '24 Δεκεμβρίου 2026' }
+const UPDATED = { en: '26 December 2026', el: '26 Δεκεμβρίου 2026' }
 const CONTACT = 'info@themadlions.com'
 
 const DOCS = {
@@ -65,13 +65,17 @@ const DOCS = {
           'Large files you send with RoarTransfer are stored with Cloudflare R2. You choose how long their link lasts (1, 3 or 7 days); when it ends the file is deleted within the hour. For a video or picture sent in a chat, your device also makes a smaller copy and a still for playing it there; they are stored with Supabase and deleted soon after the transfer ends. Each file can be downloaded a limited number of times.',
           'A download link works for anyone who has it until it ends. Share it only with people you want to have the file. RoarTransfer has its own Privacy Policy at roartransfer.com/privacy.',
         ]],
+        ['RoarMe Pro', [
+          'If you have RoarMe Pro, files over 150 MB that you send in a chat are stored with Cloudflare R2, and only the people in that chat can open them. They stay for as long as you have Pro and their message is there. When Pro ends they stay for 14 more days, we email you before they go, and then they are deleted.',
+          'Payment is taken by Paddle.com, the reseller and Merchant of Record, under its own privacy policy. We never see your card. Paddle tells us which account the subscription belongs to, its plan, its dates and whether it is active, and we keep that so your account has Pro. The gold paw beside your name shows others that you have Pro; you can hide it.',
+        ]],
         ['When you use other services', [
           'The map in Location is OpenStreetMap\'s, and place names and search come from OpenStreetMap\'s Nominatim service. It receives the area of the map being shown (and what you search for) with your IP address, never your name or account.',
           'A video link (YouTube, Vimeo) plays in that service\'s own player, which then receives your IP address under its own policy.',
           'Link previews: when a message has a web address, our server fetches that page once to show its picture and title, so the site sees our server and not you. The preview is kept for 7 days, and the sender can remove it from the message.',
         ]],
         ['Where your data is, and who sees it', [
-          'Accounts, messages and files are stored with Supabase, our database and storage provider, in London, United Kingdom; RoarTransfer files with Cloudflare R2. The website is served from GitHub Pages. These providers, and Resend, Twilio, LiveKit, Apple and Google for the parts named above, act on our behalf and keep short technical logs (such as IP address and device type) for security and to keep the service running.',
+          'Accounts, messages and files are stored with Supabase, our database and storage provider, in London, United Kingdom; RoarTransfer files and the big files of RoarMe Pro with Cloudflare R2. The website is served from GitHub Pages. These providers, and Resend, Twilio, LiveKit, Apple and Google for the parts named above, act on our behalf and keep short technical logs (such as IP address and device type) for security and to keep the service running.',
           'To run RoarMe and keep it safe, its administrator at The Mad Lions can see the list of accounts (name, @username, email, when they joined and were last seen), the details of files sent (name, size, type, when, by whom, how often downloaded) and the reports people send. Never what other messages or files say.',
           'Data is encrypted in transit (HTTPS) and at rest by our providers. Messages are not end-to-end encrypted, except text written while Encrypted Chat is on in a chat: that is encrypted on the device and only the devices of the people in that chat can read it, not RoarMe. Photos, files and voice messages are never end-to-end encrypted.',
           'Your RoarMe account also signs you in to RoarWriter, Roardino and RoarTransfer. Each of them has its own policy for what it keeps.',
@@ -146,13 +150,17 @@ const DOCS = {
           'Τα μεγάλα αρχεία που στέλνεις με RoarTransfer φυλάσσονται στο Cloudflare R2. Διαλέγεις πόσο κρατάει το link τους (1, 3 ή 7 μέρες)· όταν λήξει, το αρχείο σβήνεται μέσα στην ώρα. Για βίντεο ή φωτογραφία που στέλνεις σε chat, η συσκευή σου φτιάχνει και ένα μικρότερο αντίγραφο και μια εικόνα για να παίζει εκεί· φυλάσσονται στη Supabase και σβήνονται λίγο αφού λήξει το transfer. Κάθε αρχείο κατεβαίνει περιορισμένο αριθμό φορών.',
           'Ένα link λήψης λειτουργεί για όποιον το έχει μέχρι να λήξει. Δώσ\' το μόνο σε όσους θέλεις να έχουν το αρχείο. Το RoarTransfer έχει δική του Πολιτική Απορρήτου στο roartransfer.com/privacy.',
         ]],
+        ['RoarMe Pro', [
+          'Αν έχεις RoarMe Pro, τα αρχεία πάνω από 150 MB που στέλνεις σε μια συζήτηση φυλάσσονται στο Cloudflare R2, και τα ανοίγουν μόνο όσοι είναι στη συζήτηση. Μένουν όσο έχεις Pro και υπάρχει το μήνυμά τους. Όταν λήξει το Pro μένουν 14 μέρες ακόμα, σου στέλνουμε email πριν φύγουν, και μετά σβήνονται.',
+          'Την πληρωμή την παίρνει το Paddle.com, ο μεταπωλητής και Merchant of Record, με τη δική του πολιτική απορρήτου. Την κάρτα σου δεν τη βλέπουμε ποτέ. Το Paddle μάς λέει σε ποιον λογαριασμό ανήκει η συνδρομή, το πλάνο, τις ημερομηνίες της και αν είναι ενεργή, και τα κρατάμε για να έχει ο λογαριασμός σου Pro. Η χρυσή πατούσα δίπλα στο όνομά σου δείχνει στους άλλους ότι έχεις Pro· μπορείς να την κρύψεις.',
+        ]],
         ['Όταν χρησιμοποιείς άλλες υπηρεσίες', [
           'Ο χάρτης στην Τοποθεσία είναι του OpenStreetMap, και τα ονόματα και η αναζήτηση τόπων έρχονται από την υπηρεσία Nominatim του OpenStreetMap. Λαμβάνει την περιοχή του χάρτη που βλέπεις (και ό,τι ψάχνεις) μαζί με τη διεύθυνση IP σου, ποτέ το όνομα ή τον λογαριασμό σου.',
           'Ένα link βίντεο (YouTube, Vimeo) παίζει στο δικό τους player, που τότε λαμβάνει τη διεύθυνση IP σου σύμφωνα με τη δική του πολιτική.',
           'Προεπισκόπηση links: όταν ένα μήνυμα έχει διεύθυνση ιστοσελίδας, ο server μας τη διαβάζει μία φορά για να δείξει την εικόνα και τον τίτλο της, έτσι η σελίδα βλέπει τον server μας και όχι εσένα. Η προεπισκόπηση φυλάγεται 7 ημέρες και ο αποστολέας μπορεί να τη βγάλει από το μήνυμα.',
         ]],
         ['Πού βρίσκονται τα δεδομένα σου και ποιος τα βλέπει', [
-          'Οι λογαριασμοί, τα μηνύματα και τα αρχεία φυλάσσονται στη Supabase, τον πάροχο βάσης δεδομένων και αποθήκευσης, στο Λονδίνο, Ηνωμένο Βασίλειο· τα αρχεία του RoarTransfer στο Cloudflare R2. Η ιστοσελίδα σερβίρεται από το GitHub Pages. Οι πάροχοι αυτοί, και οι Resend, Twilio, LiveKit, Apple και Google για όσα αναφέρονται πιο πάνω, λειτουργούν για λογαριασμό μας και κρατούν σύντομα τεχνικά αρχεία (όπως διεύθυνση IP και τύπο συσκευής) για ασφάλεια και για τη λειτουργία της υπηρεσίας.',
+          'Οι λογαριασμοί, τα μηνύματα και τα αρχεία φυλάσσονται στη Supabase, τον πάροχο βάσης δεδομένων και αποθήκευσης, στο Λονδίνο, Ηνωμένο Βασίλειο· τα αρχεία του RoarTransfer και τα μεγάλα αρχεία του RoarMe Pro στο Cloudflare R2. Η ιστοσελίδα σερβίρεται από το GitHub Pages. Οι πάροχοι αυτοί, και οι Resend, Twilio, LiveKit, Apple και Google για όσα αναφέρονται πιο πάνω, λειτουργούν για λογαριασμό μας και κρατούν σύντομα τεχνικά αρχεία (όπως διεύθυνση IP και τύπο συσκευής) για ασφάλεια και για τη λειτουργία της υπηρεσίας.',
           'Για να λειτουργεί το RoarMe και να μένει ασφαλές, ο διαχειριστής του στη The Mad Lions βλέπει τη λίστα των λογαριασμών (όνομα, @username, email, πότε γράφτηκαν και πότε εμφανίστηκαν τελευταία), τα στοιχεία των αρχείων που στέλνονται (όνομα, μέγεθος, τύπος, πότε, από ποιον, πόσες φορές κατέβηκαν) και τις αναφορές που στέλνονται. Ποτέ τι λένε τα άλλα μηνύματα ή τα αρχεία.',
           'Τα δεδομένα κρυπτογραφούνται κατά τη μεταφορά (HTTPS) και κατά την αποθήκευση από τους παρόχους. Τα μηνύματα δεν έχουν κρυπτογράφηση από άκρο σε άκρο, εκτός από το κείμενο που γράφεται όσο είναι ανοιχτή η Κρυπτογραφημένη συνομιλία: αυτό κρυπτογραφείται στη συσκευή και μόνο οι συσκευές όσων είναι στη συζήτηση μπορούν να το διαβάσουν, όχι το RoarMe. Οι φωτογραφίες, τα αρχεία και τα φωνητικά δεν έχουν ποτέ κρυπτογράφηση από άκρο σε άκρο.',
           'Ο λογαριασμός σου στο RoarMe σε συνδέει και στα RoarWriter, Roardino και RoarTransfer. Το καθένα έχει τη δική του πολιτική για το τι κρατάει.',
@@ -196,7 +204,9 @@ const DOCS = {
           'PROjects is a tool for working together on a project in a group. A payment or expense you send to a Production Hub with the $ is a record for the production, not a payment: RoarMe does not move money. You are responsible for what you enter being correct; the hub\'s owner decides what to do with it under their own terms.',
         ]],
         ['Free and paid', [
-          'RoarMe is free. Some features may later be offered in a paid plan (Pro); if so, the price and what you get are shown before you pay, and nothing is ever charged without your clear order.',
+          'RoarMe is free. RoarMe Pro is a subscription with more room and a few extras: files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for up to 7 days, ten accounts on a device and a gold paw. It works on the web, on Mac and on Windows, not in the iPhone app. The price is shown before you pay, and nothing is ever charged without your clear order.',
+          'Orders are processed by Paddle.com, the reseller and Merchant of Record. The subscription renews every month or every year until you cancel it; Pro then stays until the end of what you paid. You can ask for a full refund within 14 days of the order; Pro ends with the refund. Cancel it before you delete your account: deleting the account does not cancel the subscription.',
+          'When Pro ends, the files over 150 MB that you sent in chats stay for 14 days, and then they are deleted for everyone in those chats.',
         ]],
         ['What is not allowed', [
           'Anything illegal; harassment, threats or hate; spam; malware or attempts to break into accounts or the service; content you have no right to share; and any content that sexualises minors, which we report to the authorities.',
@@ -238,7 +248,9 @@ const DOCS = {
           'Τα PROjects είναι ένα εργαλείο για να δουλεύει μια ομάδα μαζί σε ένα project. Μια πληρωμή ή ένα έξοδο που στέλνεις σε ένα Production Hub με το $ είναι καταγραφή για την παραγωγή, όχι πληρωμή: το RoarMe δεν μεταφέρει χρήματα. Είσαι υπεύθυνος να είναι σωστά όσα γράφεις· ο κάτοχος του hub αποφασίζει τι θα κάνει με αυτά με τους δικούς του όρους.',
         ]],
         ['Δωρεάν και επί πληρωμή', [
-          'Το RoarMe είναι δωρεάν. Ορισμένες λειτουργίες μπορεί αργότερα να προσφέρονται σε πληρωμένο πλάνο (Pro)· τότε η τιμή και τι περιλαμβάνει εμφανίζονται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
+          'Το RoarMe είναι δωρεάν. Το RoarMe Pro είναι συνδρομή με περισσότερο χώρο και μερικά έξτρα: αρχεία ως 2 GB σε συζήτηση, 50 GB χώρος, σύνδεσμοι RoarTransfer ως 20 GB για ως 7 μέρες, δέκα λογαριασμοί σε μια συσκευή και μια χρυσή πατούσα. Δουλεύει στο web, στο Mac και στα Windows, όχι στην εφαρμογή του iPhone. Η τιμή εμφανίζεται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
+          'Οι παραγγελίες περνούν από το Paddle.com, τον μεταπωλητή και Merchant of Record. Η συνδρομή ανανεώνεται κάθε μήνα ή κάθε χρόνο μέχρι να την ακυρώσεις· το Pro μένει τότε ως το τέλος όσων πλήρωσες. Μπορείς να ζητήσεις όλα τα χρήματά σου πίσω μέσα σε 14 μέρες από την παραγγελία· με την επιστροφή τελειώνει και το Pro. Ακύρωσέ τη πριν σβήσεις τον λογαριασμό σου: η διαγραφή του λογαριασμού δεν ακυρώνει τη συνδρομή.',
+          'Όταν λήξει το Pro, τα αρχεία πάνω από 150 MB που έστειλες σε συζητήσεις μένουν 14 μέρες, και μετά σβήνονται για όλους σε αυτές.',
         ]],
         ['Τι δεν επιτρέπεται', [
           'Οτιδήποτε παράνομο· παρενόχληση, απειλές ή μίσος· spam· κακόβουλο λογισμικό ή απόπειρες παραβίασης λογαριασμών ή της υπηρεσίας· περιεχόμενο που δεν έχεις δικαίωμα να μοιραστείς· και κάθε περιεχόμενο που σεξουαλικοποιεί ανηλίκους, το οποίο αναφέρουμε στις αρχές.',

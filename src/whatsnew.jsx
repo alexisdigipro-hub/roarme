@@ -7,10 +7,26 @@ import { useEffect, useRef, useState } from 'react'
 import { Modal, useTabSwipe } from './ui.jsx'
 import { lang, locale, tr } from './i18n.js'
 import { newsLabOn } from './newsLab.js'
+import { store } from './mePro.js'
 import { NEWS_EL } from './whatsnew-el.js'
 
 
 export const NEWS = [
+  {
+    id: '2026-12-26',
+    date: '26 December 2026',
+    sections: [
+      { title: 'RoarMe Pro', pro: true, items: [
+        'RoarMe Pro is here: files up to 2 GB in a chat, 50 GB of space, transfers up to 20 GB and ten accounts. Settings > RoarMe Pro.',
+        'A gold paw beside your name, with RoarMe Pro.',
+      ] },
+      { title: 'Everywhere', items: [
+        'Files up to 150 MB go straight into the chat, as they are (100 before). Songs have the same limit (500 before).',
+        'RoarTransfer inside RoarMe: links up to 1 GB, for 1 or 3 days. roartransfer.com keeps its free 5 GB.',
+        'Accounts: two on one device. If you already have three, they stay.',
+      ] },
+    ],
+  },
   {
     id: '2026-12-25',
     date: '25 December 2026',
@@ -25,10 +41,6 @@ export const NEWS = [
         "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.",
         "RoarMe's own icon has a bigger bubble.",
         'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.',
-      ] },
-      { title: 'RoarMe Pro', lab: true, items: [
-        'RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Voice messages in writing and messages in your own language: hold one and pick To Text or Translate.',
-        'RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Files up to 2 GB in a chat, transfers up to 20 GB, ten accounts and a gold paw beside your name.',
       ] },
     ],
   },
@@ -557,7 +569,8 @@ const markSeen = () => { try { localStorage.setItem(SEEN, newest().id) } catch {
 // B of the sample https://claude.ai/artifact/AU8jUvGrMNKYDnFRb4ijGD (Alex, 22 Nov): a quiet timeline, each change a dot on a
 // fine line, its first words in bold (what comes before ": " when it is short), and All / Phone / Computer to filter
 const WHERE = { 'On a phone': 'phone', 'On a computer': 'computer', RoarMail: 'phone' }
-const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).filter((g) => !g.lab || newsLabOn()).flatMap((g) => g.items.map((t) => ({ t, w: WHERE[g.title] || 'all' })))
+// pro: what the App Store's copies say nothing of
+const itemsOf = (n) => (n.sections || [{ title: '', items: n.items || [] }]).filter((g) => (!g.lab || newsLabOn()) && (!g.pro || !store())).flatMap((g) => g.items.map((t) => ({ t, w: WHERE[g.title] || 'all' })))
 // the newest entry with something for this person (an entry of lab lines alone is nothing for everyone else)
 const newest = () => NEWS.find((n) => itemsOf(n).length) || NEWS[0]
 function Line({ t: en, w, showTag }) {

@@ -21,6 +21,7 @@ export const NEWS = [
         'A gold paw beside your name, with RoarMe Pro.',
       ] },
       { title: 'Everywhere', items: [
+        'The chat you have open is marked softer in the list: a quiet tint, no frame.',
         'Files up to 150 MB go straight into the chat, as they are (100 before). Songs have the same limit (500 before).',
         'RoarTransfer inside RoarMe: links up to 1 GB, for 1 or 3 days. roartransfer.com keeps its free 5 GB.',
         'Accounts: two on one device. If you already have three, they stay.',

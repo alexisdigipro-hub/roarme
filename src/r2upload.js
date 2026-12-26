@@ -1,4 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL, supabase, videoPoster } from './lib.js'
+import { PRO_OPEN, proOn } from './mePro.js'
 
 /* RoarTransfer on Cloudflare R2, as on roartransfer.com (Alex, 22 Oct: "the RoarTransfer in RoarMe the same as
    roartransfer.com"). The files go straight from here to R2 in 16 MB pieces, three at a time; the Edge Function
@@ -16,6 +17,12 @@ export const PLANS = [{ days: 1, max: 5 * GB, eco: true }, { days: 3, max: 3 * G
 export const planOf = (days) => PLANS.find((p) => p.days === days) || PLANS[1]
 // Pro (Alex, 25 Oct, as roartransfer-r2 PRO_GB): 1 day up to 50 GB, 3 days 40, 7 days 30, 30 days 20, no download limit
 export const PRO_PLANS = [{ days: 1, max: 50 * GB, eco: true }, { days: 3, max: 40 * GB }, { days: 7, max: 30 * GB }, { days: 30, max: 20 * GB }]
+// RoarMe's own (Alex, 26 Dec 2026): Free 1 GB for 1 or 3 days, RoarMe Pro 20 GB for 1, 3 or 7. The server holds the same
+const ME_PLANS = [{ days: 1, max: 1 * GB, eco: true }, { days: 3, max: 1 * GB }]
+const ME_PRO_PLANS = [{ days: 1, max: 20 * GB, eco: true }, { days: 3, max: 20 * GB }, { days: 7, max: 20 * GB }]
+/** the choices of the one who sends: RoarTransfer's Pro first, then RoarMe's own */
+export const plansFor = (rtPro) => (rtPro ? PRO_PLANS : proOn() ? ME_PRO_PLANS : PRO_OPEN ? ME_PLANS : PLANS)
+const APP = () => (PRO_OPEN || proOn() ? { app: 'roarme' } : {})
 export const PRICING = 'https://roartransfer.com/pricing/'
 /* Is this RoarMe account Pro on RoarTransfer (the same account; Alex, 21 Nov: "it should know my account has Pro")?
    Asked of roartransfer-pro once a visit; { pro, until } */
@@ -76,8 +83,9 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     x.send(body)
   })
 
-  async function upOne(f, days, before) {
-    const made = await bridge({ action: 'create', name: f.name || 'file', size: f.size, type: f.type || '', days })
+  // to: { to: 'chat' } puts it in the chats' own place (RoarMe Pro), with no link and no end
+  async function upOne(f, days, before, to = APP()) {
+    const made = await bridge({ action: 'create', name: f.name || 'file', size: f.size, type: f.type || '', days, ...to })
     const n = Math.max(1, Math.ceil(f.size / PART))
     let next = 1
     const urls = {}, etags = {}, loaded = {}
@@ -158,7 +166,8 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
       throw e
     }
     const parts = Object.keys(etags).map((k) => ({ n: +k, etag: etags[k] }))
-    const fin = await bridge({ action: 'complete', key: made.key, uploadId: made.uploadId, parts, name: f.name || 'file', size: f.size, type: f.type || '', days }, `kb=${Math.round(f.size / 1024)}&ms=${Date.now() - t0}&retries=${retries}${via ? '&via=1' : ''}`)
+    const fin = await bridge({ action: 'complete', key: made.key, uploadId: made.uploadId, parts, name: f.name || 'file', size: f.size, type: f.type || '', days, ...to }, `kb=${Math.round(f.size / 1024)}&ms=${Date.now() - t0}&retries=${retries}${via ? '&via=1' : ''}`)
+    if (to.to === 'chat') return { path: made.key, size: fin.size || f.size }
     return { name: f.name, size: fin.size || f.size, type: f.type || '', token: fin.token, expires: fin.expires }
   }
 
@@ -213,5 +222,17 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     }
   }
   const stop = () => { stopped = true; xhrs.forEach((x) => x.abort()) }
-  return { start, stop }
+  const chat = (f) => upOne(f, 0, 0, { to: 'chat' })
+  return { start, stop, chat }
+}
+
+/** a big file of a chat, with RoarMe Pro: { path, size }; holder.abort() stops it, onProgress hears 0..1 */
+export async function chatUpload(file, onProgress, holder = {}) {
+  const job = r2Transfer({ onProgress: (n) => onProgress?.(Math.min(1, n / file.size)) })
+  let cut = false
+  holder.abort = () => { cut = true; job.stop() }
+  try { return await job.chat(file) } catch (e) {
+    if (cut) e.cancelled = true
+    throw e
+  }
 }

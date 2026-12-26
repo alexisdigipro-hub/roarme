@@ -5,6 +5,7 @@
 // on the device is already per person). Adding one puts the present account aside without signing it out and shows the
 // sign-in page; the new sign-in joins the list. Nothing of this leaves the device.
 import { supabase } from './lib.js'
+import { accountsMax } from './mePro.js'
 import { staySet } from './stay.js'
 import { pushForget } from './push.js'
 import { callKitForget } from './callkit.js'
@@ -12,12 +13,14 @@ import { callKitForget } from './callkit.js'
 const KEY = 'roarme-accounts'
 const AUTH = 'roarme-auth-2'
 const ADDING = 'roarme-adding'
-export const MAX_ACCOUNTS = 3
+const KEEP = 10 // the most ever kept; who already has more than now allowed keeps them
 
 export function accounts() {
   try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter((a) => a && a.id && a.s?.refresh_token) : [] } catch { return [] }
 }
-const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX_ACCOUNTS))) } catch { /* full or private */ } window.dispatchEvent(new Event('roarme-accounts')) }
+/** may one more account be added on this device (RoarMe Pro: ten) */
+export const roomForAccount = () => { const l = accounts(); return l.length < accountsMax(l.map((a) => a.id)) }
+const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, KEEP))) } catch { /* full or private */ } window.dispatchEvent(new Event('roarme-accounts')) }
 
 /** keep the account in use, with its newest sign-in and what shows of it (name, @username, picture) */
 export function rememberAccount(session, me) {
@@ -31,7 +34,7 @@ export function rememberAccount(session, me) {
     s: session, at: Date.now(),
   }
   if (i >= 0) l[i] = row
-  else if (l.length < MAX_ACCOUNTS) l.push(row)
+  else if (l.length < KEEP) l.push(row)
   else return
   save(l)
 }
@@ -63,7 +66,7 @@ export async function switchAccount(id, where = {}) {
 
 /** put the present account aside (not signed out) and show the sign-in page for one more */
 export async function addAccount() {
-  if (accounts().length >= MAX_ACCOUNTS) return false
+  if (!roomForAccount()) return false
   await keepNow()
   try { sessionStorage.setItem(ADDING, '1'); localStorage.removeItem(AUTH) } catch { return false }
   staySet('tab', 'chats'); staySet('chat', ''); staySet('setPage', '')

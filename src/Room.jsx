@@ -2,7 +2,7 @@
 // (out of Chat.jsx, 22 Dec 2026)
 import { looking, onLook } from './here.js'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CHAT_MAX, TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
+import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
 import { Avatar, I, Lens, Modal, OnTop, burst, calm, colorOf, svg } from './ui.jsx'
 import { createPortal } from 'react-dom'
 import { choose, sure } from './sure.jsx'
@@ -17,7 +17,7 @@ import { REACTIONS, TEXT_SIZES, chime, inThemeLab, isEmojiOnly, setPrefs, swapEm
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
-import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
+import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, PAW_MARK, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
 import { MiniNow, NowMini, NowPlaying, player } from './player.jsx'
@@ -35,6 +35,8 @@ import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, us
 import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
 import { RolesWindow, mentionsMe } from './roles.jsx'
+import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
+import { chatUpload } from './r2upload.js'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
 import { r2Transfer } from './r2upload.js'
 import { useWalls, wallLook } from './walls.js'
@@ -92,7 +94,7 @@ const amAdmin = () => (adminAsk ||= supabase.rpc('roar_is_admin').then(({ data }
 // the heart reaction drawn as ours, in the accent (Alex, 14 Nov: "this heart, in the chosen accent")
 const RX_HEART = <svg className="rx-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9C.9 8.6 3 4.6 6.9 4.5c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.9.1 6 4.1 4.5 7.5C19.5 16.4 12 21 12 21z" /></svg>
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
-const mediaMsg = (m) => !!m && !m.sealed && !m.file?.asFile && !m.file?.round && !m.file?.bucket && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
+const mediaMsg = (m) => !!m && !m.sealed && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
 const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
 const LOCK_OPEN = svg(<><rect x="5" y="10.5" width="14" height="10" rx="2.6" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.9-.8" /></>, 16) // Encrypted Chat off
 
@@ -155,7 +157,7 @@ const DROP_ZONES = [
 ]
 const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M9 12h7M13 9l3 3-3 3" /></svg>
 const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
-export const Room = memo(function Room({ room, me, people, title, other, official = false, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onAnswer, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
+export const Room = memo(function Room({ room, me, people, title, other, official = false, paws, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onAnswer, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
   // group's admins gave them (roar_my_rooms channels; the server holds it, supabase/project-channels.sql). A new message goes
   // into the tab that is open: the server reads roar_members.cur_channel, which is set here as a tab is chosen
@@ -912,9 +914,15 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const ext = ((file.name || '').match(/\.(\w+)$/) || [])[1]?.toLowerCase()
     const type = file.type || (ext && isAudioFile({ name: file.name }) ? `audio/${{ mp3: 'mpeg', m4a: 'mp4', aif: 'aiff', oga: 'ogg' }[ext] || ext}` : '')
     const holder = {}
-    // a sound file up to AUDIO_MAX stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
+    // a sound file up to 500 MB stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
     const big = isBig(file, viaTransfer)
     if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
+    // up to 2 GB with RoarMe Pro: its own place, no end, the file as it is (mePro.js)
+    if (outId && !viaTransfer && proFile(file, isAudioFile({ name: file.name, type }))) {
+      const up = await chatUpload(file, (p) => setOut(outId, { p }), holder)
+      setOut(outId, { stage: 'send', p: 1 })
+      return { path: up.path, name: file.name, size: up.size, type, store: 'pro', ...extra }
+    }
     await (big || file.size > 20e6 ? tusUpload : uploadWithProgress)(big ? TRANSFER_BUCKET : 'roar-files', path, file, type, (p) => { if (outId) setOut(outId, { p }) }, holder)
     if (outId) setOut(outId, { stage: 'send', p: 1 })
     // RoarTransfer: past 100 MB the file goes to its own place and is kept 3 days (Alex, 16 Oct)
@@ -1017,7 +1025,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     stick.current = true
     // Standard quality shrinks videos to 720p first; anything still over 100 MB goes by RoarTransfer, up to 3 GB
     const shrinkVid = (f) => compress && isVideoFile(f) && !f.shrunk && (canCompressVideo() || !!f.nativePath || !!f.libId)
-    const ok = files.filter((f) => { if (f.size > TRANSFER_MAX) { setErr(`${f.name} is over 3 GB, the most RoarTransfer takes.`); return false } return true })
+    const ok = files.filter((f) => {
+      const most = PRO_OPEN ? 1024 ** 3 : TRANSFER_MAX // what goes by RoarTransfer from here
+      if (f.size <= most || (!viaTransfer && proFile(f, isAudioFile({ name: f.name, type: f.type })))) return true
+      setErr(proOn() ? `${f.name} is over 2 GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
+      return false
+    })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the
     // iPhone itself will make smaller: f.libId is only the video's name in the library, with nothing in it to play)
     const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo() && !f.libId).map((f) => [f, prepareVideo(f)]))
@@ -2460,7 +2473,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
                   <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
-                    {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
+                    {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && paws?.includes(m.user_id) && PAW_MARK}{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
                     {m.deleted_at ? <i>Message deleted</i>
                       : topic ? <span className={`tp-line man${topic.t ? '' : ' bare'}`}><i />{topic.t && <b><u />{topic.t}<u /></b>}<i /></span>
@@ -2547,7 +2560,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               {/* the profile picture, large, tilted and faint, behind the name (Alex, 17 Oct) */}
               {(room.kind === 'group' ? room.avatar_url : other?.avatar_url) && <i className="head-bg" aria-hidden="true" style={{ backgroundImage: `url("${room.kind === 'group' ? room.avatar_url : other?.avatar_url}")` }} />}
               <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} online={dotOf(other)} />
-              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}{room.kind !== 'group' && onComputer(other) && <i className="head-batt head-pc" title="On a computer" aria-label="On a computer">{PC_I}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
+              <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{tmlWord(title)}{official && OFFICIAL}{room.kind === 'direct' && other && paws?.includes(other.id) && PAW_MARK}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}{room.kind !== 'group' && onComputer(other) && <i className="head-batt head-pc" title="On a computer" aria-label="On a computer">{PC_I}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
             </button>
             <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>
             <button type="button" className="round head-video" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>
@@ -3256,9 +3269,8 @@ const FIND_WHO = svg(<><circle cx="10" cy="7.5" r="3.8" /><path d="M3.5 20c0-3.6
 
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */
-// sound files go into the chat (roar-files, kept) up to 500 MB; anything else past CHAT_MAX goes through RoarTransfer
-const AUDIO_MAX = 500 * 1024 * 1024
-const isBig = (f, viaTransfer) => viaTransfer || (f.size > CHAT_MAX && !(isAudioFile({ name: f.name, type: f.type }) && f.size <= AUDIO_MAX))
+// what a chat keeps is mePro.js chatMax (songs 500 MB until Pro opens), with RoarMe Pro 2 GB; past it a file goes through RoarTransfer
+const isBig = (f, viaTransfer) => { const song = isAudioFile({ name: f.name, type: f.type }); return viaTransfer || (f.size > chatMax(song) && !proFile(f, song)) }
 
 const GROW_ON = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /></svg>
 

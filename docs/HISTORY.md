@@ -1089,3 +1089,19 @@ server asks for (`UpFile.piece`). Not sent to TestFlight.
 **26 Dec 2026, RoarTransfer Pro: the live prices.** The two live Paddle prices (25 euro a month, 250 a year) are in
 roartransfer-pay. It stays closed until PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE are set, and those go in last,
 together with the client token in roarstars.com's site.js, or people would reach a checkout that does not open.
+
+## 26 Dec 2026: RoarMe Pro, built and closed (only Alex sees it)
+
+Alex: "now RoarMe Pro, as Telegram's", then "1 the paw, 2 yes, put it up" on the sample (https://claude.ai/artifact/M5dpawpWpXF7AUdDJ85zTu).
+4.99 euro a month or 39.99 a year, VAT inside, bought on the web only and never shown inside the iPhone app or the Mac App Store's copy.
+- `src/mePro.js` holds who has it, the limits and the paws; `PRO_OPEN` is false: Alex alone sees any of it, and everyone keeps the
+  old limits (100 MB a file, songs 500 MB, three accounts, RoarTransfer 5 / 3 GB). `src/meProPage.jsx` is Settings > RoarMe Pro.
+- When he says open: PRO_OPEN true (which also lowers Free to 150 MB for every kind of file, 1 GB transfers for 1 or 3 days, two
+  accounts; who has three keeps them), the Free / Pro section on roarme.app, a What's New line for all, and the Privacy Policy
+  (big files of chats on Cloudflare R2, 14 days after Pro ends, Paddle takes the payment). None of that is done yet.
+- A big file (over the chat's limit, up to 2 GB) goes to R2 under `chat/<owner>/…` with `file.store = 'pro'`: not `file.bucket`,
+  or the nightly orphan sweep and thumbOf would look for its small picture in the wrong place. roartransfer-r2 `chat-link` signs
+  it for an hour, only if the asker may read a message that shows it. Its row is in roar_me_pro_files.
+- 50 GB hold those and the transfers sent from RoarMe (`me/<owner>/…`). After Pro ends they stay 14 days, with two emails, and at
+  least 3 days after the second. SQL: supabase/roarme-pro.sql. Paddle comes through roartransfer-pay (ME_PRICES).
+- Voice to text and translation are not in yet, so the page does not list them.

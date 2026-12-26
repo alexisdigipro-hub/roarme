@@ -1723,7 +1723,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
           if (error) throw error
           file = { name, size: blob.size, type: blob.type || 'audio/mpeg', path: to, ...(Array.isArray(file.peaks) ? { peaks: file.peaks } : {}) }
         } catch { file = { name: file.name || 'Song', size: file.size, type: file.type || 'audio/mpeg', url: file.keep || file.url, ...(Array.isArray(file.peaks) ? { peaks: file.peaks } : {}), hubLink: true } }
-      } else if (file?.path && id !== room.room_id) {
+      } else if (file?.path && file.store !== 'pro' && id !== room.room_id) {
         const to = `${id}/${uid()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
         const { error } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.path, to)
         if (error) { bad = error; continue }

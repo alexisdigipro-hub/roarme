@@ -26,6 +26,9 @@ export const NEWS = [
         "RoarMe's own icon has a bigger bubble.",
         'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.',
       ] },
+      { title: 'RoarMe Pro', lab: true, items: [
+        'RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Files up to 2 GB in a chat, transfers up to 20 GB, ten accounts and a gold paw beside your name.',
+      ] },
     ],
   },
   {

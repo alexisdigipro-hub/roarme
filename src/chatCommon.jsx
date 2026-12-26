@@ -21,12 +21,15 @@ export const isSavedRoom = (r, meId) => !!r && r.kind === 'direct' && (r.members
 // Archived, which is held over the bar's right end, so a tab chosen by a tap or a slide is never half hidden
 // a chat opened by the keyboard's arrows keeps the focus off its writing box, so the next arrow moves on (26 Nov)
 export const arrowOpen = { at: 0 }
+// the gold paw of RoarMe Pro, beside the name of who has it (Alex, 26 Dec 2026: "1 the paw")
+export const PAW = <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><ellipse cx="4.6" cy="11.2" rx="2.1" ry="2.8" transform="rotate(-22 4.6 11.2)" /><ellipse cx="9.1" cy="6.4" rx="2.2" ry="3.1" transform="rotate(-8 9.1 6.4)" /><ellipse cx="14.9" cy="6.4" rx="2.2" ry="3.1" transform="rotate(8 14.9 6.4)" /><ellipse cx="19.4" cy="11.2" rx="2.1" ry="2.8" transform="rotate(22 19.4 11.2)" /><path d="M12 11.2c3 0 6.3 3.3 6.3 6.3 0 2-1.5 3.2-3.2 3.2-1.3 0-2-.6-3.1-.6s-1.8.6-3.1.6c-1.7 0-3.2-1.2-3.2-3.2 0-3 3.3-6.3 6.3-6.3z" /></svg>
+export const PAW_MARK = <i className="rp-badge" title="RoarMe Pro" aria-label="RoarMe Pro">{PAW}</i>
 export const OFFICIAL = <i className="official" title="Official RoarMe account" aria-label="Official">{svg(<><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8L3.3 15.2l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z" fill="currentColor" stroke="none" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2.2" /></>, 15)}</i>
 
 export async function copyMessageTo(m, roomId, meId) {
   let file = m.file || null
   const from = file?.path
-  if (file?.path) {
+  if (file?.path && file.store !== 'pro') { // a Pro file is shown again, not copied: any message that has it keeps it
     const to = `${roomId}/${crypto.randomUUID()}-${file.path.split('/').pop().replace(/^[0-9a-f-]{36}-/, '')}`
     const { error } = await supabase.storage.from(file.bucket || 'roar-files').copy(file.path, to)
     if (error) return { error }

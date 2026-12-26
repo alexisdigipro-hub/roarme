@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Files up to 2 GB in a chat, transfers up to 20 GB, ten accounts and a gold paw beside your name.": "RoarMe Pro, μόνο για τα μάτια σου μέχρι να ανοίξει: Ρυθμίσεις > RoarMe Pro. Αρχεία ως 2 GB στη συνομιλία, μεταφορές ως 20 GB, δέκα λογαριασμοί και χρυσή πατούσα δίπλα στο όνομά σου.",
   "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.": "Εφαρμογή iPhone: διάλεξε εικονίδιο για το RoarMe ανάμεσα σε δεκατρία. Ρυθμίσεις > Εμφάνιση > Εικονίδιο εφαρμογής.",
   'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Δύο αληθινοί βρυχηθμοί και τρία γουργουρητά για τα μηνύματά σου: Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος μηνύματος.',
   'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Εφαρμογή Mac και Windows 1.5.11: διάλεξε κι εκεί εικονίδιο, στο Dock ή στη γραμμή εργασιών. Ρυθμίσεις > Εμφάνιση > Εικονίδιο.',

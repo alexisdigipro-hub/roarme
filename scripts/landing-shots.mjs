@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process'
 const ROOT = new URL('..', import.meta.url).pathname
 const BUILD = join(process.env.TMPDIR || '/tmp', 'roarme-landing-build')
 const OUT = process.env.LANDING_OUT || join(ROOT, 'landing/screens')
-const PORT = 4185
+const PORT = Number(process.env.LANDING_PORT) || 4185
 const SB = 'https://bzmjhbnwhdwmncxkqkdl.supabase.co'
 const only = process.argv.slice(2)
 
@@ -50,6 +50,8 @@ async function build() {
     let code = await readFile(f, 'utf8')
     code = code.replace(/^import\s+['"](\.\/[^'"]+\.css)['"];?.*$/gm, (_, p) => { css.push(join(dirname(rel), p)); return '' })
     code = code.replace(/^import\s+(\w+)\s+from\s+['"](\.\/[^'"]+\.(png|webp|jpe?g|svg))['"];?.*$/gm, (_, n, p) => `const ${n} = new URL('${p}', import.meta.url).href`)
+    // a look fetched when it is on (Claws): its sheet goes in as a link
+    code = code.replace(/import\(['"]\.\/([\w-]+\.css)['"]\)/g, (_, f) => `new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/src/${f}'; l.onload = ok; document.head.append(l) })`)
     code = code.replace(/import\.meta\.env\.BASE_URL/g, "'/'").replace(/import\.meta\.env\.PROD/g, 'false').replace(/import\.meta\.env\.DEV/g, 'true')
     const js = ts.transpileModule(code, { fileName: f.replace(/\.mjs$/, '.js'), compilerOptions: { jsx: ts.JsxEmit.ReactJSX, allowJs: true, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
     await writeFile(to, js)
@@ -110,6 +112,7 @@ const rooms = [
   room(R(9), 'direct', '', [uid(10)], 60 * 70, 'Running 5 min late 🏃', uid(10)),
 ]
 let PRO = true
+let SCENE = null // a shot's own messages, topics and group end (the page's "Only in RoarMe" part)
 const shown = () => (PRO ? rooms : rooms.filter((r) => !r.project))
 
 let mid = 0
@@ -218,6 +221,49 @@ const RPC = {
   roar_visit_stats: visits, roar_hub_me: null, roar_hub_state: null,
 }
 
+const at = (h, days = 0) => { const d = new Date(now + days * 864e5); d.setHours(h, 0, 0, 0); return d.toISOString() }
+const S = (r, list) => list.map(([by, min, body, more], i) => ({ id: `30000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, room_id: r, user_id: by, kind: 'text', body, file: null, reply_to: null, edited_at: null, deleted_at: null, created_at: ago(min), channel: null, ...more }))
+const SONG = '30000000-0000-4000-8000-000000000002'
+const wave = Array.from({ length: 160 }, (_, i) => Math.round((0.18 + 0.72 * Math.abs(Math.sin(i / 11) * Math.cos(i / 4.3)) * (i < 14 ? i / 14 : 1) + 0.1 * ((i * 7919) % 10) / 10) * 100) / 100)
+const note = (t, w) => ({ body: `🎵 ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${w}`, reply_to: SONG, file: { songNote: { t } } })
+const SCENES = {
+  locked: { msgs: S(R(1), [
+    [uid(2), 95, 'You land on Saturday, right?'], [ME, 92, 'Saturday at noon ✈️'],
+    [uid(2), 90, 'I left you two messages. No cheating 😄'],
+    [uid(2), 89, '🔒 Locked message', { file: { capsule: { place: { name: 'Hydra harbour', lat: 37.35, lng: 23.46, r: 300 } } } }],
+    [uid(2), 88, '🔒 Locked message', { file: { capsule: { at: at(0, 2) } } }],
+    [ME, 80, 'You know I am terrible at waiting'],
+  ]) },
+  opened: { open: 'Turn around. I am at the blue table by the water 💙', msgs: S(R(1), [
+    [uid(2), 95, 'I left you a message. No cheating 😄'], [ME, 90, 'You know I am terrible at waiting'],
+    [uid(2), 88, '🔒 Locked message', { file: { capsule: { place: { name: 'Hydra harbour', lat: 37.35, lng: 23.46, r: 300 } } } }],
+  ]) },
+  topics: { topics: [['ferry', 'Ferry'], ['house', 'House'], ['food', 'Food']], msgs: S(R(1), [
+    [uid(2), 60, 'Which boat do we take?', { channel: 't:ferry' }], [ME, 58, 'The 9:30. The 7:00 is a crime 😴', { channel: 't:ferry' }],
+    [uid(2), 40, 'The house has a terrace over the port 😍', { channel: 't:house' }],
+    [uid(2), 39, '', { channel: 't:house', kind: 'image', file: pic(R(1), 'sea', 1536, 864) }],
+    [ME, 34, 'Take it. Take it now.', { channel: 't:house' }],
+    [uid(2), 30, 'Done 🏡 Keys are with Yannis at the harbour café', { channel: 't:house' }],
+    [ME, 28, 'You are a hero', { channel: 't:house' }], [uid(2), 20, 'Dinner on Friday at the taverna?', { channel: 't:food' }],
+  ]) },
+  ends: { ends: at(20, (7 - new Date(now).getDay()) % 7 || 7) },
+  urgent: { msgs: S(R(7), [
+    [uid(5), 130, 'Sunday lunch at grandma’s? 🍝'], [uid(8), 126, 'I bring the dessert'],
+    [ME, 60, 'Leaving work now, does anyone need anything?', { file: { level: 1 } }], [uid(5), 50, 'Bread please 🥖'],
+    [uid(8), 9, 'I am locked out and the oven is ON', { file: { level: 2 } }], [uid(8), 8, 'Who has the spare keys??', { file: { level: 2 } }],
+    [ME, 7, 'Me! Five minutes 🏃'],
+  ]) },
+  song: { msgs: S(R(3), [
+    [uid(4), 80, 'New mix is ready. Headphones on 🎧'],
+    [uid(4), 79, '', { kind: 'file', file: { name: 'Paper Boats – mix 3.wav', path: `${R(3)}/mix.wav`, size: 41_800_000, type: 'audio/wav', dur: 204, peaks: wave } }],
+    [ME, 60, '', note(21, 'Love this guitar, a touch louder?')], [uid(4), 50, '', note(74, 'Second voice comes in here')],
+    [ME, 40, '', note(118, 'This drop. Goosebumps.')], [uid(4), 30, '', note(163, 'Shall we end it here?')],
+  ]) },
+  roar: { pref: { toy: 'claws1' } },
+}
+RPC.roar_capsule_open = null
+RPC.roar_set_group_end = null
+
 const pick = (rows, q) => {
   let out = [...rows]
   for (const [k, v] of q) {
@@ -228,7 +274,7 @@ const pick = (rows, q) => {
     else if (op === 'is' && val === 'null') out = out.filter((r) => r[k] == null)
     else if (op === 'neq') out = out.filter((r) => String(r[k]) !== val)
     else if (op === 'ilike') { const re = new RegExp(`^${val.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/[%*]/g, '.*')}$`, 'i'); out = out.filter((r) => re.test(String(r[k] || ''))) }
-    else if (op === 'not' && v === 'not.is.null') out = out.filter((r) => r[k] != null)
+    else if (op === 'not' && v === 'not.is.null') out = out.filter((r) => (k.includes('->') ? k.split('->').reduce((o, x) => o?.[x], r) : r[k]) != null)
   }
   const ord = q.get('order')
   if (ord) { const [col, dir] = ord.split(',')[0].split('.'); out.sort((a, b) => String(a[col]).localeCompare(String(b[col])) * (dir === 'desc' ? -1 : 1)) }
@@ -253,6 +299,13 @@ const photo = async (name) => {
   return photos[name]
 }
 
+const tableOf = (t) => {
+  if (!SCENE) return TABLES[t] || []
+  if (t === 'roar_messages' && SCENE.msgs) return SCENE.msgs
+  if (t === 'roar_topics') return (SCENE.topics || []).map(([id, title], i) => ({ id, title, pos: i, room_id: R(1), created_at: ago(900 - i) }))
+  if (t === 'roar_rooms' && SCENE.ends) return TABLES.roar_rooms.map((r) => (r.id === R(2) ? { ...r, ends_at: SCENE.ends } : r))
+  return TABLES[t] || []
+}
 async function answer(route) {
   const rq = route.request()
   const url = new URL(rq.url())
@@ -270,17 +323,22 @@ async function answer(route) {
       if (body.paths) { const bucket = rest.split('/')[0]; return json(body.paths.map((x) => ({ path: x, signedURL: `/object/sign/${bucket}/${x}?token=t`, error: null }))) }
       return json({ signedURL: `/object/sign/${rest}?token=t` })
     }
+    if (p.endsWith('/mix.wav')) {
+    const w = await readFile(join(BUILD, 'mix.wav')), m = /bytes=(\d+)-(\d*)/.exec(rq.headers().range || '')
+    const a = m ? Number(m[1]) : 0, z = m?.[2] ? Number(m[2]) : w.length - 1
+    return route.fulfill({ status: m ? 206 : 200, contentType: 'audio/wav', headers: { 'accept-ranges': 'bytes', ...(m && { 'content-range': `bytes ${a}-${z}/${w.length}` }) }, body: w.subarray(a, z + 1) })
+  }
     const name = p.split('/').pop().replace(/^scout-/, '').replace(/(-t)?\.jpg$/, '')
     if (!(name in PICS)) return route.fulfill({ status: 404 })
     const im = await photo(name)
     return im ? route.fulfill({ status: 200, contentType: 'image/webp', body: im }) : route.fulfill({ status: 404 })
   }
   if (p.startsWith('/storage/')) return json([])
-  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); if (fn === 'roar_list') return json({ rooms: shown(), pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] }); return json(fn in RPC ? RPC[fn] : null) }
+  if (p.startsWith('/rest/v1/rpc/')) { const fn = p.split('/').pop(); if (fn === 'roar_list') return json({ rooms: shown(), pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] }); if (fn === 'roar_capsule_open') return json(SCENE?.open ? [{ body: SCENE.open, why: 'open' }] : [{ body: null, why: 'locked' }]); return json(fn in RPC ? RPC[fn] : null) }
   if (p.startsWith('/rest/v1/')) {
     if (rq.method() !== 'GET' && rq.method() !== 'HEAD') return json([], 201)
     const t = p.split('/').pop()
-    const rows = pick(TABLES[t] || [], url.searchParams)
+    const rows = pick(tableOf(t), url.searchParams)
     const one = /vnd\.pgrst\.object/.test(rq.headers().accept || '')
     if (one) return rows[0] ? json(rows[0]) : json(null)
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` }, body: JSON.stringify(rows) })
@@ -300,9 +358,9 @@ const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', ba
 
 let browser
 const NEWS_ID = ((await readFile(join(ROOT, 'src/whatsnew.jsx'), 'utf8')).match(/id: '([^']+)'/) || [])[1] || ''
-async function shot(name, { hash = '', mode = process.env.LANDING_MODE || 'dark', go, dev = PHONE, store = {}, pro = false } = {}) {
+async function shot(name, { hash = '', mode = process.env.LANDING_MODE || 'dark', go, dev = PHONE, store = {}, pro = false, scene = '' } = {}) {
   if (only.length && !only.includes(name)) return
-  PRO = pro
+  PRO = pro; SCENE = SCENES[scene] || null
   const ctx = await browser.newContext({ viewport: dev.viewport, deviceScaleFactor: dev.scale, isMobile: !dev.desktop, hasTouch: !dev.desktop, userAgent: dev.ua, serviceWorkers: 'block' })
   await ctx.addInitScript(([s, look, st, phone]) => {
     localStorage.setItem('roarme-auth-2', JSON.stringify(s))
@@ -311,7 +369,7 @@ async function shot(name, { hash = '', mode = process.env.LANDING_MODE || 'dark'
     localStorage.setItem('roarme-news-seen', st.__news); delete st.__news
     for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v)
     if (phone) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }
-  }, [session, { ...LOOK, mode }, { ...store, __news: NEWS_ID, __pro: pro }, !dev.desktop])
+  }, [session, { ...LOOK, mode, ...SCENE?.pref }, { ...store, __news: NEWS_ID, __pro: pro }, !dev.desktop])
   await ctx.route(`${SB}/**`, answer)
   ctx.on('weberror', () => {})
   const page = await ctx.newPage()
@@ -341,12 +399,14 @@ const click = (sel, text) => async (page) => {
   await loc.click({ timeout: 4000 }).catch((e) => console.log(`  no ${sel} ${text || ''}: ${e.message.split('\n')[0]}`))
   await page.waitForTimeout(1200)
 }
+const hold = (sel) => async (page) => { const b = await page.locator(sel).first().boundingBox(); if (!b) return; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(500) }
 const seq = (...fs) => async (page) => { for (const f of fs) await f(page) }
 
 await build()
 execFileSync('convert', [join(ROOT, 'scripts/landing-pics/sofia.webp'), '-resize', '768x768', '-quality', '88', join(BUILD, 'tour-sofia.jpg')])
 await mkdir(join(BUILD, 'pics'), { recursive: true })
 execFileSync('cp', [join(ROOT, 'scripts/landing-pics/cinema.webp'), join(BUILD, 'pics/cinema.webp')])
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=220:sample_rate=8000:duration=204', join(BUILD, 'mix.wav')])
 await mkdir(OUT, { recursive: true })
 const server = createServer(async (q, s) => {
   let f = decodeURIComponent(new URL(q.url, 'http://x').pathname)
@@ -392,6 +452,28 @@ await shot('tour-settings', { go: foot('foot-settings') })
 await shot('tour-appearance', { go: settingsRow('Appearance') })
 await shot('tour-devices', { go: settingsRow('Devices') })
 await shot('tour-newgroup', { go: seq(click('.side-head button[aria-label="New"], .side-head .round:last-child'), click('.menu button', 'New group')) })
+
+// what other messengers rarely have (Alex, 26 Dec 2026: "the functions others do not have, first")
+await shot('only-locked', { scene: 'locked', hash: `#c=${R(1)}` })
+await shot('only-opened', { scene: 'opened', hash: `#c=${R(1)}`, go: async (page) => {
+  await page.context().grantPermissions(['geolocation']); await page.context().setGeolocation({ latitude: 37.35, longitude: 23.46 }); await click('.cap-here')(page)
+} })
+await shot('only-topics', { scene: 'topics', hash: `#c=${R(1)}`, store: { [`roarme-chan-${R(1)}`]: 't:house' } })
+await shot('only-ends', { scene: 'ends', hash: `#c=${R(2)}`, go: click('.head-card') })
+await shot('only-urgent', { scene: 'urgent', hash: `#c=${R(7)}`, go: async (page) => {
+  await page.locator('.compose textarea').first().fill('Tell the neighbours!'); await page.waitForTimeout(500)
+  const b = await page.locator('.compose button[aria-label="Send"]').first().boundingBox(); if (!b) return
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y - 40, { steps: 6 }); await page.mouse.move(b.x + b.width / 2, b.y - 110, { steps: 8 })
+} })
+await shot('only-song-chat', { scene: 'song', hash: `#c=${R(3)}` })
+await shot('only-song', { scene: 'song', hash: `#c=${R(3)}`, go: async (page) => {
+  await click('.voice-btn, .mt-play, .file .play, .music button')(page); await page.waitForTimeout(900)
+  await click('.now-mini, .room-head button[aria-label*="laying"], .room-head button[title*="laying"]')(page); await page.waitForTimeout(900)
+  await click('.rpl-nrow', 'Second voice')(page); await click('.bpx-play')(page)
+  await page.locator('.bpx-in').evaluate((e) => { e.scrollTop = 0 })
+} })
+await shot('only-claws', { scene: 'roar', mode: 'light', hash: `#c=${R(1)}` })
+await shot('only-repeat', { hash: `#c=${R(7)}`, go: seq(async (page) => { await page.locator('.compose textarea').first().fill('Happy Friday everyone 🎉') }, hold('.compose button[aria-label="Send"]'), click('.send-menu button', 'Schedule Message'), click('.srep button', 'Week')) })
 
 await browser.close()
 server.close()

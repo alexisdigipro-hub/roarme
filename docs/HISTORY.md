@@ -1049,3 +1049,8 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, new photographs on roarme.app (Alex: "no contrast, not Soul Cinema, try Seedream 5.5", then "put in the ones you propose"): all eight
   made again in Seedream 5.5 with soft natural light and a calm grade, the same file names in landing/photos (1800 and 900 wide). Crops moved with
   them: the #chats card 43 %, the last photograph 53 %, the Privacy one is now wide. Any new photograph there keeps this look, never a contrasty one.
+- roarme.app, what others leave out first (Alex, 26 Dec 2026: "put the functions and USPs others do not have, or hardly have, first, and add what is
+  not there"): landing/index.html section .only (#features): eight big stories (.one: locked at a place, topics for two, groups that end, notes on a
+  song's second, Urgent, repeating messages, roars and Claws, PROjects) and eight small tiles; .all, the full list, before Download. The page says
+  "most messengers", never "only here", and names no other app. New screens only-*.webp from scripts/landing-shots.mjs (SCENES; LANDING_PORT runs
+  several at once). 24 colours, not 25. Never on the page: what only Alex sees (ROARMAIL, Tasks in the list, Remind Me).

@@ -1381,6 +1381,7 @@ export const EL = {
   'A new Status window: your picture as others see it, your own words above it and four signs under it. Settings, under your name.': 'Neues Status-Fenster: dein Bild, wie andere es sehen, deine Worte darüber und vier Zeichen darunter. Einstellungen, unter deinem Namen.',
   'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'Dein Profil hat eine Karte in den Farben deines Fotos und alle Angaben in einem Feld darunter.',
   'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.': 'Krallen: Kleide ganz RoarMe in zerrissenes Papier. Einstellungen > Aussehen > Spielzeug.',
+  'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.': 'Ein am Computer offener Chat zählt neue Nachrichten nicht mehr als gelesen, während du weg bist: Dein Handy zeigt sie alle.',
   'The roars and purrs now play inside the iPhone app too.': 'Das Brüllen und Schnurren ist jetzt auch in der iPhone-App zu hören.',
   "RoarMe's own icon has a bigger bubble.": "Das RoarMe-Symbol hat eine größere Sprechblase.",
   "The words under the icons of the menu": "Die Wörter unter den Symbolen des Menüs",

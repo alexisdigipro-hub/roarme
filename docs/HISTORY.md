@@ -1037,3 +1037,8 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   The whole sheet is in Gummy and Balloon too, where words under a photo were white on pink.
 - 26 Dec 2026, Gummy and Balloon taken out (Alex: "Gummy and Balloon, erase them", "clean all the leftovers", "the icons stay, yes"): their looks,
   pictures, words and settings are gone; who had one on is back on the usual look. The app icons of the same names stay. Toys: Off, Claws 1, 2.
+- 26 Dec 2026, read only when someone looks (Alex: "they sent me many messages and it shows only one", then nothing in the list either). The logs
+  showed the Mac app marking each message read about a second after it came: its chat was open behind other windows, and Electron's
+  page is never `hidden` (backgroundThrottling false). src/here.js looking(): on a phone the page is shown; on a computer the window is
+  in front too and the mouse or keys moved in the last 2 minutes; onLook(fn) when someone is back. Room.jsx's mark, Chat.jsx's inList,
+  notifyRef and the online beat (which keeps the phone quiet) ask it. Never judge "read" by document.hidden alone.

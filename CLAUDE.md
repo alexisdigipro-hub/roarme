@@ -67,6 +67,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   never drop them from the publication before those have updated, and add no new unfiltered postgres_changes.
 - Realtime: a subscribe callback that makes its channel again must ignore everything after its own cleanup. A filter on a
   column other than the key never hears a DELETE.
+- "Is someone looking" is here.js looking() / onLook(), never document.hidden alone (the Mac app is never hidden): read marks, counts, sounds, online.
 - roar-push sends every notification (APNs, VoIP, Web Push). One tag per message, never per chat.
 
 ## Look

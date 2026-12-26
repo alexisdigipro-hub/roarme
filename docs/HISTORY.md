@@ -1015,3 +1015,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, the Status window again (Alex: "closer to ours, more beautiful, more 2026"; version 1 of three samples): status.jsx, classes .sn-*: my
   picture with its sign, the custom status as a thought above it that is the field itself, four sign tiles, Clear after as the usual lens bar,
   Save across the whole width, Clear Status as an x in the thought. .st-pills stays (capsule.jsx uses it), .st-dot too (the Settings row).
+
+- 26 Dec 2026, My Profile again (Alex: "this needs work too", then "the card with the photo's colours", version 2 of three samples): myProfile.jsx inline,
+  .mpf-card (the picture itself blurred behind it; with no picture the colours of one's initials, ui.jsx inkOf), round glass camera and trash, the
+  fields in .mpf-box, the birthday's lens bar, Save over Sign Out. It replaces version C of 18 Dec; what is saved did not change.

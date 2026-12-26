@@ -9817,38 +9817,40 @@ html:root:root:root:root:root:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg 
 .head-text strong .head-batt.head-pc { padding: 2px 6px; }
 .head-text strong .head-batt.head-pc svg { display: block; }
 
-/* My Profile, version C (Alex, 18 Dec 2026, https://claude.ai/artifact/WEspDwkT7RcF7tKJv2naSs): no boxes, the picture at
-   the left, the fields as lines with a small label, Sign Out and Save at the foot */
-html:root:root .side-settings.mpf { display: flex; flex-direction: column; gap: 0; padding: 4px 6px 24px; max-width: 560px; margin: 0 auto; width: 100%; box-sizing: border-box }
-html:root:root .mpf .mpf-top { display: flex; align-items: center; gap: 16px; margin: 10px 0 18px }
-html:root:root .mpf .mpf-ava { flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .45) }
-html:root:root .mpf .mpf-ava:active { transform: scale(.96) }
-html:root:root .mpf .mpf-who { min-width: 0; display: flex; flex-direction: column; align-items: flex-start }
-html:root:root .mpf .mpf-who > b { font-size: 21px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-html:root:root .mpf .mpf-who > span { color: var(--muted); font-size: 13.5px; margin: 2px 0 8px }
-html:root:root .mpf .mpf-lk { display: flex; gap: 6px; flex-wrap: wrap }
-html:root:root .mpf .mpf-pill { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
-html:root:root .mpf .mpf-pill:active { transform: scale(.96) }
-html:root:root .mpf .mpf-pill.red { color: #ff6961 }
-html[data-mode='light']:root:root .mpf .mpf-pill.red { color: #e5483f }
-html:root:root .mpf .mpf-f { display: block; padding: 10px 0 11px; border-bottom: 1px solid color-mix(in srgb, var(--text) 9%, transparent); margin: 0 }
-html:root:root .mpf .mpf-f > span { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin: 0 0 3px }
-html:root:root .mpf .mpf-f input, html:root:root .mpf .mpf-f textarea, html:root:root .mpf .mpf-f select { width: 100%; min-width: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; font-size: 16.5px; outline: 0; padding: 0; margin: 0; height: auto; -webkit-appearance: none; appearance: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
-html:root:root .mpf .mpf-f textarea { resize: none; min-height: 44px; line-height: 1.4 }
-html:root:root .mpf .mpf-f input::placeholder, html:root:root .mpf .mpf-f textarea::placeholder { color: color-mix(in srgb, var(--text) 38%, transparent) }
-html:root:root .mpf .mpf-row { display: flex; align-items: center; gap: 6px }
-html:root:root .mpf .mpf-row > i { font-style: normal; color: var(--muted); font-size: 16.5px }
-html:root:root .mpf .mpf-bd { gap: 14px }
-html:root:root .mpf .mpf-bd > select { width: auto; flex: none; cursor: pointer; field-sizing: content }
-html:root:root .mpf .mpf-bd > input { width: 5ch; flex: none }
-html:root:root .mpf .mpf-sg { display: flex; width: max-content; margin: 8px 0 0; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 999px; padding: 3px }
-html:root:root .mpf .mpf-sg > button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; height: 28px; padding: 0 12px; border-radius: 999px; cursor: pointer; box-shadow: none }
-html:root:root .mpf .mpf-sg > button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .14) }
-html:root:root .mpf .mpf-hint { color: var(--muted); font-size: 12px; margin: 8px 0 22px; text-align: left }
-html:root:root .mpf .mpf-foot { display: flex; gap: 10px }
-html:root:root .mpf .mpf-foot > .mpf-pill { flex: 1; height: 46px; border-radius: 23px; font-size: 15px }
-html:root:root .mpf .mpf-foot > .mpf-pill.go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; border-color: transparent; opacity: .4; transition: opacity .2s }
-html:root:root .mpf .mpf-foot > .mpf-pill.go.lit { opacity: 1 }
+/* My Profile (Alex, 26 Dec 2026, version 2 of three samples): a card in the colours of one's own photo, the fields in one
+   soft box under it, Save and Sign Out at the foot (myProfile.jsx) */
+html:root:root .side-settings.mpf { display: flex; flex-direction: column; gap: 12px; padding: 4px 6px 24px; max-width: 460px; margin: 0 auto; width: 100%; box-sizing: border-box; --mp-t: rgba(255, 255, 255, .72); --mp-sh: 0 6px 18px rgba(30, 45, 80, .08), inset 0 0 0 1px rgba(255, 255, 255, .9) }
+html[data-mode='dark']:root:root .side-settings.mpf { --mp-t: rgba(255, 255, 255, .07); --mp-sh: 0 6px 18px rgba(0, 0, 0, .2), inset 0 0 0 1px rgba(255, 255, 255, .07) }
+html:root:root .mpf .mpf-card { position: relative; isolation: isolate; flex: none; overflow: hidden; height: 238px; border-radius: 34px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 20px; box-sizing: border-box; background: #33363d; box-shadow: 0 16px 38px -6px rgba(20, 25, 45, .3) }
+html:root:root .mpf .mpf-card.plain { background: linear-gradient(160deg, var(--ia), var(--ib)) }
+html:root:root .mpf .mpf-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .06), rgba(0, 0, 0, .34)) }
+html:root:root .mpf .mpf-bg { position: absolute; z-index: -2; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(26px) saturate(1.7) brightness(.74); pointer-events: none }
+html:root:root .mpf .mpf-ava { flex: none; padding: 0; margin: 0 0 10px; border: 0; background: none; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 10px 26px rgba(0, 0, 0, .3); transition: transform .15s }
+html:root:root .mpf .mpf-ava:active, html:root:root .mpf .mpf-rb:active { transform: scale(.95) }
+html:root:root .mpf .mpf-card > b { font-size: 23px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+html:root:root .mpf .mpf-card > span { font-size: 15px; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+html:root:root .mpf .mpf-rb { position: absolute; top: 14px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); cursor: pointer; transition: transform .15s }
+html:root:root .mpf .mpf-rb.cam { right: 14px } html:root:root .mpf .mpf-rb.bin { left: 14px }
+html:root:root .mpf .mpf-rb svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+html:root:root .mpf .mpf-box { background: var(--mp-t); box-shadow: var(--mp-sh); border-radius: 26px; padding: 4px 18px }
+html:root:root .mpf .mpf-f { display: flex; align-items: center; min-height: 50px; margin: 0; font-size: 16px }
+html:root:root .mpf .mpf-f + .mpf-f { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent) }
+html:root:root .mpf .mpf-f > span { flex: none; width: 100px; padding-right: 8px; box-sizing: border-box; color: var(--muted); font-size: 14px; line-height: 1.2 }
+html:root:root .mpf .mpf-f > i { font-style: normal; color: var(--muted) }
+html:root:root .mpf :is(.mpf-f input, .mpf-f textarea, .mpf-f select) { flex: 1; width: 100%; min-width: 0; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; font-size: 16px; outline: 0; padding: 0; margin: 0; height: auto; -webkit-appearance: none; appearance: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+html:root:root .mpf .mpf-f textarea { resize: none; overflow: hidden; line-height: 1.4; min-height: 1.4em; margin: 13px 0; field-sizing: content }
+html:root:root .mpf :is(.mpf-f input, .mpf-f textarea)::placeholder { color: color-mix(in srgb, var(--text) 38%, transparent) }
+html:root:root .mpf .mpf-bd { gap: 10px } html:root:root .mpf .mpf-bd > span { margin-right: -10px }
+html:root:root .mpf .mpf-bd > select { width: auto; flex: none; height: 44px; cursor: pointer; field-sizing: content }
+html:root:root .mpf .mpf-bd > input { width: 5ch; flex: none; height: 44px; margin-top: -1px }
+html:root:root .mpf .mpf-sg { display: flex; width: 100%; box-sizing: border-box; margin: 0 } html:root:root .mpf .mpf-sg > button { flex: 1; min-width: 0 }
+html:root:root .mpf .mpf-hint { color: var(--muted); font-size: 12.5px; line-height: 1.35; margin: 0 12px 2px; text-align: center; text-wrap: balance }
+html:root:root .mpf :is(.mpf-go, .mpf-out) { flex: none; height: 50px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity .2s, transform .15s }
+html:root:root .mpf :is(.mpf-go, .mpf-out):active { transform: scale(.98) }
+html:root:root .mpf .mpf-go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); opacity: .4 }
+html:root:root .mpf .mpf-go.lit { opacity: 1 }
+html:root:root .mpf .mpf-out { background: var(--mp-t); box-shadow: var(--mp-sh); color: #ff6961 }
+html[data-mode='light']:root:root .mpf .mpf-out { color: #e5483f }
 
 /* The list's search comes in as GLASS DROP (Alex, 19 Dec 2026, A of https://claude.ai/artifact/1kC6NqKaZNu7YGruTVLR8h):
    a drop of glass falls out of the head and lands on the spring, its rim splitting into colours for a moment, as the folder

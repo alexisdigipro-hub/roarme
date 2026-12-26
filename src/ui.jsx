@@ -129,7 +129,7 @@ export const colorOf = (id) => ownColors[id] || NAME_COLORS[[...String(id || '')
 // a picture made of initials wears one of these pairs, always the same for the same name (Alex, 12 Nov: the contacts in
 // glass, each with a colour of its own); Glass draws them with its grain, themes-glass.css .av-init
 const INIT_PAIRS = [['#3ccf86', '#11734a'], ['#ff9a3c', '#fb7b8e'], ['#aab6fb', '#2a3aa8'], ['#f48fa6', '#5a8cf5'], ['#4fd3ee', '#0e86c0'], ['#f3d27a', '#b8811a'], ['#ff5a5f', '#b3122b'], ['#b4befc', '#6f9cfd']]
-const inkOf = (name) => { const [a, b] = INIT_PAIRS[[...String(name || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % INIT_PAIRS.length]; return { '--ia': a, '--ib': b } }
+export const inkOf = (name) => { const [a, b] = INIT_PAIRS[[...String(name || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % INIT_PAIRS.length]; return { '--ia': a, '--ib': b } }
 /* A group with no photo wears the same round as a person with no photo (Alex, 24 Nov: "keep the design of the users'
    button, only put the groups' sign in it"): the pair of colours of its name with the grain, the people sign in white */
 const AURA_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><circle cx="16.5" cy="9.5" r="2.5" /><path d="M15.5 14.3c2.3 0 4.2 1.4 4.8 4" /></svg>

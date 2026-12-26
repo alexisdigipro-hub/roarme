@@ -1325,6 +1325,7 @@ export const EL = {
   "Slime": "Γλίτσα",
   "Sixties": "Σίξτις",
   "Balloon": "Μπαλόνι",
+  "Claws 1": "Νυχιές 1", "Claws 2": "Νυχιές 2",
   "Claws": "Νυχιές",
   "Leopard": "Λεοπάρ",
   "Thermal": "Θερμικό",

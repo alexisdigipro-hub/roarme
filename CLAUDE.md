@@ -107,8 +107,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Inside the iPhone app: nothing about buying elsewhere, installing, or the Home Screen (inApp()).
 
 ## Only Alex sees (inThemeLab)
-ROARMAIL, Tasks, Remind Me. Toys (Gummy, Balloon and Claws looks: toys.js, toys.css) are everyone's, off at first. PROjects is everyone's, off until switched on in Settings.
+ROARMAIL, Tasks, Remind Me. Claws (the torn paper look, Settings > Appearance > Toys: toys.js, toys.css) is everyone's, off at first. PROjects is everyone's, off until switched on in Settings.
 
 ## Taken out: never bring back unless he asks
 Articles, GIFs, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the
-older themes, our own emoji, Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.
+older themes, the Gummy and Balloon looks (their app icons stay), our own emoji, Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.

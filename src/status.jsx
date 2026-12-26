@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Modal } from './ui.jsx'
-import { supabase } from './lib.js'
+import { Avatar, Lens, Modal } from './ui.jsx'
+import { haptic, supabase } from './lib.js'
 
 /* Status (Alex, 20 Nov, from Discord's "Change online status"): how I show to others.
    presence: Online, Away (a moon on my picture), Do Not Disturb (a red sign; my notifications come with no sound and
    no banner on every device), Invisible (I look offline: no dot, no last seen). A custom status: an emoji and a few words,
-   cleared after a while or never. Kept in roar_profiles (supabase/status.sql); others read it through roar_people. */
+   cleared after a while or never. Kept in roar_profiles (supabase/status.sql); others read it through roar_people.
+   The window (Alex, 26 Dec 2026, version 1 of three samples): my own picture as others see it, the custom status as a
+   thought above it, written right there, the four signs under it, Clear after and Save. */
 export const PRESENCE = [
   ['online', 'Online', 'Others see you as usual'],
   ['away', 'Away', 'A moon on your picture'],
@@ -23,6 +25,8 @@ const untilOf = (k) => {
 /* the little sign for a presence, the same one the picture wears (ui.jsx Avatar, .av-on) */
 export const PresenceDot = ({ k }) => <i className={`st-dot st-${k}`} aria-hidden="true" />
 
+const X_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+
 export function StatusSheet({ me, setMe, onClose }) {
   const [emoji, setEmoji] = useState(me.status_emoji || '')
   const [text, setText] = useState(me.status_text || '')
@@ -38,36 +42,38 @@ export function StatusSheet({ me, setMe, onClose }) {
     if (close) onClose()
   }
   const now = me.presence || 'online'
-  const hasCustom = !!(me.status_emoji || me.status_text)
+  const [, label, hint] = PRESENCE.find(([k]) => k === now) || PRESENCE[0]
+  const was = !!(me.status_emoji || me.status_text)
+  const any = !!(emoji.trim() || text.trim())
+  const wipe = () => { setEmoji(''); setText(''); if (was) save({ status_emoji: '', status_text: '', status_until: null }) }
+  const put = () => save({ status_emoji: emoji.trim(), status_text: text.trim(), status_until: any ? untilOf(clear) : null }, true)
   return (
     <Modal title="Status" onClose={onClose}>
-      <div className="st">
-        <div className="set-box st-box">
-          {PRESENCE.map(([k, label, hint]) => (
-            <button key={k} type="button" className={`set-row set-pick st-row${now === k ? ' on' : ''}`} disabled={busy} onClick={() => save({ presence: k })}>
-              <PresenceDot k={k} />
-              <span className="set-text">{label}<small>{hint}</small></span>
-              <i className={`st-radio${now === k ? ' on' : ''}`} />
-            </button>
+      <form className="sn" onSubmit={(e) => { e.preventDefault(); if ((any || was) && !busy) put() }}>
+        <div className="sn-bub">
+          <input className="sn-em" value={emoji} maxLength={4} placeholder="🙂" aria-label="Emoji" onChange={(e) => setEmoji(e.target.value)} />
+          <span className="sn-tx">
+            <i aria-hidden="true">{text ? <span key="t" data-raw="">{text}</span> : <span key="p">What are you up to?</span>}</i>
+            <input value={text} maxLength={80} placeholder="What are you up to?" aria-label="Custom Status" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+          </span>
+          {(any || was) && <button type="button" className="sn-x" aria-label="Clear Status" title="Clear Status" disabled={busy} onClick={wipe}>{X_I}</button>}
+        </div>
+        <div className="sn-face">
+          <Avatar src={me.avatar_url} name={me.display_name || me.username} size={104} />
+          <span className="sn-badge"><i key={now} className={`sn-sign sn-${now} mo-pop`} aria-hidden="true" /></span>
+        </div>
+        <p className="sn-now" key={now}><b>{label}</b><span>{hint}</span></p>
+        <div className="sn-row" role="radiogroup" aria-label="Status">
+          {PRESENCE.map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={now === k} aria-label={l} title={l} className={`sn-tile sn-t-${k}${now === k ? ' on' : ''}`} disabled={busy}
+              onClick={() => { if (k !== now) { haptic(8); save({ presence: k }) } }}><i className={`sn-sign sn-${k}`} aria-hidden="true" /></button>
           ))}
         </div>
-        <p className="st-h">Custom Status</p>
-        <div className="set-box st-box st-custom">
-          <div className="st-line">
-            <input className="st-emoji" value={emoji} maxLength={4} placeholder="🙂" aria-label="Emoji" onChange={(e) => setEmoji(e.target.value)} />
-            <input className="st-text" value={text} maxLength={80} placeholder="What are you up to?" aria-label="Status" onChange={(e) => setText(e.target.value)} />
-          </div>
-          <div className="st-clear">
-            <span>Clear after</span>
-            <div className="st-pills">{CLEAR.map(([k, l]) => <button key={k} type="button" className={`pill-btn${clear === k ? ' on' : ''}`} onClick={() => setClear(k)}>{l}</button>)}</div>
-          </div>
-          <div className="st-acts">
-            {hasCustom && <button type="button" className="pill-btn" disabled={busy} onClick={() => { setEmoji(''); setText(''); save({ status_emoji: '', status_text: '', status_until: null }) }}>Clear Status</button>}
-            <button type="button" className="pill-btn st-save" disabled={busy || (!emoji.trim() && !text.trim())} onClick={() => save({ status_emoji: emoji.trim(), status_text: text.trim(), status_until: untilOf(clear) }, true)}>Save</button>
-          </div>
-        </div>
+        <p className="sn-cap">Clear after</p>
+        <Lens className="seg sn-seg" dep={clear}>{CLEAR.map(([k, l]) => <button key={k} type="button" className={clear === k ? 'on' : ''} onClick={() => setClear(k)}>{l}</button>)}</Lens>
+        <button type="submit" className="sn-go" disabled={busy || !(any || was)}>Save</button>
         {err && <p className="auth-err">{err}</p>}
-      </div>
+      </form>
     </Modal>
   )
 }

@@ -1011,3 +1011,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 25 Dec 2026, App Icon on the computer (Alex: "change it on the MacBook too"): desktop/appIcon.js and desktop/icons (the phone's pictures in the Mac
   icon's shape, 512 px), roarDesktop.icon {get, set}, the same grid in Settings > Appearance; hidden in an app older than 1.5.11. The Dock shows it
   while RoarMe runs (app.dock.setIcon); keeping it on a closed app needs a Dock plug-in in the bundle, never a change to the signed app file.
+
+- 26 Dec 2026, the Status window again (Alex: "closer to ours, more beautiful, more 2026"; version 1 of three samples): status.jsx, classes .sn-*: my
+  picture with its sign, the custom status as a thought above it that is the field itself, four sign tiles, Clear after as the usual lens bar,
+  Save across the whole width, Clear Status as an x in the thought. .st-pills stays (capsule.jsx uses it), .st-dot too (the Settings row).

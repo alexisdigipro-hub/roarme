@@ -7,7 +7,10 @@
 //   node scripts/landing-shots.mjs              (all screens, written to landing/screens/)
 //   node scripts/landing-shots.mjs phone-chat   (only the ones named)
 // TS and Playwright are looked up in the global node_modules (NODE_PATH, /opt/node-tools, /opt/node22); set
-// LANDING_TS / LANDING_PW to their paths if they live elsewhere. Pictures in chats come from picsum.photos (needs the network).
+// LANDING_TS / LANDING_PW to their paths if they live elsewhere. The pictures in chats are our own files.
+// LANDING_MODE=light makes them by Day (Night since 26 Dec 2026, for the black page). Where cdn.jsdelivr.net is not reachable,
+// LANDING_VENDOR names a folder with the six libraries as ES modules (react.js, react-jsx.js, react-dom.js, react-dom-client.js,
+// supabase.js, livekit.js).
 import { createServer } from 'node:http'
 import { readFile, writeFile, mkdir, readdir, copyFile, rm } from 'node:fs/promises'
 import { extname, join, dirname, relative } from 'node:path'
@@ -52,7 +55,12 @@ async function build() {
     await writeFile(to, js)
   }
   const cdn = (p) => `https://cdn.jsdelivr.net/npm/${p}/+esm`
-  const map = { imports: {
+  const own = process.env.LANDING_VENDOR
+  if (own) { await mkdir(join(BUILD, 'vendor'), { recursive: true }); for (const f of await readdir(own)) await copyFile(join(own, f), join(BUILD, 'vendor', f)) }
+  const map = { imports: own ? {
+    react: '/vendor/react.js', 'react/jsx-runtime': '/vendor/react-jsx.js', 'react-dom': '/vendor/react-dom.js', 'react-dom/client': '/vendor/react-dom-client.js',
+    '@supabase/supabase-js': '/vendor/supabase.js', 'livekit-client': '/vendor/livekit.js',
+  } : {
     react: cdn(`react@${ver('react')}`), 'react/jsx-runtime': cdn(`react@${ver('react')}/jsx-runtime`),
     'react-dom': cdn(`react-dom@${ver('react-dom')}`), 'react-dom/client': cdn(`react-dom@${ver('react-dom')}/client`),
     '@supabase/supabase-js': cdn(`@supabase/supabase-js@${ver('@supabase/supabase-js')}`), 'livekit-client': cdn(`livekit-client@${ver('livekit-client')}`),
@@ -108,20 +116,20 @@ let mid = 0
 const msgs = []
 const M = (r, by, min, body, more = {}) => { const m = { id: `20000000-0000-4000-8000-${String(++mid).padStart(12, '0')}`, room_id: r, user_id: by, kind: 'text', body, file: null, reply_to: null, edited_at: null, deleted_at: null, created_at: ago(min), channel: null, ...more }; msgs.push(m); return m }
 const pic = (r, name, w, h) => ({ name: `${name}.jpg`, path: `${r}/${name}.jpg`, thumb: `${r}/${name}-t.jpg`, size: 1834221, type: 'image/jpeg', w, h })
-// a direct chat: plans, a link with its picture, a photo, a reply and Roary
+// a direct chat: plans, a link with its picture, a photo and a reply
 M(R(1), uid(2), 64, 'Are we still on for Friday? 🎬')
 M(R(1), ME, 62, 'Yes!! Open-air cinema at 8 🍿')
 M(R(1), ME, 61, 'https://summer-cinema.gr/tonight')
-const sea = M(R(1), uid(2), 40, 'Look where we’re going next weekend 😍', { kind: 'image', file: pic(R(1), 'sea', 1536, 864) })
+const sea = M(R(1), uid(2), 40, 'Our next weekend 😍', { kind: 'image', file: pic(R(1), 'sea', 1536, 864) })
 M(R(1), ME, 30, 'Booked the ferry. 9:30 from Piraeus ⛴️', { reply_to: sea.id })
-M(R(1), uid(2), 12, '🦁', { file: { moji: 'roary-love' } })
+M(R(1), uid(2), 12, 'You are the best. I will bring the snacks 🍑')
 M(R(1), ME, 8, 'See you at 8!')
 M(R(1), uid(2), 6, 'Can’t wait 💛')
 // a group with a photo, a reply and a poll
 M(R(2), uid(5), 70, 'Morning! Ferry tickets are in my inbox, forwarding them now ⛴️')
 M(R(2), uid(7), 64, 'Found a little house by the port, four rooms 🏡')
 M(R(2), ME, 50, 'Perfect, book it!')
-const roof = M(R(2), uid(5), 46, 'This is where we eat on Saturday 🐟', { kind: 'image', file: pic(R(2), 'roof', 1536, 864) })
+const roof = M(R(2), uid(5), 46, 'Dinner is here 🐟', { kind: 'image', file: pic(R(2), 'roof', 1536, 864) })
 M(R(2), uid(6), 30, 'Say no more 🔥', { reply_to: roof.id })
 const poll = M(R(2), uid(7), 14, '📊 Saturday night: what do we do?', { file: { poll: true } })
 M(R(2), uid(6), 12, 'Both. Always both 😂')
@@ -201,7 +209,7 @@ const TABLES = {
 const bookRow = (id, person, first, last, more = {}) => ({ id, owner: ME, person, first_name: first, last_name: last, nickname: '', company: '', job_title: '', photo_url: '', phones: [], emails: [], addresses: [], websites: [], socials: [], birth_day: null, birth_month: null, birth_year: null, notes: '', groups: [], favourite: false, look: {}, updated_at: ago(9e4), ...more })
 TABLES.roar_book = [
   bookRow('b1', uid(2), 'Sofia', 'Andreou', { job_title: 'Architect', photo_url: '/tour-sofia.jpg', phones: [{ label: 'mobile', value: '+30 690 000 0000' }], emails: [{ label: 'work', value: 'sofia@example.com' }], favourite: true, look: { pic: { kind: 'photo' }, bg: { kind: 'poster' } } }),
-  bookRow('b2', uid(3), 'Leo', 'Martin', { look: { pic: { kind: 'moji', moji: 'roary-cool', pair: 4 } } }),
+  bookRow('b2', uid(3), 'Leo', 'Martin', { look: {} }),
   bookRow('b3', uid(5), 'Elena', 'Petrou', { look: { pic: { kind: 'initials', pair: 1 } } }),
   bookRow('b4', null, 'Yannis', 'Harbour Café', { company: 'Harbour Café', phones: [{ label: 'work', value: '+30 210 000 0000' }] }),
 ]
@@ -282,6 +290,8 @@ async function answer(route) {
 
 // ---------- 3. shots ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jsx': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
+// the chat of the page's opening, seen from very near
+const CLOSE = { viewport: { width: 400, height: 869 }, scale: 3, out: '1200x2607!', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' }
 const PHONE = { viewport: { width: 400, height: 869 }, scale: 1.5, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' }
 // an iMac's screen is 16:9 (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac")
 const IMAC = { viewport: { width: 1600, height: 900 }, scale: 1, desktop: true, out: '1600x900!', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
@@ -290,7 +300,7 @@ const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', ba
 
 let browser
 const NEWS_ID = ((await readFile(join(ROOT, 'src/whatsnew.jsx'), 'utf8')).match(/id: '([^']+)'/) || [])[1] || ''
-async function shot(name, { hash = '', mode = 'light', go, dev = PHONE, store = {}, pro = false } = {}) {
+async function shot(name, { hash = '', mode = process.env.LANDING_MODE || 'dark', go, dev = PHONE, store = {}, pro = false } = {}) {
   if (only.length && !only.includes(name)) return
   PRO = pro
   const ctx = await browser.newContext({ viewport: dev.viewport, deviceScaleFactor: dev.scale, isMobile: !dev.desktop, hasTouch: !dev.desktop, userAgent: dev.ua, serviceWorkers: 'block' })
@@ -351,9 +361,10 @@ const chan = (key) => ({ [`roarme-chan-${PROJ}`]: key })
 
 await shot('phone-chats')
 await shot('phone-chat', { hash: `#c=${R(1)}` })
+await shot('hero-chat', { hash: `#c=${R(1)}`, dev: CLOSE })
 await shot('phone-group', { hash: `#c=${R(2)}` })
 await shot('phone-calls', { go: async (page) => { await calls_(page); await page.waitForTimeout(1200) } })
-await shot('phone-dark', { mode: 'dark', hash: `#c=${R(1)}` })
+await shot('phone-day', { mode: 'light', hash: `#c=${R(1)}` })
 await shot('phone-pro-list', { pro: true, go: proFolder })
 await shot('phone-pro-chat', { pro: true, hash: `#c=${PROJ}`, store: chan('pre') })
 await shot('phone-pro-page', { pro: true, hash: `#c=${PROJ}`, store: chan('pre'), go: click('.head-sw button, .prw-sw2 button', 'Project') })
@@ -374,8 +385,7 @@ await shot('tour-contact', { go: seq(foot('foot-contacts'), click('.contacts-lis
 await shot('tour-style', { go: seq(foot('foot-contacts'), click('.contacts-list .contact', 'Sofia'), click('.cc-top .pill-btn', 'Edit'), click('.bk-style'), click('.lk-tabs button', 'Backdrop')) })
 await shot('tour-attach', { hash: `#c=${R(1)}`, go: plusSheet })
 await shot('tour-files', { hash: `#c=${R(1)}`, go: seq(plusSheet, click('.as-tabs button', 'Files')) })
-await shot('tour-moji', { hash: `#c=${R(1)}`, go: seq(plusSheet, click('.as-tabs button', 'More'), click('.menu button', 'RoarMoji')) })
-await shot('tour-format', { hash: `#c=${R(1)}`, store: { 'roarme-prefs': JSON.stringify({ ...LOOK, mode: 'light', fmtBar: true }) }, go: async (page) => {
+await shot('tour-format', { hash: `#c=${R(1)}`, store: { 'roarme-prefs': JSON.stringify({ ...LOOK, mode: process.env.LANDING_MODE || 'dark', fmtBar: true }) }, go: async (page) => {
   const box = page.locator('.compose textarea').first(); await box.click().catch(() => {}); await box.type('Wrap at 6, then 𝗽𝗶𝘇𝘇𝗮 on me 🍕', { delay: 10 }).catch(() => {}); await page.waitForTimeout(900)
 } })
 await shot('tour-settings', { go: foot('foot-settings') })

@@ -1066,3 +1066,7 @@ Alex chose 14 days with an email. supabase/studio-after-pro.sql + roarstudio `en
 when Pro has ended, one 3 days before, then the files and their notes go; the projects stay, empty. The days count from the
 first email, a mail that failed is tried the next morning, and nothing goes without the second one. Pro again stops it. Admins
 and accounts that never had Pro are left alone. Also: one transfer is up to 200 GB (`SEND` in roartransfer-r2), or what is left.
+
+**26 Dec 2026, RoarTransfer Pro: the live prices.** The two live Paddle prices (25 euro a month, 250 a year) are in
+roartransfer-pay. It stays closed until PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE are set, and those go in last,
+together with the client token in roarstars.com's site.js, or people would reach a checkout that does not open.

@@ -10,7 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 type Env = 'live' | 'sandbox'
 const PRICES: Record<Env, { month: string; year: string }> = {
-  live: { month: '', year: '' },
+  live: { month: 'pri_01masef86skm45wcg41dyp138e', year: 'pri_01maseg33ywhnvkrhav6k508sz' }, // 25 and 250 euro, plus VAT
   sandbox: { month: '', year: '' },
 }
 const API: Record<Env, string> = { live: 'https://api.paddle.com', sandbox: 'https://sandbox-api.paddle.com' }

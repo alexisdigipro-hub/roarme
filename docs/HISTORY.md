@@ -1089,3 +1089,12 @@ server asks for (`UpFile.piece`). Not sent to TestFlight.
 **26 Dec 2026, RoarTransfer Pro: the live prices.** The two live Paddle prices (25 euro a month, 250 a year) are in
 roartransfer-pay. It stays closed until PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE are set, and those go in last,
 together with the client token in roarstars.com's site.js, or people would reach a checkout that does not open.
+
+**26 Dec 2026, RoarFx Mask's order (not the chat).** Alex: "the mask is two tools together, online you make the mask and there you
+download the plugin for DaVinci; without a subscription the plugin will not work", and on the card: draw and save free, export and
+plugin with the order. It lives on the Roar Account, so its server part is here: `supabase/roarmask-subs.sql` (roarmask_subs,
+roarmask_sale, roarmask_may(), roarmask_paddle()) and the function `roarfx-mask` (status, checkout, portal). Paddle knows one address
+here, `roartransfer-pay?hook=live`: it now hands Mask's subscriptions, its lifetime payment (transaction.completed) and full refunds to
+roarmask_paddle(). Everybody signed in may use everything until `roarmask_sale.open` is true; that is the switch that opens the sale.
+The plugin's effects are written by the function `roarfx-mask-make`, whose source is not in this public repository
+(project files, roarfx-mask/). Tested against a PostgreSQL here with made up Paddle events, not with a real payment.

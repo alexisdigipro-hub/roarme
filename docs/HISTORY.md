@@ -1042,3 +1042,6 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   page is never `hidden` (backgroundThrottling false). src/here.js looking(): on a phone the page is shown; on a computer the window is
   in front too and the mouse or keys moved in the last 2 minutes; onLook(fn) when someone is back. Room.jsx's mark, Chat.jsx's inList,
   notifyRef and the online beat (which keeps the phone quiet) ask it. Never judge "read" by document.hidden alone.
+- 26 Dec 2026, one size in the Dock (Alex: "RoarMail's icon is smaller than RoarMe's, make it the same, the inside too"; of two samples he chose 2,
+  both a little bigger than the rest). Measured on his Dock: macOS draws an app file's icon at the usual 80 %, dock.setIcon at the picture's own 86 %.
+  RoarMail 1.0.18 draws its own while open and its envelope is as wide as our bubble; RoarMe 1.5.12 draws Classic at the start too (appIcon.js, now = null).

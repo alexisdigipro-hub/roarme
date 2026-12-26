@@ -16,15 +16,14 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- roarme.app, redone 5 Dec 2026 (Alex: "for everybody, the whole world; only PROjects is the professional part; natural,
-     with photographs, not so graphic, not so AI; mind the desktop; English only; the SEO, we start promoting it"). Real-life
-     photographs (Higgsfield Soul 2, nobody real), the app's own screens (scripts/landing-shots.mjs) in an iPhone 18 Pro Max
-     frame drawn in CSS, PROjects in a section of its own. No Greek version any more. -->
+<!-- roarme.app in Night (Alex, 26 Dec 2026: "I want it like glasses.google"): a black page; the phone of the opening seen from
+     very near and drawn back as you scroll; stories as tall photographs with a message being written, each opening its own window;
+     outlined tiles; the links floating at the foot. English only. The screens come from scripts/landing-shots.mjs (dark). -->
 <title>RoarMe: free messenger for chats, calls and files in full quality</title>
 <meta name="description" content="RoarMe is a free messenger for iPhone, Mac, Windows and the web. Chat, call and send photos, videos and files in full quality with just an @name, no phone number needed. No ads, nothing sold. And PROjects, a workspace for teams who make things together.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://roarme.app/">
-<meta name="theme-color" content="#f4f2ee">
+<meta name="theme-color" content="#000000">
 <meta name="application-name" content="RoarMe">
 <meta name="apple-mobile-web-app-title" content="RoarMe">
 <meta property="og:type" content="website">
@@ -43,10 +42,8 @@
 <meta name="twitter:image" content="https://roarme.app/og.jpg">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="preload" as="image" href="photos/hero-rooftop.webp" imagesrcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" imagesizes="min(100vw, 1240px)" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=Jost:wght@300;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="screens/hero-chat.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,7 +76,7 @@
       "screenshot": ["https://roarme.app/screens/phone-chat.webp", "https://roarme.app/screens/phone-group.webp", "https://roarme.app/screens/desk-chat.webp"],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "publisher": { "@id": "https://themadlions.com/#org" },
-      "featureList": "Chats and groups, voice and video calls, group video chats, call links, files in full quality, link previews, polls, locked messages, live location, Saved Messages, animated stickers, themes and wallpapers, address book, encrypted chat, passcode with Face ID and Touch ID, several accounts on one device, PROjects workspace"
+      "featureList": "Chats and groups, voice and video calls, group video chats, call links, files in full quality, link previews, polls, locked messages, live location, Saved Messages, themes and wallpapers, address book, encrypted chat, passcode with Face ID and Touch ID, several accounts on one device, PROjects workspace"
     },
     {
       "@type": "FAQPage",
@@ -87,7 +84,7 @@
         { "@type": "Question", "name": "Is RoarMe free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too." } },
         { "@type": "Question", "name": "Do I need a phone number?", "acceptedAnswer": { "@type": "Answer", "text": "No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you." } },
         { "@type": "Question", "name": "Which devices does RoarMe run on?", "acceptedAnswer": { "@type": "Answer", "text": "iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device." } },
-        { "@type": "Question", "name": "How big can files be?", "acceptedAnswer": { "@type": "Answer", "text": "Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 3 GB for free." } },
+        { "@type": "Question", "name": "How big can files be?", "acceptedAnswer": { "@type": "Answer", "text": "Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 5 GB for free." } },
         { "@type": "Question", "name": "Are my chats private?", "acceptedAnswer": { "@type": "Answer", "text": "RoarMe has no ads and no tracking across apps. A one-to-one chat can be turned into an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID." } },
         { "@type": "Question", "name": "What is PROjects?", "acceptedAnswer": { "@type": "Answer", "text": "An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings." } }
       ]
@@ -96,572 +93,357 @@
 }
 </script>
 <style>
-:root {
-  color-scheme: light;
-  --bg: #f4f2ee; --bg-2: #ebe8e2; --paper: #ffffff; --ink: #16161a; --ink-2: #3a3a40; --soft: #67666d; --line: rgba(22, 22, 26, .1);
-  --blue: #3aa7e8; --blue-d: #1d8fd4; --blue-ink: #ffffff;
-  --gold: #c99a3b; --gold-l: #e8c77a; --night: #13120f; --night-2: #1d1b17; --night-ink: #f3efe7; --night-soft: #a9a296; --night-line: rgba(243, 239, 231, .12);
-  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --side: max(24px, env(safe-area-inset-left, 0px)); --side-r: max(24px, env(safe-area-inset-right, 0px));
-  --wrap: 1240px; --r: 28px;
-  --ease: cubic-bezier(.2, .8, .2, 1);
-}
-* { box-sizing: border-box; }
-html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 90px; overflow-x: clip; }
-body { margin: 0; color: var(--ink); background: var(--bg); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
-img { max-width: 100%; height: auto; display: block; }
+/* Night: a black room, the app lit in it (after glasses.google, Alex, 26 Dec 2026). Titles 500, never bolder; one blue, the
+   app's own; gold only for PROjects. Fonts are our own files, so nothing is asked of another site. */
+@font-face { font-family: 'Figtree'; src: url(fonts/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Jost'; src: url(fonts/jost.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --bg: #000; --ink: #fff; --soft: #a2a7ae; --line: #34373c; --tile: #0d0e10; --blue: #55b4ee; --blue-2: #3aa1e2; --gold: #e8b44c;
+  --ease: cubic-bezier(.16, 1, .3, 1); --r: 40px; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+main { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 110px; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul, figure { margin: 0; } ul { padding: 0; list-style: none; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; line-height: 1.05; margin: 0; text-wrap: balance; }
-p { margin: 0; text-wrap: pretty; }
-.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--side); padding-right: var(--side-r); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* buttons: real pills, never a bare word */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; font: 600 16px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: transform .25s var(--ease), background .25s, box-shadow .25s; }
-.btn:active { transform: scale(.97); }
-.btn.main { background: var(--blue); color: var(--blue-ink); box-shadow: 0 8px 22px -10px rgba(29, 143, 212, .7); }
-.btn.main:hover { background: var(--blue-d); }
-.btn.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.btn.quiet:hover { background: #fbfaf8; }
-.btn.sm { height: 42px; padding: 0 18px; font-size: 15px; }
-.btn svg { width: 18px; height: 18px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.wrap { width: min(1296px, 100% - 144px); margin-inline: auto; }
+h2 { font-size: clamp(38px, 4.4vw, 64px); line-height: 1.14; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
+h3 { font-size: 17px; line-height: 1.4; font-weight: 600; }
+.soft { color: var(--soft); }
+.kick { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.head { text-align: center; max-width: 860px; margin: 0 auto 84px; }
+.head p { color: var(--soft); font-size: 17px; margin-top: 20px; text-wrap: balance; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 48px; font-weight: 600; font-size: 16px; text-decoration: none; background: #fff; color: #000; transition: background .25s, color .25s; }
+.btn:hover { background: #dfe3e8; }
+.btn.line { background: rgba(255, 255, 255, .12); color: #fff; } .btn.line:hover { background: rgba(255, 255, 255, .22); }
+.glyph { display: block; margin: 0 auto; }
 
 /* the bar */
-.nav { position: sticky; top: 0; z-index: 30; background: rgba(244, 242, 238, .82); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-bottom: 1px solid transparent; transition: border-color .3s; padding-top: env(safe-area-inset-top, 0px); }
-.nav.scrolled { border-bottom-color: var(--line); }
-.nav .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
-.wm { font-family: 'Jost', var(--sans); font-size: 25px; letter-spacing: .02em; text-decoration: none; color: var(--ink); line-height: 1; }
-.wm b { font-weight: 700; } .wm span { font-weight: 300; }
-.nav nav { display: flex; gap: 6px; margin-left: 12px; }
-.nav nav a { text-decoration: none; font-size: 15px; font-weight: 500; color: var(--ink-2); padding: 9px 14px; border-radius: 999px; transition: background .2s; }
-.nav nav a:hover { background: rgba(22, 22, 26, .06); }
-.nav nav a.nav-pro b { font-weight: 700; color: var(--gold); } .nav nav a.nav-pro i { font-style: normal; }
-.nav .end { margin-left: auto; display: flex; gap: 10px; }
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; height: 80px; padding: 0 max(24px, calc((100vw - 1356px) / 2)); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#000 55%, rgba(0, 0, 0, .72) 78%, transparent); }
+.wm { font: 300 23px/1 'Jost', sans-serif; letter-spacing: .04em; text-decoration: none; padding: 12px 0; } .wm b { font-weight: 700; }
+.bar .btn { min-height: 44px; }
 
-/* hero */
-.hero { padding: 56px 0 40px; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; justify-items: center; text-align: center; }
-.hero .wrap > .rv:first-child { display: flex; flex-direction: column; align-items: center; }
-.eyebrow { justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--soft); margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
-.eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 4px rgba(52, 199, 89, .16); }
-.hero h1 { font-size: clamp(46px, 6.2vw, 92px); max-width: 13ch; }
-.hero h1 em { font-style: normal; color: var(--blue-d); }
-.hero .lede { font-size: 21px; color: var(--ink-2); margin-top: 26px; max-width: 40ch; }
-.hero .ctas { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; justify-content: center; }
-.hero .note { margin-top: 18px; font-size: 14px; color: var(--soft); }
-.hero-media { position: relative; width: 100%; margin-top: 10px; margin-bottom: 150px; }
-.hero-media .photo { border-radius: 34px; overflow: hidden; aspect-ratio: 21 / 9; background: var(--bg-2); }
-.hero-media .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
-.hero-media .iphone { position: absolute; left: 86%; translate: -50% 0; bottom: -150px; --w: 230px; }
+/* the links that float at the foot of the screen */
+.jump { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0; max-width: calc(100vw - 32px); display: flex; padding: 0 34px; border-radius: 60px; border: 1px solid #26282c; background: rgba(8, 9, 10, .72); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); overflow-x: auto; scrollbar-width: none; transition: opacity .4s, transform .6s var(--ease); }
+.jump::-webkit-scrollbar { display: none; }
+.jump a { flex: none; padding: 17px 13px; color: #bdc1c6; text-decoration: none; font-weight: 500; transition: color .25s; }
+.jump a:hover, .jump a.on { color: #fff; } .jump a.on { font-weight: 600; }
+.js .jump.off { opacity: 0; transform: translateY(90px); pointer-events: none; visibility: hidden; }
 
-/* facts under the hero */
-.facts { padding: 40px 0 30px; }
-.facts ul { list-style: none; margin: 0; padding: 26px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.facts li { padding: 0 18px; border-left: 1px solid var(--line); }
-.facts li:first-child { border-left: 0; padding-left: 0; }
-.facts b { display: block; font-family: var(--display); font-size: 22px; letter-spacing: -.02em; font-weight: 600; }
-.facts span { font-size: 14.5px; color: var(--soft); }
+/* the opening: a phone seen from very near, then whole */
+.hero { position: relative; height: 230vh; height: 230svh; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 1800px; }
+.pin .glow { position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; background: radial-gradient(closest-side, rgba(58, 161, 226, .3), transparent); opacity: var(--p, 0); }
+.pin .cam { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translate3d(calc((1 - var(--e, 0)) * 7vw), calc((1 - var(--e, 0)) * -34vh), 0) rotateX(calc((1 - var(--e, 0)) * 34deg)) rotateZ(calc((1 - var(--e, 0)) * -24deg)) scale(var(--s, 1)); }
+.pin .phone { position: absolute; left: calc(var(--w) * -.537); top: calc(var(--w) * -1.123); }
+.pin .shade { position: absolute; inset: 0; background: radial-gradient(90% 75% at 50% 52%, rgba(0, 0, 0, .55), rgba(0, 0, 0, .28) 60%, rgba(0, 0, 0, .8)); opacity: calc(1 - var(--e, 0)); }
+/* the lens is focused at the edges; behind the words it is soft */
+.pin .soften { position: absolute; inset: 0; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); -webkit-mask: radial-gradient(56% 46% at 50% 52%, #000 55%, transparent); mask: radial-gradient(56% 46% at 50% 52%, #000 55%, transparent); opacity: calc(1 - var(--p, 0) * 4); }
+.say { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 60px 24px 40px; opacity: calc(1 - var(--p, 0) * 3.4); transform: translateY(calc(var(--p, 0) * -90px)); }
+.say h1 { font-size: clamp(44px, 6vw, 88px); line-height: 1.06; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; text-shadow: 0 2px 40px rgba(0, 0, 0, .5); }
+.say h1 span { display: block; text-wrap: balance; }
+.say p { font-size: clamp(17px, 1.5vw, 21px); max-width: 36ch; margin: 22px 0 32px; color: #e4e7ea; text-shadow: 0 1px 20px #000; text-wrap: balance; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.hello { position: absolute; inset: 0; z-index: 3; display: none; place-content: center; background: #000; font-size: clamp(46px, 6vw, 84px); font-weight: 500; letter-spacing: -.02em; pointer-events: none; }
+.intro .hello { display: grid; animation: gone .9s 2.15s ease forwards; }
+.hello span { grid-area: 1 / 1; text-align: center; opacity: 0; animation: word .56s calc(var(--i) * .5s + .1s) ease both; }
+@keyframes word { 25%, 75% { opacity: 1; } } @keyframes gone { to { opacity: 0; visibility: hidden; } }
+.intro .say > * { animation: up 1.2s calc(2.35s + var(--i, 0) * .12s) var(--ease) both; }
+.intro .cam-in { animation: near 3.4s 1.9s var(--ease) both; } .cam-in { transform-style: preserve-3d; }
+@keyframes up { from { opacity: 0; transform: translateY(34px); } } @keyframes near { from { transform: translate3d(-60px, 170px, 0); } }
+.side { position: absolute; top: 50%; width: calc(50vw - var(--half, 220px) - 60px); max-width: 330px; translate: 0 -50%; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.2; font-weight: 500; opacity: calc((var(--p, 0) - .72) * 5); }
+.side span { display: block; color: var(--soft); font-size: 17px; line-height: 1.45; font-weight: 400; margin-top: 10px; }
+.side.l { right: calc(50% + var(--half, 220px) + 40px); text-align: right; } .side.r { left: calc(50% + var(--half, 220px) + 40px); }
 
-/* an iPhone 18 Pro Max, drawn: titanium frame, a thin black bezel, the Dynamic Island and the status bar over the app's own screen */
-.iphone { --w: 280px; position: relative; width: var(--w); aspect-ratio: 600 / 1303; padding: calc(var(--w) * .026); box-sizing: content-box;
-  border-radius: calc(var(--w) * .175); background: linear-gradient(#0b0b0c, #0b0b0c) padding-box, linear-gradient(140deg, #f1eee9 0%, #a9a49c 18%, #e6e2dc 38%, #8d8880 62%, #d8d3cc 82%, #9b968e 100%) border-box;
-  border: calc(var(--w) * .011) solid transparent;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 40px 70px -28px rgba(30, 24, 16, .45), 0 18px 30px -18px rgba(30, 24, 16, .35); }
-.iphone::before, .iphone::after { content: ''; position: absolute; width: calc(var(--w) * .012); border-radius: 2px; background: linear-gradient(90deg, #8d8880, #d8d3cc); }
-.iphone::before { left: calc(var(--w) * -.022); top: 21%; height: 9%; box-shadow: 0 calc(var(--w) * .24) 0 #a9a49c; }
-.iphone::after { right: calc(var(--w) * -.022); top: 28%; height: 14%; }
-.iphone .scr { position: relative; width: 100%; height: 100%; border-radius: calc(var(--w) * .145); overflow: hidden; background: #e9e7e3; }
-.iphone .scr > img { width: 100%; height: 100%; object-fit: cover; }
-.iphone .island { position: absolute; top: calc(var(--w) * .03); left: 50%; translate: -50% 0; width: 29%; height: calc(var(--w) * .085); border-radius: 999px; background: #000; z-index: 2; }
-.iphone .sb { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--w) * .145); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--w) * .1) 0 calc(var(--w) * .115); z-index: 1; color: #111; font: 600 calc(var(--w) * .052)/1 -apple-system, 'SF Pro Text', 'Inter', sans-serif; letter-spacing: -.01em; }
-.iphone .sb svg { height: calc(var(--w) * .042); width: auto; }
-.iphone .sb .ic { display: flex; gap: calc(var(--w) * .018); align-items: center; }
-.iphone.dark .sb { color: #fff; }
+/* an iPhone, drawn */
+.phone { --w: 280px; position: relative; width: calc(var(--w) * 1.074); padding: calc(var(--w) * .026); border: calc(var(--w) * .011) solid transparent; border-radius: calc(var(--w) * .175);
+  background: linear-gradient(#050506, #050506) padding-box, linear-gradient(140deg, #cfd6dc, #4c5056 20%, #aeb6bd 40%, #2c2f33 62%, #8b9299 82%, #3b3f44) border-box; }
+.phone .scr { position: relative; border-radius: calc(var(--w) * .145); overflow: hidden; aspect-ratio: 600 / 1303; background: #1c1c1e; }
+.phone .scr img { width: 100%; height: 100%; object-fit: cover; }
+.phone .scr::before { content: '9:41'; position: absolute; z-index: 1; left: 11.5%; top: 2.6%; font: 600 calc(var(--w) * .052)/1 -apple-system, 'Figtree', sans-serif; color: var(--sb, #fff); }
+.phone .scr::after { content: ''; position: absolute; z-index: 1; top: 1.45%; left: 35.5%; width: 29%; height: 3.95%; border-radius: 99px; background: #000; }
 
-/* a computer's screen */
-.display { position: relative; border-radius: 22px; padding: 12px; background: #0e0e10; box-shadow: 0 0 0 1px #2a2a2e inset, 0 50px 90px -40px rgba(20, 16, 10, .55), 0 20px 40px -24px rgba(20, 16, 10, .4); }
-.display img { border-radius: 12px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #222; }
-.display::after { content: ''; position: absolute; left: 50%; bottom: -22px; translate: -50% 0; width: 22%; height: 10px; border-radius: 0 0 14px 14px; background: linear-gradient(#c9c5bf, #9c978f); }
+/* what it is, word by word */
+.state { padding: 24vh 0 26vh; text-align: center; }
+.state p { font-size: clamp(32px, 4.4vw, 62px); line-height: 1.2; font-weight: 400; letter-spacing: -.015em; max-width: 19em; margin: 44px auto 0; text-wrap: balance; }
+.js .state i { font-style: normal; opacity: .16; transition: opacity .5s; } .js .state i.lit { opacity: 1; } .state i { font-style: normal; }
 
-/* stories: a photograph with the app laid on it, beside words */
-section { position: relative; }
-.story { padding: 110px 0; }
-.story .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 80px; align-items: center; }
-.story.flip .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.story.flip .media { order: 2; }
-.media { position: relative; }
-.media .photo { border-radius: var(--r); overflow: hidden; background: var(--bg-2); aspect-ratio: 4 / 3; }
-.media .photo img { width: 100%; height: 100%; object-fit: cover; }
-.media .photo.tall { aspect-ratio: 4 / 4.6; }
-.media .iphone { position: absolute; --w: 210px; right: -44px; bottom: -90px; }
-.story.flip .media .iphone { right: auto; left: -40px; }
-.kicker { font-size: 14px; font-weight: 600; color: var(--blue-d); letter-spacing: .01em; margin-bottom: 16px; }
-.story h2, .sec-head h2, .every h2 { font-size: clamp(36px, 3.9vw, 56px); }
-.story .text > p { font-size: 18.5px; color: var(--ink-2); margin-top: 22px; }
-.points { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 0; }
-.points li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink-2); }
-.points li:last-child { border-bottom: 1px solid var(--line); }
-.points b { color: var(--ink); font-weight: 600; }
-.points svg { width: 22px; height: 22px; color: var(--blue-d); margin-top: 2px; }
+/* the four stories */
+.pool { position: relative; } .pool::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 40px; width: 100vw; height: 900px; translate: -50% 0; background: radial-gradient(38% 50% at 22% 50%, rgba(28, 84, 160, .42), transparent), radial-gradient(34% 46% at 80% 46%, rgba(38, 140, 190, .26), transparent); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 503px)); gap: 64px; justify-content: center; padding-bottom: 225px; }
+.card { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; isolation: isolate; background: var(--tile); }
+.card:nth-child(even) { top: 225px; }
+.card > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); transform: scale(1.02); transition: transform 1.4s var(--ease); }
+.js .card.live > img { animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: scale(1.13) translate(var(--dx, -1.5%), -1%); } }
+.card::before, .card::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 34%; background: linear-gradient(rgba(0, 0, 0, .62), transparent); pointer-events: none; }
+.card::after { inset: auto 0 0; height: 42%; background: linear-gradient(transparent, rgba(0, 0, 0, .82)); }
+.card h3 { position: absolute; z-index: 2; left: 40px; top: 40px; right: 100px; font-size: 28px; line-height: 1.25; font-weight: 500; }
+.card .plus { position: absolute; z-index: 3; inset: 0; border-radius: var(--r); } .card .plus:focus-visible { outline-offset: -5px; }
+.card .plus svg { position: absolute; right: 38px; top: 38px; width: 44px; height: 44px; padding: 12px; border-radius: 50%; background: rgba(255, 255, 255, .26); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background .25s, transform .5s var(--ease); }
+.card .plus:hover svg { background: rgba(255, 255, 255, .45); transform: rotate(90deg); }
+.msg { position: absolute; z-index: 2; left: 40px; right: 40px; bottom: 40px; display: flex; align-items: center; gap: 14px; font-size: 20px; line-height: 1.25; }
+.msg svg { flex: none; width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: linear-gradient(160deg, var(--blue), #2483c4); }
+.msg b { font-weight: 400; } .js .msg b u { text-decoration: none; opacity: 0; } .js .msg b u.on { opacity: 1; } .msg u { text-decoration: none; }
 
-/* the stickers, alive */
-.roary { display: flex; gap: 6px; margin-top: 30px; flex-wrap: wrap; }
-.roary img { width: 86px; height: 86px; }
+/* what opens from a card */
+dialog { width: min(1168px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: 32px; background: #000; color: #fff; box-shadow: 0 0 0 1px #2a2c30; overscroll-behavior: contain; scrollbar-width: none; }
+dialog::-webkit-scrollbar { display: none; }
+dialog::backdrop { background: rgba(28, 29, 32, .88); }
+dialog[open] { animation: up .7s var(--ease); }
+dialog .x { position: sticky; z-index: 2; top: 14px; float: right; margin: 14px 14px 0 0; width: 48px; height: 48px; padding: 13px; border-radius: 50%; background: #1b1c1f; } dialog .x svg { display: block; }
+dialog .in { padding: 52px 48px 64px; }
+dialog .kick { text-align: center; padding-left: 62px; } dialog h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.25; text-align: center; max-width: 21em; margin: 0 auto 48px; }
+dialog .pic { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; } dialog .pic > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
+dialog .two { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 72px; align-items: center; margin-top: 64px; }
+dialog .two > div > h3 { font-size: 28px; font-weight: 500; margin-bottom: 28px; }
+dialog li { padding: 18px 0; border-top: 1px solid var(--line); color: var(--soft); } dialog li b { display: block; color: #fff; font-weight: 600; }
 
-/* a closer look: screens in a row */
-.closer { padding: 100px 0 120px; background: var(--bg-2); }
-.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 48px; }
-.sec-head p { max-width: 46ch; color: var(--ink-2); font-size: 18px; }
-.rail-wrap { position: relative; }
-.rail { display: grid; grid-auto-flow: column; grid-auto-columns: 236px; gap: 44px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: calc(var(--side) + 12px); padding: 10px var(--side-r) 60px calc(var(--side) + 12px); margin: 0 calc(-1 * var(--side-r)) 0 calc(-1 * var(--side)); scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
-.rail figure { margin: 0; scroll-snap-align: start; }
-.rail .iphone { --w: 216px; }
-.rail figcaption { margin-top: 34px; }
-.rail figcaption b { display: block; font-size: 16.5px; font-weight: 600; }
-.rail figcaption span { display: block; color: var(--soft); font-size: 14.5px; margin-top: 4px; line-height: 1.45; }
-.arrows { display: flex; gap: 10px; }
-.round { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: transform .2s var(--ease), background .2s; }
-.round:hover { background: #fbfaf8; } .round:active { transform: scale(.94); }
-.round svg { width: 22px; height: 22px; }
+/* outlined tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s; } .tile:hover { border-color: #5d6268; }
+.tile .crop { height: 270px; overflow: hidden; background: radial-gradient(80% 90% at 50% 100%, #17415e, #06090c); }
+.tile .crop img { width: 78%; margin: 30px auto 0; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px #3d4146, 0 0 0 6px #08090a, 0 0 0 7px #4a4f55; transition: transform 1s var(--ease); } .tile:hover .crop img { transform: translateY(-10px); }
+.tile .crop .low { margin-top: -120px; }
+.tile .t { padding: 26px 24px 34px; } .tile .t p { color: var(--soft); margin-top: 6px; }
+.tile > svg { width: 40px; height: 40px; margin: 26px 24px 14px; color: var(--blue); }
+section { padding-block: 90px; }
 
-/* everywhere */
-/* Apple's computers drawn in CSS, each sized by --w (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac, play with them") */
-.mbp { --w: 640px; position: relative; width: var(--w); }
-.mbp .lid { position: relative; padding: calc(var(--w) * .022) calc(var(--w) * .022) calc(var(--w) * .03); border-radius: calc(var(--w) * .038) calc(var(--w) * .038) calc(var(--w) * .012) calc(var(--w) * .012);
-  background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #bcbab6, 0 0 0 calc(var(--w) * .005) #8e8c88; }
-.mbp .lid img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: calc(var(--w) * .008); background: #222; }
-.mbp .lid::before { content: ''; position: absolute; top: calc(var(--w) * .022); left: 50%; translate: -50% 0; width: calc(var(--w) * .1); height: calc(var(--w) * .019); border-radius: 0 0 calc(var(--w) * .008) calc(var(--w) * .008); background: #0b0b0c; z-index: 1; }
-.mbp .lid::after { content: 'MacBook Pro'; position: absolute; left: 0; right: 0; bottom: calc(var(--w) * .0075); text-align: center; font: 500 calc(var(--w) * .0125)/1 -apple-system, 'Inter', sans-serif; color: #77756f; letter-spacing: .02em; }
-.mbp .base { position: relative; width: 114%; margin-left: -7%; height: calc(var(--w) * .026); border-radius: calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .05) calc(var(--w) * .05) / calc(var(--w) * .004) calc(var(--w) * .004) calc(var(--w) * .02) calc(var(--w) * .02);
-  background: linear-gradient(#f4f3f1 0%, #d9d7d3 30%, #b7b4ae 78%, #8d8a84 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .05) calc(var(--w) * -.02) rgba(30, 22, 10, .5); }
-.mbp .base::before { content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 15%; height: 38%; border-radius: 0 0 calc(var(--w) * .012) calc(var(--w) * .012); background: linear-gradient(#a9a6a0, #cfccc7); }
-.imac { --w: 640px; --c1: #b9d6ee; --c2: #86b2d8; --c3: #6d9cc6; position: relative; width: var(--w); }
-.imac .face { border-radius: calc(var(--w) * .026); overflow: hidden; background: linear-gradient(var(--c1), var(--c2)); box-shadow: 0 0 0 calc(var(--w) * .002) rgba(60, 80, 100, .25), 0 calc(var(--w) * .05) calc(var(--w) * .09) calc(var(--w) * -.04) rgba(30, 40, 60, .45); }
-.imac .bez { background: #f5f5f3; padding: calc(var(--w) * .026); padding-bottom: calc(var(--w) * .028); }
-.imac .bez img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--w) * .004); background: #ddd; }
-.imac .chin { height: calc(var(--w) * .085); background: linear-gradient(var(--c1), var(--c2)); }
-.imac .neck { width: 26%; height: calc(var(--w) * .2); margin: 0 auto; background: linear-gradient(90deg, var(--c3), var(--c1) 30%, var(--c2) 70%, var(--c3)); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
-.imac .ifoot { width: 34%; height: calc(var(--w) * .014); margin: 0 auto; border-radius: calc(var(--w) * .006); background: linear-gradient(var(--c1), var(--c3)); box-shadow: 0 calc(var(--w) * .025) calc(var(--w) * .03) calc(var(--w) * -.015) rgba(30, 40, 60, .55); }
-.macset { position: relative; container-type: inline-size; aspect-ratio: 1 / .6; }
-.macset .imac { position: absolute; left: 50%; translate: -42% 0; top: 0; --w: 64cqw; }
-.macset .mbp { position: absolute; left: 4cqw; bottom: 2.4cqw; --w: 44cqw; }
-.macset .iphone { position: absolute; right: 7cqw; bottom: 0; --w: 11.5cqw; }
-.macset::after { content: ''; position: absolute; left: -2%; right: -2%; bottom: -1.2cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 30, 15, .16), transparent); z-index: -1; }
-.pro .stage { container-type: inline-size; }
-.pro .stage .mbp { --w: min(80cqw, 980px); margin: 0 auto; }
-.pro .stage .mbp .lid { background: #0b0b0c; box-shadow: 0 0 0 calc(var(--w) * .0035) #4a4740, 0 0 0 calc(var(--w) * .005) #2c2a25; }
-.pro .stage .mbp .base { background: linear-gradient(#6b6760 0%, #4a4740 35%, #2f2d29 80%, #1d1c19 100%); box-shadow: 0 calc(var(--w) * .03) calc(var(--w) * .06) calc(var(--w) * -.02) rgba(0, 0, 0, .8); }
-.pro .stage .mbp .base::before { background: linear-gradient(#24221f, #3c3934); }
-.pro .stage .mbp .lid::after { color: #5d5a54; }
-.every { padding: 120px 0; }
-.every-head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
-.every-head p { font-size: 18.5px; color: var(--ink-2); margin: 22px auto 0; max-width: 46ch; }
-.every .macset { max-width: 1120px; margin: 0 auto; }
-.mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; margin-top: 34px; }
-.mini div { padding: 18px 0; border-top: 1px solid var(--line); }
-.mini b { display: block; font-weight: 600; font-size: 16px; }
-.mini span { font-size: 14.5px; color: var(--soft); line-height: 1.5; display: block; margin-top: 3px; }
-.mini4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 70px; }
+/* every screen */
+.desk { position: relative; width: min(1120px, 100%); margin: 0 auto; padding-bottom: 6%; }
+.desk::before { content: ''; position: absolute; z-index: -1; inset: -6% -14% 0; background: radial-gradient(50% 55% at 50% 45%, rgba(58, 161, 226, .24), transparent); }
+.screen { padding: 1.1%; border-radius: 22px; background: #050506; box-shadow: 0 0 0 1px #4a4f55, 0 0 0 5px #17181a, 0 0 0 6px #2d3034; } .screen img { width: 100%; border-radius: 12px; }
+.desk .screen { width: 84%; margin: 0 auto; }
+.desk .stand { width: 17%; height: 0; padding-top: 7%; margin: 6px auto 0; background: linear-gradient(#0b0c0d, #2c2f33); clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+.desk .lap { position: absolute; left: 0; bottom: 0; width: 44%; } .lap .screen { width: 90%; border-radius: 16px 16px 4px 4px; } .lap .screen img { border-radius: 8px; }
+.lap::after { content: ''; display: block; height: 11px; margin-top: 5px; border-radius: 2px 2px 14px 14px; background: linear-gradient(#6b7178, #25272a); }
+.desk .phone { position: absolute; right: 3%; bottom: 0; --w: min(17vw, 205px); }
 
-/* PROjects: its own place, darker, gold */
-.pro { background: var(--night); color: var(--night-ink); padding: 130px 0 120px; }
-.pro .kicker { color: var(--gold-l); }
-.pro-word { font-family: 'Jost', var(--sans); letter-spacing: .06em; }
-.pro-word b { font-weight: 700; background: linear-gradient(120deg, #b8862b, #f0cf7f 55%, #b8862b); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pro-word i { font-style: normal; font-weight: 300; }
-.pro h2 { font-size: clamp(40px, 4.6vw, 66px); }
-.pro .top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 70px; align-items: end; }
-.pro .top p { color: var(--night-soft); font-size: 18.5px; margin-top: 22px; }
-.pro .top .photo { border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 10; }
-.pro .top .photo img { width: 100%; height: 100%; object-fit: cover; }
-.pro .stage { margin-top: 80px; position: relative; }
-.pro .stage .display { box-shadow: 0 0 0 1px #2c2a25 inset, 0 60px 100px -40px rgba(0, 0, 0, .8); }
-.pro .stage .display::after { background: linear-gradient(#4a463f, #2c2a25); }
-.pro .stage .iphone { position: absolute; right: -30px; bottom: -70px; --w: 214px; }
-.tabs3 { display: flex; gap: 8px; margin-top: 40px; flex-wrap: wrap; }
-.tabs3 span { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(243, 239, 231, .07); box-shadow: inset 0 0 0 1px var(--night-line); font-size: 14.5px; font-weight: 500; }
-.tabs3 i { width: 8px; height: 8px; border-radius: 50%; }
-.pro-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px; margin-top: 130px; }
-.pro-cols h3 { font-size: 20px; font-family: var(--display); letter-spacing: -.01em; padding-bottom: 14px; border-bottom: 1px solid var(--night-line); }
-.pro-cols ul { list-style: none; padding: 0; margin: 14px 0 0; }
-.pro-cols li { padding: 9px 0; font-size: 15px; color: var(--night-soft); line-height: 1.5; }
-.pro-cols li b { color: var(--night-ink); font-weight: 600; }
-.pro-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 90px; }
-.pro-shots figure { margin: 0; }
-.pro-shots { container-type: inline-size; }
-.pro-shots .imac { --w: min(calc((100cqw - 56px) / 3), 400px); margin: 0 auto; }
-.pro-shots .imac .bez img { object-position: top left; }
-.pro-shots figcaption { text-align: center; }
-.pro-shots figcaption { margin-top: 14px; font-size: 14.5px; color: var(--night-soft); }
-.pro-shots figcaption b { color: var(--night-ink); font-weight: 600; display: block; font-size: 15.5px; }
-.pro .foot { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 90px; padding-top: 34px; border-top: 1px solid var(--night-line); }
-.pro .foot p { color: var(--night-soft); max-width: 60ch; }
-.btn.gold { background: linear-gradient(120deg, #c4923a, #e9c675); color: #2a1f0b; }
+/* PROjects */
+.pro h2 b { font-weight: 700; } .pro .kick, .pro h2 b { color: var(--gold); }
+.wide { border-radius: var(--r); overflow: hidden; width: min(1000px, 100%); margin: 0 auto 64px; } .wide img { width: 100%; }
+.pick { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; } .pick button { min-height: 44px; padding: 0 20px; border-radius: 44px; border: 1px solid var(--line); color: #bdc1c6; font-weight: 500; transition: .25s; } .pick button:hover { color: #fff; } .pick [aria-selected=true] { background: var(--gold); border-color: var(--gold); color: #1b1303; }
+.work { width: min(1100px, 100%); margin: 0 auto 72px; position: relative; } .work::before { content: ''; position: absolute; z-index: -1; inset: -12% -16%; background: radial-gradient(48% 50% at 50% 50%, rgba(232, 180, 76, .17), transparent); }
+.work .screen { display: grid; } .work .screen img { grid-area: 1 / 1; transition: opacity .5s; } .js .work .screen img:not(.on) { opacity: 0; }
+.pro .tile .t { padding: 30px 26px 34px; } .pro li { color: var(--soft); padding-top: 14px; } .pro li b { color: #fff; font-weight: 600; } .pro .tile h3 { font-size: 21px; font-weight: 500; color: var(--gold); }
+.pro .end { text-align: center; margin-top: 56px; color: var(--soft); } .pro .end p { max-width: 46ch; margin: 0 auto 24px; }
 
-/* privacy */
-.privacy { padding: 120px 0; }
-.privacy .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: center; }
-.privacy .photo { border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 5; }
-.privacy .photo img { width: 100%; height: 100%; object-fit: cover; }
+/* get it, questions, the end */
+#download .tile { padding: 34px 28px; } #download .tile svg { margin: 0 0 44px; color: #fff; } #download .tile p { color: var(--soft); margin: 6px 0 28px; } #download .tile .btn { margin-top: auto; align-self: flex-start; } #download h3 { font-size: 24px; font-weight: 500; }
+.faq .wrap { max-width: 860px; }
+details { border-bottom: 1px solid var(--line); } summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; font-size: 20px; font-weight: 500; } summary::-webkit-details-marker { display: none; }
+summary svg { flex: none; width: 24px; height: 24px; color: var(--soft); transition: transform .5s var(--ease); } details[open] summary svg { transform: rotate(45deg); } details p { color: var(--soft); padding: 0 48px 28px 0; max-width: 66ch; }
+.last { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; justify-items: center; text-align: center; padding: 0 24px 150px; margin-top: 60px; isolation: isolate; }
+.last > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+.last::before { content: ''; position: absolute; z-index: -1; inset: 0; z-index: 0; background: linear-gradient(#000, transparent 26%, rgba(0, 0, 0, .1) 40%, #000 94%); } .last > div { position: relative; z-index: 1; } .last p { margin: 16px 0 28px; font-size: 18px; color: #e4e7ea; }
+footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; justify-content: space-between; } footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; } footer nav a { padding: 10px 0; } footer a { text-decoration: none; } footer a:hover { color: #fff; } footer .c { width: 100%; border-top: 1px solid #202225; padding-top: 22px; }
 
-/* download */
-.dl { padding: 110px 0; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.dl .sec-head { margin-bottom: 40px; }
-.dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-.dl-card { border-radius: 22px; padding: 28px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; min-height: 250px; }
-.dl-card svg.os { width: 34px; height: 34px; color: var(--ink); }
-.dl-card h3 { font-size: 23px; margin-top: 12px; }
-.dl-card p { color: var(--soft); font-size: 15px; flex: 1; }
-.dl-card .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.soon { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+/* coming in */
+.js .rv { opacity: 0; transform: translateY(48px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: calc(var(--n, 0) * 70ms); } .js .rv.in { opacity: 1; transform: none; }
 
-/* questions */
-.faq { padding: 110px 0; }
-.faq .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 60px; }
-.faq details { border-top: 1px solid var(--line); }
-.faq details:last-child { border-bottom: 1px solid var(--line); }
-.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 600; font-family: var(--display); letter-spacing: -.01em; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary .round { width: 40px; height: 40px; flex: none; transition: transform .3s var(--ease); }
-.faq summary .round svg { width: 18px; height: 18px; }
-.faq details[open] summary .round { transform: rotate(45deg); }
-.faq details p { padding: 0 60px 26px 0; color: var(--ink-2); font-size: 16.5px; }
-
-/* the last word */
-.last { padding: 0 0 110px; }
-.last .card { position: relative; border-radius: 34px; overflow: hidden; min-height: 520px; display: grid; place-items: center; text-align: center; color: #fff; }
-.last .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.last .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .62)); }
-.last .in { position: relative; z-index: 1; padding: 60px var(--side); }
-.last h2 { font-size: clamp(42px, 5vw, 72px); }
-.last p { font-size: 19px; margin-top: 18px; opacity: .9; }
-.last .ctas { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
-.last .btn.quiet { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); backdrop-filter: blur(10px); }
-
-footer { padding: 50px 0 60px; padding-bottom: max(60px, env(safe-area-inset-bottom, 0px)); color: var(--soft); font-size: 14.5px; }
-footer .wrap { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
-footer img { height: 22px; width: auto; }
-footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
-footer nav a { text-decoration: none; } footer nav a:hover { color: var(--ink); }
-footer .c { margin-left: auto; }
-
-/* coming in, quietly */
-.rv { opacity: 0; translate: 0 18px; transition: opacity .8s var(--ease), translate .8s var(--ease); }
-.rv.in { opacity: 1; translate: 0 0; }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; translate: none; transition: none; } html { scroll-behavior: auto; } }
-
-/* smaller screens */
-@media (max-width: 1100px) {
-  .mini4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nav nav { display: none; }
-  .hero-media .photo { aspect-ratio: 16 / 10; } .hero-media { margin-bottom: 120px; }
-  .hero .wrap, .story .wrap, .story.flip .wrap, .pro .top, .privacy .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .story.flip .media { order: 0; }
-  .hero-media .iphone { --w: 150px; bottom: -120px; left: 80%; }
-  .media .iphone { right: 16px; --w: 180px; bottom: -40px; }
-  .story.flip .media .iphone { left: 16px; }
-  .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
-  .facts li:nth-child(odd) { border-left: 0; padding-left: 0; }
-  .pro-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pro-shots { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .pro-shots .imac { --w: min(88cqw, 360px); }
-  .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pro .stage .iphone { right: 10px; --w: 150px; bottom: -40px; }
-  .story, .every, .privacy, .faq { padding: 80px 0; }
+@media (max-width: 1000px) {
+  .wrap { width: calc(100% - 48px); } .cards { gap: 24px; padding-bottom: 90px; } .card:nth-child(even) { top: 90px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } dialog .two { grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; } dialog .phone { --w: 220px; }
 }
-@media (max-width: 640px) {
-  .hero-media { margin-bottom: 300px; } .hero-media .iphone { --w: 150px; left: 50%; top: calc(100% - 44px); bottom: auto; }
-  :root { --side: max(16px, env(safe-area-inset-left, 0px)); --side-r: max(16px, env(safe-area-inset-right, 0px)); }
-  body { font-size: 16px; }
-  .nav .wrap { height: 62px; } .nav .end .quiet { display: none; }
-  .hero { padding-top: 28px; } .hero .lede { font-size: 18px; }
-  .facts li { padding: 0 12px; } .facts b { font-size: 19px; }
-  .pro-cols, .dl-grid, .mini, .mini4 { grid-template-columns: minmax(0, 1fr); }
-  .sec-head { flex-direction: column; align-items: start; }
-  .faq details p { padding-right: 0; }
-  footer .c { margin-left: 0; }
-  .rail { grid-auto-columns: 200px; gap: 28px; } .rail .iphone { --w: 184px; }
+@media (max-width: 720px) {
+  :root { --r: 30px; } .wrap { width: calc(100% - 40px); } section { padding-block: 64px; } .head { margin-bottom: 48px; }
+  .pin .soften { -webkit-mask: radial-gradient(100% 34% at 50% 52%, #000 60%, transparent); mask: radial-gradient(100% 34% at 50% 52%, #000 60%, transparent); }
+  .pin .phone { top: calc(var(--w) * -1.123 - var(--w) * .2 * var(--e, 0)); }
+  .bar { height: 68px; padding: 0 20px; } .bar .btn { padding: 0 18px; font-size: 15px; } .jump { padding: 0 8px; } .jump a { padding: 15px clamp(4px, 1.35vw, 9px); font-size: clamp(12px, 3.35vw, 14px); }
+  .cards { grid-template-columns: minmax(0, 1fr); padding: 0; } .card:nth-child(even) { top: 0; } .card h3 { left: 26px; top: 28px; font-size: 25px; } .card .plus svg { right: 22px; top: 22px; } .msg { left: 26px; right: 26px; bottom: 28px; font-size: 18px; }
+  .tiles.three { grid-template-columns: minmax(0, 1fr); } .tiles { gap: 14px; } .tile .crop { height: 190px; } .tile .crop img { width: 82%; margin-top: 20px; border-radius: 18px 18px 0 0; } .tile .crop .low { margin-top: -80px; } .tile .t { padding: 18px 16px 24px; } .tile .t p { font-size: 15px; }
+  .pro .tiles, #download .tiles { grid-template-columns: minmax(0, 1fr); } #download .tile svg { margin-bottom: 20px; }
+  .side { top: auto; width: auto; max-width: none; left: 24px; right: 24px; bottom: 90px; translate: none; font-size: 21px; text-align: center; } .side.l { right: 24px; text-align: center; bottom: 158px; } .side.r { left: 24px; } .side span { font-size: 15px; margin-top: 2px; }
+  .desk .screen { width: 100%; border-radius: 12px; } .screen img { border-radius: 7px; } .desk { padding-bottom: 34%; } .desk .lap { width: 66%; left: -2%; } .desk .phone { --w: 25vw; right: 2%; }
+  dialog { width: 100vw; max-height: calc(100dvh - 28px); margin: auto 0 0; border-radius: 28px 28px 0 0; } dialog .in { padding: 34px 20px 48px; } dialog h2 { margin-bottom: 28px; } dialog .pic { aspect-ratio: 4 / 3; } dialog .two { grid-template-columns: minmax(0, 1fr); margin-top: 36px; } dialog .phone { margin: 0 auto; }
+  .wide { aspect-ratio: 4 / 3; } .wide img { height: 100%; object-fit: cover; } footer .wrap { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .hello { display: none !important; }
+  .js .rv { opacity: 1; transform: none; } .js .state i, .js .msg b u { opacity: 1; }
 }
 </style>
 </head>
 <body>
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="wm" href="/" aria-label="RoarMe home"><span>ROAR</span><b>ME</b></a>
-    <nav aria-label="Sections">
-      <a href="#chats">Chats</a><a href="#calls">Calls</a><a href="#files">Files</a><a href="#everywhere">Everywhere</a><a class="nav-pro" href="#projects"><b>PRO</b><i>jects</i></a><a href="#privacy">Privacy</a>
-    </nav>
-    <div class="end"><a class="btn sm quiet" href="#download">Download</a><a class="btn sm main" href="/app/">Open RoarMe</a></div>
-  </div>
-</header>
+<script>document.documentElement.classList.add('js')</script>
+<header class="bar"><a class="wm" href="/" aria-label="RoarMe home">ROAR<b>ME</b></a><a class="btn" href="/app/">Open RoarMe</a></header>
+<nav class="jump off" id="jump" aria-label="Sections"><a href="#features">Features</a><a href="#everywhere">Everywhere</a><a href="#projects">PROjects</a><a href="#privacy">Privacy</a><a href="#download">Download</a></nav>
 
 <main>
-  <section class="hero" aria-labelledby="h1">
-    <div class="wrap">
-      <div class="rv">
-        <div class="eyebrow">Free on iPhone, Mac, Windows and the web</div>
-        <h1 id="h1">Talk, call and share. <em>Just as it is.</em></h1>
-        <p class="lede">RoarMe is a messenger for the people in your life. Pick an @name, no phone number needed, and send your photos, videos and files in full quality.</p>
-        <div class="ctas"><a class="btn main" href="/app/">Open RoarMe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn quiet" href="#download">Download the app</a></div>
-        <p class="note">No ads. Nothing about you is sold.</p>
+  <section class="hero" id="hero" aria-labelledby="h1" style="padding:0">
+    <div class="pin">
+      <div class="glow"></div>
+      <div class="cam"><div class="cam-in"><div class="phone"><div class="scr"><img src="screens/hero-chat.webp" width="1200" height="2607" alt="A chat in RoarMe with photos of an open-air cinema and an island harbour" fetchpriority="high"></div></div></div></div>
+      <div class="soften"></div><div class="shade"></div>
+      <div class="say">
+        <h1 id="h1"><span>Talk, call and share.</span> <span>Just as it is.</span></h1>
+        <p style="--i:1">The free messenger for iPhone, Mac, Windows and the web.</p>
+        <div class="ctas" style="--i:2"><a class="btn" href="/app/">Open RoarMe</a><a class="btn line" href="#download">Download the app</a></div>
       </div>
-      <div class="hero-media rv">
-        <div class="photo"><img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="min(100vw, 1240px)" width="1800" height="1013" alt="A couple laughing over a phone on a sunny rooftop by the sea" fetchpriority="high"></div>
-        <figure class="iphone" style="margin:0"><div class="scr"><img src="screens/phone-chat.webp" width="600" height="1303" alt="A chat in RoarMe with a link preview, a photo, a reply and an animated Roary sticker"><span class="island"></span><div class="sb"><span>9:41</span><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0zM3.5 6.8a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1.3 4.6a9.5 9.5 0 0 1 13.4 0l-1.4 1.4a7.5 7.5 0 0 0-10.6 0z" fill="currentColor"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg></span></div></div></figure>
+      <p class="side l">Just an @name.<span>No phone number needed.</span></p>
+      <p class="side r">Free. No ads.<span>Nothing about you is sold.</span></p>
+      <div class="hello" aria-hidden="true"><span style="--i:0" lang="en">Hello</span><span style="--i:1" lang="el">Γεια σου</span><span style="--i:2" lang="de">Hallo</span><span style="--i:3" lang="ru">Привет</span></div>
+    </div>
+  </section>
+
+  <div class="state wrap" id="state">
+    <svg class="glyph" width="64" height="64" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5dcff"/><stop offset=".5" stop-color="#3aa1e2"/><stop offset="1" stop-color="#1d5fd0"/></linearGradient></defs><path d="M20 14h40a11 11 0 0 1 11 11v22a11 11 0 0 1-11 11H37L23 71V58h-3A11 11 0 0 1 9 47V25a11 11 0 0 1 11-11z" fill="none" stroke="url(#g)" stroke-width="6.5" stroke-linejoin="round"/></svg>
+    <p><i>RoarMe</i> <i>is</i> <i>a</i> <i>messenger</i> <i>for</i> <i>the</i> <i>people</i> <i>in</i> <i>your</i> <i>life.</i> <i>Pick</i> <i>an</i> <i>@name,</i> <i>no</i> <i>phone</i> <i>number</i> <i>needed,</i> <i>and</i> <i>send</i> <i>it</i> <i>all</i> <i>in</i> <i>full</i> <i>quality.</i></p>
+  </div>
+
+  <section class="pool" id="features" aria-labelledby="h-f">
+    <div class="wrap">
+      <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Features</p><h2 id="h-f">Stay close to your people</h2><p>Chats, calls and files that feel like being there.</p></div>
+      <div class="cards">
+      <article class="card rv" id="chats" style="--at:58% 50%;--n:0">
+        <img src="photos/friends-taverna.webp" srcset="photos/friends-taverna-s.webp 900w, photos/friends-taverna.webp 1800w" sizes="(max-width: 720px) 100vw, 890px" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one holds up a phone">
+        <h3>Be at the same table</h3>
+        <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4H5.5A2.5 2.5 0 0 1 3 13.5v-7A2.5 2.5 0 0 1 5.5 4z"/></svg><b>Who is in for Saturday?</b></div>
+        <button class="plus" type="button" data-open="d-chats" aria-label="More about: Chats and groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </article>
+      <article class="card rv" id="calls" style="--at:50% 30%;--n:1;--dx:2%">
+        <img src="photos/calls-grandma.webp" srcset="photos/calls-grandma-s.webp 900w, photos/calls-grandma.webp 1350w" sizes="(max-width: 720px) 100vw, 503px" width="1350" height="1800" loading="lazy" alt="A smiling grandmother waving at a tablet in her kitchen">
+        <h3>Pick up, wherever you are</h3>
+        <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg><b>Grandma is calling</b></div>
+        <button class="plus" type="button" data-open="d-calls" aria-label="More about: Voice and video calls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </article>
+      <article class="card rv" id="files" style="--at:50% 50%;--n:0">
+        <img src="photos/files-ferry.webp" srcset="photos/files-ferry-s.webp 900w, photos/files-ferry.webp 1350w" sizes="(max-width: 720px) 100vw, 503px" width="1350" height="1800" loading="lazy" alt="A young woman on the deck of an island ferry with her phone and laptop">
+        <h3>Send the original</h3>
+        <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="m3 16 5-5 4 4 3-3 6 5"/></svg><b>Sending you the real ones, not blurry copies</b></div>
+        <button class="plus" type="button" data-open="d-files" aria-label="More about: Photos, videos and files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </article>
+      <article class="card rv" id="voice" style="--at:50% 40%;--n:1;--dx:2%">
+        <img src="photos/tram.webp" srcset="photos/tram-s.webp 900w, photos/tram.webp 1350w" sizes="(max-width: 720px) 100vw, 503px" width="1350" height="1800" loading="lazy" alt="A young man with earphones on a city tram smiling at his phone">
+        <h3>Take it along</h3>
+        <div class="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><b>Listen to this one</b></div>
+        <button class="plus" type="button" data-open="d-voice" aria-label="More about: Voice and music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </article>
       </div>
     </div>
   </section>
 
-  <section class="facts" aria-label="RoarMe at a glance">
-    <div class="wrap rv">
-      <ul>
-        <li><b>Free</b><span>No ads, no fees, nothing sold</span></li>
-        <li><b>@name</b><span>No phone number needed</span></li>
-        <li><b>Full quality</b><span>Files go exactly as they are</span></li>
-        <li><b>Every screen</b><span>iPhone, Mac, Windows, web</span></li>
-        <li><b>4 languages</b><span>English, Ελληνικά, Русский, Deutsch</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="story" id="chats" aria-labelledby="h-chats">
+  <section aria-labelledby="h-y">
     <div class="wrap">
-      <div class="media rv">
-        <div class="photo"><img src="photos/friends-taverna.webp" srcset="photos/friends-taverna-s.webp 900w, photos/friends-taverna.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one shows a phone"></div>
-        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-group.webp" width="600" height="1303" loading="lazy" alt="A group chat in RoarMe with a photo, a reply and a poll"><span class="island"></span></div></figure>
-      </div>
-      <div class="text rv">
-        <div class="kicker">Chats and groups</div>
-        <h2 id="h-chats">Like being at the same table.</h2>
-        <p>Plan the weekend, settle the dinner with a poll, send the photo of the view. Groups stay calm with folders, and everything you send looks the way you meant it.</p>
-        <ul class="points">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><b>Links show their picture.</b> A YouTube link plays right in the chat.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Polls, replies and reactions</b>, voice and round video messages.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Locked messages</b> that open at a time you choose, or only at a place.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Live location</b> for 15 minutes, an hour or until you stop it.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><b>Saved Messages</b>, your own chat for notes, links and tickets.</span></li>
-        </ul>
+      <div class="head rv"><h2 id="h-y">Make it yours</h2><p>The little things you notice every day, set the way you like them.</p></div>
+      <div class="tiles">
+      <article class="tile rv" style="--n:0"><div class="crop"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list with folders"></div><div class="t"><h3>Folders that keep order</h3><p>Your own folders, Unread a slide away, Archived at the end.</p></div></article>
+      <article class="tile rv" style="--n:1"><div class="crop"><img src="screens/tour-contact.webp" width="600" height="1303" loading="lazy" alt="A contact’s page with a poster photo"></div><div class="t"><h3>Contacts as posters</h3><p>A full address book, in the cloud, merged with your phone’s.</p></div></article>
+      <article class="tile rv" style="--n:2"><div class="crop"><img src="screens/phone-day.webp" width="600" height="1303" loading="lazy" alt="A chat by Day"></div><div class="t"><h3>Day and Night</h3><p>Bright when you want it, and a deep, calm dark that never turns blue.</p></div></article>
+      <article class="tile rv" style="--n:3"><div class="crop"><img class="low" src="screens/tour-appearance.webp" width="600" height="1303" loading="lazy" alt="Appearance settings with the colours"></div><div class="t"><h3>Your colours</h3><p>25 colours or any colour, text size, corners and your own wallpaper.</p></div></article>
+      <article class="tile rv" style="--n:0"><div class="crop"><img src="screens/tour-format.webp" width="600" height="1303" loading="lazy" alt="The formatting bar over the writing box"></div><div class="t"><h3>Write with style</h3><p>Bold, italic, lists, quotes and spoilers, as you type.</p></div></article>
+      <article class="tile rv" style="--n:1"><div class="crop"><img src="screens/tour-newgroup.webp" width="600" height="1303" loading="lazy" alt="Making a new group"></div><div class="t"><h3>Groups that end</h3><p>Make a group last a weekend; it goes away by itself.</p></div></article>
+      <article class="tile rv" style="--n:2"><div class="crop"><img src="screens/tour-devices.webp" width="600" height="1303" loading="lazy" alt="Signing in with a QR code"></div><div class="t"><h3>In with a QR code</h3><p>Point your phone at the computer and you are in.</p></div></article>
+      <article class="tile rv" style="--n:3"><div class="crop"><img src="screens/tour-settings.webp" width="600" height="1303" loading="lazy" alt="The settings page with accounts"></div><div class="t"><h3>Up to three accounts</h3><p>Keep them on one device and switch with a tap.</p></div></article>
       </div>
     </div>
   </section>
 
-  <section class="story flip" id="calls" aria-labelledby="h-calls">
+  <section id="everywhere" aria-labelledby="h-e">
     <div class="wrap">
-      <div class="media rv">
-        <div class="photo"><img src="photos/calls-dad.webp" srcset="photos/calls-dad-s.webp 900w, photos/calls-dad.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1800" height="1013" loading="lazy" alt="A father and his little daughter waving on a video call on a tablet"></div>
-        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-calls.webp" width="600" height="1303" loading="lazy" alt="Recent calls in RoarMe"><span class="island"></span></div></figure>
+      <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Everywhere</p><h2 id="h-e">Start on the phone. Finish on the computer.</h2><p>The same chats on every screen, in real apps for Mac and Windows or straight in the browser.</p></div>
+      <div class="desk rv">
+        <div class="screen"><img src="screens/desk-imac.webp" width="1600" height="900" loading="lazy" alt="RoarMe on a big screen: the chat list and an open chat side by side"></div><div class="stand"></div>
+        <div class="lap"><div class="screen"><img src="screens/desk-dark.webp" width="1600" height="1000" loading="lazy" alt="RoarMe on a laptop, a group chat open"></div></div>
+        <div class="phone "><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list on iPhone"></div></div>
       </div>
-      <div class="text rv">
-        <div class="kicker">Voice and video calls</div>
-        <h2 id="h-calls">It rings like a real call.</h2>
-        <p>On iPhone a RoarMe call comes in on the phone's own call screen, even when it is locked. Call one person, or the whole family at once.</p>
-        <ul class="points">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><span><b>Group video chats</b> in any group, with screen sharing on a computer.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><b>Call links</b> anyone can join, and calls you schedule ahead.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span><b>Your own ringtone and sounds</b>, chosen for each chat.</span></li>
-        </ul>
+      <div class="tiles three" style="margin-top:72px">
+        <article class="tile rv"><div class="t"><h3>Apple or Google</h3><p>Sign in with them, or with an email.</p></div></article>
+        <article class="tile rv" style="--n:1"><div class="t"><h3>Face ID and Touch ID</h3><p>Lock RoarMe with a passcode that opens with your face or finger.</p></div></article>
+        <article class="tile rv" style="--n:2"><div class="t"><h3>Four languages</h3><p>English, Ελληνικά, Deutsch and Русский.</p></div></article>
       </div>
     </div>
   </section>
 
-  <section class="story" id="files" aria-labelledby="h-files">
+  <section class="pro" id="projects" aria-labelledby="h-p">
     <div class="wrap">
-      <div class="media rv">
-        <div class="photo tall"><img src="photos/files-ferry.webp" srcset="photos/files-ferry-s.webp 900w, photos/files-ferry.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1350" height="1800" loading="lazy" alt="A young woman on the deck of a Greek island ferry with her phone and laptop"></div>
-        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/tour-files.webp" width="600" height="1303" loading="lazy" alt="The Files tab in RoarMe: files, library and camera, sent in full quality"><span class="island"></span></div></figure>
-      </div>
-      <div class="text rv">
-        <div class="kicker">Photos, videos and files</div>
-        <h2 id="h-files">Send the original. Not a blurry copy.</h2>
-        <p>Pick from Files, your photo library or the camera and it goes exactly as it is. Up to 100 MB straight into the chat; bigger ones go with RoarTransfer, built in, up to 3 GB for free.</p>
-        <ul class="points">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span><b>A photo and video editor</b> before you send: crop, draw, looks, trim.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><b>PDFs open inside the app.</b> Songs play on with the phone locked.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg><span><b>Pictures are kept on your phone</b>, so chats open at once.</span></li>
-        </ul>
+      <div class="head rv"><p class="kick" style="color:var(--gold);font-size:15px;margin-top:0">For teams who make things together</p><h2 id="h-p"><b>PRO</b>jects. A whole production in one group.</h2><p>Turn it on in Settings and any group becomes a project, with a Workspace beside the chat for everything the job needs. Made by a film studio, for anyone who works in teams.</p></div>
+      <div class="wide rv"><img src="photos/pro-team.webp" srcset="photos/pro-team-s.webp 900w, photos/pro-team.webp 1800w" sizes="(max-width: 1000px) 100vw, 1000px" width="1800" height="1013" loading="lazy" alt="A small production team working around a table in a studio"></div>
+      <div class="pick rv" role="tablist" aria-label="The Workspace"><button role="tab" aria-selected="true" data-w="0">Overview</button><button role="tab" aria-selected="false" data-w="1">Tasks</button><button role="tab" aria-selected="false" data-w="2">Locations</button><button role="tab" aria-selected="false" data-w="3">Files</button></div>
+      <div class="work rv"><div class="screen" id="work"><img class="on" src="screens/desk-pro-overview.webp" width="1600" height="1000" loading="lazy" alt="A project’s chat beside its Overview"><img src="screens/desk-pro-tasks.webp" width="1600" height="1000" loading="lazy" alt="Tasks: who does what, by when"><img src="screens/desk-pro-locations.webp" width="1600" height="1000" loading="lazy" alt="Location Scout with the photos of every place"><img src="screens/desk-pro-files.webp" width="1600" height="1000" loading="lazy" alt="Files: documents and music in order"></div></div>
+      <div class="tiles"><article class="tile rv" style="--n:0"><div class="t"><h3>The chats</h3><ul><li><b>Three chats per project</b><br>Pre Production, Production and Post Production; each person sees only theirs.</li><li><b>The talk stays clean</b><br>Photos, files, places and polls go to the Workspace.</li><li><b>Show Earlier Messages</b><br>Or not, for each person who joins.</li><li><b>Notices</b><br>When a task is yours, done or due tomorrow.</li></ul></div></article><article class="tile rv" style="--n:1"><div class="t"><h3>The Workspace</h3><ul><li><b>Overview</b><br>The shoot day, the song, the call sheet, open tasks and the team.</li><li><b>Media and Files</b><br>Documents open inside, music with its real waveform.</li><li><b>Location Scout</b><br>Photos, status, permits and maps.</li><li><b>Tasks</b><br>Status, dates, priority, subtasks and @people.</li><li><b>Calendar, links, places and calls</b><br>In one place.</li></ul></div></article><article class="tile rv" style="--n:2"><div class="t"><h3>The money and the people</h3><ul><li><b>Admin</b><br>Budget, expenses, fees paid and unpaid, who worked.</li><li><b>The $ button</b><br>Logs your fee or an expense with its receipt.</li><li><b>Team statistics</b><br>Visits and time spent on the project.</li><li><b>Hub Members and Add All Team</b><br>Fill a new project in one tap.</li></ul></div></article><article class="tile rv" style="--n:3"><div class="t"><h3>Connected</h3><ul><li><b>Production Hub</b><br>Syncs both ways: projects, stages, shoot day, tasks, locations, songs and call sheets.</li><li><b>Call sheets</b><br>Made, viewed and sent from the project.</li><li><b>Its own window</b><br>On a computer, snapped beside the chat.</li><li><b>Mark as Delivered</b><br>And the project moves to Archived Projects.</li></ul></div></article></div>
+      <div class="end rv"><p>PROjects is free for now. Turn it off and your projects rest, hidden, until you come back.</p><a class="btn" href="/app/">Try PROjects</a></div>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="h-v">
+    <div class="wrap">
+      <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Privacy</p><h2 id="h-v">Quiet by design</h2><p>RoarMe makes no money from you. There are no ads, no tracking across apps, and your number is never needed.</p></div>
+      <div class="wide rv" style="aspect-ratio:16/9"><img src="photos/privacy-sofa.webp" width="1350" height="1800" loading="lazy" alt="A woman on a sofa at night smiling at her phone under a warm lamp" style="height:100%;object-fit:cover;object-position:50% 62%"></div>
+      <div class="tiles"><article class="tile rv" style="--n:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div class="t"><h3>Encrypted Chat</h3><p>Turn it on with the small lock in the writing box.</p></div></article><article class="tile rv" style="--n:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.5V12c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6.5z"/></svg><div class="t"><h3>Find friends privately</h3><p>Only coded fingerprints of your contacts leave the phone.</p></div></article><article class="tile rv" style="--n:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><div class="t"><h3>Report and block</h3><p>In two taps. Reports are looked at within 24 hours.</p></div></article><article class="tile rv" style="--n:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/></svg><div class="t"><h3>Leave when you like</h3><p>Delete your account inside the app, any time.</p></div></article></div>
+    </div>
+  </section>
+
+  <section id="download" aria-labelledby="h-d">
+    <div class="wrap">
+      <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Download</p><h2 id="h-d">Get RoarMe. It is free.</h2><p>Make an account once and use it everywhere. The computer apps update themselves.</p></div>
+      <div class="tiles">
+        <article class="tile rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg><h3>Mac</h3><p>For Macs with Apple silicon or Intel.</p><a class="btn" href="/download/">Download</a></article>
+        <article class="tile rv" style="--n:1"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3><p>Windows 10 and 11.</p><a class="btn" href="/download/">Download</a></article>
+        <article class="tile rv" style="--n:2"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 5h2"/></svg><h3>iPhone</h3><p>Coming soon to the App Store. Until then, open it in Safari and add it to your Home Screen.</p><a class="btn line" href="/app/">Open in Safari</a></article>
+        <article class="tile rv" style="--n:3"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><h3>Browser</h3><p>Chrome, Safari, Edge, Firefox. Nothing to install.</p><a class="btn" href="/app/">Open RoarMe</a></article>
       </div>
     </div>
   </section>
 
-  <section class="story flip" id="yours" aria-labelledby="h-yours">
+  <section class="faq" id="faq" aria-labelledby="h-q">
     <div class="wrap">
-      <div class="media rv">
-        <div class="photo tall"><img src="photos/tram.webp" srcset="photos/tram-s.webp 900w, photos/tram.webp 1800w" sizes="(max-width: 1100px) 100vw, 58vw" width="1350" height="1800" loading="lazy" alt="A young man on a city tram smiling at his phone"></div>
-        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/tour-moji.webp" width="600" height="1303" loading="lazy" alt="RoarMe's own stickers and emoji"><span class="island"></span></div></figure>
-      </div>
-      <div class="text rv">
-        <div class="kicker">Make it yours</div>
-        <h2 id="h-yours">Meet Roary.</h2>
-        <p>RoarMe's lion cub waves, laughs, hugs and dances in twenty stickers of his own, next to our own 3D emoji. Then dress the app the way you like it.</p>
-        <div class="roary" aria-label="Some of Roary's animated stickers">
-          <img src="moji/roary-hello.webp" width="86" height="86" loading="lazy" alt="Roary waving hello">
-          <img src="moji/roary-haha.webp" width="86" height="86" loading="lazy" alt="Roary laughing">
-          <img src="moji/roary-love.webp" width="86" height="86" loading="lazy" alt="Roary hugging a heart">
-          <img src="moji/roary-dance.webp" width="86" height="86" loading="lazy" alt="Roary dancing">
-          <img src="moji/roary-party.webp" width="86" height="86" loading="lazy" alt="Roary at a party">
-        </div>
-        <ul class="points">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span><b>Day and Night</b>, 25 colours or any colour, wallpapers and your own photo.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Contacts with a look of their own</b>: a poster photo, a colour, a sticker.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"/></svg><span><b>Bold, italic, lists and alignment</b> while you write.</span></li>
-        </ul>
-      </div>
+      <div class="head rv" style="margin-bottom:48px"><h2 id="h-q">Good to know</h2></div>
+      <details><summary>Is RoarMe free?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too.</p></details>
+      <details><summary>Do I need a phone number?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you.</p></details>
+      <details><summary>Which devices does it run on?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device.</p></details>
+      <details><summary>How big can files be?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 5 GB for free.</p></details>
+      <details><summary>Are my chats private?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>RoarMe has no ads and no tracking across apps. A one-to-one chat can become an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID.</p></details>
+      <details><summary>What is PROjects?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings.</p></details>
     </div>
   </section>
 
-  <section class="closer" aria-labelledby="h-closer">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <div><div class="kicker">A closer look</div><h2 id="h-closer">The little things.</h2></div>
-        <div class="arrows"><button class="round" type="button" data-rail="-1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" type="button" data-rail="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      </div>
-      <div class="rail-wrap">
-        <div class="rail" id="rail">
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list with folders"><span class="island"></span></div></div><figcaption><b>Folders that keep order</b><span>Your own folders, Unread a slide away, Archived at the end.</span></figcaption></figure>
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-contact.webp" width="600" height="1303" loading="lazy" alt="A contact's page with a poster photo"><span class="island"></span></div></div><figcaption><b>Contacts as posters</b><span>A full address book, in the cloud, merged with your phone's.</span></figcaption></figure>
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-format.webp" width="600" height="1303" loading="lazy" alt="The formatting bar over the writing box"><span class="island"></span></div></div><figcaption><b>Write with style</b><span>Bold, italic, lists, quotes and spoilers, as you type.</span></figcaption></figure>
-          <figure><div class="iphone dark" data-sb><div class="scr"><img src="screens/phone-dark.webp" width="600" height="1303" loading="lazy" alt="A chat by Night"><span class="island"></span></div></div><figcaption><b>Day and Night</b><span>A deep, calm dark that never turns blue.</span></figcaption></figure>
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-appearance.webp" width="600" height="1303" loading="lazy" alt="Appearance settings"><span class="island"></span></div></div><figcaption><b>Your colours</b><span>One page for colour, text size, corners and wallpaper.</span></figcaption></figure>
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-newgroup.webp" width="600" height="1303" loading="lazy" alt="Making a new group"><span class="island"></span></div></div><figcaption><b>Groups that end</b><span>Make a group last a weekend; it goes away by itself.</span></figcaption></figure>
-          <figure><div class="iphone" data-sb><div class="scr"><img src="screens/tour-devices.webp" width="600" height="1303" loading="lazy" alt="Your devices and sign-in with a QR code"><span class="island"></span></div></div><figcaption><b>Sign in with a QR code</b><span>Point your phone at the computer and you are in.</span></figcaption></figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="every" id="everywhere" aria-labelledby="h-every">
-    <div class="wrap">
-      <div class="every-head rv">
-        <div class="kicker">Everywhere</div>
-        <h2 id="h-every">Start on the phone. Finish on the computer.</h2>
-        <p>The same chats on every screen, in real apps for Mac and Windows or straight in the browser.</p>
-      </div>
-      <div class="rv"><div class="macset">
-          <figure class="imac" style="margin:0"><div class="face"><div class="bez"><img src="screens/desk-imac.webp" width="1600" height="900" loading="lazy" alt="RoarMe on an iMac: the chat list and an open chat side by side"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></figure>
-          <figure class="mbp" style="margin:0"><div class="lid"><img src="screens/desk-dark.webp" width="1600" height="1000" loading="lazy" alt="RoarMe on a MacBook Pro in dark mode, a group chat open"></div><div class="base"></div></figure>
-          <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-chats.webp" width="600" height="1303" loading="lazy" alt="The chat list on iPhone"><span class="island"></span></div></figure>
-        </div></div>
-      <div class="mini mini4">
-            <div><b>Several accounts</b><span>Keep up to three on one device and switch with a tap.</span></div>
-            <div><b>Apple or Google</b><span>Sign in with them, or with an email.</span></div>
-            <div><b>Face ID and Touch ID</b><span>Lock RoarMe with a passcode that opens with your face or finger.</span></div>
-            <div><b>Keyboard first</b><span>Arrows move through folders and chats on a computer.</span></div>
-          </div>
-    </div>
-  </section>
-
-  <section class="pro" id="projects" aria-labelledby="h-pro">
-    <div class="wrap">
-      <div class="top">
-        <div class="rv">
-          <div class="kicker">For teams who make things together</div>
-          <h2 id="h-pro"><span class="pro-word"><b>PRO</b><i>JECTS</i></span><br>A whole production in one group.</h2>
-          <p>Turn it on in Settings and any group becomes a project: three chats for the stages of the work, each seen by the right people, and a Workspace beside the chat with everything the job needs. Made by a film studio, for anyone who works in teams.</p>
-          <div class="tabs3"><span><i style="background:#d48806"></i>Pre Production</span><span><i style="background:#e5483f"></i>Production</span><span><i style="background:#7b4dff"></i>Post Production</span></div>
-        </div>
-        <div class="photo rv"><img src="photos/pro-team.webp" srcset="photos/pro-team-s.webp 900w, photos/pro-team.webp 1800w" sizes="(max-width: 1100px) 100vw, 50vw" width="1800" height="1013" loading="lazy" alt="A small production team working around a table in a studio"></div>
-      </div>
-      <div class="stage rv">
-        <figure class="mbp" style="margin:0 auto"><div class="lid"><img src="screens/desk-pro-overview.webp" width="1600" height="1000" loading="lazy" alt="The PROjects Workspace on a MacBook Pro: the project's chat beside its Overview"></div><div class="base"></div></figure>
-        <figure class="iphone" style="margin:0" data-sb><div class="scr"><img src="screens/phone-pro-chat.webp" width="600" height="1303" loading="lazy" alt="A project's chat on iPhone with its three chats"><span class="island"></span></div></figure>
-      </div>
-      <div class="pro-cols">
-        <div class="rv"><h3>The chats</h3><ul>
-          <li><b>Three chats per project</b>, Pre Production, Production and Post Production; each person sees only theirs.</li>
-          <li><b>The talk stays clean</b>: photos, files, places and polls go to the Workspace.</li>
-          <li><b>Show Earlier Messages</b> or not, for each person who joins.</li>
-          <li><b>Notices</b> when a task is yours, done or due tomorrow.</li>
-        </ul></div>
-        <div class="rv"><h3>The Workspace</h3><ul>
-          <li><b>Overview</b> with the shoot day, the song, the call sheet, open tasks and the team.</li>
-          <li><b>Media and Files</b>: documents open inside, music with its real waveform.</li>
-          <li><b>Location Scout</b> with photos, status, permits and maps.</li>
-          <li><b>Tasks</b> with status, dates, priority, subtasks and @people.</li>
-          <li><b>Calendar, links, places and calls</b> in one place.</li>
-        </ul></div>
-        <div class="rv"><h3>The money and the people</h3><ul>
-          <li><b>Admin</b>: budget, expenses, fees paid and unpaid, who worked.</li>
-          <li><b>The $ button</b> logs your fee or an expense with its receipt.</li>
-          <li><b>Team statistics</b>: visits and time spent on the project.</li>
-          <li><b>Hub Members and Add All Team</b> fill a new project in one tap.</li>
-        </ul></div>
-        <div class="rv"><h3>Connected</h3><ul>
-          <li><b>Production Hub</b> sync both ways: projects, stages, shoot day, tasks, locations, songs and call sheets.</li>
-          <li><b>Call sheets</b> made, viewed and sent from the project.</li>
-          <li><b>The Workspace in its own window</b> on a computer, snapped beside the chat.</li>
-          <li><b>Mark as Delivered</b> and the project moves to Archived Projects.</li>
-        </ul></div>
-      </div>
-      <div class="pro-shots">
-        <figure class="rv"><div class="imac" style="--c1:#c7e7c4;--c2:#93c98f;--c3:#78b374"><div class="face"><div class="bez"><img src="screens/desk-pro-tasks.webp" width="1600" height="1000" loading="lazy" alt="Tasks in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Tasks</b>Who does what, by when.</figcaption></figure>
-        <figure class="rv"><div class="imac" style="--c1:#f6d0a8;--c2:#eda76b;--c3:#d98d4f"><div class="face"><div class="bez"><img src="screens/desk-pro-locations.webp" width="1600" height="1000" loading="lazy" alt="Location Scout in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Location Scout</b>Every place you looked at, with its photos.</figcaption></figure>
-        <figure class="rv"><div class="imac" style="--c1:#e4cdf3;--c2:#bf9be0;--c3:#a67fcc"><div class="face"><div class="bez"><img src="screens/desk-pro-files.webp" width="1600" height="1000" loading="lazy" alt="Files in the PROjects Workspace"></div><div class="chin"></div></div><div class="neck"></div><div class="ifoot"></div></div><figcaption><b>Files</b>Documents, music and everything else, in order.</figcaption></figure>
-      </div>
-      <div class="foot rv">
-        <p>PROjects is free for now. Turn it on in Settings, PROjects; turn it off and your projects rest, hidden, until you come back.</p>
-        <a class="btn gold" href="/app/">Try PROjects</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="privacy" id="privacy" aria-labelledby="h-privacy">
-    <div class="wrap">
-      <div class="photo rv"><img src="photos/privacy-sofa.webp" srcset="photos/privacy-sofa-s.webp 900w, photos/privacy-sofa.webp 1800w" sizes="(max-width: 1100px) 100vw, 42vw" width="1350" height="1800" loading="lazy" alt="A woman on a sofa at night smiling at her phone under a warm lamp"></div>
-      <div class="text rv">
-        <div class="kicker">Privacy</div>
-        <h2 style="font-size:clamp(36px,3.9vw,56px)" id="h-privacy">Quiet by design.</h2>
-        <p style="font-size:18.5px;color:var(--ink-2);margin-top:22px">RoarMe makes no money from you. There are no ads, no tracking across apps, and your number is never needed.</p>
-        <ul class="points">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Encrypted Chat</b> with the small lock in the writing box.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><b>Find friends privately</b>: only coded fingerprints of your contacts leave the phone.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><b>Report and block</b> in two taps; reports are looked at within 24 hours.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg><span><b>Delete your account</b> inside the app, any time.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="dl" id="download" aria-labelledby="h-dl">
-    <div class="wrap">
-      <div class="sec-head rv"><div><div class="kicker">Download</div><h2 id="h-dl">Get RoarMe. It is free.</h2></div><p>Make an account once and use it everywhere. The computer apps update themselves.</p></div>
-      <div class="dl-grid">
-        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg><h3>Mac</h3><p>For Macs with Apple silicon or Intel.</p><div class="row"><a class="btn sm main" href="/download/">Download</a></div></div>
-        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3><p>Windows 10 and 11.</p><div class="row"><a class="btn sm main" href="/download/">Download</a></div></div>
-        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 5h2"/></svg><h3>iPhone</h3><p>Coming soon to the App Store. Until then, open it in Safari and add it to your Home Screen.</p><div class="row"><span class="soon">Coming soon</span><a class="btn sm quiet" href="/app/">Open in Safari</a></div></div>
-        <div class="dl-card rv"><svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><h3>Browser</h3><p>Chrome, Safari, Edge, Firefox. Nothing to install.</p><div class="row"><a class="btn sm main" href="/app/">Open RoarMe</a></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="faq" id="faq" aria-labelledby="h-faq">
-    <div class="wrap">
-      <div class="rv"><div class="kicker">Questions</div><h2 id="h-faq" style="font-size:clamp(36px,3.9vw,56px)">Good to know.</h2></div>
-      <div class="rv">
-        <details><summary>Is RoarMe free?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too.</p></details>
-        <details><summary>Do I need a phone number?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you.</p></details>
-        <details><summary>Which devices does it run on?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device.</p></details>
-        <details><summary>How big can files be?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 3 GB for free.</p></details>
-        <details><summary>Are my chats private?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>RoarMe has no ads and no tracking across apps. A one-to-one chat can become an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID.</p></details>
-        <details><summary>What is PROjects?<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="last" aria-labelledby="h-last">
-    <div class="wrap">
-      <div class="card rv">
-        <img src="photos/calls-grandma.webp" srcset="photos/calls-grandma-s.webp 900w, photos/calls-grandma.webp 1800w" sizes="100vw" width="1350" height="1800" loading="lazy" alt="A smiling grandmother waving at a tablet in her kitchen" style="object-position:50% 14%">
-        <div class="in">
-          <h2 id="h-last">Someone is waiting to hear from you.</h2>
-          <p>Free on every screen. Open it in your browser now, or download the app.</p>
-          <div class="ctas"><a class="btn main" href="/app/">Open RoarMe</a><a class="btn quiet" href="#download">Download</a></div>
-        </div>
-      </div>
-    </div>
+  <section class="last" aria-labelledby="h-l">
+    <img src="photos/hero-rooftop.webp" srcset="photos/hero-rooftop-s.webp 900w, photos/hero-rooftop.webp 1800w" sizes="100vw" width="1800" height="1013" loading="lazy" alt="A couple laughing over a phone on a rooftop at sunset">
+    <div class="rv"><h2 id="h-l">Someone is waiting to hear from you.</h2><p>Free on every screen.</p><div class="ctas"><a class="btn" href="/app/">Open RoarMe</a><a class="btn line" href="#download">Download</a></div></div>
   </section>
 </main>
+
+<dialog id="d-chats" aria-labelledby="t-chats">
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in">
+    <p class="kick">Chats and groups</p>
+    <h2 id="t-chats">Plan the weekend, settle the dinner with a poll, send the photo of the view.</h2>
+    <div class="pic" style="--at:50% 32%"><img src="photos/friends-taverna.webp" width="1800" height="1013" loading="lazy" alt="Friends laughing at a taverna table at night while one holds up a phone"></div>
+    <div class="two"><div><h3>Explore it</h3><ul><li><b>Links show their picture</b>A YouTube link plays right in the chat.</li><li><b>Polls, replies and reactions</b>And voice and round video messages when typing is too slow.</li><li><b>Locked messages</b>They open at a time you choose, or only at a place.</li><li><b>Live location</b>For 15 minutes, an hour or until you stop it.</li><li><b>Saved Messages</b>Your own chat for notes, links and tickets.</li></ul></div><div class="phone "><div class="scr"><img src="screens/phone-group.webp" width="600" height="1303" loading="lazy" alt="A group chat in RoarMe with a photo, a reply and a poll"></div></div></div>
+  </div>
+</dialog>
+<dialog id="d-calls" aria-labelledby="t-calls">
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in">
+    <p class="kick">Voice and video calls</p>
+    <h2 id="t-calls">On iPhone a RoarMe call comes in on the phone’s own call screen, even when it is locked.</h2>
+    <div class="pic" style="--at:50% 50%"><img src="photos/calls-dad.webp" width="1800" height="1013" loading="lazy" alt="A father and his little daughter waving on a video call on a tablet"></div>
+    <div class="two"><div><h3>Explore it</h3><ul><li><b>One person or the whole family</b>Group video chats in any group, with screen sharing on a computer.</li><li><b>Call links</b>Anyone can join with one, and you can schedule a call ahead.</li><li><b>Your own ringtone</b>And your own sounds, chosen for each chat.</li></ul></div><div class="phone "><div class="scr"><img src="screens/phone-calls.webp" width="600" height="1303" loading="lazy" alt="Recent calls in RoarMe"></div></div></div>
+  </div>
+</dialog>
+<dialog id="d-files" aria-labelledby="t-files">
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in">
+    <p class="kick">Photos, videos and files</p>
+    <h2 id="t-files">Up to 100 MB straight into the chat. Bigger ones go with RoarTransfer, built in, up to 5 GB for free.</h2>
+    <div class="pic" style="--at:50% 32%"><img src="photos/files-ferry.webp" width="1800" height="1013" loading="lazy" alt="A young woman on the deck of an island ferry with her phone and laptop"></div>
+    <div class="two"><div><h3>Explore it</h3><ul><li><b>Files go exactly as they are</b>PDFs, scripts, ZIPs, photos: any file from your device.</li><li><b>A photo and video editor</b>Crop, draw, pick a look or trim before you send.</li><li><b>PDFs open inside the app</b>No other app to install, no waiting.</li><li><b>Pictures are kept on your phone</b>So chats open at once.</li></ul></div><div class="phone "><div class="scr"><img src="screens/tour-files.webp" width="600" height="1303" loading="lazy" alt="The Files sheet in RoarMe, up to 100 MB in the chat"></div></div></div>
+  </div>
+</dialog>
+<dialog id="d-voice" aria-labelledby="t-voice">
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="in">
+    <p class="kick">Voice and music</p>
+    <h2 id="t-voice">Say it instead of typing it. Send the song instead of its name.</h2>
+    <div class="pic" style="--at:50% 32%"><img src="photos/tram.webp" width="1800" height="1013" loading="lazy" alt="A young man with earphones on a city tram smiling at his phone"></div>
+    <div class="two"><div><h3>Explore it</h3><ul><li><b>Voice and round video messages</b>For everything that sounds better than it reads.</li><li><b>Songs play on</b>Even with the phone locked.</li><li><b>Sounds for each chat</b>You know who it is before you look.</li></ul></div><div class="phone "><div class="scr"><img src="screens/hero-chat.webp" width="600" height="1303" loading="lazy" alt="A chat in RoarMe with photos and replies"></div></div></div>
+  </div>
+</dialog>
 
 <footer>
   <div class="wrap">
@@ -672,35 +454,67 @@ footer .c { margin-left: auto; }
 </footer>
 
 <script>
-// the status bar on every phone that asks for it (data-sb), the same one as the hero's
-;(() => {
-  const one = document.querySelector('.hero .sb')
-  if (!one) return
-  document.querySelectorAll('[data-sb] .scr').forEach((s) => s.appendChild(one.cloneNode(true)))
-})()
-// the bar gets its hairline once the page moves
-;(() => {
-  const nav = document.getElementById('nav')
-  const on = () => nav.classList.toggle('scrolled', scrollY > 8)
-  addEventListener('scroll', on, { passive: true }); on()
-})()
-// coming in as they reach the screen
-;(() => {
-  const els = document.querySelectorAll('.rv')
-  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return }
-  const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -6% 0px' })
-  els.forEach((e) => io.observe(e))
-})()
-// the row of screens
-;(() => {
-  const rail = document.getElementById('rail')
-  document.querySelectorAll('[data-rail]').forEach((b) => b.addEventListener('click', () => rail.scrollBy({ left: Number(b.dataset.rail) * 560, behavior: 'smooth' })))
-})()
+{
+const $ = (s, r = document) => [...r.querySelectorAll(s)]
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const hero = document.getElementById('hero'), pin = hero.firstElementChild, jump = document.getElementById('jump')
+const words = $('#state i'), state = document.getElementById('state')
+if (!calm && scrollY < 10 && !location.hash) hero.classList.add('intro')
+// the opening: --w is the phone at its nearest, --s how far the camera has drawn back, --p the scroll, --e the same, eased
+const phone = pin.querySelector('.phone')
+let W = 0, end = 1
+const size = () => {
+  const small = innerWidth <= 720, h = pin.offsetHeight
+  W = Math.max(innerWidth * (small ? 1.75 : .86), h * .9)
+  const whole = small ? Math.min((h - 365) / 2.25, innerWidth * .62) : Math.min((h - 190) / 2.25, innerWidth * .36)
+  end = whole / W; pin.style.setProperty('--half', whole * .537 + 'px'); phone.style.setProperty('--w', W + 'px'); step()
+}
+let due = 0
+function step() {
+  due = 0
+  const p = calm ? 0 : Math.min(1, Math.max(0, scrollY / Math.max(1, hero.offsetHeight - innerHeight)))
+  const t = Math.min(1, p / .85), e = t * t * (3 - 2 * t)
+  pin.style.setProperty('--p', p.toFixed(4)); pin.style.setProperty('--e', e.toFixed(4)); pin.style.setProperty('--s', Math.pow(end, e).toFixed(4))
+  pin.querySelector('.say').style.visibility = p > .3 ? 'hidden' : ''
+  jump.classList.toggle('off', scrollY < innerHeight * .8)
+  const r = state.getBoundingClientRect(), lit = (innerHeight * .82 - r.top - r.height * .3) / (r.height * .42) * words.length
+  words.forEach((w, i) => w.classList.toggle('lit', i < lit))
+}
+addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(step) }, { passive: true })
+addEventListener('resize', size); size()
+if (calm) hero.style.height = '100svh'
+
+// coming in; a card in sight moves slowly and its message is written
+const seen = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); seen.unobserve(x.target) } }), { rootMargin: '0px 0px -8% 0px' })
+$('.rv').forEach((e) => seen.observe(e))
+$('.msg b').forEach((b) => { const t = b.textContent; b.textContent = ''; b.setAttribute('aria-label', t); b.setAttribute('role', 'text'); t.split(/(?<= )/).forEach((w) => { const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; for (const c of w) { const u = document.createElement('u'); u.textContent = c; s.append(u) } if (w.endsWith(' ')) { b.append(s, ' '); s.lastChild.remove() } else b.append(s) }) })
+const live = new IntersectionObserver((l) => l.forEach((x) => {
+  x.target.classList.toggle('live', x.isIntersecting)
+  if (x.intersectionRatio > .55 && !x.target.dataset.said) { x.target.dataset.said = 1; $('u', x.target).forEach((u, i) => setTimeout(() => u.classList.add('on'), 350 + i * 42)) }
+}), { threshold: [0, .56] })
+$('.card').forEach((c) => live.observe(c))
+
+// the floating links follow the page
+const links = $('a', jump)
+const at = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.hash === '#' + x.target.id)) }), { rootMargin: '-45% 0px -50% 0px' })
+links.forEach((a) => at.observe(document.querySelector(a.hash)))
+
+// the windows
+$('[data-open]').forEach((b) => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.open); d.showModal(); d.scrollTop = 0; document.documentElement.style.overflow = 'hidden' }))
+$('dialog').forEach((d) => { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close() }); d.addEventListener('close', () => { document.documentElement.style.overflow = '' }) })
+
+// the Workspace's screens
+const tabs = $('.pick button'), shots = $('#work img')
+const show = (i) => { tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1 }); shots.forEach((s, n) => { s.classList.toggle('on', n === i); s.setAttribute('aria-hidden', n !== i) }) }
+tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + 4) % 4; show(n); tabs[n].focus() } }) })
+show(0)
+}
 // visits, counted as the company site counts them (anonymous; nothing with ?nostats=)
 ;(() => {
   if (/[?&](theme|nostats)=/.test(location.search) || window.top !== window) return
-  let visitor = ''
-  try { visitor = localStorage.getItem('tml_site_vid') || ''; if (!visitor) { visitor = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('tml_site_vid', visitor) } } catch (e) {}
+  // the number lives only while the page is open: nothing kept on the device, so no cookie notice is needed (Alex, 26 Dec 2026)
+  const visitor = Math.random().toString(36).slice(2) + Date.now().toString(36)
+  try { localStorage.removeItem('tml_site_vid') } catch (e) {}
   let referrer = ''
   try { referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '' } catch (e) {}
   if (referrer === location.hostname) referrer = ''

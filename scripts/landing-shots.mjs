@@ -277,6 +277,9 @@ const SCENES = {
   ]) },
   roar: { pref: { toy: 'claws1' } },
 }
+// the switch Light / Dark / Claws: the same lions, on the wallpaper Sky
+SCENES.lionsSky = { ...SCENES.lions, pref: { background: 'halo-sky' } }
+SCENES.lionsClaws = { ...SCENES.lions, ...SCENES.roar, msgs: SCENES.lions.msgs.slice(1) } // torn paper takes more room
 RPC.roar_capsule_open = null
 RPC.roar_set_group_end = null
 
@@ -438,6 +441,10 @@ const chan = (key) => ({ [`roarme-chan-${PROJ}`]: key })
 await shot('phone-chats')
 await shot('phone-chat', { hash: `#c=${R(1)}` })
 await shot('hero-chat', { hash: `#c=${R(1)}`, dev: CLOSE, scene: 'lions', store: { [`roarme-chan-${R(1)}`]: 't:posters' } })
+const posters = { hash: `#c=${R(1)}`, store: { [`roarme-chan-${R(1)}`]: 't:posters' } }
+await shot('look-dark', { ...posters, scene: 'lionsSky' })
+await shot('look-light', { ...posters, scene: 'lionsSky', mode: 'light' })
+await shot('look-claws', { ...posters, scene: 'lionsClaws', mode: 'light' })
 await shot('phone-group', { hash: `#c=${R(2)}` })
 await shot('phone-calls', { go: async (page) => { await calls_(page); await page.waitForTimeout(1200) } })
 await shot('phone-day', { mode: 'light', hash: `#c=${R(1)}` })

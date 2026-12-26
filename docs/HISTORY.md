@@ -1139,3 +1139,6 @@ refund still changes nothing.
 **26 Dec 2026, roarme.app: the phone at the top.** Alex sent two pictures of his own (a lion with a crown of gold, a lion in sunglasses under a flying
 saucer) for the first screen, "and it should have two topics". It is the scene `lions` in scripts/landing-shots.mjs: Posters and Weekend. The other
 screens keep the chat with the harbour. hero-chat.webp?v=2: raise the number when that picture changes.
+
+**26 Dec 2026, roarme.app: the lions under Light / Dark / Claws too.** Alex: "ok, let's go". look-dark, look-light (wallpaper Sky) and the new look-claws are
+the scene `lions`; the card about Claws higher up keeps only-claws.webp with the harbour.

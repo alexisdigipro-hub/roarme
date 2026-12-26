@@ -549,11 +549,27 @@ async function handle(req: Request): Promise<Response> {
 
   const project = String(b.project || '')
   const role = await roleOf(uid, project)
+  // the space of whoever owns the project, shared with their transfers (Alex, 26 Dec 2026; supabase/transfer-space.sql).
+  // New files go in only while the owner has Pro. Answers what is wrong, or null.
+  const noRoom = async (size: number): Promise<string | null> => {
+    const { data: p } = await sb.from('roarstudio_projects').select('owner').eq('id', project).maybeSingle()
+    const { data: s, error } = p ? await sb.rpc('roar_transfer_space', { u: p.owner }) : { data: null, error: null }
+    if (error || !s) return 'Could not check the space. Try again in a minute.'
+    const own = p?.owner === uid
+    if (!s.pro) return own ? 'Your RoarTransfer Pro has ended. Renew it to add files.' : 'The owner of this project no longer has RoarTransfer Pro, so no files can be added.'
+    if (!s.admin && size > Number(s.left)) {
+      const g = Math.floor(Number(s.left) / 1e8) / 10
+      return own ? `You have ${g} GB left of your ${Math.floor(Number(s.limit) / 1e9)} GB. Delete a file or a transfer to make room.` : 'There is no room left for this file. Ask the owner of the project to make some.'
+    }
+    return null
+  }
 
   if (b.action === 'upload-create') {
     if (!can(role, 'editor')) return json({ error: 'not allowed' }, 403)
     const size = Number(b.size) || 0
     if (size <= 0 || size > MAX_FILE) return json({ error: 'Files can be up to 20 GB.' }, 400)
+    const no = await noRoom(size)
+    if (no) return json({ error: no }, 400)
     const key = `studio/${project}/${crypto.randomUUID()}-${safeName(b.name)}`
     const r = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': String(b.type || 'application/octet-stream') } })
     const uploadId = tag(await r.text(), 'UploadId')
@@ -587,6 +603,9 @@ async function handle(req: Request): Promise<Response> {
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     if (size > MAX_FILE) { await deleteKeys([b.key], project); return json({ error: 'Files can be up to 20 GB.' }, 400) }
+    // files sent side by side: the room is looked at again when each one is up
+    const no = await noRoom(size)
+    if (no) { await deleteKeys([b.key], project); return json({ error: no }, 400) }
     // a stem of a version (Alex, 8 Nov): kept beside the version, not as a new file
     if (isId(b.stem_of)) {
       const { data: pv } = await sb.from('roarstudio_versions').select('id').eq('id', b.stem_of).eq('project_id', project).maybeSingle()
@@ -849,6 +868,7 @@ async function handle(req: Request): Promise<Response> {
       if (!isId(id)) return json({ error: 'bad request' }, 400)
       const months = Number(b.months) || 0
       const until = months > 0 ? new Date(Date.now() + months * 30 * 864e5).toISOString() : null
+      const billing = months === 0 || months >= 12 ? 'year' : 'month'
       const { data: had } = await sb.from('roarstudio_pro').select('transfer_until, gave_transfer').eq('user_id', id).maybeSingle()
       const { data: tp } = await sb.from('roar_transfer_pro').select('until').eq('user_id', id).maybeSingle()
       // the RoarTransfer Pro this grant gave before counts as ours; a longer one of their own stays as it is
@@ -856,7 +876,7 @@ async function handle(req: Request): Promise<Response> {
       const longer = !!tp && !ours && live(tp.until) && (tp.until === null || (until !== null && new Date(tp.until).getTime() >= new Date(until).getTime()))
       let gave = false
       if (!longer) {
-        const { error: te } = tp ? await sb.from('roar_transfer_pro').update({ until }).eq('user_id', id) : await sb.from('roar_transfer_pro').insert({ user_id: id, until })
+        const { error: te } = tp ? await sb.from('roar_transfer_pro').update({ until, billing }).eq('user_id', id) : await sb.from('roar_transfer_pro').insert({ user_id: id, until, billing })
         if (te) return json({ error: te.message }, 500)
         gave = true
       }
@@ -936,7 +956,9 @@ async function handle(req: Request): Promise<Response> {
   if (b.action === 'usage') {
     const { data: ps } = await sb.from('roarstudio_projects').select('id, title').eq('owner', uid)
     const ids = (ps || []).map((p: any) => p.id)
-    if (!ids.length) return json({ bytes: 0, projects: [] })
+    // the whole space, with their transfers, for the bar in Settings
+    const { data: space } = await sb.rpc('roar_transfer_space', { u: uid })
+    if (!ids.length) return json({ bytes: 0, projects: [], space })
     const { data: vs } = await sb.from('roarstudio_versions').select('size, project_id, mime, file_name, final_at').in('project_id', ids)
     const per: Record<string, { bytes: number, files: number, finals: number }> = {}
     const kinds: Record<string, number> = { audio: 0, video: 0, image: 0 }
@@ -947,7 +969,7 @@ async function handle(req: Request): Promise<Response> {
       kinds[k] += Number(v.size || 0)
     }
     const projects = (ps || []).map((p: any) => ({ id: p.id, title: p.title, ...(per[p.id] || { bytes: 0, files: 0, finals: 0 }) })).sort((a: any, z: any) => z.bytes - a.bytes)
-    return json({ bytes: projects.reduce((a: number, p: any) => a + p.bytes, 0), projects, kinds })
+    return json({ bytes: projects.reduce((a: number, p: any) => a + p.bytes, 0), projects, kinds, space })
   }
 
   return json({ error: 'unknown action' }, 400)

@@ -71,6 +71,12 @@ Deno.serve(async (req) => {
     if (!head.ok) return json({ error: 'This file is no longer on RoarTransfer.' }, 410)
     const size = Number(head.headers.get('content-length')) || Number(l.size) || 0
     if (size <= 0 || size > MAX_FILE) return json({ error: 'Files can be up to 20 GB.' }, 400)
+    // a copy takes room of its own in the space of the project's owner (Alex, 26 Dec 2026; supabase/transfer-space.sql)
+    const { data: pj } = await sb.from('roarstudio_projects').select('owner').eq('id', project).maybeSingle()
+    const { data: sp } = pj ? await sb.rpc('roar_transfer_space', { u: pj.owner }) : { data: null }
+    if (!sp) return json({ error: 'Could not check the space. Try again in a minute.' }, 502)
+    if (!sp.pro) return json({ error: 'RoarTransfer Pro has ended for this project, so no files can be added.' }, 400)
+    if (!sp.admin && size > Number(sp.left)) return json({ error: `There are ${Math.floor(Number(sp.left) / 1e8) / 10} GB left of the ${Math.floor(Number(sp.limit) / 1e9)} GB. Delete a file or a transfer to make room.` }, 400)
     const type = String(l.type || head.headers.get('content-type') || 'application/octet-stream')
     const key = `studio/${project}/${crypto.randomUUID()}-${safeName(l.name)}`
     const source = `/${BUCKET}/${src.split('/').map(encodeURIComponent).join('/')}`

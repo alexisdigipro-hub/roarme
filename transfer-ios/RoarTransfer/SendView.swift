@@ -29,10 +29,12 @@ struct SendView: View {
     private var total: Int64 { picked.reduce(0) { $0 + $1.size } }
     private func limitGB(_ d: Int) -> Int64 {
         if !session.signedIn { return 1 }
-        if pro.isPro { return d == 1 ? 50 : d == 3 ? 40 : d == 7 ? 30 : 20 }
         return d == 1 ? 5 : d == 7 ? 1 : 3
     }
-    private var dayChoices: [Int] { pro.isPro ? [1, 3, 7, 30] : [1, 3, 7] }
+    private var dayChoices: [Int] { pro.isPro ? pro.sendDays : [1, 3, 7] }
+    private func dayName(_ d: Int) -> String {
+        d == 1 ? t("1 day") : d == 3 ? t("3 days") : d == 7 ? t("7 days") : d == 30 ? t("30 days") : d == 90 ? t("3 months") : "\(d) \(t("days"))"
+    }
     // only a guest is stopped here; an account's own limit (Free or Pro) is the server's to say
     private var over: Bool { !session.signedIn && total > limitGB(1) * 1_073_741_824 }
 
@@ -89,7 +91,11 @@ struct SendView: View {
                 Segments(items: [("mail", t("Email"), "sf:envelope"), ("link", t("Link"), "sf:link")], value: $mode)
                 if mode == "mail" { GlassField(placeholder: t("Send to: emails, separated by commas"), text: $to, keyboard: .emailAddress) }
                 StepLabel(text: t("How long should it stay?"))
-                Segments(items: dayChoices.map { d -> (Int, String, String?) in (d, t(d == 1 ? "1 day" : d == 3 ? "3 days" : d == 7 ? "7 days" : "30 days"), "\(t("up to")) \(limitGB(d)) GB") }, value: $days, height: 56)
+                Segments(items: dayChoices.map { d -> (Int, String, String?) in (d, dayName(d), pro.isPro ? nil : "\(t("up to")) \(limitGB(d)) GB") }, value: $days, height: pro.isPro ? 46 : 56)
+                if pro.isPro {
+                    Text("\(t("This transfer can be up to")) \(pro.sendMaxText).").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             } else {
                 Text(t("Without an account: link only, 24 hours, up to 1 GB. Sign in for more."))
                     .font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
@@ -237,7 +243,7 @@ struct SendView: View {
             rec = to.split(whereSeparator: { $0 == "," || $0 == " " || $0 == ";" }).map { String($0) }.filter { !$0.isEmpty }
             if rec.isEmpty { problem = t("Add at least one email to send to."); return }
         }
-        up.send(picked, days: session.signedIn ? days : 1, title: title, message: message, password: password, recipients: rec, notify: notify, payLock: pro.isPro && payLock)
+        up.send(picked, days: !session.signedIn ? 1 : dayChoices.contains(days) ? days : 7, title: title, message: message, password: password, recipients: rec, notify: notify, payLock: pro.isPro && payLock)
     }
     private func remove(_ f: Picked) {
         f.remove()

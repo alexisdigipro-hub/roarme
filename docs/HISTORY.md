@@ -1131,3 +1131,7 @@ Terms, What's New, and the Privacy Policy (that message's sound or words go to C
 page, roarme.app and the Terms say so: the iPhone app and the Mac App Store's copy (mePro.js store()) show no door, no paw and no news of it (`pro: true` in
 whatsnew.jsx). roarme.app has the Free and Pro section; its Get Pro goes to roarme.app/app/#pro. Deleting an account does not cancel its Paddle
 subscription (the Terms say so). Opened before a real file over the limit had been tried.
+
+**26 Dec 2026, a refund pressed in Paddle is heard.** The first real refund (RoarTransfer Pro, the whole 31 euro) was skipped: Paddle's own page sends it as
+type "partial" with every item "full". roartransfer-pay now takes that as the whole amount too, for RoarTransfer Pro, RoarMe Pro and RoarFx Mask. A truly partial
+refund still changes nothing.

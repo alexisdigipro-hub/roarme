@@ -1149,3 +1149,11 @@ only its key and a fingerprint of the computer; the key reads that account's mas
 - 26 Dec 2026, the open chat in the list (Alex, a screenshot of the Mac: "very ugly, very old, fresher and softer"; he chose 1 of
   https://claude.ai/artifact/MTsBM49uPxCxACcpsgDi3P): the bright gradient with a white edge was the light glass showing in Night too, and hid the time.
   Now a flat tint (white 7.5 % at Night, ink 4.5 % by Day), no edge, no shadow, corners 20px (styles.css .rooms .room:is(.on, .menu-on)).
+
+**27 Dec 2026, every screen of roarme.app in B&W.** Alex: "make the screens of the app on the page, the official one, and wherever there is a screen, in the
+theme I have now, black and white, in dark and in white". LOOK in scripts/landing-shots.mjs is now the look he wears (accent h-bw, wallpaper White, 31). Dark ones in
+landing/screens/, the same names by Day in landing/screens/light/ (LANDING_MODE=light LANDING_OUT=landing/screens/light, only what the page shows and never look-*
+or only-claws). A tap on Light or Dark (dress() in landing/index.html) changes every screen of the page; its own turning changes only its phone. og.jpg is the page's top
+at 1200 x 630. The same pictures: roarstars.com img/p/u-me.webp (desk-chat) and themadlions.com lab/roarme.jpg (desk-pro-overview). After a change of
+the look, all of them again. Four things did not read in B&W and were put right at the end of styles.css: quotes in one's own messages by Day and in others' by
+Night, the (i) of a call by Night, and (every colour) the time beside a photo's words by Day.

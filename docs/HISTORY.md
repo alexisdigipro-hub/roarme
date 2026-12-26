@@ -1105,3 +1105,12 @@ Alex: "now RoarMe Pro, as Telegram's", then "1 the paw, 2 yes, put it up" on the
 - 50 GB hold those and the transfers sent from RoarMe (`me/<owner>/…`). After Pro ends they stay 14 days, with two emails, and at
   least 3 days after the second. SQL: supabase/roarme-pro.sql. Paddle comes through roartransfer-pay (ME_PRICES).
 - Voice to text and translation are not in yet, so the page does not list them.
+
+**26 Dec 2026, RoarFx Mask's order (not the chat).** Alex: "the mask is two tools together, online you make the mask and there you
+download the plugin for DaVinci; without a subscription the plugin will not work", and on the card: draw and save free, export and
+plugin with the order. It lives on the Roar Account, so its server part is here: `supabase/roarmask-subs.sql` (roarmask_subs,
+roarmask_sale, roarmask_may(), roarmask_paddle()) and the function `roarfx-mask` (status, checkout, portal). Paddle knows one address
+here, `roartransfer-pay?hook=live`: it now hands Mask's subscriptions, its lifetime payment (transaction.completed) and full refunds to
+roarmask_paddle(). Everybody signed in may use everything until `roarmask_sale.open` is true; that is the switch that opens the sale.
+The plugin's effects are written by the function `roarfx-mask-make`, whose source is not in this public repository
+(project files, roarfx-mask/). Tested against a PostgreSQL here with made up Paddle events, not with a real payment.

@@ -2,7 +2,8 @@
 //   { action: 'status' }                       is buying open, and the caller's own subscription
 //   { action: 'checkout', billing }            signed in: makes the Paddle order for this account -> { url } on roarstars.com
 //   { action: 'portal' }                       signed in: Paddle's own page to change the card, get invoices or cancel -> { url }
-//   POST ?hook=live (or sandbox)               Paddle's notifications: subscription.* and adjustment.*
+//   POST ?hook=live (or sandbox)               Paddle's notifications: subscription.*, adjustment.* and transaction.completed,
+//                                              for Pro and for RoarFx Mask (roarmask_paddle), whose shop is the function roarfx-mask
 // Secrets, set by Alex: PADDLE_API_KEY_LIVE, PADDLE_WEBHOOK_SECRET_LIVE (and _SANDBOX for tests, which only admins can buy with).
 // Buying is closed until the live key, the live hook secret and the two live price ids below are all there.
 // deno-lint-ignore-file no-explicit-any
@@ -19,6 +20,8 @@ const ME_PRICES: Record<Env, { month: string; year: string }> = {
   live: { month: 'pri_01maseheda3ayc8f1dp7jayeq1', year: 'pri_01masej672w1e9rxhgr9v6c410' }, // 4.99 and 39.99 euro, VAT in
   sandbox: { month: '', year: '' },
 }
+// RoarFx Mask, web tool and Resolve plugin: 15, 150 and 399 euro (for life), plus VAT
+const MASK: Record<string, string> = { pri_01masfcr8kse5ypa4dswf5rzme: 'month', pri_01masfdepkjv95q8788fds5wq3: 'year', pri_01masfedv7635chhy6v4qxmfw2: 'life' }
 const API: Record<Env, string> = { live: 'https://api.paddle.com', sandbox: 'https://sandbox-api.paddle.com' }
 const CHECKOUT = 'https://roarstars.com/checkout/'
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
@@ -57,31 +60,36 @@ async function hook(req: Request, env: Env) {
   const raw = await req.text()
   if (!(await signed(req.headers.get('Paddle-Signature') || '', raw, secret('WEBHOOK_SECRET', env)))) return json({ error: 'bad signature' }, 401)
   const e = JSON.parse(raw), d = e.data || {}
-  let p: Record<string, unknown> | null = null, fn = 'roar_pro_paddle'
-  if (String(e.event_type).startsWith('subscription.')) {
-    // the other products of the store come here too: only Pro's two prices count
-    const ids = (d.items || []).map((i: any) => i?.price?.id)
-    const bill = (P: { month: string; year: string }) => (P.year && ids.includes(P.year) ? 'year' : P.month && ids.includes(P.month) ? 'month' : '')
-    const billing = bill(PRICES[env]) || bill(ME_PRICES[env])
-    if (!bill(PRICES[env])) fn = 'roar_me_pro_paddle'
-    if (!billing) return json({ ok: true, skipped: true })
+  const type = String(e.event_type), ids: string[] = (d.items || []).map((i: any) => i?.price?.id)
+  const mask = env === 'live' ? ids.map((i) => MASK[i]).find(Boolean) : undefined
+  const user = isId(d.custom_data?.user_id) ? d.custom_data.user_id : null
+  const bill = (P: { month: string; year: string }) => (P.year && ids.includes(P.year) ? 'year' : P.month && ids.includes(P.month) ? 'month' : '')
+  const rt = bill(PRICES[env]), me = bill(ME_PRICES[env])
+  let p: Record<string, unknown> | null = null, to = [mask ? 'roarmask_paddle' : !rt && me ? 'roar_me_pro_paddle' : 'roar_pro_paddle']
+  if (type.startsWith('subscription.')) {
+    // the other products of the store come here too: only the two Pros' and Mask's prices count
+    const billing = mask || rt || me
+    if (!billing || billing === 'life') return json({ ok: true, skipped: true })
     p = {
-      id: d.id, env, at: e.occurred_at, status: d.status, billing, customer: d.customer_id,
-      user: isId(d.custom_data?.user_id) ? d.custom_data.user_id : null,
+      id: d.id, env, at: e.occurred_at, status: d.status, billing, customer: d.customer_id, user,
       starts: d.current_billing_period?.starts_at || null, ends: d.current_billing_period?.ends_at || null,
       stops: d.scheduled_change?.action === 'cancel' ? d.scheduled_change.effective_at : null, canceled: d.canceled_at || null,
     }
-  } else if (String(e.event_type).startsWith('adjustment.')) {
-    // money back in full, or taken back by their bank
+  } else if (type === 'transaction.completed') {
+    // for life is one payment, so there is no subscription to hear of; what renews is told above
+    if (mask === 'life') p = { id: d.id, at: e.occurred_at, status: 'completed', billing: 'life', customer: d.customer_id, user }
+  } else if (type.startsWith('adjustment.')) {
+    // money back in full, or taken back by their bank; it does not say which product, so whoever knows the order takes it
     const back = (d.action === 'refund' && d.type === 'full') || d.action === 'chargeback'
-    if (back && d.status === 'approved' && d.subscription_id) p = { kind: 'refund', id: d.subscription_id, at: e.occurred_at }
+    const id = d.subscription_id || d.transaction_id
+    if (back && d.status === 'approved' && id) { p = { kind: 'refund', id, at: e.occurred_at }; to = d.subscription_id ? ['roar_pro_paddle', 'roar_me_pro_paddle', 'roarmask_paddle'] : ['roarmask_paddle'] }
   }
   if (!p) return json({ ok: true, skipped: true })
-  let { data, error } = await sb.rpc(fn, { e: p })
-  // a refund says only which subscription: RoarMe Pro's when RoarTransfer Pro does not know it
-  if (!error && p.kind && data?.known === false) ({ data, error } = await sb.rpc('roar_me_pro_paddle', { e: p }))
-  if (error) { console.error(fn, error.message); return json({ error: 'try again' }, 500) } // Paddle sends it again
-  if (!p.kind && !data?.old && !data?.user) console.error('a Pro subscription with no account', d.id)
+  for (const fn of to) {
+    const { data, error } = await sb.rpc(fn, { e: p })
+    if (error) { console.error(fn, error.message); return json({ error: 'try again' }, 500) } // Paddle sends it again
+    if (!p.kind && !data?.old && !data?.user) console.error('an order with no account', d.id)
+  }
   return json({ ok: true })
 }
 

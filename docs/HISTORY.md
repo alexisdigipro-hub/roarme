@@ -1061,4 +1061,5 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   RoarMe Pro (Alex, 26 Dec 2026, first bought on the web only, never shown in the iPhone app; PROjects stay out of it): .plans on the page, Free
   beside Pro, Coming soon. A file in a chat 150 MB free for all kinds, 2 GB Pro; RoarTransfer from RoarMe 1 GB for 1 or 3 days free, 20 GB for
   1, 3 or 7 days Pro (roartransfer.com keeps its 5 GB); accounts on a device 2 and 10; a gold badge. The app itself still has the old limits: the
-  page with these numbers goes live together with them. Price (4.99 / 39.99 €) and 100 GB of room are proposals until he says.
+  page with these numbers goes live together with them. Settled (Alex, 26 Dec, 16:59): 4.99 € a month
+  or 39.99 € a year with VAT, 50 GB of space (files over 150 MB and the RoarTransfer links while they live), kept 14 days after Pro ends, with a mail.

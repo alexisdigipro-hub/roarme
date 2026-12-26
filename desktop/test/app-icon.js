@@ -5,6 +5,9 @@ const path = require('path')
 const icon = require('../appIcon')
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ width: 500, height: 300, title: 'RoarMe' })
+  // the usual one is drawn at the start as well, not left to macOS
+  let drawn = 0; const dock = app.dock.setIcon.bind(app.dock); app.dock.setIcon = (i) => { drawn++; dock(i) }
+  icon.set(''); if (drawn !== 1) throw new Error('the usual icon was not drawn at the start')
   for (const n of [...icon.NAMES, '']) {
     const i = nativeImage.createFromPath(path.join(__dirname, '..', 'icons', `${n || 'Classic'}.png`))
     if (i.isEmpty() || i.getSize().width !== 512) throw new Error(`no picture: ${n}`)

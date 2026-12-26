@@ -13,7 +13,9 @@ struct Received: Codable, Identifiable, Hashable {
     var bundle: String?
     var id: String { (bundle ?? "") + (created_at ?? "") }
 }
-struct ProInfo: Codable { var pro: Bool?; var slug: String?; var name: String?; var received: [Received]? }
+// Pro's one space (roartransfer-r2): how much is left of it, in bytes, and the days a link may stay for this account
+struct ProSpace: Codable { var left: Double?; var limit: Double?; var days: [Int]?; var most: Int? }
+struct ProInfo: Codable { var pro: Bool?; var slug: String?; var name: String?; var received: [Received]?; var space: ProSpace? }
 // the brand's look (MyBrand, as the website's brand_style): the colour, how solid the glass is, the titles' face, and
 // whether one's own RoarTransfer wears it too ("self" on the server). Read leniently: a field of an odd kind is let go.
 struct BrandStyle: Codable, Equatable {
@@ -73,6 +75,16 @@ final class ProStore: ObservableObject {
     @Published private var known = false
     private var whose: String?
     var isPro: Bool { Session.shared.signedIn && (info?.pro ?? known) }
+
+    // one transfer: up to 200 GB, or what is left of the space (the server has the last word)
+    static let most = 200e9
+    var sendMax: Double { min(info?.space?.left ?? ProStore.most, ProStore.most) }
+    var sendMaxText: String {
+        let g = max(0, sendMax) / 1e9
+        return (g >= 10 || g == g.rounded() ? String(Int(g)) : String(format: "%.1f", g)) + " GB"
+    }
+    // 1, 3, 7 days or the days left of what they paid for; a yearly one has 30 days and 3 months too
+    var sendDays: [Int] { info?.space?.days.flatMap { $0.isEmpty ? nil : $0 } ?? [1, 3, 7] }
 
     func load() async {
         guard Session.shared.signedIn, let u = Session.shared.userId else { info = nil; me = nil; known = false; whose = nil; return }

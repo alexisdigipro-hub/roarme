@@ -1067,6 +1067,11 @@ when Pro has ended, one 3 days before, then the files and their notes go; the pr
 first email, a mail that failed is tried the next morning, and nothing goes without the second one. Pro again stops it. Admins
 and accounts that never had Pro are left alone. Also: one transfer is up to 200 GB (`SEND` in roartransfer-r2), or what is left.
 
+**26 Dec 2026, RoarTransfer for iPhone: the new Pro numbers.** The app said 50 / 40 / 30 / 20 GB and links up to 30 days. Now it
+reads Pro's space from roartransfer-r2 'pro': the days it may give (1, 3, 7, what is left, or 30 days and 3 months on a yearly
+one) and how big a transfer may be (200 GB, or what is left of the 500). A file over 128 GB goes up in the 64 MB pieces the
+server asks for (`UpFile.piece`). Not sent to TestFlight.
+
 **26 Dec 2026, RoarTransfer Pro: the live prices.** The two live Paddle prices (25 euro a month, 250 a year) are in
 roartransfer-pay. It stays closed until PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE are set, and those go in last,
 together with the client token in roarstars.com's site.js, or people would reach a checkout that does not open.

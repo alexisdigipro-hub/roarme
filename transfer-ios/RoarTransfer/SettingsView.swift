@@ -194,7 +194,7 @@ struct PressRow: ButtonStyle {
 
 struct PerkList: View {
     static let perks = [
-        "Up to 50 GB (1 day), 40 GB (3 days), 30 GB (7 days), 20 GB (30 days)", "Links up to 30 days", "Unlimited downloads",
+        "500 GB for your Studio and your transfers", "Up to 200 GB in one transfer", "Links for 1, 3 or 7 days, or all the days you have left", "Unlimited downloads",
         "Your name, logo and backgrounds", "Change expiry or password after sending", "Who opened and downloaded, when, from where",
         "Uploads resume after a lost connection", "Receive files: your own page, up to 20 GB a file, kept 30 days",
     ]

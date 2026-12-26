@@ -70,7 +70,7 @@ struct LinkInfo: Codable {
     }
 }
 
-struct Upload: Codable { var key: String; var uploadId: String }
+struct Upload: Codable { var key: String; var uploadId: String; var part: Int64? }
 struct Signed: Codable { var urls: [String: String] }
 struct Completed: Codable { var token: String; var size: Double?; var expires: String? }
 struct Bundled: Codable { var token: String; var mailed: Int?; var payLock: Bool? }

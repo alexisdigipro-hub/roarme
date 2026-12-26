@@ -33,7 +33,10 @@ const proDays = (days: unknown, s: Space) => Math.min(Math.max(1, Math.round(Num
 const proEnd = (d: number, s: Space) => { const t = Date.now() + d * 864e5; return d > 7 && s.until ? Math.min(t, Math.max(Date.now() + 7 * 864e5, new Date(s.until).getTime())) : t }
 // in GB as a Mac counts them, like the space itself
 const gb = (n: number) => { const g = n / 1e9; return g >= 10 ? String(Math.floor(g)) : (Math.floor(g * 10) / 10).toString() }
-const full = (s: Space) => json({ error: s.left < 1e8 ? `Your ${gb(s.limit || 0)} GB are full. Delete something from the Studio or your transfers to make room.` : `You have ${gb(s.left)} GB left of your ${gb(s.limit || 0)} GB.`, space: s }, 400)
+// one transfer, however much space there is (Alex, 26 Dec 2026)
+const SEND = 200e9
+const room = (s: Space) => Math.min(s.left, SEND)
+const full = (s: Space, size = 0) => size > SEND && s.left >= SEND ? json({ error: `One transfer can be up to ${gb(SEND)} GB.`, space: s }, 400) : json({ error: s.left < 1e8 ? `Your ${gb(s.limit || 0)} GB are full. Delete something from the Studio or your transfers to make room.` : `You have ${gb(s.left)} GB left of your ${gb(s.limit || 0)} GB.`, space: s }, 400)
 const dayText = (d: number) => (d === 1 ? '1 day' : `${d} days`)
 // without an account (Alex, 21 Oct: a way to get to know us): link only, 24 hours, up to 1 GB, 3 transfers a day
 const GUEST = { days: 1, max: 1 * GB, perDay: 3, downloads: 1 }
@@ -330,7 +333,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
   // the Pro's own space, or that of the one whose Receive-files page this is
   const space = (proMe || (box && ['create', 'complete'].includes(b.action))) ? await spaceOf(box ? box.user_id : uid as string) : null
   const boxFull = () => json({ error: `${box?.name || box?.slug || 'This page'} has no room for this file right now. Tell them, so they can make some.` }, 400)
-  const planNow = () => (box ? INBOX : guest ? GUEST : proMe && space ? { days: proDays(b.days, space), max: space.left } : plan(b.days))
+  const planNow = () => (box ? INBOX : guest ? GUEST : proMe && space ? { days: proDays(b.days, space), max: room(space) } : plan(b.days))
 
   if (b.action === 'create') {
     const size = Number(b.size) || 0
@@ -343,7 +346,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       if (space && size > space.left) return boxFull()
     } else if (proMe && space) {
       if (size <= 0) return json({ error: 'This file is empty.' }, 400)
-      if (size > space.left) return full(space)
+      if (size > room(space)) return full(space, size)
     } else if (size <= 0 || size > max) return json({ error: guest ? 'Without an account, files can be up to 1 GB. Sign up free for up to 5 GB.' : `Files kept ${dayText(days)} can be up to ${max / GB} GB.` }, 400)
     if (freeAccount && (await freeToday()) + size > FREE_PER_DAY) return json({ error: 'daily', daily: true }, 429)
     if (guest && !box) {
@@ -364,7 +367,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     // what has gone up so far can never pass the largest size this kind of sender may send (security check, Alex
     // 26 Oct): else the upload is aborted, so nobody can fill the storage with pieces of a file they never finish
     const proUp = !box && !guest && !asFree && (await isPro(uid))
-    const cap = box ? INBOX.max : guest ? GUEST.max : proUp ? (await spaceOf(uid as string)).left : 5 * GB
+    const cap = box ? INBOX.max : guest ? GUEST.max : proUp ? room(await spaceOf(uid as string)) : 5 * GB
     const most = proUp ? 10000 : Math.ceil(cap / PART)
     let up = 0, marker = ''
     for (let i = 0; i < 10; i++) {
@@ -398,7 +401,7 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     const { days, max } = planNow()
     // files sent side by side: the room is looked at again when each one is up
-    if (space && size > space.left) { await r2.fetch(at(b.key), { method: 'DELETE' }); return box ? boxFull() : full(space) }
+    if (space && size > (box ? space.left : room(space))) { await r2.fetch(at(b.key), { method: 'DELETE' }); return box ? boxFull() : full(space, size) }
     if (size > max) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: `Files can be up to ${max / GB} GB.` }, 400) }
     // the day's 15 GB again, for files started side by side
     if (freeAccount && (await freeToday()) + size > FREE_PER_DAY) { await r2.fetch(at(b.key), { method: 'DELETE' }); return json({ error: 'daily', daily: true }, 429) }

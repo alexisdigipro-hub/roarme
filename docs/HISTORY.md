@@ -1059,3 +1059,10 @@ supabase/transfer-paddle.sql (roar_pro_subs; roar_pro_paddle keeps each subscrip
 roar_transfer_pro). A gift by hand is never shortened by a payment and stands again after it. A failed card keeps Pro 14 days while
 Paddle tries again; a full refund ends it. Buying opens by itself once the two live price ids are in PRICES and Alex has set the secrets
 PADDLE_API_KEY_LIVE and PADDLE_WEBHOOK_SECRET_LIVE. An account that is deleted does not cancel its subscription at Paddle by itself.
+
+## 26 Dec 2026: The Studio's files after Pro ends, and 200 GB a transfer
+
+Alex chose 14 days with an email. supabase/studio-after-pro.sql + roarstudio `ending-sweep` (cron roarstudio-ending, 08:20 UTC): an email
+when Pro has ended, one 3 days before, then the files and their notes go; the projects stay, empty. The days count from the
+first email, a mail that failed is tried the next morning, and nothing goes without the second one. Pro again stops it. Admins
+and accounts that never had Pro are left alone. Also: one transfer is up to 200 GB (`SEND` in roartransfer-r2), or what is left.

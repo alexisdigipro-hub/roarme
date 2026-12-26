@@ -199,7 +199,7 @@ const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;',
 function trialMail(name: string, until: string) {
   const day = new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' })
   const perks = [
-    ['500 GB of space', 'For your Studio and your transfers. One transfer can be as big as the space you have left'],
+    ['500 GB of space', 'For your Studio and your transfers. One transfer can be up to 200 GB'],
     ['Links as long as your Pro', 'Choose 1, 3 or 7 days, or all the days left of your Pro'],
     ['Unlimited downloads', 'Send once, share with as many people as you like'],
     ['Receive files', 'Your own page: anyone sends you up to 20 GB a file, no account needed, kept 30 days'],

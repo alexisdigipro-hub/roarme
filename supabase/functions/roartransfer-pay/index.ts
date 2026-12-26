@@ -82,7 +82,9 @@ async function hook(req: Request, env: Env) {
     if (mask === 'life') p = { id: d.id, at: e.occurred_at, status: 'completed', billing: 'life', customer: d.customer_id, user }
   } else if (type.startsWith('adjustment.')) {
     // money back in full, or taken back by their bank; it does not say which product, so whoever knows the order takes it
-    const back = (d.action === 'refund' && d.type === 'full') || d.action === 'chargeback'
+    // a refund pressed in Paddle's own page is called partial even for the whole amount, and only its lines say full (26 Dec 2026)
+    const lines: any[] = d.items || [], whole = d.type === 'full' || (lines.length > 0 && lines.every((i) => i?.type === 'full'))
+    const back = (d.action === 'refund' && whole) || d.action === 'chargeback'
     const id = d.subscription_id || d.transaction_id
     if (back && d.status === 'approved' && id) { p = { kind: 'refund', id, at: e.occurred_at }; to = d.subscription_id ? ['roar_pro_paddle', 'roar_me_pro_paddle', 'roarmask_paddle'] : ['roarmask_paddle'] }
   }

@@ -1049,6 +1049,20 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
 - 26 Dec 2026, new photographs on roarme.app (Alex: "no contrast, not Soul Cinema, try Seedream 5.5", then "put in the ones you propose"): all eight
   made again in Seedream 5.5 with soft natural light and a calm grade, the same file names in landing/photos (1800 and 900 wide). Crops moved with
   them: the #chats card 43 %, the last photograph 53 %, the Privacy one is now wide. Any new photograph there keeps this look, never a contrasty one.
+- roarme.app, what others leave out first (Alex, 26 Dec 2026: "put the functions and USPs others do not have, or hardly have, first, and add what is
+  not there"): landing/index.html section .only (#features): eight big stories (.one: locked at a place, topics for two, groups that end, notes on a
+  song's second, Urgent, repeating messages, roars and Claws, PROjects) and eight small tiles; .all, the full list, before Download. The page says
+  "most messengers", never "only here", and names no other app. New screens only-*.webp from scripts/landing-shots.mjs (SCENES; LANDING_PORT runs
+  several at once). 24 colours, not 25. Never on the page: what only Alex sees (ROARMAIL, Tasks in the list, Remind Me).
+  Then, the same day: the 13 app icons (.faces, landing/icons), topics said as "Two chats inside one" with Trip and Work side by side, no Greek
+  names on any screen (Alex Kayne for Sofia, Emma Price for Elena; the little chat of Settings > Appearance is renamed in the shots only), a
+  Light / Dark / Claws switch that dresses one chat (.looks), and a new iPhone frame (scripts/landing-phone.py, landing/phone.webp).
+  He kept the look the screens already have (Roar Blue on stone), and the PROjects story of .ones shows its whole window, never cut.
+- RoarMe Pro, settled, not built yet (Alex, 26 Dec 2026, first bought on the web only, never shown in the iPhone app; PROjects stay out of it): a Free / Pro section (.plans) waits
+  for the page (the project files, roarme-pro/landing-plans.patch). A file in a chat 150 MB free for all kinds, 2 GB Pro; RoarTransfer from RoarMe 1 GB for 1 or 3 days free, 20 GB for
+  1, 3 or 7 days Pro (roartransfer.com keeps its 5 GB); accounts on a device 2 and 10; a gold badge. The app itself still has the old limits: the
+  page with these numbers goes live together with them. Settled (Alex, 26 Dec, 16:59): 4.99 € a month
+  or 39.99 € a year with VAT, 50 GB of space (files over 150 MB and the RoarTransfer links while they live), kept 14 days after Pro ends, with a mail. Its badge is a gold paw (Alex, 17:37).
 - RoarTransfer Pro, one space (Alex, 26 Dec 2026: "if they have 100 GB in the Studio or in transfers already sent, they can send the 400 GB that are left in one transfer, for 1, 3, 7 days or the days left; with a yearly subscription also 30 days and 3 months"): supabase/transfer-space.sql (applied) adds roar_transfer_pro.billing (month / year) and space_gb (empty = 500; ready for a bigger plan) and roar_transfer_space(user), service role only: what is used (Studio files of the projects they own, sent, received, Bin), what is left, and the days a link may last. roartransfer-r2 (create, sign, complete, pro), roarstudio (upload-create, upload-complete, usage, pro-grant), roarstudio-transfer and roartransfer-pro (grant, link, edit) ask it; the old PRO_GB by days is gone. Admins have no limit; Studio takes new files only while the project's owner has Pro. Files past 128 GB go in 64 MB pieces ('create' answers part), a Pro's unfinished upload is kept 6 days, a download's address of a file past 50 GB holds 48 hours. R2's backstop rule on pro/ is 125 days (was 30). RoarMe's own Pro choices (r2upload.js PRO_PLANS, 50 / 40 / 30 / 20 GB) are as before and a longer ask is shortened by the server. Whoever takes the payment must write until and billing. The functions were deployed with an index.ts that imports the file of this repository at a fixed commit.
 
 ## 26 Dec 2026: Paying for RoarTransfer Pro, through Paddle (closed until its keys are in)

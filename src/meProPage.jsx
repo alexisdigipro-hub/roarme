@@ -13,6 +13,8 @@ const ROWS = [
   ['#5e6ad2', svg(<path d="M4 7h16v11H4zM8 7V4h8v3M4 12h16" />, S), '50 GB of space', 'Your big files stay in the chat.'],
   ['#e8743b', svg(<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
   ['#34a56f', svg(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.8 3 5.5" /></>, S), '10 accounts', 'All on one device. Free keeps 2.'],
+  ['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message in silence.'],
+  ['#b0588f', I.translate, 'Translation', 'Any message in your own language.'],
   ['#c9902a', PAW, 'A gold paw', 'Beside your name, everywhere.'],
 ]
 const day = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })

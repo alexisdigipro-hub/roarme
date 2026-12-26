@@ -3096,6 +3096,19 @@ export const EL = {
   "Up to 2 GB in the chat": "Bis 2 GB im Chat",
   "The greener choice: most files are picked up the same day, so a 1-day link spends less time on our servers.": "Die grünere Wahl: Die meisten Dateien werden am selben Tag geladen, ein 1-Tages-Link braucht unsere Server kürzer.",
   "RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Files up to 2 GB in a chat, transfers up to 20 GB, ten accounts and a gold paw beside your name.": "RoarMe Pro, vorerst nur für dich: Einstellungen > RoarMe Pro. Dateien bis 2 GB im Chat, Transfers bis 20 GB, zehn Konten und eine goldene Pfote neben deinem Namen.",
+  "To Text": "In Text",
+  "In Writing": "Als Text",
+  "Writing it…": "Wird geschrieben…",
+  "Translating…": "Wird übersetzt…",
+  "Translation": "Übersetzung",
+  "Voice to text": "Sprache zu Text",
+  "Read a voice message in silence.": "Lies Sprachnachrichten ohne Ton.",
+  "Any message in your own language.": "Jede Nachricht in deiner Sprache.",
+  "This is part of RoarMe Pro.": "Das gehört zu RoarMe Pro.",
+  "That is all for this month. It starts again on the 1st.": "Das war es für diesen Monat. Ab dem 1. geht es weiter.",
+  "This one is too long.": "Das ist zu lang.",
+  "Hide": "Ausblenden",
+  "RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Voice messages in writing and messages in your own language: hold one and pick To Text or Translate.": "RoarMe Pro, vorerst nur für dich: Einstellungen > RoarMe Pro. Sprachnachrichten als Text und Nachrichten in deiner Sprache: halte eine gedrückt und wähle In Text oder Übersetzen.",
 }
 
 export const PAT = [

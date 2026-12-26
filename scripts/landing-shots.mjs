@@ -277,8 +277,7 @@ const SCENES = {
   ]) },
   roar: { pref: { toy: 'claws1' } },
 }
-// the switch Light / Dark / Claws: the same lions, on the wallpaper Sky
-SCENES.lionsSky = { ...SCENES.lions, pref: { background: 'halo-sky' } }
+// the switch Light / Dark / Claws: the same lions
 SCENES.lionsClaws = { ...SCENES.lions, ...SCENES.roar, msgs: SCENES.lions.msgs.slice(1) } // torn paper takes more room
 RPC.roar_capsule_open = null
 RPC.roar_set_group_end = null
@@ -373,7 +372,9 @@ const PHONE = { viewport: { width: 400, height: 869 }, scale: 1.5, ua: 'Mozilla/
 // an iMac's screen is 16:9 (Alex, 5 Dec 2026: "put a MacBook Pro and an iMac")
 const IMAC = { viewport: { width: 1600, height: 900 }, scale: 1, desktop: true, out: '1600x900!', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
 const DESK = { viewport: { width: 1440, height: 900 }, scale: 1600 / 1440, desktop: true, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' }
-const LOOK = { theme: 'glass', accent: 'h-roar', accentHex: '', myBubble: '', background: process.env.LANDING_BG || 'stone', wallStrength: Number(process.env.LANDING_WS || 31), font: 'inter', folderOrder: [], folderTabs: 'top', savedChat: true, ...JSON.parse(process.env.LANDING_LOOK || '{}') }
+// B&W, the look Alex wears (27 Dec 2026): what Settings > Appearance > Colour sets with its last dot, on the wallpaper White
+// (black by Night), with his folder tabs at the foot. Inter stands in for the iPhone's own face, which is not on this machine.
+const LOOK = { theme: 'glass', accent: 'h-bw', accentHex: '', myBubble: '#3AA7E8', background: process.env.LANDING_BG || 'white', wallStrength: Number(process.env.LANDING_WS || 31), font: 'inter', folderOrder: [], folderTabs: 'bottom', footWords: true, savedChat: false, ...JSON.parse(process.env.LANDING_LOOK || '{}') }
 
 let browser
 const NEWS_ID = ((await readFile(join(ROOT, 'src/whatsnew.jsx'), 'utf8')).match(/id: '([^']+)'/) || [])[1] || ''
@@ -442,8 +443,8 @@ await shot('phone-chats')
 await shot('phone-chat', { hash: `#c=${R(1)}` })
 await shot('hero-chat', { hash: `#c=${R(1)}`, dev: CLOSE, scene: 'lions', store: { [`roarme-chan-${R(1)}`]: 't:posters' } })
 const posters = { hash: `#c=${R(1)}`, store: { [`roarme-chan-${R(1)}`]: 't:posters' } }
-await shot('look-dark', { ...posters, scene: 'lionsSky' })
-await shot('look-light', { ...posters, scene: 'lionsSky', mode: 'light' })
+await shot('look-dark', { ...posters, scene: 'lions' })
+await shot('look-light', { ...posters, scene: 'lions', mode: 'light' })
 await shot('look-claws', { ...posters, scene: 'lionsClaws', mode: 'light' })
 await shot('phone-group', { hash: `#c=${R(2)}` })
 await shot('phone-calls', { go: async (page) => { await calls_(page); await page.waitForTimeout(1200) } })
@@ -453,7 +454,7 @@ await shot('phone-pro-chat', { pro: true, hash: `#c=${PROJ}`, store: chan('pre')
 await shot('phone-pro-page', { pro: true, hash: `#c=${PROJ}`, store: chan('pre'), go: click('.head-sw button, .prw-sw2 button', 'Project') })
 await shot('desk-chat', { hash: `#c=${R(1)}`, dev: DESK })
 await shot('desk-imac', { hash: `#c=${R(1)}`, dev: IMAC })
-await shot('desk-dark', { hash: `#c=${R(2)}`, mode: 'dark', dev: DESK })
+await shot('desk-dark', { hash: `#c=${R(2)}`, dev: DESK })
 await shot('desk-pro-overview', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre') })
 await shot('desk-pro-tasks', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Tasks') })
 await shot('desk-pro-locations', { pro: true, hash: `#c=${PROJ}`, dev: DESK, store: chan('pre'), go: click('.prw-bar button, .prw-tabs button', 'Locations') })

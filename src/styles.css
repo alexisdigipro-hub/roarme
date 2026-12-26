@@ -10309,3 +10309,15 @@ html[data-skin][data-mode] .msg .bubble.solo:has(.wd-box) { height: auto !import
 .wd-head small { flex: 1; font-size: 12px; }
 .wd-head svg { width: 13px; height: 13px; flex: none; }
 .wd-head button { display: grid; place-items: center; width: 26px; height: 22px; margin: -3px -4px -3px 0; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* B&W by Day (27 Dec 2026, seen while the site's screens were made): a quote inside one's own light grey message had white
+   words. They take the message's own ink. */
+html:root:root:root:root[data-bw][data-mode='light'] .msg.mine .bubble .quote { background: rgba(17, 17, 19, .07) !important; border-left-color: #111113 !important; }
+html:root:root:root:root[data-bw][data-mode='light'] .msg.mine .bubble .quote :is(b, span) { color: #111113 !important; }
+/* and the (i) of a call, dark on the dark page by Night, takes the words' colour */
+html[data-bw][data-mode='dark'] .calls-list .call-row > .call-info { color: var(--text) !important; }
+/* a quote in somebody else's message by Night in B&W: name and edge were the dark accent on dark */
+html:root:root:root:root[data-bw][data-mode='dark'] .msg:not(.mine) .bubble .quote { border-left-color: #c9c9d2 !important; }
+html:root:root:root:root[data-bw][data-mode='dark'] .msg:not(.mine) .bubble .quote b { color: #fff !important; }
+/* the time beside a photo's words, by Day: it stood in the dark pill made for lying on the photo, grey on grey */
+html:root:root:root:root[data-mode='light']:not([data-toy]) .msg .bubble.pic > .text ~ .meta { background: none !important; color: var(--muted) !important; }

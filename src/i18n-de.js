@@ -1382,6 +1382,7 @@ export const EL = {
   'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'Dein Profil hat eine Karte in den Farben deines Fotos und alle Angaben in einem Feld darunter.',
   'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.': 'Krallen: Kleide ganz RoarMe in zerrissenes Papier. Einstellungen > Aussehen > Spielzeug.',
   'The chat you have open is marked softer in the list: a quiet tint, no frame.': 'Der offene Chat ist in der Liste sanfter markiert: ein ruhiger Ton, kein Rahmen.',
+  'B&W: quotes, the time under a photo and the (i) of a call read clearly, by Day and by Night.': 'B&W: Zitate, die Zeit unter einem Foto und das (i) eines Anrufs sind gut lesbar, bei Tag und bei Nacht.',
   'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.': 'Ein am Computer offener Chat zählt neue Nachrichten nicht mehr als gelesen, während du weg bist: Dein Handy zeigt sie alle.',
   'The roars and purrs now play inside the iPhone app too.': 'Das Brüllen und Schnurren ist jetzt auch in der iPhone-App zu hören.',
   "RoarMe's own icon has a bigger bubble.": "Das RoarMe-Symbol hat eine größere Sprechblase.",

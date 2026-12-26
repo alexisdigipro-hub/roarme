@@ -12,6 +12,7 @@ export const NEWS_EL = {
   'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'Το προφίλ σου έχει μια κάρτα στα χρώματα της φωτογραφίας σου και όλα τα στοιχεία σου σε ένα κουτί από κάτω.',
   'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.': 'Νυχιές: ντύσε όλο το RoarMe με σκισμένο χαρτί. Ρυθμίσεις > Εμφάνιση > Παιχνίδια.',
   'The chat you have open is marked softer in the list: a quiet tint, no frame.': 'Η συζήτηση που έχεις ανοιχτή φαίνεται πιο απαλά στη λίστα: μια ήσυχη απόχρωση, χωρίς πλαίσιο.',
+  'B&W: quotes, the time under a photo and the (i) of a call read clearly, by Day and by Night.': 'B&W: οι παραθέσεις, η ώρα κάτω από μια φωτογραφία και το (i) μιας κλήσης διαβάζονται καθαρά, μέρα και νύχτα.',
   'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.': 'Μια συζήτηση που έμεινε ανοιχτή στον υπολογιστή δεν μετράει πια τα νέα μηνύματα ως διαβασμένα όσο λείπεις: το κινητό σου τα δείχνει όλα.',
   'The roars and purrs now play inside the iPhone app too.': 'Οι βρυχηθμοί και τα γουργουρητά παίζουν πια και μέσα στην εφαρμογή του iPhone.',
   "RoarMe's own icon has a bigger bubble.": "Το εικονίδιο του RoarMe έχει μεγαλύτερο συννεφάκι.",

@@ -1382,6 +1382,7 @@ export const EL = {
   'My Profile has a card in the colours of your own photo, and everything about you in one box under it.': 'В профиле теперь карточка в цветах вашего фото, а все данные собраны под ней.',
   'Claws: dress the whole of RoarMe in torn paper. Settings > Appearance > Toys.': 'Когти: оденьте весь RoarMe в рваную бумагу. Настройки > Оформление > Игрушки.',
   'The chat you have open is marked softer in the list: a quiet tint, no frame.': 'Открытый чат выделен в списке мягче: спокойный оттенок, без рамки.',
+  'B&W: quotes, the time under a photo and the (i) of a call read clearly, by Day and by Night.': 'B&W: цитаты, время под фото и значок (i) у звонка хорошо видны и днём, и ночью.',
   'A chat left open on your computer no longer counts new messages as read while you are away: your phone shows them all.': 'Чат, открытый на компьютере, больше не отмечает новые сообщения прочитанными, пока вас нет: телефон показывает их все.',
   'The roars and purrs now play inside the iPhone app too.': 'Рык и мурлыканье теперь звучат и в приложении для iPhone.',
   "RoarMe's own icon has a bigger bubble.": "На значке RoarMe облачко стало больше.",

@@ -224,8 +224,9 @@ section { padding-block: 90px; }
 .one .cut { overflow: hidden; border-top: 1px solid #26282c; } .one .phone.foot { align-self: flex-end; margin-bottom: 40px; } .one:hover .phone.foot { transform: translateY(10px); } .one .phone.day { --sb: #1b1303; }
 .one.full { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 640px; background: radial-gradient(60% 90% at 78% 100%, #1b4664, transparent), var(--tile); } .one.full .t { flex: 1; text-align: left; padding: 64px 24px 64px 72px; } .one.full h3 { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.12; } .one.full p { margin-inline: 0; font-size: 18px; }
 .one.full .see { align-self: stretch; height: 640px; margin: 0; padding: 64px 72px 0 0; } .one.full .phone + .phone { margin-top: 84px; }
-.one.gold { background: radial-gradient(90% 60% at 50% 100%, #4a3a17, transparent), var(--tile); } .one.gold h3 { color: var(--gold); } .one.gold .see { overflow: hidden; } .one.gold .screen { flex: none; width: 780px; align-self: flex-start; margin-left: 48px; margin-right: auto; padding: 8px; }
-.one.full.gold { background: radial-gradient(60% 90% at 78% 100%, #4a3a17, transparent), var(--tile); min-height: 560px; } .one.full.gold .t { flex: 0 0 40%; } .one.full.gold .see { flex: 1; height: 560px; padding: 72px 0 0; } .one.full.gold .screen { width: 860px; margin-left: 24px; }
+.one.gold { background: radial-gradient(90% 60% at 50% 100%, #4a3a17, transparent), var(--tile); } .one.gold h3 { color: var(--gold); }
+/* the whole window, never cut: the words on top, the screen complete under them */
+.one.full.gold { flex-direction: column; align-items: center; background: radial-gradient(70% 70% at 50% 100%, #4a3a17, transparent), var(--tile); } .one.full.gold .t { flex: none; max-width: 640px; padding: 64px 32px 44px; text-align: center; } .one.full.gold .t p { margin-inline: auto; } .one.full.gold .see { height: auto; width: 100%; padding: 0 64px 64px; margin: 0; } .one.full.gold .screen { width: min(1040px, 100%); margin: 0 auto; }
 .only .tile .t { padding-top: 0; }
 /* one chat, three looks */
 .looks { position: relative; display: flex; align-items: center; justify-content: space-between; height: 660px; margin-bottom: 24px; padding: 0 110px 0 72px; border-radius: var(--r); overflow: hidden; isolation: isolate; background: #15171b; transition: color .5s; }
@@ -275,7 +276,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
 
 @media (max-width: 1000px) {
   .wrap { width: calc(100% - 48px); } .cards { gap: 24px; padding-bottom: 90px; } .card:nth-child(even) { top: 90px; }
-  .one.full .t { padding: 48px 12px 48px 40px; } .one.full .see { padding: 48px 32px 0 0; gap: 16px; } .one.full .phone { --w: 210px; } .one .t { padding: 36px 28px 32px; } .one.full.gold .see { padding: 72px 0 0; } .looks { padding: 0 48px 0 40px; } .looks .phone { --w: 280px; } .faces ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .one.full .t { padding: 48px 12px 48px 40px; } .one.full .see { padding: 48px 32px 0 0; gap: 16px; } .one.full .phone { --w: 210px; } .one .t { padding: 36px 28px 32px; } .one.full.gold .see { padding: 0 32px 36px; } .looks { padding: 0 48px 0 40px; } .looks .phone { --w: 280px; } .faces ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } dialog .two { grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; } dialog .phone { --w: 220px; }
 }
 @media (max-width: 720px) {
@@ -285,7 +286,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   .bar { height: 68px; padding: 0 20px; } .bar .btn { padding: 0 18px; font-size: 15px; } .jump { padding: 0 8px; } .jump a { padding: 15px clamp(4px, 1.35vw, 9px); font-size: clamp(12px, 3.35vw, 14px); }
   .ones { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 14px; } .one .t, .one.full .t { padding: 36px 24px 30px; text-align: center; } .one.full { flex-direction: column; min-height: 0; } .one h3, .one.full h3 { font-size: 28px; } .one p, .one.full p { font-size: 16px; margin-inline: auto; }
   .one .see, .one.full .see { height: 400px; padding: 0; gap: 14px; } .one .phone { --w: 250px; } .one.full .phone { --w: 250px; } .one.full .see { position: relative; } .one.full .phone + .phone { position: absolute; left: 50%; top: 0; margin: 0 0 0 calc(var(--w) * -.537); opacity: 0; animation: turn 9s ease-in-out infinite; } @keyframes turn { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
-  .one.full.gold .see { height: 300px; padding: 0; flex: none; align-self: stretch; } .one.full.gold .t { flex: none; } .one.full.gold .screen { width: 560px; margin-left: 24px; }
+  .one.full.gold .t { padding: 36px 24px 28px; } .one.full.gold .see { height: auto; padding: 0 14px 18px; } .one.full.gold .screen { padding: 4px; }
   .looks { flex-direction: column; height: auto; padding: 36px 20px 0; text-align: center; gap: 32px; margin-bottom: 14px; } .looks .t { flex: none; } .looks h3 { font-size: 28px; } .looks p { font-size: 16px; margin: 12px 0 24px; } .looks .phone { --w: 250px; align-self: center; margin: 0 0 -150px; } .sw { grid-template-columns: repeat(3, 92px); } .sw i { width: 92px; }
   .faces { padding: 36px 16px 30px; } .faces ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; } .faces li { width: calc((100% - 56px) / 5); } .faces span { font-size: 11px; margin-top: 6px; }
   .all .tiles { grid-template-columns: minmax(0, 1fr); } .all li { padding: 10px 0; }

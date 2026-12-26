@@ -1057,3 +1057,4 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   Then, the same day: the 13 app icons (.faces, landing/icons), topics said as "Two chats inside one" with Trip and Work side by side, no Greek
   names on any screen (Alex Kayne for Sofia, Emma Price for Elena; the little chat of Settings > Appearance is renamed in the shots only), a
   Light / Dark / Claws switch that dresses one chat (.looks), and a new iPhone frame (scripts/landing-phone.py, landing/phone.webp).
+  He kept the look the screens already have (Roar Blue on stone), and the PROjects story of .ones shows its whole window, never cut.

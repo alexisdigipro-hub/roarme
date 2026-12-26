@@ -1058,3 +1058,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   names on any screen (Alex Kayne for Sofia, Emma Price for Elena; the little chat of Settings > Appearance is renamed in the shots only), a
   Light / Dark / Claws switch that dresses one chat (.looks), and a new iPhone frame (scripts/landing-phone.py, landing/phone.webp).
   He kept the look the screens already have (Roar Blue on stone), and the PROjects story of .ones shows its whole window, never cut.
+  RoarMe Pro (Alex, 26 Dec 2026, first bought on the web only, never shown in the iPhone app; PROjects stay out of it): .plans on the page, Free
+  beside Pro, Coming soon. A file in a chat 150 MB free for all kinds, 10 GB Pro; RoarTransfer from RoarMe 1 GB for 1 or 3 days free, 20 GB for
+  1, 3 or 7 days Pro (roartransfer.com keeps its 5 GB); accounts on a device 2 and 10; a gold badge. The app itself still has the old limits: the
+  page with these numbers goes live together with them. Price (4.99 / 39.99 €) and 100 GB of room are proposals until he says.

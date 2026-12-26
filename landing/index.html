@@ -84,7 +84,7 @@
         { "@type": "Question", "name": "Is RoarMe free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too." } },
         { "@type": "Question", "name": "Do I need a phone number?", "acceptedAnswer": { "@type": "Answer", "text": "No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you." } },
         { "@type": "Question", "name": "Which devices does RoarMe run on?", "acceptedAnswer": { "@type": "Answer", "text": "iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device." } },
-        { "@type": "Question", "name": "How big can files be?", "acceptedAnswer": { "@type": "Answer", "text": "Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 5 GB for free." } },
+        { "@type": "Question", "name": "How big can files be?", "acceptedAnswer": { "@type": "Answer", "text": "Up to 150 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 1 GB for free. RoarMe Pro, coming soon, takes files up to 10 GB in the chat." } },
         { "@type": "Question", "name": "Are my chats private?", "acceptedAnswer": { "@type": "Answer", "text": "RoarMe has no ads and no tracking across apps. A one-to-one chat can be turned into an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID." } },
         { "@type": "Question", "name": "What is PROjects?", "acceptedAnswer": { "@type": "Answer", "text": "An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings." } }
       ]
@@ -239,6 +239,15 @@ section { padding-block: 90px; }
 /* the app's own icons */
 .faces { border-radius: var(--r); background: var(--tile); padding: 48px 40px 44px; margin-bottom: 24px; text-align: center; } .faces h3 { font-size: clamp(24px, 2.2vw, 32px); font-weight: 500; line-height: 1.2; } .faces p { color: #b9bec5; margin: 10px 0 34px; text-wrap: balance; }
 .faces ul { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 18px; } .faces img { width: 100%; border-radius: 23%; transition: transform .5s var(--ease); } .faces li:hover img { transform: translateY(-6px) scale(1.06); } .faces span { display: block; margin-top: 10px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+/* Free and Pro, row beside row */
+.plans .head { margin-bottom: 48px; } .plans h2 span { display: block; } .per { display: inline-flex; margin-top: 28px; padding: 5px; border-radius: 40px; background: var(--tile); } .per button { min-width: 112px; min-height: 44px; border: 0; border-radius: 40px; background: none; color: #c3c7cd; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; transition: background .25s, color .25s; } .per button[aria-pressed="true"] { background: #fff; color: #000; }
+.two-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 1080px; margin: 0 auto; }
+.plan { border-radius: var(--r); background: var(--tile); padding: 48px 44px 36px; text-align: center; } .plan.up { background: radial-gradient(100% 55% at 50% 0, #1b4664, transparent), var(--tile); }
+.plan h3 { font-size: 24px; font-weight: 500; } .price b { display: block; margin-top: 16px; font-size: clamp(44px, 4.6vw, 64px); line-height: 1.1; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .price small { display: block; margin-top: 8px; font-size: 16px; color: #b9bec5; }
+.plan .btn, .soon { margin-top: 26px; } .soon { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 48px; background: rgba(85, 180, 238, .18); color: #bfe3fa; font-weight: 600; }
+.plan ul { list-style: none; margin: 34px 0 0; padding: 0; text-align: left; } .plan li { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 62px; padding: 10px 0; border-top: 1px solid #2b2e33; line-height: 1.35; } .plan li span { color: #b9bec5; } .plan li b { font-weight: 500; text-align: right; flex: none; } .plan li i { font-style: normal; color: #8d939b; font-weight: 400; } .plan.up li { border-color: #2c3a45; }
+@media (max-width: 860px) { .two-plans { grid-template-columns: minmax(0, 1fr); gap: 18px; } .plan { padding: 36px 24px 22px; } }
+@media (max-width: 480px) { .jump a[href="#everywhere"] { display: none; } }
 .all h3 { font-size: 21px; font-weight: 500; } .all .t { padding: 30px 26px 34px; } .all li { color: #c3c7cd; padding: 12px 0; line-height: 1.4; border-top: 1px solid #26282c; } .all li:first-child { border: 0; } .all h3 { margin-bottom: 8px; }
 
 /* every screen */
@@ -307,7 +316,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
 <body>
 <script>document.documentElement.classList.add('js')</script>
 <header class="bar"><a class="wm" href="/" aria-label="RoarMe home">ROAR<b>ME</b></a><a class="btn" href="/app/">Open RoarMe</a></header>
-<nav class="jump off" id="jump" aria-label="Sections"><a href="#features">Features</a><a href="#everywhere">Everywhere</a><a href="#projects">PROjects</a><a href="#privacy">Privacy</a><a href="#download">Download</a></nav>
+<nav class="jump off" id="jump" aria-label="Sections"><a href="#features">Features</a><a href="#everywhere">Everywhere</a><a href="#projects">PROjects</a><a href="#privacy">Privacy</a><a href="#plans">Pro</a><a href="#download">Download</a></nav>
 
 <main>
   <section class="hero" id="hero" aria-labelledby="h1" style="padding:0">
@@ -347,7 +356,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
       </div>
       <div class="tiles">
         <article class="tile rv" style="--n:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/></svg><div class="t"><h3>No phone number</h3><p>Not even to sign up. An email, Apple or Google, and an @name.</p></div></article>
-        <article class="tile rv" style="--n:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><div class="t"><h3>5 GB, free</h3><p>RoarTransfer is built in, with a password if you want one.</p></div></article>
+        <article class="tile rv" style="--n:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><div class="t"><h3>Files as they are</h3><p>150 MB go straight into the chat, free, and nothing is squeezed.</p></div></article>
         <article class="tile rv" style="--n:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3.5"/><circle cx="12" cy="13" r="3.6"/><path d="M8.5 6 10 3.5h4L15.5 6"/></svg><div class="t"><h3>Both cameras at once</h3><p>You and what you see, in the same shot, with RoarMe’s own camera on iPhone.</p></div></article>
         <article class="tile rv" style="--n:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10 12 14.5 16.500 10M4 16v2.500A2.500 2.500 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500V16"/></svg><div class="t"><h3>Bring Telegram with you</h3><p>Import a chat with its history and its files, from a computer.</p></div></article>
         <article class="tile rv" style="--n:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h13A2.500 2.500 0 0 1 21 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4 4v-4H5.500A2.500 2.500 0 0 1 3 13.500v-7A2.500 2.500 0 0 1 5.500 4z"/><path d="M12 7.500V10l1.800 1.200"/></svg><div class="t"><h3>It answers for you</h3><p>Auto-Reply tells people you are away, on your own account, not a business one.</p></div></article>
@@ -454,6 +463,16 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
     </div>
   </section>
 
+  <section class="plans" id="plans" aria-labelledby="h-pl">
+    <div class="wrap">
+      <div class="head rv"><h2 id="h-pl">Free is the whole messenger. <span>Pro is more room.</span></h2><p>Nothing you need to talk is behind a price.</p><div class="per" role="group" aria-label="Pay by"><button type="button" data-per="m" aria-pressed="false">Monthly</button><button type="button" data-per="y" aria-pressed="true">Yearly</button></div></div>
+      <div class="two-plans">
+        <article class="plan rv"><h3>RoarMe</h3><p class="price"><b>Free</b><small>For everyone, with no ads</small></p><a class="btn line" href="#download">Get RoarMe</a><ul><li><span>Chats, calls and groups</span><b>All of it</b></li><li><span>A file in a chat</span><b>Up to 150 MB</b></li><li><span>Room for big files</span><b><i>Not included</i></b></li><li><span>RoarTransfer links</span><b>1 GB, up to 3 days</b></li><li><span>Accounts on a device</span><b>2</b></li><li><span>Voice to text</span><b><i>Not included</i></b></li><li><span>Translate a message</span><b><i>Not included</i></b></li><li><span>A gold badge</span><b><i>Not included</i></b></li></ul></article>
+        <article class="plan up rv" style="--n:1"><h3>RoarMe Pro</h3><p class="price" data-m="4.99" data-y="39.99"><b>€39.99</b><small>a year, €3.33 a month, VAT included</small></p><span class="soon">Coming soon</span><ul><li><span>Chats, calls and groups</span><b>All of it</b></li><li><span>A file in a chat</span><b>Up to 10 GB</b></li><li><span>Room for big files</span><b>100 GB</b></li><li><span>RoarTransfer links</span><b>20 GB, up to 7 days</b></li><li><span>Accounts on a device</span><b>10</b></li><li><span>Voice to text</span><b>Included</b></li><li><span>Translate a message</span><b>Included</b></li><li><span>A gold badge</span><b>Included</b></li></ul></article>
+      </div>
+    </div>
+  </section>
+
   <section id="download" aria-labelledby="h-d">
     <div class="wrap">
       <div class="head rv"><p class="kick" style="color:#fff;font-size:15px;margin-top:0">Download</p><h2 id="h-d">Get RoarMe. It is free.</h2><p>Make an account once and use it everywhere. The computer apps update themselves.</p></div>
@@ -472,7 +491,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
       <details><summary>Is RoarMe free?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. RoarMe is free, with no ads, and nothing about you is sold. PROjects is free for now too.</p></details>
       <details><summary>Do I need a phone number?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. You sign up with an email, or with Apple or Google, and pick an @name. Friends find you by it. Adding a number is optional and only helps friends from your contacts find you.</p></details>
       <details><summary>Which devices does it run on?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>iPhone, Mac, Windows and any modern browser. One account works everywhere, and you can keep up to three accounts on one device.</p></details>
-      <details><summary>How big can files be?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Up to 100 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 5 GB for free.</p></details>
+      <details><summary>How big can files be?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Up to 150 MB go straight into the chat exactly as they are, in full quality. Bigger files go with RoarTransfer, built in, up to 1 GB for free. RoarMe Pro, coming soon, takes files up to 10 GB in the chat.</p></details>
       <details><summary>Are my chats private?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>RoarMe has no ads and no tracking across apps. A one-to-one chat can become an Encrypted Chat with the lock in the writing box, and the app can be locked with a passcode, Face ID or Touch ID.</p></details>
       <details><summary>What is PROjects?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>An optional part of RoarMe for teams who make things together. A group becomes a project with three chats for the stages of the work and a Workspace for media, files, locations, tasks, calendar, budget and fees. Turn it on in Settings.</p></details>
     </div>
@@ -506,7 +525,7 @@ footer { padding: 40px 0 130px; color: var(--soft); font-size: 14px; } footer .w
   <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="in">
     <p class="kick">Photos, videos and files</p>
-    <h2 id="t-files">Up to 100 MB straight into the chat. Bigger ones go with RoarTransfer, built in, up to 5 GB for free.</h2>
+    <h2 id="t-files">Up to 150 MB straight into the chat. Bigger ones go with RoarTransfer, built in, up to 1 GB for free.</h2>
     <div class="pic" style="--at:50% 32%"><img src="photos/files-ferry.webp" width="1800" height="1013" loading="lazy" alt="A young woman on the deck of an island ferry looking at her phone"></div>
     <div class="two"><div><h3>Explore it</h3><ul><li><b>Files go exactly as they are</b>PDFs, scripts, ZIPs, photos: any file from your device.</li><li><b>A photo and video editor</b>Crop, draw, pick a look or trim before you send.</li><li><b>PDFs open inside the app</b>No other app to install, no waiting.</li><li><b>Pictures are kept on your phone</b>So chats open at once.</li></ul></div><div class="phone "><div class="scr"><img src="screens/tour-files.webp" width="600" height="1303" loading="lazy" alt="The Files sheet in RoarMe, up to 100 MB in the chat"></div></div></div>
   </div>
@@ -635,6 +654,7 @@ show(0)
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     body: JSON.stringify({ kind: 'view', path: location.pathname.slice(0, 200), referrer: referrer.slice(0, 200), device, lang: 'en', visitor }) }).catch(() => {})
 })()
+document.querySelectorAll('.per button').forEach(b => b.addEventListener('click', () => { const y = b.dataset.per === 'y', p = document.querySelector('.plan.up .price'); document.querySelectorAll('.per button').forEach(x => x.setAttribute('aria-pressed', x === b)); p.innerHTML = y ? '<b>€' + p.dataset.y + '</b><small>a year, €' + (p.dataset.y / 12).toFixed(2) + ' a month, VAT included</small>' : '<b>€' + p.dataset.m + '</b><small>a month, VAT included</small>' }))
 </script>
 </body>
 </html>

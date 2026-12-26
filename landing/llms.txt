@@ -5,7 +5,7 @@
 - What most messengers leave out: locked messages that open at a time or at a place (100 m to 5 km), topics as tabs in any chat, even one-to-one, groups that delete themselves on a set date, notes pinned to a second of a song, Important and Urgent messages with a sound of their own, scheduled messages that repeat daily to yearly, a dual camera on iPhone, import of Telegram chats, Auto-Reply on a personal account, battery sharing, real lion roars as message sounds and Claws, a torn paper look.
 - Chats and groups: folders, polls, replies, reactions, voice and round video messages, link previews, YouTube in the chat, locked messages that open at a time or a place, live location, Saved Messages, formatting (bold, italic, lists, alignment), temporary groups.
 - Calls: voice and video calls that ring on the iPhone's own call screen, group video chats, call links, scheduled calls.
-- Files: up to 100 MB straight into the chat exactly as they are; bigger files with RoarTransfer, built in, up to 5 GB free. Photo and video editor, PDF viewer, music player.
+- Files: up to 150 MB straight into the chat exactly as they are; bigger files with RoarTransfer, built in, up to 1 GB free. Photo and video editor, PDF viewer, music player.
 - Make it yours: Day and Night, 24 colours or any colour, 15 fonts, 13 app icons, wallpapers, contacts with a poster look.
 - Everywhere: apps for Mac and Windows, the browser, up to three accounts on one device, sign in with a QR code, passcode with Face ID or Touch ID, English, Greek, Russian and German.
 - Privacy: no ads, no tracking across apps, Encrypted Chat for one-to-one chats, report and block, delete the account inside the app.

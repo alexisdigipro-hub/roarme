@@ -1130,7 +1130,7 @@ function AppTextSize({ p }) {
 }
 
 function Appearance({ p, toast, me, setMe }) {
-  const toyNow = TOYS.find(([, looks]) => looks.includes(p.toy || '')) || TOYS[0]
+  const toyNow = TOYS.some(([k]) => k === p.toy) ? p.toy : '' // a toy that was taken out counts as Off
   const [icon, setIcon] = useAppIcon()
   const [accentPick, setAccentPick] = useState(false)
   // B&W wears a plain white (black by Night) wallpaper; the one worn before comes back with any other colour (17 Dec)
@@ -1211,10 +1211,7 @@ function Appearance({ p, toast, me, setMe }) {
             </div>
           </Box>
           <Box title="Toys">
-            <div className="set-row toy-pick">
-              <Lens className="seg" dep={toyNow[0]}>{TOYS.map(([l, looks]) => <button key={l} type="button" className={toyNow[0] === l ? 'on' : ''} onClick={() => { if (toyNow[0] !== l) setPrefs({ toy: looks[0] }) }}>{l}</button>)}</Lens>
-              {toyNow[1].length > 1 && <Lens className="seg" dep={p.toy}>{toyNow[1].map((k, n) => <button key={k} type="button" className={p.toy === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{n + 1}</button>)}</Lens>}
-            </div>
+            <div className="set-row toy-pick"><Lens className="seg" dep={toyNow || 'off'}>{TOYS.map(([k, l]) => <button key={l} type="button" className={toyNow === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{l}</button>)}</Lens></div>
           </Box>
           {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
           <Box title="App">

@@ -1035,3 +1035,5 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   texts"). Alone (.pic.solo) a torn frame (cf-*.webp, a sheet with a torn hole) lies over the edge as ::after; with a name, a quote, words or as
   a collage they lie on a whole sheet. Only in Claws: everywhere else pictures still have no frame.
   The whole sheet is in Gummy and Balloon too, where words under a photo were white on pink.
+- 26 Dec 2026, Gummy and Balloon taken out (Alex: "Gummy and Balloon, erase them", "clean all the leftovers", "the icons stay, yes"): their looks,
+  pictures, words and settings are gone; who had one on is back on the usual look. The app icons of the same names stay. Toys: Off, Claws 1, 2.

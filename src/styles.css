@@ -10257,7 +10257,6 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .apic.on small { opacity: 1; font-weight: 600; }
 
 /* Toys, only for the lab (toys.js): the choice, all in one row */
-.toy-pick { flex-direction: column; align-items: center; gap: 8px; }
-.toy-pick > .seg { width: 100%; max-width: 420px; box-sizing: border-box; }
-.toy-pick > .seg + .seg { max-width: 160px; }
+.toy-pick { justify-content: center; }
+.toy-pick > .seg { flex: 1; max-width: 420px; }
 .toy-pick > .seg > button { flex: 1; padding-left: 4px; padding-right: 4px; white-space: nowrap; }

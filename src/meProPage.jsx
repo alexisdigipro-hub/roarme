@@ -5,7 +5,7 @@ import { fmtBytes, supabase } from './lib.js'
 import { I, svg } from './ui.jsx'
 import { locale } from './i18n.js'
 import { PAW } from './chatCommon.jsx'
-import { askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
+import { WORDS_OPEN, askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
 
 const S = 17
 const ROWS = [
@@ -13,9 +13,9 @@ const ROWS = [
   ['#5e6ad2', svg(<path d="M4 7h16v11H4zM8 7V4h8v3M4 12h16" />, S), '50 GB of space', 'Your big files stay in the chat.'],
   ['#e8743b', svg(<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
   ['#34a56f', svg(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.8 3 5.5" /></>, S), '10 accounts', 'All on one device. Free keeps 2.'],
-  ['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message in silence.'],
-  ['#b0588f', I.translate, 'Translation', 'Any message in your own language.'],
-  ['#c9902a', PAW, 'A gold paw', 'Beside your name, everywhere.'],
+  ...(WORDS_OPEN ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
+    ['#b0588f', I.translate, 'Translation', 'In your own language. 1,000 messages a month.']] : []),
+  ['#c9902a', PAW, 'A gold paw', 'Beside your name.'],
 ]
 const day = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 const gb = (n) => `${(n / 1e9).toFixed(n >= 1e10 || n === 0 ? 0 : 1)} GB`
@@ -103,6 +103,7 @@ export function MeProPage({ me, toast }) {
       </div>
       <button type="button" className="rp-go" disabled={!pay?.open || !!busy} onClick={() => go('checkout')}>{pay && !pay.open ? 'Opens Soon' : year ? 'Get Pro for €39.99 a Year' : 'Get Pro for €4.99 a Month'}</button>
       <p className="rp-note">VAT included. Cancel any time. Big files stay for 14 days after Pro ends.</p>
+      <p className="rp-note">Pro works on the web, on Mac and on Windows, not in the iPhone app.</p>
       {pay?.had && <div className="set-box"><button type="button" className="set-row set-pick set-nav" onClick={() => go('portal')}><span className="set-text">Plan and Invoices</span><i className="set-chev">{I.right}</i></button></div>}
       {asFree}
     </div>

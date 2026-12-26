@@ -1,7 +1,10 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
-  "RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Voice messages in writing and messages in your own language: hold one and pick To Text or Translate.": "RoarMe Pro, μόνο για τα μάτια σου μέχρι να ανοίξει: Ρυθμίσεις > RoarMe Pro. Φωνητικά σε κείμενο και μηνύματα στη γλώσσα σου: κράτα πατημένο ένα και διάλεξε Σε κείμενο ή Μετάφραση.",
-  "RoarMe Pro, for your eyes only until it opens: Settings > RoarMe Pro. Files up to 2 GB in a chat, transfers up to 20 GB, ten accounts and a gold paw beside your name.": "RoarMe Pro, μόνο για τα μάτια σου μέχρι να ανοίξει: Ρυθμίσεις > RoarMe Pro. Αρχεία ως 2 GB στη συνομιλία, μεταφορές ως 20 GB, δέκα λογαριασμοί και χρυσή πατούσα δίπλα στο όνομά σου.",
+  "RoarMe Pro is here: files up to 2 GB in a chat, 50 GB of space, transfers up to 20 GB and ten accounts. Settings > RoarMe Pro.": "Ήρθε το RoarMe Pro: αρχεία ως 2 GB σε συνομιλία, 50 GB χώρος, transfers ως 20 GB και δέκα λογαριασμοί. Ρυθμίσεις > RoarMe Pro.",
+  "A gold paw beside your name, with RoarMe Pro.": "Μια χρυσή πατούσα δίπλα στο όνομά σου, με το RoarMe Pro.",
+  "Files up to 150 MB go straight into the chat, as they are (100 before). Songs have the same limit (500 before).": "Αρχεία ως 150 MB μπαίνουν κατευθείαν στη συνομιλία, όπως είναι (πριν 100). Το ίδιο όριο έχουν και τα τραγούδια (πριν 500).",
+  "RoarTransfer inside RoarMe: links up to 1 GB, for 1 or 3 days. roartransfer.com keeps its free 5 GB.": "RoarTransfer μέσα στο RoarMe: σύνδεσμοι ως 1 GB, για 1 ή 3 μέρες. Το roartransfer.com κρατάει τα δωρεάν 5 GB του.",
+  "Accounts: two on one device. If you already have three, they stay.": "Λογαριασμοί: δύο σε μία συσκευή. Αν έχεις ήδη τρεις, μένουν.",
   "iPhone app: choose RoarMe's icon from thirteen. Settings > Appearance > App Icon.": "Εφαρμογή iPhone: διάλεξε εικονίδιο για το RoarMe ανάμεσα σε δεκατρία. Ρυθμίσεις > Εμφάνιση > Εικονίδιο εφαρμογής.",
   'Two real roars and three purrs for your messages: Settings > Notifications and Sounds > Message Sound.': 'Δύο αληθινοί βρυχηθμοί και τρία γουργουρητά για τα μηνύματά σου: Ρυθμίσεις > Ειδοποιήσεις και ήχοι > Ήχος μηνύματος.',
   'Mac and Windows app 1.5.11: your own App Icon there too, on the Dock or the taskbar. Settings > Appearance > App Icon.': 'Εφαρμογή Mac και Windows 1.5.11: διάλεξε κι εκεί εικονίδιο, στο Dock ή στη γραμμή εργασιών. Ρυθμίσεις > Εμφάνιση > Εικονίδιο.',

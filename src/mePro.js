@@ -6,9 +6,11 @@ import { SUPABASE_KEY, SUPABASE_URL, supabase } from './lib.js'
 import { inThemeLab } from './prefs.js'
 import { inApp } from './push.js'
 
-// closed: only Alex sees any of it and everyone keeps the old limits. Opening it also lowers Free (150 MB for every kind of
-// file, transfers of 1 GB for 1 or 3 days, two accounts): only when he says so, with the prices on roarme.app
-export const PRO_OPEN = false
+// open to everyone since 26 Dec 2026 (Alex: "open it"), with Free's own limits: 150 MB for every kind of file, transfers of
+// 1 GB for 1 or 3 days, two accounts. The sale itself has its switch in roartransfer-pay (ME_OPEN)
+export const PRO_OPEN = true
+// voice to text and translation (words.jsx): built and off (Alex, 26 Dec 2026: "these AI things, don't put them in yet")
+export const WORDS_OPEN = false
 export const PRO_CHAT = 2 * 1024 ** 3
 const MB = 1e6
 
@@ -18,7 +20,8 @@ let meNow = null
 let st = null // { pro, admin, until, billing, badge, limit, used, left, chat, transfers }
 const tell = () => window.dispatchEvent(new Event('roarme-mepro'))
 
-const store = () => inApp() || (typeof window !== 'undefined' && !!window.roarDesktop?.store)
+/** the App Store's copies, iPhone and Mac: nothing of Pro shows there */
+export const store = () => inApp() || (typeof window !== 'undefined' && !!window.roarDesktop?.store)
 /** is anything of Pro shown to this person here */
 export const proShown = (me = meNow) => !store() && (PRO_OPEN || inThemeLab(me))
 /** may they do what Pro does, here */
@@ -53,7 +56,7 @@ const PAWS = 'roarme-paws'
 let paws = (() => { try { const p = JSON.parse(localStorage.getItem(PAWS) || 'null'); return p?.ids ? p : { at: 0, ids: [] } } catch { return { at: 0, ids: [] } } })()
 const asked = new Set()
 export async function loadPaws(ids) {
-  if (!PRO_OPEN && !inThemeLab(meNow)) return
+  if (!proShown()) return
   if (Date.now() - paws.at > 6 * 36e5) asked.clear()
   const want = ids.filter((id) => !asked.has(id)).slice(0, 1000)
   if (!want.length) return
@@ -73,7 +76,7 @@ export const askPawsAgain = (ids) => { ids.forEach((id) => asked.delete(id)); re
 export function usePaws() {
   const [ids, set] = useState(paws.ids)
   useEffect(() => { const f = () => set(paws.ids); window.addEventListener('roarme-paws', f); return () => window.removeEventListener('roarme-paws', f) }, [])
-  return PRO_OPEN || inThemeLab(meNow) ? ids : NONE
+  return proShown() ? ids : NONE
 }
 const NONE = []
 

@@ -1122,3 +1122,12 @@ the caller: 300 minutes and 1000 translations a month (supabase/roarme-pro-words
 The text stays on the device (roarme-words, the last 200). Greek speech was not measured before it went up. When Pro opens, the Privacy
 Policy must say that the sound or words of that one message go to Cloudflare to be written or translated, and are not kept.
 roartransfer-pay has ME_OPEN = false: no RoarMe Pro order can be made even with Paddle's secrets in. Open it together with PRO_OPEN.
+
+**26 Dec 2026, RoarMe Pro: open.** Alex: "open it", and a moment later "these AI things, don't put them in yet". PRO_OPEN and ME_OPEN are true. Free is
+now 150 MB for every kind of file (songs too), RoarTransfer from RoarMe 1 GB for 1 or 3 days, two accounts (who has three keeps them);
+roartransfer.com keeps 5 GB. Voice to text and translation are off for everybody, Alex too: WORDS_OPEN = false in mePro.js; nothing says a word of
+them. When they open: WORDS_OPEN true (the Pro page then shows both with their limits, 300 minutes and 1,000 messages), the two rows on roarme.app, the
+Terms, What's New, and the Privacy Policy (that message's sound or words go to Cloudflare and are not kept). Pro works on the web, Mac and Windows only, and the
+page, roarme.app and the Terms say so: the iPhone app and the Mac App Store's copy (mePro.js store()) show no door, no paw and no news of it (`pro: true` in
+whatsnew.jsx). roarme.app has the Free and Pro section; its Get Pro goes to roarme.app/app/#pro. Deleting an account does not cancel its Paddle
+subscription (the Terms say so). Opened before a real file over the limit had been tried.

@@ -1031,3 +1031,7 @@ Talk to him in Greek, friendly and concrete, no em dashes; the app's own text is
   Any sound or film of ours that is fetched, not played by a tag, needs a name that is not a media one.
 - 26 Dec 2026, Claws: the three claws behind a chat at 30% (Alex, from his iPhone). The strength is in the picture itself (c-tears.webp's alpha), so
   nothing is blended by CSS while a chat scrolls.
+- 26 Dec 2026, Claws: photos and films have the texts' torn paper round them (Alex: "a similar frame on the photos and the videos too", "like the
+  texts"). Alone (.pic.solo) a torn frame (cf-*.webp, a sheet with a torn hole) lies over the edge as ::after; with a name, a quote, words or as
+  a collage they lie on a whole sheet. Only in Claws: everywhere else pictures still have no frame.
+  The whole sheet is in Gummy and Balloon too, where words under a photo were white on pink.

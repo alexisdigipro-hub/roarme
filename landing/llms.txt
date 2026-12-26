@@ -1,6 +1,6 @@
 # RoarMe
 
-> RoarMe is a free messenger by The Mad Lions (Athens) for iPhone, Mac, Windows and the web. People sign up with an email, Apple or Google, pick an @name (no phone number needed) and chat, call and send photos, videos and files in full quality. No ads, nothing sold.
+> RoarMe is a free messenger by The Mad Lions (Athens) for iPhone, Mac, Windows and the web. People sign up with an email, Apple or Google, pick an @name (a phone number is optional: with it, friends who have it in their contacts can find you) and chat, call and send photos, videos and files in full quality. No ads, nothing sold.
 
 - What most messengers leave out: locked messages that open at a time or at a place (100 m to 5 km), topics as tabs in any chat, even one-to-one, groups that delete themselves on a set date, notes pinned to a second of a song, Important and Urgent messages with a sound of their own, scheduled messages that repeat daily to yearly, a dual camera on iPhone, import of Telegram chats, Auto-Reply on a personal account, battery sharing, real lion roars as message sounds and Claws, a torn paper look.
 - Chats and groups: folders, polls, replies, reactions, voice and round video messages, link previews, YouTube in the chat, locked messages that open at a time or a place, live location, Saved Messages, formatting (bold, italic, lists, alignment), temporary groups.

@@ -1160,3 +1160,7 @@ Night, the (i) of a call by Night, and (every colour) the time beside a photo's 
 
 **27 Dec 2026, roarme.app starts in Light** (Alex: "make the site start with the light theme, not the dark; RoarMe's"). The page is written with the light screens
 (screens/light/), `<html class="lit">` and `.looks data-look="light"`, so nothing changes under the reader's eyes; Dark is a tap away. The page's own ground stays dark.
+
+**27 Dec 2026, the phone number on roarme.app** (Alex: "we have the phone too, let us not hide it; just say it can be done with only an email"). Nothing on the page says "no phone number"
+any more: an email (or Apple, Google) is enough, and a number can be added, so friends who have it in their contacts find one. Never write that one signs in with the number: the
+app always asks for an email. Same words on /u/, llms.txt and RoarMe's page on roarstars.com.

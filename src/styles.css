@@ -10565,3 +10565,7 @@ html[data-desktop] { --sat: var(--bar); }
 @media (min-width: 761px) { html[data-desktop] .bpx { --sat: 0px; } }
 /* over a black screen the Mac's three are light, or by Day nobody would see them */
 html.h-black .mwb { color: #fff; }
+
+/* the Status row's dot stands under the round icons of the rows round it (27 Dec 2026) */
+.set-dotcol { flex: none; display: grid; place-items: center; width: 30px; }
+.set-dotcol > * { margin: 0; }

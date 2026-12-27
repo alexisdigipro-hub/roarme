@@ -35,6 +35,7 @@ const MailPage = part(() => import('./mail.jsx').then((m) => ({ default: m.MailP
 const MeProPage = part(() => import('./meProPage.jsx').then((m) => ({ default: m.MeProPage })))
 const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPromo })))
 
+const SETV = (typeof window !== 'undefined' && window.ROAR_SETV) || 1
 /* Settings as in Telegram (Alex, 16 Oct): a list on the left, the chosen page on the right.
    Anything that needs the database is shown switched off with "Coming soon".
    Tidied on 19 Oct (Alex: "more beautiful, better organised"): the pages in groups, a Chats page for how
@@ -43,29 +44,37 @@ const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.Mail
 // id, title, colour, icon, the line under the icon at the top of the page, the group in the list
 export const PAGES = [
   ['general', 'General', '#8e8e93', svg(<><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>, 16), 'The app, what is turned on, the language and the shortcuts.', 1],
-  // Features (Alex, 7 Nov: "you have to hunt for Tasks to turn it on"): the parts of RoarMe you can add or take away
-  ['features', 'Features', '#ffd60a', svg(<><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><path d="M16.5 13.5v6M13.5 16.5h6" /></>, 16), 'Turn on the parts of RoarMe you use. Each one you turn on gets its place in the bar at the foot.', 1],
+  ['calls', 'Calls', '#34c759', svg(<path d="M7 4h2.6l1.6 4-2.1 1.5a11 11 0 0 0 5.4 5.4L16 12.8l4 1.6V17a3 3 0 0 1-3 3A13 13 0 0 1 4 7a3 3 0 0 1 3-3z" />, 16), '', 1],
+  ['account', 'Account', '#0a84ff', svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.4 18.8c1-2.4 3-3.7 5.6-3.7s4.6 1.3 5.6 3.7" /></>, 16), '', 4],
+  ['passcode', 'Passcode Lock', '#30d158', svg(<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, 16), '', 4],
+  ['sounds', 'Sounds', '#ff375f', svg(<><path d="M5 9.5v5h3.2L13 18.5V5.5L8.2 9.5z" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.4 6.5a8 8 0 0 1 0 11" /></>, 16), '', 1],
+  ['wallpaper', 'Wallpaper', '#40c8e0', svg(<><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.6" /><path d="M4.5 17l4.5-4 3.5 3 3-2.5 4 3.5" /></>, 16), '', 1],
   ['chats', 'Chats', '#5e5ce6', svg(<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z" />, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
   ['appearance', 'Appearance', '#40c8e0', svg(<><path d="M14.5 4.5l5 5L11 18l-5-5z" /><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5.5 5-1 1.5-3 0-4" /></>, 16), 'Theme, colours, text and wallpaper.', 1],
-  ['notify', 'Notifications and Sounds', '#ff453a', svg(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>, 16), 'What reaches you, and how it sounds.', 1],
+  ['notify', SETV === 1 ? 'Notifications' : 'Notifications and Sounds', '#ff453a', svg(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>, 16), 'What reaches you, and how it sounds.', 1],
   ['language', 'Language', '#bf5af2', svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>, 16), 'The language of RoarMe and of translations.', 1],
   ['transfer', 'RoarTransfer', '#ff6b57', I.transfer, 'Everything you sent with RoarTransfer: where it went, how long it stays, who opened and downloaded it.', 3],
   ['folders', 'Chat Folders', '#a78bfa', I.folder, 'Create folders for different groups of chats and quickly switch between them.', 2],
   ['autoreply', 'Auto-Reply', '#64d2ff', svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /><path d="M8.5 12.5h7M8.5 9.5h4" /></>, 16), 'An answer that goes out by itself while you are busy.', 2],
   ['data', 'Data and Storage', '#30d158', svg(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>, 16), 'How photos are sent and what loads by itself.', 2],
-  ['privacy', 'Privacy and Security', '#0a84ff', svg(<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
+  ['privacy', SETV === 1 ? 'Privacy' : 'Privacy and Security', '#0a84ff', svg(<><path d="M12 3.5l7 2.7v5.3c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.2z" /><path d="M9 12l2.2 2.2L15.2 10" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
   ['contacts', 'Contacts', '#34c759', svg(<><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5" /></>, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
   ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
 ]
 // the page a page is reached from, for Back and for the way it slides
-const PARENT = { keys: 'general' } // every other page is a door of its own in the menu (Alex, 30 Nov: "easy Settings, nothing hidden")
+const PARENT = { keys: 'general', ...(SETV === 1 ? { language: 'general' } : {}) }
+// in the second version these pages are not doors: what they hold stands in the page named here
+const FOLD = SETV === 1 ? {} : { account: 'privacy', passcode: 'privacy', sounds: 'notify', wallpaper: 'appearance' }
 const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : PARENT[id] || '')
 // pages that are no longer doors of their own in the menu: they open from inside General, Chats or Privacy and Security
 const SUBS = {}
 const TUCKED = ['transfer']
-// the menu in three boxes (Alex, 30 Nov, from the sample https://claude.ai/artifact/BLmyPid9g1iVDpZJfme1ct): what reaches
-// you and who sees you; how chats look and work; the rest
-const MENU = [['notify', 'privacy', 'contacts', 'sessions', 'data'], ['chats', 'folders', 'appearance', 'autoreply', 'language'], ['features', 'general']]
+// the menu, as the iPhone's Settings has it: [the box's name, its doors]
+const MENU = SETV === 1
+  ? [['', ['status', 'account', 'sessions', 'pro']], ['', ['general', 'appearance', 'wallpaper']], ['', ['notify', 'sounds', 'autoreply']], ['', ['passcode', 'privacy', 'contacts']],
+    ['', ['chats', 'folders', 'calls', 'media', 'data']], ['', ['projects', 'mail', 'tasks']], ['', ['news', 'roarme']], ['', ['inbox', 'admin']]]
+  : [['Chats', ['chats', 'folders', 'calls', 'autoreply', 'media']], ['Look and Sound', ['appearance', 'notify']], ['Account', ['privacy', 'sessions', 'contacts', 'pro']],
+    ['App', ['general', 'language', 'data', 'news', 'roarme']], ['Workspace', ['projects', 'mail', 'tasks']], ['Admin', ['inbox', 'admin']]]
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
@@ -73,39 +82,39 @@ export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.start
 const FIND = [
   ['profile', 'My Profile', 'name username bio photo picture birthday'],
   ['notify', 'Message Preview', 'notification'], ['notify', 'Notifications With the App Closed', 'push notification'],
-  ['notify', 'Sound When a Message Arrives', 'sound notification'], ['notify', 'Message Sound', 'tone sound'],
-  ['notify', 'Mentions and Urgent', 'sound mention'], ['notify', 'Sound When Sending', 'send sound'],
-  ['notify', 'Ringtone', 'call ring sound'], ['notify', 'Unread Count on the App Icon', 'badge number icon'],
+  ['sounds', 'Sound When a Message Arrives', 'sound notification'], ['sounds', 'Message Sound', 'tone sound'],
+  ['sounds', 'Mentions and Urgent', 'sound mention'], ['sounds', 'Sound When Sending', 'send sound'],
+  ['sounds', 'Ringtone', 'call ring sound'], ['notify', 'Unread Count on the App Icon', 'badge number icon'],
   ['privacy', 'Last Seen and Online', 'privacy online'], ['privacy', 'Profile Photo', 'privacy picture'],
   ['privacy', 'Who Can Add Me to Groups', 'privacy groups'], ['privacy', 'Who Can Call Me', 'privacy calls'],
-  ['privacy', 'Share Battery', 'battery'], ['privacy', 'Phone Number', 'phone sms'],
-  ['privacy', 'Let People Find Me', 'find contacts'], ['privacy', 'Two-Step Verification', '2fa authenticator security'],
-  ['privacy', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
-  ['privacy', 'Change Password', 'password security'], ['privacy', 'Delete My Account', 'delete account'],
-  ['privacy', 'Legal', 'terms privacy policy'],
+  ['privacy', 'Share Battery', 'battery'], ['account', 'Phone Number', 'phone sms'],
+  ['privacy', 'Let People Find Me', 'find contacts'], ['account', 'Two-Step Verification', '2fa authenticator security'],
+  ['passcode', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
+  ['account', 'Change Password', 'password security'], ['account', 'Delete My Account', 'delete account'],
+  ['general', 'Legal', 'terms privacy policy'],
   ['contacts', 'Sync Contacts From Phone', 'contacts address book iphone sync upload'], ['contacts', 'Save to iPhone Contacts', 'contacts iphone save ask always never'], ['contacts', 'Remove Uploaded Contacts', 'contacts delete remove'],
   ['sessions', 'Active devices', 'devices sessions sign out computer qr'], ['sessions', 'Sign out old devices by itself', 'devices'],
   ['data', 'Compress Photos', 'photo quality'], ['data', 'Send Large Photos', 'photo quality hd'],
   ['data', 'Automatic media download', 'download auto'], ['data', 'Auto-play media', 'video gif play'],
-  ['data', 'Use Less Data for Calls', 'data calls'], ['data', 'Clear Cache', 'storage space cache'],
-  ['chats', 'Saved Messages', 'saved bookmark'], ['chats', 'Formatting Bar', 'bold italic format'],
+  ['calls', 'Use Less Data for Calls', 'data calls'], ['sounds', 'Pause Music While Recording', 'music voice record'], ['data', 'Storage Usage', 'space room'], ['data', 'Clear Cache', 'storage space cache'],
+  ['chats', 'Show Saved Messages', 'saved bookmark'], ['chats', 'Formatting Bar', 'bold italic format'],
   ['chats', 'Check Spelling While Typing', 'spell'], ['chats', 'Reactions', 'reaction emoji pack puffy chrome'], ['chats', 'Your six', 'reaction emoji row'], ['chats', 'Quick reaction', 'reaction heart emoji'],
   ['chats', 'Large Emoji', 'emoji'], ['chats', 'Faces Next to Messages in Groups', 'avatar group'],
   ['chats', 'Show Last Message', 'preview list'], ['chats', 'Preview Chats', 'preview'], ['chats', 'Typing', 'enter send keyboard'],
   ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
   ['appearance', 'Day and Night', 'dark light mode theme'], ['appearance', 'Colour', 'accent color theme'],
-  ['appearance', 'Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'],
-  ['appearance', 'Message Corners', 'bubble round square'], ['appearance', 'Wallpaper', 'background'],
+  ['appearance', 'Message Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'],
+  ['appearance', 'Message Corners', 'bubble round square'], ['wallpaper', 'Wallpaper', 'background'], ['appearance', 'Toys', 'claws'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
-  ['appearance', 'Power Saving Mode', 'battery animation motion'], ['appearance', 'Reset Appearance', 'reset default'], ...(canIcon() ? [['appearance', 'App Icon', 'icon home screen dock']] : []),
+  ['general', 'Power Saving Mode', 'battery animation motion'], ['general', 'Reset Appearance', 'reset default'], ...(canIcon() ? [['appearance', 'App Icon', 'icon home screen dock']] : []),
   ['autoreply', 'Auto-Reply', 'away reply vacation'],
   ['language', 'Language', 'greek english russian german'],
-  ['features', 'Calls Tab', 'calls'], ['features', 'Call devices', 'microphone camera speaker'],
+  ['calls', 'Calls Tab', 'calls'], ['calls', 'Call devices', 'microphone camera speaker'],
   ['general', 'Keyboard Shortcuts', 'keys shortcuts'], ['general', 'Open When the Computer Starts', 'startup'],
   ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
   ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
-]
+].map(([id, ...x]) => [FOLD[id] || id, ...x])
 const pageIco = (id) => PAGES.find(([k]) => k === id)
 // lights the row a search led to, once its page is drawn
 const lightRow = (label) => {
@@ -127,7 +136,7 @@ function SetSearch({ q, onPick }) {
     const t = q.trim()
     if (!t) return []
     return FIND.filter(([, l, k]) => foldHas(l, t) || foldHas(tr(l), t) || foldHas(k, t))
-      .concat(PAGES.filter(([id, l]) => !TUCKED.includes(id) && (foldHas(l, t) || foldHas(tr(l), t)) && !FIND.some(([p2, l2]) => p2 === id && l2 === l)).map(([id, l]) => [id, l, '', true]))
+      .concat(PAGES.filter(([id, l]) => !TUCKED.includes(id) && !FOLD[id] && (foldHas(l, t) || foldHas(tr(l), t)) && !FIND.some(([p2, l2]) => p2 === id && l2 === l)).map(([id, l]) => [id, l, '', true]))
       .slice(0, 30)
   }, [q])
   if (!q.trim()) return null
@@ -228,6 +237,7 @@ function useDesktop() {
   return { on: !!api, s, set: async (k, v) => { if (api) setS(await api.setSetting(k, v)) } }
 }
 
+const NEWS_I = svg(<><path d="M12 3l2.2 4.8L19 9l-3.6 3.3.9 5L12 15l-4.3 2.3.9-5L5 9l4.8-1.2z" /></>, 16)
 /* the list in the side panel */
 export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
   const p = usePrefs()
@@ -240,6 +250,24 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
   const foldN = (() => { try { return (JSON.parse(localStorage.getItem('roarme-folders') || '[]') || []).length || null } catch { return null } })()
   const VAL = { sessions: devN, folders: foldN }
   const pres = PRESENCE.find(([k]) => k === (me.presence || 'online')) || PRESENCE[0]
+  const nav = (id, ico, c, words, on, more, cls = '') => <button key={id} type="button" className={`set-row set-pick set-nav${cls}${page === id ? ' on' : ''}`} onClick={on || (() => onPage(id))}><span className={`nav-ico${c ? '' : ' set-proj-ico'}${id === 'pro' ? ' rp-nav' : ''}`} style={c ? { '--c': c } : undefined}>{ico}</span><span className="set-text">{words}</span>{more}<i className="set-chev">{I.right}</i></button>
+  const lab = inThemeLab(me)
+  const door = (id) => {
+    switch (id) {
+      case 'status': return setMe && <button key="status" type="button" className="set-row set-pick set-nav st-open" onClick={() => setStatusOpen(true)}><span className="set-dotcol"><PresenceDot k={pres[0]} /></span><span className="set-text">{pres[1]}{statusOf(me) && <small>{statusOf(me)}</small>}</span><i className="set-chev">{I.right}</i></button>
+      case 'media': return onMedia && nav(id, I.media, '#ff9f0a', 'AllMedia', onMedia)
+      case 'inbox': return onInbox && nav(id, I.chats, '#d40000', <>Customer Service<small>Messages and feedback to RoarMe · you answer as RoarMe</small></>, onInbox, inboxCount > 0 && <i className="set-count">{inboxCount}</i>)
+      case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')
+      case 'admin': return lab && nav(id, I.people, '#d40000', <>Admin<small>Only you see this</small></>)
+      case 'pro': return proShown(me) && nav(id, PRO_WORD, '', <>RoarMe Pro<small>More room for what you send</small></>)
+      case 'projects': return nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
+      case 'mail': return lab && nav(id, MAIL_I.mail, '', <><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
+      case 'tasks': return lab && nav(id, FOOT_I.tasks, '', <><TasksWord /><small>To-dos, reminders and Remind Me</small></>, null, null, ' set-proj')
+      case 'news': return nav(id, NEWS_I, '#3aa7e8', <>What's New<small>Every update, what it brought</small></>)
+      case 'contacts': if (!phoneBookOn()) return null // falls through
+      default: { const x = pageIco(id); return x && nav(id, x[3], x[2], x[1], null, id === 'language' ? <small className="set-val" data-raw="">{langName()}</small> : VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>) }
+    }
+  }
   return (
     <div className="side-scroll set-menu stagger">
       <button type="button" className={`set-me${page === 'profile' ? ' on' : ''}`} onClick={() => onPage('profile')}>
@@ -250,58 +278,9 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       <label className="search set-search">{I.search}<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search Settings" autoCorrect="off" autoComplete="off" spellCheck={false} />{sq && <button type="button" className="set-search-x" onClick={() => setSq('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
       <SetSearch q={sq} onPick={pick} />
       {!sq.trim() && <>
-      {/* how I show to others (Alex, 20 Nov, from Discord's "Change online status"): status.jsx */}
-      {setMe && (
-        <div className="set-box">
-          <button type="button" className="set-row set-pick set-nav st-open" onClick={() => setStatusOpen(true)}><PresenceDot k={pres[0]} /><span className="set-text">{pres[1]}{statusOf(me) && <small>{statusOf(me)}</small>}</span><i className="set-chev">{I.right}</i></button>
-        </div>
-      )}
       {statusOpen && <StatusSheet me={me} setMe={setMe} onClose={() => setStatusOpen(false)} />}
-      <AccountsBox me={me} />
-      {/* the RoarMe account, run from your own profile (Alex, 19 Oct: "here in my profile, no other profile"): the admins
-          read who writes to RoarMe and answer as RoarMe. My Profile itself is the card above. */}
-      {onInbox && (
-        <div className="set-box">
-          <button type="button" className="set-row set-pick set-nav" onClick={onInbox}><span className="nav-ico" style={{ '--c': '#d40000' }}>{I.chats}</span><span className="set-text">Customer Service<small>Messages and feedback to RoarMe · you answer as RoarMe</small></span>{inboxCount > 0 && <i className="set-count">{inboxCount}</i>}<i className="set-chev">{I.right}</i></button>
-        </div>
-      )}
-      {/* the menu (Alex, 30 Nov: "easy Settings, the folders not hidden"): every page a door of its own, in three boxes
-          (MENU); AllMedia opens the third. RoarTransfer's list is in AllMedia > Transfers. */}
-      {MENU.map((ids, g) => (
-        <div key={g} className="set-box">
-          {g === 2 && onMedia && <button type="button" className="set-row set-pick set-nav" onClick={onMedia}><span className="nav-ico" style={{ '--c': '#ff9f0a' }}>{I.media}</span><span className="set-text">AllMedia</span><i className="set-chev">{I.right}</i></button>}
-          {ids.filter((k) => k !== 'contacts' || phoneBookOn()).map((k) => PAGES.find((x) => x[0] === k)).filter(Boolean).map(([id, label, c, ico]) => (
-            <button key={id} type="button" className={`set-row set-pick set-nav${page === id ? ' on' : ''}`} onClick={() => onPage(id)}>
-              <span className="nav-ico" style={{ '--c': c }}>{ico}</span><span className="set-text">{label}{SUBS[id] && <small>{SUBS[id]}</small>}</span>{VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>}{id === 'language' && <small className="set-val" data-raw="">{langName()}</small>}{id === 'features' && <small className="set-val">{[p.callsTab && 'Calls', false].filter(Boolean).flatMap((x, n) => (n ? [' · ', <span key={x}>{x}</span>] : [<span key={x}>{x}</span>]))}{!p.callsTab && <span>Off</span>}</small>}<i className="set-chev">{I.right}</i>
-            </button>
-          ))}
-          {/* everything shared in all chats, out of the bar at the foot and in here (Alex, 19 Oct) */}
-        </div>
-      ))}
-      {/* the RoarMe team's own chat: feedback, ideas, questions (Alex, 19 Oct) */}
-      {(onRoarMe || inThemeLab(me)) && (
-        <div className="set-box">
-          {onRoarMe && <button type="button" className="set-row set-pick set-nav set-roarme" onClick={onRoarMe}><span className="nav-ico" style={{ '--c': '#d40000' }}>{I.chats}</span><span className="set-text">RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></span><i className="set-chev">{I.right}</i></button>}
-          {inThemeLab(me) && <button type="button" className={`set-row set-pick set-nav${page === 'admin' ? ' on' : ''}`} onClick={() => onPage('admin')}><span className="nav-ico" style={{ '--c': '#d40000' }}>{I.people}</span><span className="set-text">Admin<small>Only you see this</small></span><i className="set-chev">{I.right}</i></button>}
-        </div>
-      )}
-      {/* RoarMe Pro (Alex, 26 Dec 2026): over PROjects; never inside the iPhone app */}
-      {proShown(me) && (
-        <div className="set-box">
-          <button type="button" className={`set-row set-pick set-nav${page === 'pro' ? ' on' : ''}`} onClick={() => onPage('pro')}><span className="nav-ico set-proj-ico rp-nav">{PRO_WORD}</span><span className="set-text">RoarMe Pro<small>More room for what you send</small></span><i className="set-chev">{I.right}</i></button>
-        </div>
-      )}
-      {/* PROjects, the gold door (Alex, 22 Nov: "in Settings the tab is the gold Projects, and inside it the hub you join, and the subscription"), on a phone and a computer */}
-      <div className="set-box">
-        <button type="button" className={`set-row set-pick set-nav set-proj${page === 'projects' || page === 'hub' ? ' on' : ''}`} onClick={() => onPage('projects')}><span className="nav-ico set-proj-ico">{FOOT_I.pro}</span><span className="set-text"><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></span><i className="set-chev">{I.right}</i></button>
-        {inThemeLab(me) && <button type="button" className={`set-row set-pick set-nav set-proj${page === 'mail' ? ' on' : ''}`} onClick={() => onPage('mail')}><span className="nav-ico set-proj-ico">{MAIL_I.mail}</span><span className="set-text"><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></span><i className="set-chev">{I.right}</i></button>}
-        {/* Tasks and Remind Me behind a gold door, only for the admin (Alex, 26 Nov: "only I see it, and make a gold door for these") */}
-        {inThemeLab(me) && <button type="button" className={`set-row set-pick set-nav set-proj${page === 'tasks' ? ' on' : ''}`} onClick={() => onPage('tasks')}><span className="nav-ico set-proj-ico">{FOOT_I.tasks}</span><span className="set-text"><TasksWord /><small>To-dos, reminders and Remind Me</small></span><i className="set-chev">{I.right}</i></button>}
-      </div>
-      {/* every update, with its bullets (Alex, 22 Nov) */}
-      <div className="set-box">
-        <button type="button" className={`set-row set-pick set-nav${page === 'news' ? ' on' : ''}`} onClick={() => onPage('news')}><span className="nav-ico" style={{ '--c': '#3aa7e8' }}>{svg(<><path d="M12 3l2.2 4.8L19 9l-3.6 3.3.9 5L12 15l-4.3 2.3.9-5L5 9l4.8-1.2z" /></>, 16)}</span><span className="set-text">What's New<small>Every update, what it brought</small></span><i className="set-chev">{I.right}</i></button>
-      </div>
+      <AccountsBox me={me} above={SETV === 2 ? door('status') : null} />
+      {MENU.map(([t, ids], g) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <section key={g} className="set-sec set-grp">{t && <h4>{t}</h4>}<div className="set-box">{rows}</div></section> : null })}
       <div className="set-box">
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
@@ -333,8 +312,12 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
       <div className={`set-body stagger${goingBack ? ' back' : ''}`} key={page}>
         <Hero id={page} />
         {page === 'profile' && profile}
-        {page === 'general' && <><General p={p} onKeys={() => onPage('keys')} toast={toast} /><ResetAll toast={toast} /></>}
-        {page === 'features' && <Features p={p} me={me} />}
+        {page === 'general' && <><General p={p} onPage={onPage} toast={toast} /><Legal /><ResetAll p={p} toast={toast} /></>}
+        {(page === 'calls' || page === 'features') && <CallsPage p={p} />}
+        {page === 'account' && <Account me={me} toast={toast} />}
+        {page === 'passcode' && <Passcode toast={toast} />}
+        {page === 'sounds' && <Sounds p={p} />}
+        {page === 'wallpaper' && <WallpaperPage p={p} toast={toast} />}
         {page === 'chats' && <Chats p={p} />}
         {page === 'keys' && <Keys p={p} />}
         {page === 'news' && <Suspense fallback={null}><WhatsNewPage /></Suspense>}
@@ -346,9 +329,9 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         )}
         {page === 'mail' && inThemeLab(me) && <Suspense fallback={null}>{mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
         {page === 'pro' && proShown(me) && <Suspense fallback={null}><MeProPage me={me} toast={toast} /></Suspense>}
-        {page === 'notify' && <Notify p={p} toast={toast} />}
+        {page === 'notify' && <><Notify p={p} toast={toast} />{SETV === 2 && <Sounds p={p} />}</>}
         {page === 'autoreply' && <AutoReply toast={toast} />}
-        {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
+        {page === 'privacy' && <><Privacy me={me} setMe={setMe} toast={toast} />{SETV === 2 && <><Passcode toast={toast} /><Account me={me} toast={toast} /></>}</>}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
         {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
@@ -404,7 +387,7 @@ function CheckUpdates({ onDownload }) {
   )
 }
 
-function General({ p, onKeys, toast }) {
+function General({ p, onPage, toast }) {
   const desk = useDesktop()
   const upd = useAppUpdate()
   const [guide, setGuide] = useState('')
@@ -439,22 +422,24 @@ function General({ p, onKeys, toast }) {
         )}
       </Box>
       )}
-      {!onPhone() && (
-        <Box title="Advanced">
-          <Nav onClick={onKeys} value="⌘ /">Keyboard Shortcuts</Nav>
-        </Box>
-      )}
+      <Box>
+        {SETV === 1 && <Nav onClick={() => onPage('language')} value={<span data-raw="">{langName()}</span>}>Language</Nav>}
+        {!onPhone() && <Nav onClick={() => onPage('keys')} value="⌘ /">Keyboard Shortcuts</Nav>}
+        <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
+      </Box>
     </>
   )
 }
 
-/* Features (Alex, 7 Nov): Calls and Tasks in one place, each switched on or off with what it does said plainly;
-   on, it gets its button in the bar at the foot. Calls keeps the microphone, camera and speakers under it */
-function Features({ p, me }) {
+/* Calls: its tab, how much data it takes, and the microphone, camera and speakers */
+function CallsPage({ p }) {
   return (
     <>
-      <Box title="Calls" note="Voice and video calls, one to one. Off: the Calls tab leaves the bar at the foot; the call buttons in a chat stay.">
+      <Box note="Voice and video calls, one to one. Off: the Calls tab leaves the bar at the foot; the call buttons in a chat stay.">
         <Switch on={p.callsTab} set={(v) => setPrefs({ callsTab: v })} hint="Recent calls and Create New Call, in the bar at the foot">Calls Tab</Switch>
+      </Box>
+      <Box>
+        <Switch on={!!p.callLessData} set={(v) => setPrefs({ callLessData: v })} hint="Video calls go out smaller (360p), for weak networks. From your next call">Use Less Data for Calls</Switch>
       </Box>
       <CallDevices p={p} />
     </>
@@ -466,8 +451,10 @@ function Chats({ p }) {
   const tap = onPhone() ? 'Double tap on a message' : 'Double click on a message'
   return (
     <>
-      <Box title="Saved Messages">
+      <Box title="Chat list">
         <Switch on={!!p.savedChat} set={(v) => setPrefs({ savedChat: v })}>Show Saved Messages<small>Your own chat, first in the list, for notes, links and anything you forward to yourself</small></Switch>
+        <Switch on={p.listPreview} set={(v) => setPrefs({ listPreview: v })} hint="The last message under each chat's name">Show Last Message</Switch>
+        <Switch on={p.peekBadge} set={(v) => setPrefs({ peekBadge: v })} hint={onPhone() ? 'Tap the unread count to read a chat without marking it as read' : 'Click the unread count to read a chat without marking it as read'}>Preview Chats</Switch>
       </Box>
       <Box title="Typing">
         {onPhone() ? (
@@ -484,21 +471,17 @@ function Chats({ p }) {
         <Switch on={!!p.fmtBar} set={(v) => setPrefs({ fmtBar: v })} hint="Undo, B, I, U, S and lists over the box as you start writing">Formatting Bar</Switch>
         <Switch on={p.spell} set={(v) => setPrefs({ spell: v })}>Check Spelling While Typing</Switch>
       </Box>
-      <Box title={tap} note={p.doubleTap === 'edit' ? "On someone else's message it replies." : null}>
-        {[['react', 'Add Reaction'], ['reply', 'Reply to Message'], ['edit', 'Edit Message'], ['forward', 'Forward Message']].map(([k, l]) => <Check key={k} on={p.doubleTap === k} onClick={() => setPrefs({ doubleTap: k })}>{l}</Check>)}
-      </Box>
-      <RxSet p={p} set={setPrefs} Box={Box} />
-      <Box title="Quick reaction" note={`The reaction a ${onPhone() ? 'double tap' : 'double click'} adds.`}>
-        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{[...new Set([...rxSix(p), p.quick])].filter((e) => REACTIONS.includes(e)).map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}><RxPic e={e} /></button>)}</Lens></div>
-      </Box>
       <Box title="Messages">
         <Switch on={p.bigEmoji} set={(v) => setPrefs({ bigEmoji: v })} hint="A message of only emoji shows them big">Large Emoji</Switch>
         <Switch on={p.faces} set={(v) => setPrefs({ faces: v })} hint="Who wrote what, at a glance">Faces Next to Messages in Groups</Switch>
       </Box>
-      <Box title="Chat list">
-        <Switch on={p.listPreview} set={(v) => setPrefs({ listPreview: v })} hint="The last message under each chat's name">Show Last Message</Switch>
-        <Switch on={p.peekBadge} set={(v) => setPrefs({ peekBadge: v })} hint={onPhone() ? 'Tap the unread count to read a chat without marking it as read' : 'Click the unread count to read a chat without marking it as read'}>Preview Chats</Switch>
+      <Box title={tap} note={p.doubleTap === 'edit' ? "On someone else's message it replies." : null}>
+        {[['react', 'Add Reaction'], ['reply', 'Reply to Message'], ['edit', 'Edit Message'], ['forward', 'Forward Message']].map(([k, l]) => <Check key={k} on={p.doubleTap === k} onClick={() => setPrefs({ doubleTap: k })}>{l}</Check>)}
       </Box>
+      <Box title="Quick reaction" note={`The reaction a ${onPhone() ? 'double tap' : 'double click'} adds.`}>
+        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{[...new Set([...rxSix(p), p.quick])].filter((e) => REACTIONS.includes(e)).map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}><RxPic e={e} /></button>)}</Lens></div>
+      </Box>
+      <RxSet p={p} set={setPrefs} Box={Box} />
     </>
   )
 }
@@ -579,7 +562,6 @@ function SoundPick({ kind, p, onClose }) {
 }
 
 function Notify({ p, toast }) {
-  const [soundPick, setSoundPick] = useState('') // msg | urgent | sent | ring: the list of that kind open
   const desk = useDesktop()
   const [perm, setPerm] = useState(typeof Notification === 'undefined' ? 'none' : Notification.permission)
   const ask = async () => { try { setPerm(await Notification.requestPermission()) } catch { /* not here */ } }
@@ -596,7 +578,20 @@ function Notify({ p, toast }) {
           ? <Switch on={desk.s.keepRunning} set={(v) => desk.set('keepRunning', v)} hint="Closing the window keeps RoarMe on, so messages and calls still reach you">Notifications With the App Closed</Switch>
           : <PushSwitch p={p} toast={toast} />}
       </Box>
-      <Box title="Sounds">
+      <Box title="App icon">
+        {desk.on || badgeSupported() || inApp()
+          ? <Switch on={p.badge !== false} set={(v) => { setPrefs({ badge: v }); syncPushSound() }} hint={desk.on || inApp() ? '' : 'On the Home Screen icon'}>Unread Count on the App Icon</Switch>
+          : <Soon hint={isIOS() && !isStandalone() ? 'Add RoarMe to the Home Screen first' : 'Not in this browser'}>Unread Count on the App Icon</Soon>}
+      </Box>
+    </>
+  )
+}
+
+function Sounds({ p }) {
+  const [soundPick, setSoundPick] = useState('') // msg | urgent | sent | ring: the list of that kind open
+  return (
+    <>
+      <Box title={SETV === 2 ? 'Sounds' : ''}>
         <Switch on={p.sound} set={(v) => { setPrefs({ sound: v }); syncPushSound(); if (v) chime() }} hint="While RoarMe is open">Sound When a Message Arrives</Switch>
         {/* one row a kind of sound, its choice beside it; a tap opens the list (Alex, 30 Nov: "fix the menu in Settings") */}
         {p.sound && <Nav value={labelOf(SOUNDS, p.soundKind || 'glass')} onClick={() => setSoundPick('msg')}>Message Sound</Nav>}
@@ -604,12 +599,10 @@ function Notify({ p, toast }) {
         <Nav value={labelOf(SENT_ALL, p.sentSound || '')} onClick={() => setSoundPick('sent')}>Sound When Sending</Nav>
         <Nav value={labelOf(RINGS, p.ringSound || 'classic')} onClick={() => setSoundPick('ring')}>Ringtone</Nav>
       </Box>
-      {soundPick && <SoundPick kind={soundPick} p={p} onClose={() => setSoundPick('')} />}
-      <Box title="App icon">
-        {desk.on || badgeSupported() || inApp()
-          ? <Switch on={p.badge !== false} set={(v) => { setPrefs({ badge: v }); syncPushSound() }} hint={desk.on || inApp() ? '' : 'On the Home Screen icon'}>Unread Count on the App Icon</Switch>
-          : <Soon hint={isIOS() && !isStandalone() ? 'Add RoarMe to the Home Screen first' : 'Not in this browser'}>Unread Count on the App Icon</Soon>}
+      <Box>
+        <Switch on={p.pauseOnRec !== false} set={(v) => setPrefs({ pauseOnRec: v })} hint="A song or a voice message that is playing stops while you record">Pause Music While Recording</Switch>
       </Box>
+      {soundPick && <SoundPick kind={soundPick} p={p} onClose={() => setSoundPick('')} />}
     </>
   )
 }
@@ -748,7 +741,7 @@ function Passcode({ toast }) {
     setOffCode(null); clearLock(); toast('Passcode off')
   }
   return (
-    <Box title="Passcode lock" note="Kept on this device only. If you forget it, sign out and in again.">
+    <Box title={SETV === 2 ? 'Passcode lock' : ''} note="Kept on this device only. If you forget it, sign out and in again.">
       {!form && !lock && <Nav onClick={() => setForm({ a: '', b: '', old: '' })} value="Off">Passcode Lock</Nav>}
       {!form && lock && (
         <>
@@ -796,7 +789,7 @@ export async function saveMe(me, setMe, patch) {
 /* Your phone number (Alex, 14 Nov): add or change it with an SMS code, and whether people who have it in their
    contacts find you on RoarMe (supabase/contacts-find.sql). The number is shown while phone sign-in is on, or to whoever
    already has one; Let People Find Me always (by email too). */
-function PhoneNumber({ toast }) {
+function PhoneNumber({ toast, find }) {
   const phoneOn = usePhoneAuth()
   const [phone, setPhone] = useState(null) // null loading · '' none · the number
   const [findable, setFindable] = useState(true)
@@ -832,9 +825,10 @@ function PhoneNumber({ toast }) {
     toast(error ? errText(error) : 'Saved')
   }
   const findSwitch = <Switch on={findable} set={setFind} hint="People who have your email or number in their phone's contacts see you are on RoarMe">Let People Find Me</Switch>
-  if (!showNumber) return <Box title="Finding Friends" note="Only a coded form of your email is kept for this; nobody sees the address itself.">{findSwitch}</Box>
+  if (find) return <Box title="Finding Friends" note={showNumber ? 'Only a coded form of your email and number is kept for finding friends; nobody sees them.' : 'Only a coded form of your email is kept for this; nobody sees the address itself.'}>{findSwitch}</Box>
+  if (!showNumber) return null
   return (
-    <Box title="Phone Number" note="Only a coded form of your email and number is kept for finding friends; nobody sees them.">
+    <Box title="Phone Number">
       {phone && !edit.open && <div className="set-row"><span className="set-text">Your Number<small data-raw="">{showPhone(phone)}</small></span><button type="button" className="btn btn-sm" onClick={() => up({ open: true })}>Change</button></div>}
       {!phone && !edit.open && <Nav onClick={() => up({ open: true })}>Add Phone Number</Nav>}
       {edit.open && (
@@ -849,13 +843,11 @@ function PhoneNumber({ toast }) {
           </span>
         </div>
       )}
-      {findSwitch}
     </Box>
   )
 }
 
 function Privacy({ me, setMe, toast }) {
-  const [pw, setPw] = useState({ a: '', b: '', open: false, busy: false, err: '' })
   const priv = me.privacy || {}
   const setPriv = async (k, v) => {
     const e = await saveMe(me, setMe, { privacy: { ...priv, [k]: v } })
@@ -874,8 +866,36 @@ function Privacy({ me, setMe, toast }) {
     const { error } = await supabase.from('roar_blocks').delete().eq('blocker', me.id).eq('blocked', b.id)
     if (error) toast(errText(error)); else { toast(`${nameOf(b)} unblocked`); loadBlocks() }
   }
+  return (
+    <>
+      <Box title="Who can see and reach me" note="My contacts: people you have a chat with.">
+        {/* Share Battery (Alex, 20 Nov): off (Nobody) until one turns it on; others see it on the profile (src/battery.js) */}
+        {[['last_seen', 'Last Seen and Online'], ['photo', 'Profile Photo'], ['groups', 'Who Can Add Me to Groups'], ['calls', 'Who Can Call Me'], ['battery', 'Share Battery', 'nobody']].map(([k, l, def = 'everybody']) => (
+          <div key={k} className="set-row set-col">
+            <span className="set-text">{l}{k === 'battery' && <small>Your battery level on your profile, updated while RoarMe is open</small>}</span>
+            <Lens className="seg" dep={priv[k] || def}>{[['everybody', 'Everybody'], ['contacts', 'My contacts'], ['nobody', 'Nobody']].map(([v, t]) => <button key={v} type="button" className={(priv[k] || def) === v ? 'on' : ''} onClick={() => setPriv(k, v)}>{t}</button>)}</Lens>
+          </div>
+        ))}
+      </Box>
+      <PhoneNumber toast={toast} find />
+      <Box title="Blocked users" note={blocks.length ? 'They cannot message or call you, or add you to groups.' : 'To block someone, open their profile from your chat with them.'}>
+        {blocks.map((b) => (
+          <div key={b.id} className="set-row">
+            <Avatar src={b.avatar_url} name={nameOf(b)} size={36} />
+            <span className="set-text">{nameOf(b)}<small>@{b.username}</small></span>
+            <button type="button" className="btn btn-sm" onClick={() => unblock(b)}>Unblock</button>
+          </div>
+        ))}
+        {!blocks.length && <div className="set-row"><span className="set-text muted">Nobody is blocked</span></div>}
+      </Box>
+    </>
+  )
+}
+
+/* the account itself: number, password, two steps, and its end */
+function Account({ me, toast }) {
+  const [pw, setPw] = useState({ a: '', b: '', open: false, busy: false, err: '' })
   const [gone, setGone] = useState({ open: false, typed: '', busy: false })
-  const [legal, setLegal] = useState('')
   const deleteMe = async () => {
     setGone((g) => ({ ...g, busy: true }))
     const { error } = await supabase.rpc('roar_delete_me')
@@ -893,25 +913,6 @@ function Privacy({ me, setMe, toast }) {
   }
   return (
     <>
-      <Box title="Who can see and reach me" note="My contacts: people you have a chat with.">
-        {/* Share Battery (Alex, 20 Nov): off (Nobody) until one turns it on; others see it on the profile (src/battery.js) */}
-        {[['last_seen', 'Last Seen and Online'], ['photo', 'Profile Photo'], ['groups', 'Who Can Add Me to Groups'], ['calls', 'Who Can Call Me'], ['battery', 'Share Battery', 'nobody']].map(([k, l, def = 'everybody']) => (
-          <div key={k} className="set-row set-col">
-            <span className="set-text">{l}{k === 'battery' && <small>Your battery level on your profile, updated while RoarMe is open</small>}</span>
-            <Lens className="seg" dep={priv[k] || def}>{[['everybody', 'Everybody'], ['contacts', 'My contacts'], ['nobody', 'Nobody']].map(([v, t]) => <button key={v} type="button" className={(priv[k] || def) === v ? 'on' : ''} onClick={() => setPriv(k, v)}>{t}</button>)}</Lens>
-          </div>
-        ))}
-      </Box>
-      <Box title="Blocked users" note={blocks.length ? 'They cannot message or call you, or add you to groups.' : 'To block someone, open their profile from your chat with them.'}>
-        {blocks.map((b) => (
-          <div key={b.id} className="set-row">
-            <Avatar src={b.avatar_url} name={nameOf(b)} size={36} />
-            <span className="set-text">{nameOf(b)}<small>@{b.username}</small></span>
-            <button type="button" className="btn btn-sm" onClick={() => unblock(b)}>Unblock</button>
-          </div>
-        ))}
-        {!blocks.length && <div className="set-row"><span className="set-text muted">Nobody is blocked</span></div>}
-      </Box>
       <PhoneNumber toast={toast} />
       <Box title="Password">
         {!pw.open
@@ -927,13 +928,7 @@ function Privacy({ me, setMe, toast }) {
           )}
       </Box>
       <TwoStep toast={toast} />
-      <Passcode toast={toast} />
-      <Box title="Legal" note="No ads, no trackers, no selling of your data.">
-        <Nav onClick={() => setLegal('privacy')}>{legalTitle('privacy')}</Nav>
-        <Nav onClick={() => setLegal('terms')}>{legalTitle('terms')}</Nav>
-      </Box>
-      {legal && <Modal title={legalTitle(legal)} onClose={() => setLegal('')} wide><Suspense fallback={null}><LegalDoc doc={legal} /></Suspense></Modal>}
-      <Box title="Account" note="Your profile, chats and pictures go for good. Messages you sent in groups stay, without your name.">
+      <Box note="Your profile, chats and pictures go for good. Messages you sent in groups stay, without your name.">
         {!gone.open
           ? <button type="button" className="set-row set-pick danger" onClick={() => setGone({ open: true, typed: '', busy: false })}><span className="set-text">Delete My Account</span></button>
           : (
@@ -944,6 +939,19 @@ function Privacy({ me, setMe, toast }) {
             </div>
           )}
       </Box>
+    </>
+  )
+}
+
+function Legal() {
+  const [legal, setLegal] = useState('')
+  return (
+    <>
+      <Box title="Legal" note="No ads, no trackers, no selling of your data.">
+        <Nav onClick={() => setLegal('privacy')}>{legalTitle('privacy')}</Nav>
+        <Nav onClick={() => setLegal('terms')}>{legalTitle('terms')}</Nav>
+      </Box>
+      {legal && <Modal title={legalTitle(legal)} onClose={() => setLegal('')} wide><Suspense fallback={null}><LegalDoc doc={legal} /></Suspense></Modal>}
     </>
   )
 }
@@ -983,10 +991,6 @@ function Data({ p, toast }) {
       <Box title="Auto-play media">
         <Switch on={p.autoplayVideos} set={(v) => setPrefs({ autoplayVideos: v })} hint="Silent, on a loop, as they come into view">Videos</Switch>
         <Switch on={p.autoplayGifs !== false} set={(v) => setPrefs({ autoplayGifs: v })} hint="Off: a GIF moves when you tap it">GIFs</Switch>
-      </Box>
-      <Box title="Other">
-        <Switch on={p.pauseOnRec !== false} set={(v) => setPrefs({ pauseOnRec: v })} hint="A song or a voice message that is playing stops while you record">Pause Music While Recording</Switch>
-        <Switch on={!!p.callLessData} set={(v) => setPrefs({ callLessData: v })} hint="Video calls go out smaller (360p), for weak networks. From your next call">Use Less Data for Calls</Switch>
       </Box>
     </>
   )
@@ -1141,6 +1145,32 @@ function AppTextSize({ p }) {
   )
 }
 
+// the little chat that shows what changes under it
+function LookPreview({ p }) {
+  const look = wallLook(p.background, useWalls(true), p.wallStrength)
+  return (
+    <div className="apx-pvbox" aria-hidden="true">
+      <div className={`set-preview live apx-all${p.compact ? ' compact' : ''}`} data-bg={look['data-bg']} data-img={look['data-img']} data-own={look['data-own']} data-wop={look['data-wop']} style={{ ...look.style, '--fs': `${TEXT_SIZES[p.textSize] || 14.5}px` }}>
+        <span className="pv-head"><i className="pv-ava">GK</i><span><b>Giorgos</b><small>online</small></span></span>
+        <span className="pv">Are we shooting at 10?</span>
+        <span className="pv mine">Yes, on set at 10 👍</span>
+        <span className="pv-compose"><span>Write a message…</span><i /></span>
+        <span className="apx-pvlist"><i className="apx-pvav">NS</i><span><b>Night Shoot</b><small>Nefeli: Call sheet is up</small></span><em>3</em></span>
+        <span className="apx-pvfoot"><i className="on" /><i /><i /><i /></span>
+      </div>
+    </div>
+  )
+}
+
+function WallpaperPage({ p, toast }) {
+  return (
+    <>
+      <LookPreview p={p} />
+      <div className="apx-one"><Box><div className="set-row set-col"><WallTiles value={p.background} toast={toast} onPick={(k) => setPrefs({ background: k })} /></div></Box></div>
+    </>
+  )
+}
+
 function Appearance({ p, toast, me, setMe }) {
   const toyNow = TOYS.some(([k]) => k === p.toy) ? p.toy : '' // a toy that was taken out counts as Off
   const [icon, setIcon] = useAppIcon()
@@ -1154,20 +1184,7 @@ function Appearance({ p, toast, me, setMe }) {
   }
   // one page, no tabs (Alex, 22 Nov, version A of https://claude.ai/artifact/C7LfJgv4JLwTeQh9iJdekw): one preview on top
   // shows everything changed under it, then three small boxes, Colour, Messages and App
-  const look = wallLook(p.background, useWalls(true), p.wallStrength)
   const pickName = (c) => saveMe(me, setMe, { name_color: c }).then((e) => toast(e || 'Saved'))
-  const allPv = (
-    <div className="apx-pvbox" aria-hidden="true">
-      <div className={`set-preview live apx-all${p.compact ? ' compact' : ''}`} data-bg={look['data-bg']} data-img={look['data-img']} data-own={look['data-own']} data-wop={look['data-wop']} style={{ ...look.style, '--fs': `${TEXT_SIZES[p.textSize] || 14.5}px` }}>
-        <span className="pv-head"><i className="pv-ava">GK</i><span><b>Giorgos</b><small>online</small></span></span>
-        <span className="pv">Are we shooting at 10?</span>
-        <span className="pv mine">Yes, on set at 10 👍</span>
-        <span className="pv-compose"><span>Write a message…</span><i /></span>
-        <span className="apx-pvlist"><i className="apx-pvav">NS</i><span><b>Night Shoot</b><small>Nefeli: Call sheet is up</small></span><em>3</em></span>
-        <span className="apx-pvfoot"><i className="on" /><i /><i /><i /></span>
-      </div>
-    </div>
-  )
   // Day and Night as a small capsule right under the preview, no title of its own (Alex, 22 Nov: "centred and compact")
   const modeRow = (
     <div className="set-row apx-mode" aria-label="Day and Night">
@@ -1176,7 +1193,7 @@ function Appearance({ p, toast, me, setMe }) {
   )
   return (
     <>
-      {allPv}
+      <LookPreview p={p} />
       <div className="apx-one">
           <Box title="Colour">
             {modeRow}
@@ -1191,6 +1208,14 @@ function Appearance({ p, toast, me, setMe }) {
                 {MORE_COLOURS.map((h) => <button key={h} type="button" className={`acc acc-halo acc-more${p.accent === 'h-custom' && (p.accentHex || '').toLowerCase() === h ? ' on' : ''}`} style={{ '--c': h, background: h }} title={h.toUpperCase()} onClick={() => pickAccent({ accent: 'h-custom', accentHex: h })} />)}
                 <button type="button" className={`acc acc-halo acc-any${p.accent === 'h-custom' && p.accentHex && !(window.matchMedia?.('(min-width: 761px) and (pointer: fine)').matches && MORE_COLOURS.includes(p.accentHex.toLowerCase())) ? ' on' : ''}`} style={p.accent === 'h-custom' && p.accentHex ? { '--c': p.accentHex, background: p.accentHex } : { '--c': '#8a8a96' }} title="Any colour" onClick={() => setAccentPick(true)}><small>Any colour</small></button>
                 {accentPick && <ColorPick title="Colour" value={p.accent === 'h-custom' && p.accentHex ? p.accentHex.toUpperCase() : '#3AA7E8'} onSet={(h) => pickAccent({ accent: 'h-custom', accentHex: h })} onClose={() => setAccentPick(false)} />}
+              </div>
+            </div>
+            <div className="set-row set-col apx-name">
+              <span className="set-text">Name Colour<small>How your name shows to others in groups</small></span>
+              <div className="accents">
+                <button type="button" className={`acc acc-auto${!me.name_color ? ' on' : ''}`} title="Automatic" onClick={() => pickName('')}><small>Auto</small></button>
+                {/* the second, lighter green is not offered (Alex, 12 Nov); names still take it by themselves */}
+                {NAME_COLORS.filter((c) => c !== '#aed581').map((c) => <button key={c} type="button" className={`acc${me.name_color === c ? ' on' : ''}`} style={{ '--c': c }} onClick={() => pickName(c)}><small>{c}</small></button>)}
               </div>
             </div>
           </Box>
@@ -1212,20 +1237,8 @@ function Appearance({ p, toast, me, setMe }) {
               {!!p.bubbleR && <button type="button" className="pill-btn corners-own" onClick={() => setPrefs({ bubbleR: 0 })}>Theme's Own</button>}
             </div>
             {/* one wallpaper for the chats and the whole app (Alex, 19 Nov); a chat can have its own from its ⋯ menu */}
-            <div className="set-row set-col"><span className="set-text">Wallpaper</span><WallTiles value={p.background} toast={toast} onPick={(k) => setPrefs({ background: k })} /></div>
-            <div className="set-row set-col apx-name">
-              <span className="set-text">Name Colour<small>How your name shows to others in groups</small></span>
-              <div className="accents">
-                <button type="button" className={`acc acc-auto${!me.name_color ? ' on' : ''}`} title="Automatic" onClick={() => pickName('')}><small>Auto</small></button>
-                {/* the second, lighter green is not offered (Alex, 12 Nov); names still take it by themselves */}
-                {NAME_COLORS.filter((c) => c !== '#aed581').map((c) => <button key={c} type="button" className={`acc${me.name_color === c ? ' on' : ''}`} style={{ '--c': c }} onClick={() => pickName(c)}><small>{c}</small></button>)}
-              </div>
-            </div>
+            {SETV === 2 && <div className="set-row set-col"><span className="set-text">Wallpaper</span><WallTiles value={p.background} toast={toast} onPick={(k) => setPrefs({ background: k })} /></div>}
           </Box>
-          <Box title="Toys">
-            <div className="set-row toy-pick"><Lens className="seg" dep={toyNow || 'off'}>{TOYS.map(([k, l]) => <button key={l} type="button" className={toyNow === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{l}</button>)}</Lens></div>
-          </Box>
-          {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
           <Box title="App">
             <AppTextSize p={p} />
             <div className="set-row apx-line">
@@ -1243,15 +1256,11 @@ function Appearance({ p, toast, me, setMe }) {
             </div>
             <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
-            <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
-            {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
-            <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={async () => {
-              if (!(await sure('Reset the look of RoarMe on this device?'))) return
-              setPrefs(Object.fromEntries(LOOK_KEYS.map((k) => [k, DEFAULTS[k]])))
-              try { localStorage.removeItem('roarme-walls') } catch { /* private window */ }
-              toast('The look is back to how RoarMe starts')
-            }}><span className="set-text">Reset Appearance</span></button>
           </Box>
+          <Box title="Toys">
+            <div className="set-row toy-pick"><Lens className="seg" dep={toyNow || 'off'}>{TOYS.map(([k, l]) => <button key={l} type="button" className={toyNow === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{l}</button>)}</Lens></div>
+          </Box>
+          {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
       </div>
     </>
   )
@@ -1262,7 +1271,7 @@ function Appearance({ p, toast, me, setMe }) {
 // for this account on this device. Kept: the language, the folders (their order, names, hidden ones), the one-time
 // moves of old settings, and everything that is not a setting (chats, contacts, accounts, mail accounts, the passcode).
 const RESET_KEEP = ['lang', 'folderOrder', 'folderNames', 'hiddenFolders', 'folderExtra', 'folderTags', 'pro']
-function ResetAll({ toast }) {
+function ResetAll({ p, toast }) {
   const go = async () => {
     if (!(await sure('Reset all settings? The look, notifications and sounds, chats, data and mail settings go back to how RoarMe starts. Your chats, contacts, folders and accounts stay.'))) return
     let raw = {}; try { raw = JSON.parse(localStorage.getItem('roarme-prefs') || '{}') || {} } catch { /* private window */ }
@@ -1276,6 +1285,13 @@ function ResetAll({ toast }) {
   }
   return (
     <Box note="The look, notifications and sounds, chats, Data and Storage, and calls go back to how RoarMe starts. The language, your folders, chats, contacts and accounts stay as they are.">
+      {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
+      <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={async () => {
+        if (!(await sure('Reset the look of RoarMe on this device?'))) return
+        setPrefs(Object.fromEntries(LOOK_KEYS.map((k) => [k, DEFAULTS[k]])))
+        try { localStorage.removeItem('roarme-walls') } catch { /* private window */ }
+        toast('The look is back to how RoarMe starts')
+      }}><span className="set-text">Reset Appearance</span></button>
       <button type="button" className="set-row set-pick danger" onClick={go}><span className="set-text">Reset All Settings</span></button>
     </Box>
   )
@@ -1543,7 +1559,7 @@ function Folders({ p, folders, onFolders, onFolderMenu }) {
 // the accounts on this device (Alex, 26 Nov, from Telegram's Settings): the one in use with a tick, the others a tap
 // away (accounts.js switchAccount), and Add Account while there is room
 const ADD_ACC_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="10" cy="8" r="3.6" /><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9M18 14v6M15 17h6" /></svg>
-function AccountsBox({ me }) {
+function AccountsBox({ me, above }) {
   const [list, setList] = useState(accounts)
   useMePro()
   const [busy, setBusy] = useState('')
@@ -1551,6 +1567,7 @@ function AccountsBox({ me }) {
   const rows = [...list].sort((a, b) => (a.id === me.id ? -1 : b.id === me.id ? 1 : 0))
   return (
     <div className="set-box set-accs">
+      {above}
       {rows.map((a) => {
         const mine = a.id === me.id
         const name = mine ? nameOf(me) : a.name || (a.username ? '@' + a.username : a.email)

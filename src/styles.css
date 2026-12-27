@@ -2350,11 +2350,6 @@ html[data-theme] .side-brand .wordmark b.wm { font-size: 17.46px; }
 .sealed-none { font-style: italic; color: var(--muted); }
 .head-lock { display: inline-flex; margin-right: 5px; vertical-align: -2px; font-style: normal; color: var(--accent); }
 .head-lock svg { width: 14px; height: 14px; stroke-width: 2.2; }
-.e2e-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--danger) 10%, var(--glass)); border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--edge)); }
-.e2e-warn > svg { flex: none; margin-top: 1px; color: var(--danger); }
-.e2e-warn > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.e2e-warn b { font-size: 14px; }
-.e2e-warn small { font-size: 13px; line-height: 1.45; color: var(--muted); }
 @media (max-width: 760px) {
   .e2e-bar { gap: 10px; padding: 7px 7px 7px 8px; }
   .e2e-text small { font-size: 12px; }

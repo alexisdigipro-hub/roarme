@@ -133,6 +133,13 @@ async function road(label, { w, h, phone }) {
     if (!/15 .* at 21:30/.test(go) || !(await page.locator('.smsg-go').isEnabled())) throw new Error(`the button says ${go}`)
     await page.locator('.modal-head .round').click(); await page.waitForTimeout(500); await box.fill('')
   })
+  await step('Encrypted Chat: the lock opens its window, the X closes it', async () => {
+    if (phone) { await page.locator('.cmt-one').click(); await page.waitForTimeout(400) }
+    await page.locator('.cmt-row button').last().click()
+    await page.locator('.sealw-facts li').nth(2).waitFor({ timeout: 4000 })
+    await page.locator('.modal-head .round').click(); await page.waitForTimeout(500)
+    if (await page.locator('.sealw').count()) throw new Error('the window does not close')
+  })
   if (phone) await step('a slide answers: another\'s message to the right, mine to the left; from the edge it goes back', async () => {
     const cdp = await ctx.newCDPSession(page)
     const slide = async (x0, x1, y) => {

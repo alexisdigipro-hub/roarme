@@ -979,3 +979,25 @@ html[data-skin='halo'][data-theme='stone'] .room-head.set-head > .round:not(.bac
 /* words never run wider than the pictures and the other things (Alex, 12 Nov): a text message stops at the same
    --media-w edge, so every message's widest edge falls on one line */
 html[data-skin='halo'] .msg:not(.wide-media) .bubble-col .bubble { max-width: min(100%, var(--media-w)); box-sizing: border-box; }
+
+/* Encrypted Chat's window and its bar in the look of Schedule Message and Locked Message (Alex, 27 Dec 2026) */
+.sealw { --sealw-tile: rgba(255, 255, 255, .6); display: flex; flex-direction: column; }
+html[data-mode='dark'] .sealw { --sealw-tile: rgba(255, 255, 255, .06); }
+.sealw :is(p, ul) { margin: 0; }
+.sealw-lead { padding: 0 6px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.sealw-facts { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 22px; background: var(--sealw-tile); list-style: none; }
+.sealw-facts li { display: flex; gap: 14px; }
+.sealw-facts i { flex: none; display: grid; place-items: center; width: 24px; height: 20px; color: var(--text); font-style: normal; }
+.sealw-facts i svg { width: 21px; height: 21px; }
+.sealw-facts span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sealw-facts b { font-size: 15px; font-weight: 600; line-height: 20px; }
+.sealw-facts small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.sealw-warn { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; border-radius: 22px; background: color-mix(in srgb, var(--danger) 12%, transparent); text-align: center; }
+.sealw-warn b { font-size: 14px; font-weight: 600; }
+.sealw-warn small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+html[data-skin='halo'][data-mode] .e2e-bar { padding: 9px 9px 9px 16px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .72); box-shadow: none; }
+html[data-skin='halo'][data-mode='dark'] .e2e-bar { background: rgba(255, 255, 255, .07); }
+html[data-skin='halo'][data-mode] .e2e-ico { width: 22px; height: 22px; color: #22b14c; background: none; }
+html[data-skin='halo'][data-mode] .no-key .e2e-ico { color: var(--danger); }
+.e2e-ico svg { width: 20px; height: 20px; }
+.e2e-text b { font-weight: 600; }

@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.": "Der verschlüsselte Chat hat ein ruhigeres Fenster: Was er macht, steht auf einer weichen Kachel, mit einer Taste zum Einschalten. Die Leiste über dem Schreibfeld hat keinen Rahmen mehr, solange er an ist.",
   "Add Media": "Medien hinzufügen",
   "Hold to record · Tap for video": "Halten zum Aufnehmen · Tippen für Video",
   "Hold to record video · Tap for Roary": "Halten für Videoaufnahme · Tippen für Roary",

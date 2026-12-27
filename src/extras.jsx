@@ -1,4 +1,5 @@
-import { inApp } from './push.js'
+import { getLink, saveMedia } from './saveFile.js'
+import { choose } from './sure.jsx'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
 import { pickPhoto } from './photoPick.jsx'
 import { openCamera, pickAudio } from './camera.js'
@@ -171,17 +172,8 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply, 
     window.open(it.url, '_blank', 'noopener')
   }
   const fade = Math.max(0.25, 1 - d.y / 420)
-  // save: on a phone through its share sheet (Save Image / Save to Files), on a computer as a download with its name
-  const saveIt = async () => {
-    try {
-      const blob = await (await fetch(it.url)).blob()
-      const f = new File([blob], it.name || (/^video\//.test(it.type || '') ? 'video.mp4' : 'photo.jpg'), { type: it.type || blob.type })
-      if (navigator.canShare?.({ files: [f] }) && window.matchMedia?.('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return }
-      const u = URL.createObjectURL(f)
-      const a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove()
-      setTimeout(() => URL.revokeObjectURL(u), 4000)
-    } catch (e) { if (e?.name !== 'AbortError') window.open(it.url, '_blank', 'noopener') }
-  }
+  // save: on a phone through its share sheet (Save Image / Save to Files), on a computer as a download with its name (saveFile.js)
+  const saveIt = () => saveMedia({ file: it.m?.file || it.file, url: (it.m?.file || it.file)?.store === 'pro' ? '' : it.url, name: it.name, type: it.type }).catch((e) => choose({ title: e.message, choices: [{ v: 1, label: 'OK', main: true }] }))
   return (
     <div className={`viewer v2${bars ? '' : ' bare'}`} style={{ '--vw-fade': fade }}>
       <div className="vw-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
@@ -241,7 +233,7 @@ export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply, 
         {/* the bin where Save was (Alex, 12 Nov); Save is in ⋯. Where nothing can be deleted (the profile's grid), Save stays */}
         {onDelete && it.m
           ? <button type="button" className="round vw-bin" onClick={() => onDelete(it)} aria-label="Delete" title="Delete">{I.trash}</button>
-          : <a className="round" href={it.url} download={it.name || true} target="_blank" rel="noreferrer" aria-label="Save" title="Save">{I.download}</a>}
+          : <button type="button" className="round" onClick={saveIt} aria-label="Save" title="Save">{I.download}</button>}
       </div>
       {i > 0 && <button type="button" className="round vw-prev" onClick={() => go(i - 1)} aria-label="Previous">{I.left}</button>}
       {i < items.length - 1 && <button type="button" className="round vw-next" onClick={() => go(i + 1)} aria-label="Next">{I.right}</button>}
@@ -1081,7 +1073,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
   const [saving, setSaving] = useState(false)
   const saveSong = async () => {
     if (saving) return
-    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'song'); if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener'); return } // up to 2 GB: never through memory
+    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'song'); if (l) getLink(l); return } // up to 2 GB: never through memory
     setSaving(true)
     try {
       const blob = await (await fetch(url)).blob()

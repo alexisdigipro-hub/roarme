@@ -29,6 +29,7 @@ export const NEWS = [
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
+        'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
       ] },
       { title: 'On a phone', items: [
@@ -36,6 +37,7 @@ export const NEWS = [
       ] },
       { title: 'On a computer', items: [
         'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',
+        "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.",
       ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',

@@ -5,6 +5,7 @@ import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { fileLink, fmtBytes, nameOf, picLink, picNow, thumbOf, vidLink, vidNow } from './lib.js'
 import { Avatar, I } from './ui.jsx'
 import { inApp } from './push.js'
+import { getLink } from './saveFile.js'
 import { lightPath } from './light.js'
 import { createPortal } from 'react-dom'
 import { CHEV_L, CHEV_U, VNOTE_I } from './chatCommon.jsx'
@@ -131,7 +132,7 @@ export function FileTile({ file, onView, onPdf }) {
     if (file?.store === 'pro') {
       const l = await fileLink(file, media && onView ? '' : file.name || 'file')
       if (l && media && onView) onView(l)
-      else if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener')
+      else if (l) getLink(l)
       return
     }
     const u = await fileLink(file)
@@ -294,7 +295,8 @@ export function TransferTile({ file, onCinema }) {
     e.stopPropagation(); setBusy(true)
     const u = await fileLink(file, file?.name || 'file')
     setBusy(false)
-    if (u) { const a = document.createElement('a'); a.href = u; a.download = file?.name || ''; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() }
+    if (u && window.roarDesktop) getLink(u)
+    else if (u) { const a = document.createElement('a'); a.href = u; a.download = file?.name || ''; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() }
   }
   // the light copy, not the original (light.js); none: Download only
   const light = lightPath(file?.light)

@@ -6,6 +6,7 @@ import { usePaws } from './mePro.js'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
 import { errText, fold, fileLink, thumbOf, fmtBytes, lastSeenText, nameOf, statusOf, supabase, timeOf, picLink } from './lib.js'
+import { getLink } from './saveFile.js'
 import { Avatar, calm, CropModal, I, Modal, OnTop, svg, useSeen, useTabSwipe } from './ui.jsx'
 import { AudioNote, MediaViewer, MusicTile, isAudioFile } from './extras.jsx'
 import { SOUNDS, chime } from './prefs.js'
@@ -312,7 +313,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
   }
   const openMedia = async (n) => {
     const list = sets.media
-    const shown = await Promise.all(list.map(async (m) => ({ url: await fileLink(m.file), type: m.file?.type, name: m.file?.name })))
+    const shown = await Promise.all(list.map(async (m) => ({ url: await fileLink(m.file), type: m.file?.type, name: m.file?.name, file: m.file })))
     setViewer({ items: shown, index: n })
   }
   const openFile = async (m) => { const u = await fileLink(m.file); if (u) window.open(u, '_blank', 'noopener') }
@@ -562,7 +563,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
                 const ext = ((m.file?.name || '').match(/\.(\w{1,5})$/) || [])[1]?.toUpperCase()
                 return (
                   <div key={m.id} className={`pf-tr${gone ? ' gone' : left < 864e5 ? ' soon' : ''}`}>
-                    <button type="button" className="pf-row" disabled={gone} onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); if (u) window.open(u, '_blank', 'noopener') }}>
+                    <button type="button" className="pf-row" disabled={gone} onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); getLink(u, '_blank') }}>
                       <span className="pf-row-ico pf-tr-ico">{I.transfer}</span>
                       <span className="pf-row-text"><b>{fmtBytes(m.file?.size)}{ext ? ` · ${ext}` : ''}</b><small>{when(m.created_at)}</small></span>
                       <span className="pf-tr-left">{I.timer}<span>{short}</span></span>

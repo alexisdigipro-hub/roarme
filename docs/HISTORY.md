@@ -1203,3 +1203,5 @@ reaction that was the cup became the dynamite. The quick reaction's default stay
 **27 Dec 2026, errors of browser add-ons are not counted** (Alex, with a picture of "Cannot read properties of undefined (reading 'M_ID')" in Admin > Errors: "can we fix this?"). Its trail is
 only chrome-extension:// lines: an add-on in that person's Chrome, nothing of ours. errlog.js leaves out an error whose first trail line is an add-on's; one of ours still comes even if an
 add-on stands further down its trail.
+
+**27 Dec 2026, the Roary in the chat is smaller** (Alex, with a picture from the Mac: "the icon needs to be a little smaller"). 92px became 64px on phone and computer, its sparks with it.

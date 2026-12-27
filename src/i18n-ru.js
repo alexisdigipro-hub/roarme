@@ -1,5 +1,12 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Blur Media": "Размытие",
+  "On My Screen": "На моём экране",
+  "As in Settings": "Как в настройках",
+  "Tap to view": "Нажми для просмотра",
+  "Photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat": "Фото, видео и GIF размыты, пока не нажмёшь, и снова размываются, когда выходишь из чата",
+  "Only on your screen. A chat can have its own choice, in its profile under More.": "Только на твоём экране. У чата может быть свой выбор: в его профиле, в разделе «Ещё».",
+  "Blur Media: photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat. It is off until you turn it on: Settings > Privacy and Security. For one chat alone: its profile, More.": "Размытие: фото, видео и GIF размыты, пока не нажмёшь, и снова размываются, когда выходишь из чата. Сначала выключено: Настройки > Приватность. Только для одного чата: его профиль, Ещё.",
   "Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.": "У шифрования более спокойное окно: всё, что оно делает, собрано на одной мягкой плитке, с одной кнопкой для включения. Панель над полем ввода, пока оно включено, теперь без рамки.",
   "Add Media": "Добавить медиа",
   "Hold to record · Tap for video": "Удерживай для записи · Нажми для видео",

@@ -1,5 +1,12 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Blur Media": "Medien verbergen",
+  "On My Screen": "Auf meinem Bildschirm",
+  "As in Settings": "Wie in Einstellungen",
+  "Tap to view": "Zum Ansehen tippen",
+  "Photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat": "Fotos, Videos und GIFs bleiben unscharf, bis du sie antippst, und wieder, wenn du den Chat verlässt",
+  "Only on your screen. A chat can have its own choice, in its profile under More.": "Nur auf deinem Bildschirm. Ein Chat kann seine eigene Wahl haben, in seinem Profil unter Mehr.",
+  "Blur Media: photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat. It is off until you turn it on: Settings > Privacy and Security. For one chat alone: its profile, More.": "Medien verbergen: Fotos, Videos und GIFs bleiben unscharf, bis du sie antippst, und wieder, wenn du den Chat verlässt. Anfangs aus: Einstellungen > Datenschutz. Nur für einen Chat: sein Profil, Mehr.",
   "Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.": "Der verschlüsselte Chat hat ein ruhigeres Fenster: Was er macht, steht auf einer weichen Kachel, mit einer Taste zum Einschalten. Die Leiste über dem Schreibfeld hat keinen Rahmen mehr, solange er an ist.",
   "Add Media": "Medien hinzufügen",
   "Hold to record · Tap for video": "Halten zum Aufnehmen · Tippen für Video",

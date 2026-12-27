@@ -546,7 +546,7 @@ export function useSeen() {
   useEffect(() => {
     const el = ref.current
     if (!el || seen) return undefined
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { rootMargin: '300px' })
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect() } }, { rootMargin: '300px' })
     io.observe(el)
     return () => io.disconnect()
   }, [seen])

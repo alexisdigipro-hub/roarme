@@ -1345,6 +1345,9 @@ PROjects, RoarMail, Tasks / Feedback & Help / the team's. KIDS are the doors ins
 Renamed: Features is Calls. Moved: Phone Number, Change Password, Two-Step, Delete My Account to Account; Power Saving Mode, Reset Appearance, Privacy Policy, Terms to General; Use Less Data for Calls to Calls; Pause Music While Recording to Notifications and Sounds; Name Colour under Colour; Show Saved Messages into Chat list.
 No setting was taken out: every label of the old pages was compared with the new ones as phone app, phone web, computer web, Mac app and with the lab's rows. A new setting gets its line in FIND.
 
+**27 Dec 2026, the chosen row, third look: no blue frame on a card either** ("everywhere" covers these too). RoarMe Pro's Yearly / Monthly, a pack of reactions (and the six places and the pool under it) and a picked file in the + as a card lost their 2px accent ring: a flat tint, a little stronger than --pick since a card stands alone,
+and the plan has the round tick. A ring stays only round what is itself a colour or a picture (accents, initials, backdrops, wallpapers, app icons) and on Status, whose ring is the status's own colour.
+
 **27 Dec 2026, Encrypted Chat's window in our own look** (Alex, a screenshot: "bring it to our own design"; sample https://claude.ai/artifact/WE6QoRgcKXAe26ZZsgBv7C: 1 a chrome padlock, 2 quiet with no picture, 3 a sentence; he chose "2"). sealAsk.jsx, classes sealw- (themes-halo.css), out of Room.jsx:
 the title in the middle, the same words as before on one soft tile with plain icons, one pill Turn on. Cancel went, the X closes it (he was told). The bar while it is on (.e2e-bar) has no edge and a plain green lock, red when this device has no key. What it does did not change.
 
@@ -1352,8 +1355,22 @@ the title in the middle, the same words as before on one soft tile with plain ic
 gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
 (scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.
 
+**27 Dec 2026, RoarTransfer in a chat: what Free and Pro may send** (Alex: "Free has only the 1 GB, a time, and the days we put here; the Pro sends all the combinations we have as Pro"). The Transfer tab had 1 GB for 1 or 3 days since 26 Dec, but the editor's Full Quality still
+offered Free the site's 5 / 3 / 1 GB and 7 days (the server refused over 1 GB a file and cut the 7 to 3, and several files could add up to more): both now ask r2upload.js plansFor(), and Room.jsx sendFull weighs the whole lot, the library's originals too. RoarTransfer Pro had the old 50 / 40 /
+30 / 20 GB up to 30 days: transferPro() asks roartransfer-r2 'pro' and gives { days, max } from their space (up to 200 GB, 1 / 3 / 7 days, what is left of the month, 30 and 90 on a yearly one), kept in roarme-rt-pro. A file past 128 GB goes in the 64 MB pieces the server asks for, never the way round
+(roartransfer-put takes 16 MB and 3,200 of them). The server is as it was. RoarMe Pro keeps its own 20 GB for 1, 3 or 7 days.
+
 **27 Dec 2026, the bar's icons are full everywhere** (Alex, two pictures, B&W's bar beside the blue one: "I like the full one more than the empty one we have now", then "all over the app, in every theme, let the full one be the standard"). The full drawings of 24 Dec were B&W's alone;
 they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; the drawings in lines and phone-bold.png are gone. The colour of the chosen one and the count's bead stay each theme's own; in B&W the count still lies on the second bubble. The rest of the app's icons: a sample first.
+
+**27 Dec 2026, the list's player is the folders' twin** (Alex, a screenshot from the Mac: "the player feels bigger than the bar above it", "make it like the one above"). .side .nowbar.in-side.under-tabs is 44px tall (was 46) and on a computer 5px in from each side,
+as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 370; 1280px, both 34 to 368; 8px between them as before. Its two lines, glass, rim and shadow were the same already and stay. The player inside a chat is untouched.
+
+**27 Dec 2026, the voice wave is lower, with room round it** (Alex, on the first Silk: "a little lower, so it does not touch the limits, up, down, left or right; it reaches the play icon and the far right"). voiceWave.jsx: 30px high at most (TALL), whatever the message's height, and 5px clear at each end (ROOM) beside the row's own 10px gap; it no longer starts from under the play button.
+
+**27 Dec 2026, every icon is full** (Alex, on the sample https://claude.ai/artifact/23DUtNzzudMTiJTenjUQa8, 1 all full, 2 only the main ones: "all full, except where you write the message, the smile, the A and the lock, those you do not touch"). 130 drawings in scripts/full-icons.py: simple shapes, their holes
+cut out, each written as one path in src/fullIcons.jsx, so no mask or line is worked out while the app runs (6 KB more at the start). They took the place of the drawings in lines in every file; class fi-full keeps them filled whatever the svg round them says. The handset and the camera are phone-fill.png
+and video-fill.png everywhere; their four thin pictures are gone. +, back, search, download, link, clip and reorder have a thicker line (2.4). Left in lines: composeTools.jsx, arrows, x, ticks, the editor's crop and turn arrows, lists and alignment, and Mail's star while a mail has none (full means starred).
 
 **27 Dec 2026, all ten packs of RoarMoji move** (the second way he took, now on the other nine). The same thirty motions, with each pack's parts in boxes.py; the end of that file says what a pack needs of its own. What was learnt: a sticker with a white edge
 (Graffiti, Tattoo) must not be cut in pieces, so its 100, glasses and blower are pushed inside the whole picture (wave, warp); an eye's pupil slides as an exact oval and what was behind it is the eyeball's other side (ell, mir); a star tied to its fuse is drawn anew

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { I } from './ui.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* A PDF opened inside RoarMe, as Telegram's (Alex, 15 Nov): full screen, the file's name on top, "1 of N" as you
    scroll, every page drawn sharp, and at the foot Save (to the phone's Files, or a download on a computer) and Share.
@@ -19,8 +20,8 @@ async function pdfjs() {
   try { return await lib } catch (e) { lib = null; throw e }
 }
 
-const SAVE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
-const SHARE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7.5l4-4 4 4M7 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17" /></svg>
+const SAVE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
+const SHARE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.share}</svg>
 
 function Page({ doc, n, width }) {
   const ref = useRef(null)

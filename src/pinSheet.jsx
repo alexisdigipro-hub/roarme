@@ -7,9 +7,10 @@ import { dayLabel, fold, nameOf, picLink, thumbOf, timeOf } from './lib.js'
 import { I, calm, colorOf } from './ui.jsx'
 import { formatText } from './format.jsx'
 import { sure } from './sure.jsx'
+import { FULL } from './fullIcons.jsx'
 
 // a pin with a line through it: take this one pin off
-const UNPIN = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M8.500 3.500h7" /><path d="M9.500 3.500v6.200L6.800 14.500h10.400L14.500 9.700V3.500" /><path d="M12 14.500v6.500" /></g><path d="M4.500 4.500l15 15" /></svg>
+const UNPIN = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.unpin}</svg>
 const GO = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
 function PinPic({ file }) {
@@ -59,7 +60,7 @@ export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, 
   useLayoutEffect(() => { const host = pageRef.current?.parentElement; if (!host) return; host.classList.add('pns-on'); return () => host.classList.remove('pns-on') }, [])
   // on a computer: a page inside the chat's own pane, sliding in from the right, on the chat's own ground (Alex, 17 Dec 2026)
   const wide = useRef(typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches).current
-  const BACK = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  const BACK = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg>
   const inside = (
     <>
           <div className="pns-head">

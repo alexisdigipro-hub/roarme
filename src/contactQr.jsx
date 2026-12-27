@@ -7,10 +7,11 @@ import { createPortal } from 'react-dom'
 import { qrMatrix } from './qr.js'
 import { inviteLink } from './invite.jsx'
 import { I } from './ui.jsx'
+import { FULL } from './fullIcons.jsx'
 
-export const QR_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.8" /><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.8" /><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.8" /><path d="M14 14h2.5M19.5 14v.01M14 17.2v.01M17 17.2h3.5M14 20.5h3M20.5 20.5v.01" /></svg>
-const SHARE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-.5" /></svg>
-const SAVE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
+export const QR_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.qr}</svg>
+const SHARE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.share}</svg>
+const SAVE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
 
 /* the card as a picture, version B of https://claude.ai/artifact/Xp4xot5JBvMy4L9doju2aH (Alex, 6 Dec 2026: "more playful,
    with the RoarMe logo inside"), then black and white with the word ROARME in the middle (same day): level H, the middle

@@ -5313,6 +5313,9 @@ html:root:root:root:root .rpl .rpl-ntext small { font-size: 11.5px; color: var(-
 .phx-fq small { font: 500 12px -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.65); }
 .phx-fq-days { display: flex; gap: 6px; width: 100%; }
 .phx-fq-days button { flex: 1 1 0; min-width: 0; height: 40px; border: 0; border-radius: 20px; padding: 0 4px; white-space: nowrap; font: 600 14px -apple-system, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); cursor: pointer; transition: transform .16s; }
+/* five of them (RoarTransfer Pro by the year) stand three and two */
+.phx-fq-days, .rtc-days { flex-wrap: wrap; justify-content: center; }
+.phx-fq-days button:nth-last-child(n + 5), .phx-fq-days button:nth-last-child(n + 5) ~ button, .rtc-days button:nth-last-child(n + 5), .rtc-days button:nth-last-child(n + 5) ~ button { flex: 0 1 calc((100% - 12px) / 3); }
 .phx-fq-days button:active { transform: scale(.95); }
 .phx-fq-days button.on { background: linear-gradient(170deg, var(--acc-top), var(--acc)); }
 .phx-fq-days button:disabled { opacity: .35; }
@@ -6965,7 +6968,6 @@ html:root:root:root:root:root:root .room-head .head-ws { display: none !importan
 @media (min-width: 761px) {
   html:root:root:root:root:root:root .room-head .head-ws { display: grid !important; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; }
   html:root:root:root:root:root:root .room-head .head-ws svg { width: 21px; height: 21px; }
-  .room-head .head-ws .ws-fill { fill: currentColor; stroke: none; opacity: .32; }
 }
 
 /* Hub Member on a contact's card (hub.jsx HubMemberBox, Alex, 22 Nov): a switch, then the category as three chips */
@@ -7576,7 +7578,7 @@ html:root:root:root .as-sheet .menu.asf-sortm { position: absolute; top: 36px !i
 .asf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 761px) { .asf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .asf-card { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; border: 0; border-radius: 16px; background: var(--float, var(--panel)); color: var(--text); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
-.asf-card.on { box-shadow: 0 0 0 2px var(--halo-mine, var(--accent)); }
+.asf-card.on { background: color-mix(in srgb, var(--text) 13%, transparent); box-shadow: none; }
 .asf-pic { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: 5px; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 75%, #fff), var(--tint)); color: #fff; }
 .asf-pic img { width: 100%; height: 100%; object-fit: cover; }
 .asf-pic b { font-size: 13px; font-weight: 800; letter-spacing: .03em; }
@@ -9902,8 +9904,12 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
   html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
 }
-/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"); the player itself stays as it is. */
+/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"). */
 html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-top: -8.1px !important; }
+/* The list's player is the folders' twin (Alex, 27 Dec 2026: "the player feels bigger than the bar above it, make it like
+   the one above"): 44px tall as they are and, on a computer, 5px in from each side, where they stand. */
+html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { height: 44px; border-radius: 999px; }
+@media (min-width: 761px) { html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-left: 5px; margin-right: 5px; } }
 
 /* The big player, new look (Alex, 19 Dec 2026, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU): a page in a soft
    colour of the cover (player.jsx tintCss: --bpx-tn / --bpx-td, the deep fall at the foot --bpx-dn / --bpx-dd; with no
@@ -10291,9 +10297,11 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .rp-top b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 .rp-top small { font-size: 15px; color: var(--muted); line-height: 1.45; max-width: 32ch; }
 .rp-per { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; }
-[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .07); }
-.rp-per button.on { border-color: var(--halo, #3aa7e8); }
+.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; position: relative; transition: background .2s; }
+[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .05); }
+/* the chosen plan: a flat tint and the tick, no frame (27 Dec 2026) */
+.rp-per button.on, [data-mode='dark'] .rp-per button.on { background: color-mix(in srgb, currentColor 13%, transparent); }
+.rp-per button.on::after { content: ''; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--halo-mine, var(--accent)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .rp-per span { font-size: 14px; color: var(--muted); }
 .rp-per b { font-size: 22px; font-weight: 700; }
 .rp-per small { font-size: 13px; color: var(--muted); }
@@ -10454,7 +10462,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-packs span { display: flex; justify-content: center; gap: 5px; }
 .rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
 @media (min-width: 761px) { .rx-packs { grid-template-columns: repeat(5, 1fr); } .rx-packs button { font-size: 14px; padding-inline: 2px; } .rx-packs span { gap: 3px; } .rx-packs .rxp { width: 28px; height: 28px; } }
-.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
+.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 14%, transparent); }
 .rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
 .rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 .rx-places button { height: 50px; border-radius: 16px; }
@@ -10466,7 +10474,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-dragging, .rx-dragging button { cursor: grabbing; }
 .rx-set .rx-lifted .rxp { opacity: .15; }
 .rx-dragging .rx-places button { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 20%, transparent); }
-.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 2.5px var(--rx-accent, var(--halo-mine)); }
+.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 20%, transparent); box-shadow: none; }
 .rx-dragging .rx-places .rxp { transition: transform .15s; } .rx-dragging .rx-over .rxp { transform: scale(.7); opacity: .4; }
 .rx-ghost { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; }
 

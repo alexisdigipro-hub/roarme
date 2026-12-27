@@ -15,30 +15,37 @@ export const PAGE = 'https://roartransfer.com/'
 // 1 day is the first, chosen and recommended one (eco)
 export const PLANS = [{ days: 1, max: 5 * GB, eco: true }, { days: 3, max: 3 * GB }, { days: 7, max: 1 * GB }]
 export const planOf = (days) => PLANS.find((p) => p.days === days) || PLANS[1]
-// Pro (Alex, 25 Oct, as roartransfer-r2 PRO_GB): 1 day up to 50 GB, 3 days 40, 7 days 30, 30 days 20, no download limit
-export const PRO_PLANS = [{ days: 1, max: 50 * GB, eco: true }, { days: 3, max: 40 * GB }, { days: 7, max: 30 * GB }, { days: 30, max: 20 * GB }]
+// RoarTransfer Pro (Alex, 27 Dec 2026: "a Pro sends all the combinations Pro has"): what the server says this person may, the
+// days (1, 3, 7, what is left of the month, or 30 and 90 on a yearly one) and the size, one transfer up to 200 GB or what is
+// left of their space (supabase/transfer-space.sql). Until it has answered once on this device: the ones every Pro has
+const SEND = 200e9
+const proPlans = (rt) => (rt.days || [1, 3, 7]).map((days, i) => ({ days, max: rt.max ?? SEND, eco: !i }))
 // RoarMe's own (Alex, 26 Dec 2026): Free 1 GB for 1 or 3 days, RoarMe Pro 20 GB for 1, 3 or 7. The server holds the same
 const ME_PLANS = [{ days: 1, max: 1 * GB, eco: true }, { days: 3, max: 1 * GB }]
 const ME_PRO_PLANS = [{ days: 1, max: 20 * GB, eco: true }, { days: 3, max: 20 * GB }, { days: 7, max: 20 * GB }]
-/** the choices of the one who sends: RoarTransfer's Pro first, then RoarMe's own */
-export const plansFor = (rtPro) => (rtPro ? PRO_PLANS : proOn() ? ME_PRO_PLANS : PRO_OPEN ? ME_PLANS : PLANS)
+/** the choices of the one who sends (rt: what transferPro says, or nothing): RoarTransfer's Pro first, then RoarMe's own */
+export const plansFor = (rt) => (rt ? proPlans(rt) : proOn() ? ME_PRO_PLANS : PRO_OPEN ? ME_PLANS : PLANS)
+/** a plan's size in words: ours are whole GB, a Pro's room is counted as a Mac counts it */
+export const gbText = (max) => `${max % GB === 0 ? max / GB : max >= 1e10 ? Math.floor(max / 1e9) : Math.floor(max / 1e8) / 10} GB`
+export const daysText = (d) => (d === 1 ? '1 day' : d === 90 ? '3 months' : `${d} days`)
 const APP = () => (PRO_OPEN || proOn() ? { app: 'roarme' } : {})
 export const PRICING = 'https://roartransfer.com/pricing/'
 /* Is this RoarMe account Pro on RoarTransfer (the same account; Alex, 21 Nov: "it should know my account has Pro")?
-   Asked of roartransfer-pro once a visit; { pro, until } */
+   Asked of roartransfer-r2 once a visit, and again after a transfer, which takes of the space: { days, max }, or null */
 // what the last answer was, kept on the device so the Transfer tab opens right at once (Alex, 5 Dec 2026: the free choices showed first, then Pro's)
-export const transferProNow = () => { try { return localStorage.getItem('roarme-rt-pro') === '1' } catch { return false } }
+const RT = 'roarme-rt-pro' // '0', or { days, max } ('1' from before 27 Dec 2026)
+export const transferProNow = () => { try { const v = JSON.parse(localStorage.getItem(RT) || '0'); return v ? (v === 1 ? {} : v) : null } catch { return null } }
 let proAsk = null
 export function transferPro() {
   if (!proAsk) {
     proAsk = (async () => {
       const { data } = await supabase.auth.getSession()
-      if (!data.session) return { pro: false }
-      const r = await fetch(`${SUPABASE_URL}/functions/v1/roartransfer-pro`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${data.session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'me' }) })
-      const d = await r.json().catch(() => ({}))
-      try { localStorage.setItem('roarme-rt-pro', d.pro ? '1' : '0') } catch { /* fine */ }
-      return { pro: !!d.pro, until: d.until || null }
-    })().catch(() => { proAsk = null; return { pro: false } })
+      if (!data.session) return null
+      const d = await bridge({ action: 'pro' })
+      const rt = d.pro ? { days: d.space.days, max: Math.min(d.space.left, SEND) } : null
+      try { localStorage.setItem(RT, rt ? JSON.stringify(rt) : '0') } catch { /* fine */ }
+      return rt
+    })().catch(() => { proAsk = null; return transferProNow() }) // no answer: what was known
   }
   return proAsk
 }
@@ -86,7 +93,8 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
   // to: { to: 'chat' } puts it in the chats' own place (RoarMe Pro), with no link and no end
   async function upOne(f, days, before, to = APP()) {
     const made = await bridge({ action: 'create', name: f.name || 'file', size: f.size, type: f.type || '', days, ...to })
-    const n = Math.max(1, Math.ceil(f.size / PART))
+    const part = made.part || PART // 64 MB for a Pro's file past 128 GB
+    const n = Math.max(1, Math.ceil(f.size / part))
     let next = 1
     const urls = {}, etags = {}, loaded = {}
     const t0 = Date.now()
@@ -97,6 +105,7 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
     // through the Edge Function instead of straight to R2, once a piece fails or hangs on the way there (Alex, 25 Nov:
     // from the iPhone's Safari a 277 KB photo reached R2 but R2's answer never came back and it hung at 100%)
     let via = false
+    const around = part <= PART && n <= 3200 // the way round takes pieces of 16 MB, up to 50 GB of them (roartransfer-put)
     const viaPut = async (i, piece, onUp) => {
       const { data } = await supabase.auth.getSession()
       const h = { apikey: SUPABASE_KEY, 'Content-Type': 'application/octet-stream' }
@@ -124,11 +133,11 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
         if (stopped) throw new Error('cancelled')
         const i = next++
         if (i > n) return
-        const from = (i - 1) * PART
+        const from = (i - 1) * part
         // the piece is read into memory first and its bytes are sent (Alex, 24 Nov: on the iPhone a picked file the
         // system no longer lets us read failed six times as "The connection dropped"); a file that cannot be read says so
         let piece
-        try { piece = await f.slice(from, Math.min(from + PART, f.size)).arrayBuffer() } catch {
+        try { piece = await f.slice(from, Math.min(from + part, f.size)).arrayBuffer() } catch {
           why = 'read'
           throw Object.assign(new Error("Couldn't read the file. Pick it again."), { fatal: true })
         }
@@ -146,14 +155,14 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
             const r = await put(await urlFor(i), piece, onUp)
             if (r.status >= 200 && r.status < 300 && r.getResponseHeader('ETag')) { etags[i] = r.getResponseHeader('ETag'); loaded[i] = size; onProgress(before + sum()); break }
             if (r.status === 403) delete urls[i] // its signature ran out: sign it again
-            if (r.status >= 200 && r.status < 300) via = true // R2 took it but its ETag cannot be read here: the way round
+            if (r.status >= 200 && r.status < 300 && around) via = true // R2 took it but its ETag cannot be read here: the way round
             throw new Error(`Upload failed (${r.status})`)
           } catch (e) {
             if (stopped || e.message === 'cancelled' || e.fatal) throw e
             why = e.message === 'stalled' ? 'stall' : e.message === 'The connection dropped.' ? 'net' : e.message.replace(/\D+/g, '') ? `http${e.message.replace(/\D+/g, '')}` : 'other'
             loaded[i] = 0
             retries++
-            if (!via && why !== 'other') { via = true; tries = 0; continue } // straight to R2 failed: the way round, at once
+            if (!via && around && why !== 'other') { via = true; tries = 0; continue } // straight to R2 failed: the way round, at once
             if (++tries > 6) throw e
             await wait(e.message === 'stalled' ? 300 : Math.min(30000, 1000 * 2 ** tries))
           }
@@ -209,6 +218,7 @@ export function r2Transfer({ onProgress = () => {} } = {}) {
       before += f.size
       onProgress(before)
     }
+    proAsk = null
     if (!sent.length) return { sent, errs, url: '', token: '', expires: '' }
     try {
       const b = await bridge({ action: 'bundle', tokens: sent.map((m) => m.token), title, message, recipients: [], password, notify })

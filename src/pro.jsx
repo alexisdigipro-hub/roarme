@@ -12,6 +12,7 @@ import { hubCall, hubLink, hubMe, hubPull, hubState } from './hub.jsx'
 import { DEFAULT_STAGES, EXT, FWD_I, OrdinoView, ProChip, TAB_I, WSALL_KEY, folderOf, isAsset, isDelivered, isFileMsg, isMediaMsg, ordName, stageOf, stagesOf, tsv, wsAllNow, wsAllPatch } from './proCore.jsx'
 import { HubCalendar } from './hubCal.jsx'
 import { getPrefs, setPrefs, usePrefs } from './prefs.js'
+import { FULL } from './fullIcons.jsx'
 
 const PollCard = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollCard })))
 const PdfView = lazy(() => import('./pdfview.jsx').then((m) => ({ default: m.PdfView })))
@@ -950,7 +951,7 @@ function Stats({ room, people, me, project, compact = false }) {
    the category and the stage, Artist and Title large, how long until the date, and the brief written on it ---------- */
 // the cover's pictures, in turn with the arrows (Alex, 22 Nov: "the group's picture, switched left and right, and one I upload,
 // with crop and zoom"): one's own cover, the group's photo, then the project's newest photos
-const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" /></svg>
+const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.globe}</svg>
 const CROP_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></svg>
 // a big sound turned into an MP3 on the device (Alex, 22 Nov: "make it an MP3 and copy it here, a file of this chat"):
 // lamejs, kept in public/vendor (no code from another site at run time), loaded only when needed; 192 kbps
@@ -1057,9 +1058,9 @@ function Hero({ room, me, project, dateName, fields, onCover, toast, banner = tr
   )
 }
 
-const BACK_I = tsv(<path d="M15 5l-7 7 7 7" />)
+const BACK_I = tsv(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)
 const SWAP_I = tsv(<path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4" />)
-const SEND_I = tsv(<path d="M4 12 20 4l-5 16-3.5-6.5z" />)
+const SEND_I = tsv(FULL.plane)
 
 // pick chats to send to: groups first, this chat marked
 const CHAN_NAME = { pre: 'Pre Production', prod: 'Production', post: 'Post Production' }
@@ -1374,14 +1375,14 @@ function Admin({ room, people, me, project, toast }) {
 /* ---------- the project's settings, a page of its own (Alex, 22 Nov: "the gear opens a page with all of it, the details'
    fields set from there, only the written ones on the Overview; navigation inside, back and with a swipe") ---------- */
 const SET_I = {
-  banner: tsv(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.6" /></>),
-  hub: tsv(<><circle cx="12" cy="12" r="3" /><circle cx="5" cy="6" r="2" /><circle cx="19" cy="6" r="2" /><circle cx="12" cy="20" r="2" /><path d="M6.6 7.3 9.7 10M17.4 7.3 14.3 10M12 15v3" /></>),
-  details: tsv(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></>),
-  stages: tsv(<><circle cx="6" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="18" cy="12" r="2.2" /></>),
-  date: tsv(<><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></>),
-  tabs: tsv(<><rect x="3" y="6" width="18" height="12" rx="6" /><circle cx="9" cy="12" r="2" /></>),
+  banner: tsv(FULL.banner),
+  hub: tsv(FULL.hub),
+  details: tsv(FULL.article),
+  stages: tsv(FULL.stages),
+  date: tsv(FULL.calendar),
+  tabs: tsv(FULL.pill),
   side: tsv(<><path d="M4 6h10M4 12h7M4 18h10" /><path d="M17 9l3 3-3 3" /></>),
-  back: tsv(<path d="M15 5l-7 7 7 7" />),
+  back: tsv(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />),
   up: tsv(<path d="M6 15l6-6 6 6" />),
   down: tsv(<path d="M6 9l6 6 6-6" />),
 }
@@ -1662,8 +1663,8 @@ function ProSettings({ start = 'home', roomId, room = {}, me = {}, people = {}, 
 }
 
 
-const POPOUT_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="6.5" width="12" height="13" rx="2.5" /><path d="M11 3.5h7a2.5 2.5 0 0 1 2.5 2.5v7" /><path d="M20.5 3.5 13 11" /></svg>
-const DOCK_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M10 5v14" /><path d="M16.5 9.5 13 12l3.5 2.5" /></svg>
+const POPOUT_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{FULL.popout}</svg>
+const DOCK_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{FULL.panelLeft}</svg>
 function Work({ room, project, kit, me, people = {}, toast, title, onJump, onChanged, rooms = [], titleOf = () => '', onSwap, phone = false }) {
   // a member who does not see Pre Production sees only the Overview, and only to look and listen (Alex, 22 Nov)
   const viewOnly = room.role !== 'admin' && !(Array.isArray(room.channels) ? room.channels : ['prod']).includes('pre')

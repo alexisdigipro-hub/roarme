@@ -16,7 +16,7 @@ import { dropMyGif, myGifs, myGifsNow, quiet, useInView } from './gif.jsx'
 const API = 'https://api.klipy.com/api/v1'
 const KEPT = 'roarme-gifs' // the last ones sent, on the device
 const CHIPS = [['My GIFs'], ['Recent'], ['Trending', ''], ['LOL', 'lol'], ['Love', 'love'], ['Yes', 'yes'], ['No', 'no'], ['Wow', 'wow'], ['Sad', 'sad'], ['Party', 'party'], ['Thanks', 'thank you']]
-const PLUS = svg(<path d="M12 5v14M5 12h14" />, 22)
+const PLUS = svg(<path strokeWidth="2.4" d="M12 5v14M5 12h14" />, 22)
 
 /* ---------- asking KLIPY ---------- */
 let key = null

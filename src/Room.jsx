@@ -47,7 +47,7 @@ import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
 import { chatUpload } from './r2upload.js'
 import { Words, askWords, canWord } from './words.jsx'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
-import { r2Transfer } from './r2upload.js'
+import { gbText, plansFor, r2Transfer, transferProNow } from './r2upload.js'
 import { useWalls, wallLook } from './walls.js'
 import { endsText, useGroupEnd } from './groupEnd.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
@@ -58,6 +58,7 @@ import { AttachSheet, AudioNote, Cinema, LinkVideo, MediaViewer, MusicTile, Note
 import { Collage, DayLine, FileTile, LiveWave, Pic, RecClock, SharedContact, TransferTile, VideoRec } from './chatTiles.jsx'
 import { Forward } from './chatShare.jsx'
 import { BigWriter, FMT_MARKS, markSel } from './chatWriter.jsx'
+import { FULL } from './fullIcons.jsx'
 
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
@@ -76,7 +77,7 @@ const TelegramImport = lazy(() => import('./tgImport.jsx').then((m) => ({ defaul
 const PollCard = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollCard })))
 const LOC_WAIT = <span className="locc"><span className="locc-map" /></span>
 // an iMac, beside the name in a chat's head while the other person is on a computer (Alex, 18 Dec 2026)
-const PC_I = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2.2" /><path d="M3 13.5h18M10 16.5l-.8 3.5h5.6l-.8-3.5" /></svg>
+const PC_I = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.computer}</svg>
 
 // What is on its way up lives outside the chat, so leaving the chat neither stops a send nor loses its ring
 // (Alex, 6 Dec 2026: "when I send a video and leave the chat, it stops sending"); one list per chat.
@@ -106,7 +107,7 @@ const amAdmin = () => (adminAsk ||= supabase.rpc('roar_is_admin').then(({ data }
 // the heart reaction drawn as ours, in the accent (Alex, 14 Nov: "this heart, in the chosen accent")
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
 const mediaMsg = (m) => !!m && !m.sealed && !m.file?.gif && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
-const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
+const SWAP_I = svg(FULL.swapTiles, 20)
 
 /* A message that is deleted dissolves and the ones under it close the gap (Alex, 12 Nov), before it leaves the list.
    back() puts it as it was if the deleting failed. */
@@ -161,11 +162,11 @@ const topicOf = (m) => {
 const OWNERS = new Map()
 const DZ_SVG = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 const DROP_ZONES = [
-  ['file', DZ_SVG(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></>), 'Uncompressed'],
-  ['quick', DZ_SVG(<path d="M13 3 5 14h6l-1 7 8-11h-6z" />), 'Compressed'],
+  ['file', DZ_SVG(FULL.file), 'Uncompressed'],
+  ['quick', DZ_SVG(FULL.bolt), 'Compressed'],
   ['rt', null, ''],
 ]
-const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M9 12h7M13 9l3 3-3 3" /></svg>
+const MOVE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.moveIn}</svg>
 const pinShutOf = (id) => { try { const v = JSON.parse(localStorage.getItem('roarme-pin-shut') || '{}')[id]; return typeof v === 'string' ? v : null } catch (e) { return null } }
 export const Room = memo(function Room({ room, me, people, title, other, official = false, paws, listen, onRead, onInfo, onBack, rooms, titleOf, toast, jump, onJumped, prefs, clearedAt, onAct, onNewGroup, blocked, onUnblock, onAnswer, onCall, onTasks, tasksCount = 0, roles = [], proArtist = '', assetsAside = false, wsOpen = true, payOn = false }) {
   // a PROjects group is three chats (Alex, 22 Nov): PRE PRODUCTION, PRODUCTION, POST PRODUCTION; one sees the tabs the
@@ -1023,6 +1024,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       for (const f of files) { if (stopped) break; const w = f.whole ? await f.whole() : f; sameLight(w, f); list.push(w) } // from the iPhone's library: the whole original
       if (stopped) return
       const total = list.reduce((k, f) => k + f.size, 0) || 1
+      const { max } = plansFor(transferProNow()).find((x) => x.days === days) || {} // the library's originals are weighed only now
+      if (total > max) throw new Error(`This is over ${gbText(max)}, the most you can send at once.`)
       setOut(id, { stage: 'up', size: total })
       const job = r2Transfer({ onProgress: (d) => setOut(id, { p: Math.min(1, d / total) }) })
       holder.abort = () => { stopped = true; job.stop(); dropLight(files); dropOut(id) }
@@ -1064,7 +1067,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const ok = files.filter((f) => {
       const most = PRO_OPEN ? 1024 ** 3 : TRANSFER_MAX // what goes by RoarTransfer from here
       if (f.size <= most || (!viaTransfer && proFile(f, isAudioFile({ name: f.name, type: f.type })))) return true
-      setErr(proOn() ? `${f.name} is over 2 GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
+      setErr(proOn() || transferProNow() ? `${f.name} is over ${proOn() ? 2 : 1} GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
       return false
     })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the
@@ -2423,7 +2426,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const box = scrollRef.current
     if (!box) return undefined
     let g = null
-    const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"/></svg>'
+    const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fi-full" d="' + FULL.reply.props.d + '"/></svg>'
     const start = (e) => {
       g = null
       if (e.touches.length !== 1 || !window.matchMedia('(max-width: 760px)').matches || hands.current.picked) return
@@ -2690,7 +2693,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         </div>
       )}
       <header className={`room-head${callsOpen ? ' calls-open' : ''}${assetsAside ? ' has-proj' : ''}`}>
-        <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path d="M15 5l-7 7 7 7" />)}</button>
+        <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>
         {(
           <>
             <button type="button" className="head-card" onClick={onInfo} title="Info">
@@ -2707,7 +2710,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             {/* a project on a phone: the gold button between the name and the picture opens the project's page (Alex, 22 Nov) */}
             {assetsAside && <span className="prw-sw2 head-sw" role="tablist"><button type="button" className="on" onClick={onInfo} title="Info"><span className="head-sw-name">{proArtist || title}</span></button><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-open', { detail: { room: room.room_id } }))}><span className="prw-gold">Project</span></button></span>}
             {/* a project on a computer: a round glass button (a window with its right panel, as Safari's sidebar sign; Alex, 22 Nov: "no colour, glass") shows or hides the Workspace at the right (Alex, 22 Nov: the name opens the profile again) */}
-            {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M14.5 5v14" />{wsOpen && <path className="ws-fill" d="M14.5 5h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3z" />}</>)}</button>}
+            {assetsAside && <button type="button" className={`round head-ws${wsOpen ? ' ws-open' : ''}`} onClick={() => (POP_ROOM ? wsDock() : window.dispatchEvent(new Event('roarme-pro-toggle')))} aria-label={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'} title={wsOpen ? 'Hide the Workspace' : 'Show the Workspace'}>{svg(wsOpen ? FULL.panelOn : FULL.panel)}</button>}
             {nowBarHere && nowShut && !picked && <NowMini onShow={() => { haptic(6); player.open() }} />}
             {pinned && !picked && <button type="button" className="round pin-mini" onClick={openPins} aria-label="Pinned messages" title="Pinned messages">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
@@ -3317,7 +3320,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           createPortal(
             <div className="sure-back tp-back" onMouseDown={(e) => { if (e.target === e.currentTarget) setTopicEd(null) }}>
               <div className="sure tp-card" role="dialog" aria-modal="true" aria-label={tr(isNew ? 'New Topic' : 'Topic')}>
-                <span className="sure-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h7A2.500 2.500 0 0 1 16 6.500v4A2.500 2.500 0 0 1 13.500 13H9l-3 2.600V13A2.500 2.500 0 0 1 4 10.500z" /><path d="M19 9.500a2 2 0 0 1 1 1.700v4a2 2 0 0 1-2 2v2.300L15.300 17.200H12" /></svg></span>
+                <span className="sure-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{FULL.chats}</svg></span>
                 <b className="sure-title">{isNew ? 'New Topic' : 'Topic'}</b>
                 <p className="sure-text">{isNew ? 'A separate chat inside this one. Everyone here sees it.' : 'Its messages stay in General if you delete it.'}</p>
                 <input className="tp-ed-name" autoFocus value={topicEd.title} maxLength={32} placeholder={tr('Topic name')} aria-label={tr('Topic name')} autoComplete="off" autoCorrect="off" onChange={(e) => setTopicEd((t) => ({ ...t, title: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save() } if (e.key === 'Escape') setTopicEd(null) }} />
@@ -3404,8 +3407,8 @@ const CG_GRID = <svg viewBox="0 0 16 16" width="13" height="13" fill="currentCol
 const CG_ROWS = <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="12" height="5.6" rx="1.4" /><rect x="2" y="8.9" width="12" height="5.6" rx="1.4" /></svg>
 
 // the two signs of the chat's search (Alex, 15 Nov, from Telegram's): a calendar with a lens, a person with a lens
-const FIND_DAY = svg(<><path d="M11 20H7a3.5 3.5 0 0 1-3.5-3.5v-9A3.5 3.5 0 0 1 7 4h10a3.5 3.5 0 0 1 3.5 3.5V11M3.5 9.5h17M8 2.5v3M16 2.5v3" /><circle cx="16.5" cy="16.5" r="3.2" /><path d="M19 19l2 2" /></>, 22)
-const FIND_WHO = svg(<><circle cx="10" cy="7.5" r="3.8" /><path d="M3.5 20c0-3.6 2.9-6.5 6.5-6.5 1 0 1.9.2 2.7.6" /><circle cx="16.5" cy="16.5" r="3.2" /><path d="M19 19l2 2" /></>, 22)
+const FIND_DAY = svg(FULL.findDay, 22)
+const FIND_WHO = svg(FULL.findPerson, 22)
 
 /* RoarTransfer: a big file kept 3 days, then gone; Download saves it under its own name, a video can play
    with the lights off */

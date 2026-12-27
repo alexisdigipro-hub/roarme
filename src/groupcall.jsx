@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { errText, nameOf, supabase } from './lib.js'
 import { Avatar, I, svg } from './ui.jsx'
 import { getPrefs } from './prefs.js'
+import { FULL } from './fullIcons.jsx'
 
 /* Video chats in groups, as Telegram's (Alex, 15 Nov; supabase/group-calls.sql). Anyone in a group starts one (the
    profile's Call or Video, a scheduled call's Join); a card goes into the chat (so everyone is told, as with any
@@ -10,11 +11,11 @@ import { getPrefs } from './prefs.js'
    through LiveKit (roar-livekit {groupCallId}); who is in it is Realtime presence on gcall-<id>, which the bar reads
    without joining. The last one out ends it; whoever started it, or an admin, can end it for all. */
 
-const MIC_OFF = svg(<><path d="M9 9v3a3 3 0 0 0 5 2.2M15 9.3V5a3 3 0 0 0-5.7-1.3M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 11.6 5.3M12 18v3M4 4l16 16" /></>, 24)
-const CAM_OFF = svg(<><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H13a2.5 2.5 0 0 1 2.5 2.5v7c0 .3 0 .6-.2.9M16 10l5-3v10l-5-3M3 3l18 18" /></>, 24)
-const FLIP = svg(<><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z" /><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.4M14.5 13.5a2.5 2.5 0 0 1-4.6 1.4M14 10.5v1.8h-1.8M10 16.5v-1.8h1.8" /></>, 24)
-const SCREEN = svg(<><rect x="3" y="4.5" width="18" height="12" rx="2.5" /><path d="M8.5 20h7M12 16.5V20M12 13V8M9.5 10.5 12 8l2.5 2.5" /></>, 24)
-const LEAVE = svg(<path d="M5 15.5c3.9-3.6 10.1-3.6 14 0l-1.8 2.3-3-1.3v-2.6a8.3 8.3 0 0 0-4.4 0v2.6l-3 1.3z" />, 26)
+const MIC_OFF = svg(FULL.micOff, 24)
+const CAM_OFF = svg(FULL.videoOff, 24)
+const FLIP = svg(FULL.cameraFlip, 24)
+const SCREEN = svg(FULL.screenUp, 24)
+const LEAVE = svg(FULL.hangUp, 26)
 const SMALLER = svg(<path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" />, 22)
 
 // one presence channel per video chat, shared by the bar and the call itself (two joins of one topic would clash)

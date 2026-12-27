@@ -18,7 +18,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.",
-        'The icons of the menu at the bottom are full now, in every colour and theme. Until now they were so only in B&W.',
+        'The icons are full now, all over the app and in every theme: the menu at the bottom, Settings, the menu of a message, a person\'s card, the calls.',
         'RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
         'RoarMoji are alive: in all ten packs each one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.',
         'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',
@@ -41,10 +41,12 @@ export const NEWS = [
         'B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.',
         'Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.',
         'Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.',
-        'Voice messages have a new wave: soft, as tall as the message, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
+        'RoarTransfer in a chat has one rule wherever you send from, Full Quality too. Free: up to 1 GB at a time, for 1 or 3 days.',
+        'Voice messages have a new wave: soft and low, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'The name of who has RoarMe Pro is gold, and a light passes over it. It takes the place of the paw.',
+        'RoarTransfer Pro, inside a chat: everything your plan gives. Up to 200 GB at a time, for 1, 3 or 7 days or what is left of your month, and 30 days or 3 months on a yearly plan.',
       ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",
@@ -54,6 +56,7 @@ export const NEWS = [
         "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.",
         'Settings, AllMedia has its Back button on a computer too.',
         "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.",
+        'The song playing in your list is exactly as wide and as tall as the folders above it.',
       ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',

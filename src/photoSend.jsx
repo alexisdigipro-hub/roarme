@@ -8,8 +8,9 @@ import { libFrames, shrinkNative, startJob } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { fmtBytes, haptic } from './lib.js'
 import { GIF_MAX } from './gif.jsx'
-import { PLANS, PRO_PLANS, transferPro, transferProNow } from './r2upload.js'
+import { daysText, gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
+import { FULL } from './fullIcons.jsx'
 
 const NO_REC = { steps: [], trim: null }
 // one still of a library video at a moment, straight from the phone, as a canvas
@@ -69,17 +70,17 @@ const IC = {
   ok: S(<path d="M5 12.5l4.5 4.5L19 7" />, 26),
   send: S(<path d="M5 12h12M12 6l6 6-6 6" />, 26),
   crop: S(<path d="M6 2.5v13.5a2 2 0 0 0 2 2h13.5M2.5 6H16a2 2 0 0 1 2 2v13.5" />, 21),
-  draw: S(<><path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 0l.4.4a2.1 2.1 0 0 1 0 3L8.6 18.8z" /><path d="M13.5 7l3.5 3.5" /></>, 21),
-  adjust: S(<><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17M12 7.5a4.5 4.5 0 0 1 0 9" fill="currentColor" /></>, 21),
-  looks: S(<><circle cx="9" cy="9.5" r="5" /><circle cx="15" cy="9.5" r="5" /><circle cx="12" cy="15" r="5" /></>, 21),
-  turn: S(<><rect x="3.5" y="10" width="10" height="10" rx="2" /><path d="M10 4.5h4a5 5 0 0 1 5 5v1.5M16.5 9l2.5 2.5L21.5 9" /></>),
-  flip: S(<><path d="M12 3v18" strokeDasharray="2 2.5" /><path d="M9 6.5L3.5 17.5H9zM15 6.5l5.5 11H15z" /></>),
-  bars: S(<><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 8.5h18M3 15.5h18" /></>),
+  draw: S(FULL.pencil, 21),
+  adjust: S(FULL.half, 21),
+  looks: S(FULL.looks, 21),
+  turn: S(FULL.turn),
+  flip: S(FULL.mirror),
+  bars: S(FULL.bars),
   reset: S(<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5" />),
   undo: S(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></>),
-  auto: S(<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />),
+  auto: S(FULL.magic),
   play: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.9-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2z" /></svg>,
-  eye: S(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>),
+  eye: S(FULL.eye),
   tstyle: { fill: S(<><rect x="3.5" y="5" width="17" height="14" rx="3.5" fill="currentColor" opacity=".35" /><path d="M8.5 15.5L12 8l3.5 7.5M9.8 13h4.4" /></>), outline: S(<path d="M7 18.5L12 5.5l5 13M8.8 14h6.4" strokeWidth="2.6" />), plain: S(<path d="M7.5 17.5L12 6.5l4.5 11M9 14h6" />) },
 }
 const isPhoto = (f) => /^image\//.test(f?.type || '') && !/gif/.test(f.type)
@@ -254,7 +255,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const [days, setDays] = useState(1)
   const [gifWish, setGif] = useState(gifOn) // one video goes as a GIF: six seconds at most, small, no sound (gif.jsx)
   const [pro, setPro] = useState(transferProNow)
-  useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [full])
+  useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(r) }); return () => { alive = false } }, [full])
   const [mode, setMode] = useState('')
   const [busy, setBusy] = useState(false)
   const [img, setImg] = useState(null) // the working picture (a canvas) of the photo shown
@@ -659,9 +660,11 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   // only its length cut and not in full quality: the iPhone does it itself in seconds, from the video in its library
   const quick = (f, r) => !full && !gif && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
   const slow = vidEdit && changed && vTrim[1] - vTrim[0] > 60 && !quick(file, rec)
-  const plans = pro ? PRO_PLANS : PLANS
+  const plans = plansFor(pro) // the same choices as the Transfer tab: Free 1 GB for 1 or 3 days (Alex, 27 Dec 2026)
+  useEffect(() => { if (!plans.some((x) => x.days === days)) setDays(plans[0].days) })
   // a library video is here in its lighter copy: how big the original is shows only once it is fetched
   const fullSize = kept.some((f) => f.shrunk || f.libId) ? 0 : kept.reduce((n, f) => n + (f.size || 0), 0)
+  const fullPlan = plans.find((x) => x.days === days) || plans[0], fullOver = fullSize > fullPlan.max
   const finish = (list) => (full ? onFull(list, days) : onSend(list, true))
   const send = () => {
     if (busy || exporting || !kept.length) return
@@ -805,14 +808,14 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
             <div className="phx-g phx-fq mo-rise">
               <div className="phx-fq-top"><b>Full Quality</b><small>{`Sent as a RoarTransfer link${fullSize ? ` · ${fmtBytes(fullSize)}` : ''}`}</small></div>
               <div className="phx-fq-days" role="radiogroup" aria-label="How long the link lasts">
-                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{x.days === 1 ? '1 day' : `${x.days} days`}</button>)}
+                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{daysText(x.days)}</button>)}
               </div>
-              <small>{`until ${untilDate(Date.now() + days * 864e5)}`}</small>
+              <small>{fullOver ? `This is over ${gbText(fullPlan.max)}, the most you can send at once.` : `until ${untilDate(Date.now() + days * 864e5)}`}</small>
             </div>
           )}
           <div className="phx-row">
             <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
-            <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullSize > (plans.find((x) => x.days === days) || plans[0]).max)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
+            <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullOver)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
           </div>
           <div className="phx-tools">
             <button type="button" disabled={!editable} onClick={() => open('crop')}>{IC.crop}<small>Crop</small></button>

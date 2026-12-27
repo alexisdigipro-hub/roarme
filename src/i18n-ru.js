@@ -1,7 +1,7 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
   "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Экран перед отправкой фото или видео выглядит по-новому: обрезка, подпись, отправка и инструменты вместе на одной стеклянной панели.",
-  "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.": "Группы: когда выходит единственный админ, группа и её сообщения удаляются для всех. Приложение сначала спросит.",
+  "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first. If they delete their account, it stays and everyone in it becomes an admin. A PROject is deleted.": "Группы: когда выходит единственный админ, группа и её сообщения удаляются для всех. Приложение сначала спросит. Если он удалит аккаунт, группа останется, и админами станут все. PROject удаляется.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Тридцать наших реакций в двух наборах, Надувной и Хром. Стрелка в конце ряда открывает их все, а набор и свою шестёрку выбирают в Настройки > Чаты.",
   "The pack is how you see them, in every chat.": "Набор это то, как их видишь ты, во всех чатах.",
   "Your six": "Твоя шестёрка",
@@ -44,6 +44,7 @@ export const EL = {
   "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.": "Ответ движением: чужое сообщение теперь сдвигается вправо, своё, как и раньше, влево. Чтобы вернуться к чатам, проведите от левого края экрана или рядом с сообщением.",
   "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: открытый сам исчезает из чата через 2 минуты, как и строка о снимке экрана, когда её прочитали.",
   "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: нажми на свой, чтобы посмотреть его снова, пока его кто-нибудь не откроет. Потом он исчезнет и для тебя.",
+  "Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.": "У Закрытого сообщения новый вид: хромированный замок с часами внутри. Стрелки показывают, когда оно откроется, и в нужный момент замок открывается у тебя на глазах.",
   "Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.": "Roaries: нажимай на микрофон, пока не появится динамит, удерживай его, и откроется камера. Твоё фото или видео откроется один раз, на 15 секунд, и исчезнет.",
   "Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.": "Roaries: о снимке экрана узнаёте вы оба, строкой в чате, а само фото или видео на него не попадает.",
   "That did not work, so nothing was sent. Try again.": "Не получилось, поэтому ничего не отправлено. Попробуйте ещё раз.",
@@ -1896,6 +1897,9 @@ export const EL = {
   "Opens at": "Откроется в",
   "You are": "Ты",
   "away.": "отсюда.",
+  "today": "сегодня",
+  "I'm Here": "Я здесь",
+  "Now": "Сейчас",
   "Select Days": "Выбор дней",
   "Getting the days…": "Загружаю дни…",
   "Clear History For": "Очистить историю за",

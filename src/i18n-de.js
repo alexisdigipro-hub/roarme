@@ -1,6 +1,7 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
   "Opened": "Geöffnet",
+  "It was opened, so it is gone.": "Es wurde geöffnet und ist weg.",
   "Open Roary": "Roary öffnen",
   "Roary: hold for the camera, tap for voice": "Roary: halten für Kamera, tippen für Sprache",
   "Hold for the camera · tap for voice": "Halten für Kamera · tippen für Sprache",
@@ -24,6 +25,7 @@ export const EL = {
   "Screenshot of a Roary": "Screenshot von einem Roary",
   "Screen recording of a Roary": "Bildschirmaufnahme von einem Roary",
   "On iPhone": "Auf dem iPhone",
+  "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: Tippe auf dein eigenes, um es noch mal zu sehen, bis es jemand öffnet. Dann ist es auch für dich weg.",
   "Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.": "Roaries: Tippe auf das Mikrofon, bis das Dynamit kommt, halte es und die Kamera geht auf. Dein Foto oder Video öffnet sich einmal, für 15 Sekunden, und ist weg.",
   "Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.": "Roaries: Von einem Screenshot erfahrt ihr beide durch eine Zeile im Chat, und das Foto oder Video ist darauf nicht zu sehen.",
   "That did not work, so nothing was sent. Try again.": "Das hat nicht geklappt, es wurde nichts gesendet. Versuche es noch einmal.",

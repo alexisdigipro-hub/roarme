@@ -1,6 +1,7 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
   "Opened": "Ανοίχτηκε",
+  "It was opened, so it is gone.": "Το άνοιξαν, οπότε χάθηκε.",
   "Open Roary": "Άνοιγμα Roary",
   "Roary: hold for the camera, tap for voice": "Roary: κράτα για κάμερα, πάτα για φωνή",
   "Hold for the camera · tap for voice": "Κράτα για κάμερα · πάτα για φωνή",

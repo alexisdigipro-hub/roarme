@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: πάτα το δικό σου για να το ξαναδείς, μέχρι να το ανοίξει κάποιος. Μετά χάνεται και για σένα.",
   "Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.": "Roaries: πάτα το μικρόφωνο μέχρι να βγει ο δυναμίτης, κράτα τον και ανοίγει η κάμερα. Η φωτογραφία ή το βίντεό σου ανοίγει μία φορά, για 15 δευτερόλεπτα, και χάνεται.",
   "Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.": "Roaries: αν κάποιος βγάλει screenshot, το μαθαίνετε και οι δύο με μια γραμμή στη συνομιλία, και η φωτογραφία ή το βίντεο δεν φαίνεται σε αυτό.",
   "RoarMe Pro is here: files up to 2 GB in a chat, 50 GB of space, transfers up to 20 GB and ten accounts. Settings > RoarMe Pro.": "Ήρθε το RoarMe Pro: αρχεία ως 2 GB σε συνομιλία, 50 GB χώρος, transfers ως 20 GB και δέκα λογαριασμοί. Ρυθμίσεις > RoarMe Pro.",

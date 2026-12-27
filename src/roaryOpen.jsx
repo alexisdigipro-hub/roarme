@@ -4,11 +4,16 @@ import { haptic, supabase } from './lib.js'
 import { fetchRoary, ROARY_SECS } from './roary.jsx'
 
 /* The camera of a Roary: full screen on a phone, a tall card on a computer. A tap takes a photo, a hold records (15
-   seconds at most); then X takes another and Send sends it. The sender sees it here and never again. */
+   seconds at most); then X takes another and Send sends it. */
 const FLIP = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-4L4 8.500M4 4v4.500h4.500M4 13a8 8 0 0 0 14.500 4l1.500-1.500M20 20v-4.500h-4.500" /></svg>
 const TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
 const stop = (s) => s?.getTracks().forEach((t) => t.stop())
-const see = (facingMode) => ({ facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } })
+// the camera asked for by name first (an iPhone may answer a mere wish with the other one), then whichever there is
+const see = async (facing) => {
+  const size = { width: { ideal: 1920 }, height: { ideal: 1080 } }
+  try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: facing }, ...size } }) }
+  catch (e) { if (e?.name === 'NotAllowedError') throw e; return navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, ...size } }) }
+}
 
 export function RoaryCam({ onClose, onSend }) {
   const [cam, setCam] = useState(null)
@@ -16,21 +21,25 @@ export function RoaryCam({ onClose, onSend }) {
   const [err, setErr] = useState('')
   const [rec, setRec] = useState(false)
   const [shot, setShot] = useState(null) // { blob, video, flip, url }
-  const vid = useRef(null), stage = useRef(null), live = useRef(null), press = useRef(null), dead = useRef(false)
+  const vid = useRef(null), stage = useRef(null), live = useRef(null), mic = useRef(null), press = useRef(null), dead = useRef(false)
   const start = useCallback(async (f) => {
     try {
       stop(live.current)
       window.dispatchEvent(new CustomEvent('roarme-play', { detail: null }))
-      let s
-      try { s = await navigator.mediaDevices.getUserMedia({ video: see(f), audio: { echoCancellation: true, noiseSuppression: true } }) }
-      catch { s = await navigator.mediaDevices.getUserMedia({ video: see(f) }) } // no microphone: a video with no sound
+      const s = await see(f)
       if (dead.current) { stop(s); return }
       live.current = s
+      // the sound has its own line, so turning the camera never touches it; no microphone: a video with no sound
+      if (!mic.current?.active) {
+        const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(() => null)
+        if (dead.current) { stop(a); stop(s); return }
+        mic.current = a
+      }
       setFacing(s.getVideoTracks()[0]?.getSettings?.().facingMode === 'environment' ? 'environment' : f)
       setCam(s); setErr('')
     } catch { if (!dead.current) setErr('The camera is not allowed. Allow the camera to send a Roary.') }
   }, [])
-  useEffect(() => { dead.current = false; start('user'); return () => { dead.current = true; clearTimeout(press.current?.t); clearTimeout(press.current?.max); stop(live.current) } }, [start])
+  useEffect(() => { dead.current = false; start('user'); return () => { dead.current = true; clearTimeout(press.current?.t); clearTimeout(press.current?.max); stop(live.current); stop(mic.current) } }, [start])
   useEffect(() => { const v = vid.current; if (v && cam && !shot) { v.srcObject = cam; v.play().catch(() => {}) } }, [cam, shot])
   useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.url) }, [shot])
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }; window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true) }, [onClose])
@@ -53,7 +62,7 @@ export function RoaryCam({ onClose, onSend }) {
     const p = press.current
     if (!p || !live.current || typeof MediaRecorder === 'undefined') return
     const type = TYPES.find((t) => MediaRecorder.isTypeSupported?.(t)) || '', parts = [], flip = facing === 'user'
-    try { p.mr = new MediaRecorder(live.current, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 4000000 }) } catch { return }
+    try { p.mr = new MediaRecorder(new MediaStream([...live.current.getVideoTracks(), ...(mic.current?.getAudioTracks() || [])]), { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 4000000 }) } catch { return }
     p.mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data) }
     p.mr.onstop = () => { setRec(false); keep(new Blob(parts, { type: (p.mr.mimeType || type || 'video/mp4').split(';')[0] }), true, flip) }
     p.mr.start(250)
@@ -105,7 +114,7 @@ export function RoaryCam({ onClose, onSend }) {
    screen recording comes out black, and is told to both with a line in the chat. Going away closes it. */
 const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob) })
 const shield = () => { const C = window.Capacitor; return C?.isNativePlatform?.() && C.nativePromise && C.isPluginAvailable?.('RoarShield') ? C : null }
-const WHY = { opened: 'You have opened this Roary.', gone: 'This Roary is gone.', wait: 'Still on its way. Try again in a moment.', no: 'This Roary is not for you.' }
+const WHY = { seen: 'It was opened, so it is gone.', opened: 'You have opened this Roary.', gone: 'This Roary is gone.', wait: 'Still on its way. Try again in a moment.', no: 'This Roary is not for you.' }
 
 export function RoaryView({ m, from, onClose, onSay }) {
   const [it, setIt] = useState(null) // { url, video, flip }

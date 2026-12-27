@@ -10355,7 +10355,8 @@ html:root:root:root:root:root:root:root:root:root:root .msg .bubble.ry-b.ry-b.ry
 .ry-shut svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
 .ry-shut circle { fill: none; stroke: #fff; stroke-width: 6; }
 .ry-shut.on circle { stroke: #ff3b30; stroke-dasharray: 1; animation: ry-fill 15s linear; }
-.ry-flip { position: absolute; right: 26px; top: 56px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
+.ry-flip { position: absolute; right: 26px; top: 44px; display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .24); color: #fff; cursor: pointer; }
+.ry-flip svg { width: 28px; height: 28px; }
 .ry-flip:disabled { opacity: .35; }
 .ry-send { height: 52px; min-width: 150px; margin-top: 22px; padding: 0 34px; border: 0; border-radius: 26px; background: #fff; color: #0d0d10; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 .ry-view { background: rgba(0, 0, 0, .55); transition: background .2s; }

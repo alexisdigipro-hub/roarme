@@ -10398,9 +10398,13 @@ html:root:root:root:root:root:root:root:root:root:root .msg .bubble.big-emoji.ry
 
 /* the reactions' own pictures (rx.jsx) */
 .rxp { display: block; width: 26px; height: 26px; margin: auto; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
-.msg-menu .rx-pick button .rxp { width: 25px; height: 25px; margin: 1px; }
+.msg-menu .rx-pick button .rxp { width: 28px; height: 28px; margin: 0; }
 html .msg.fresh .bubble.big-emoji.ry-big { animation: none; }
-.rx .rxp { width: 19px; height: 19px; margin: 0; }
+.rx .rxp { width: 23px; height: 23px; margin: 0; }
+/* a reaction on a message stands alone: no circle, no ring, on a picture too (Alex, 27 Dec 2026) */
+html:root:root:root:root:root:root:root:root .msg .bubble > .rx.rx-in > button, html:root:root:root:root:root:root:root:root .msg .bubble > .rx.rx-in > button.on { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root:root:root:root:root:root:root:root .msg .bubble > .rx.rx-in > button:has(small) { padding: 0 2px 0 0; }
+html:root:root:root:root:root:root:root:root .msg .bubble.pic.solo > .rx.rx-in > button small { text-shadow: 0 0 4px rgba(0, 0, 0, .8); }
 .rx-sky { position: fixed; inset: 0; z-index: 4100; overflow: hidden; pointer-events: none; }
 .rx-sky > * { position: absolute; left: 0; top: 0; object-fit: contain; }
 .rx-sky > i { width: 140px; height: 140px; border: 9px solid #ffc21a; border-radius: 50%; }

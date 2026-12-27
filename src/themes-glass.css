@@ -1200,10 +1200,17 @@ html:root:root:root:root[data-glass] .inv-acts .btn { border-radius: 22px !impor
 @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
   html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .scrim.msg-veil { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
-/* and there the reactions bar over the menu is 15% smaller, all of it (Alex, 18 Dec 2026) */
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'] .msg-menu > .rx-pick { zoom: .85; }
+/* The reactions bar and the menu under it are one pair (Alex, 27 Dec 2026: "different colour, texture and width; the same
+   rounding, taller if it needs it"): both take corners of 30px and the bar is 60px tall, so its ends are the menu's corners;
+   the light at the corners is measured in px, not in parts of each box, and the glass is 94%, so what lies behind one of
+   them no longer gives it another colour. This replaces the 15% smaller bar of 18 Dec. */
+html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > :is(.rx-pick, .menu-list) {
+  --pair: rgba(244, 244, 248, .94); --pair-a: rgba(255, 255, 255, .6); --pair-b: rgba(255, 255, 255, .22);
+  background: linear-gradient(135deg, var(--pair-a), transparent 110px, transparent calc(100% - 80px), var(--pair-b)), var(--pair) !important; border-radius: 30px !important;
 }
+html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'][data-mode='dark']:not([data-frost]) .msg-menu > :is(.rx-pick, .menu-list) { --pair: rgba(44, 44, 49, .94); --pair-a: rgba(255, 255, 255, .13); --pair-b: rgba(255, 255, 255, .05); }
+html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > .rx-pick { box-sizing: border-box; height: 60px; padding: 0 9px !important; gap: 0 !important; align-items: center; }
+html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > .rx-pick > button { width: 33px !important; height: 33px !important; flex: none; }
 
 /* A chat comes in without a shudder (Alex, 18 Dec 2026: "when I go into a chat it gives a small jolt, like a flicker of
    the bubbles"): the whole chat slid in 22px, ran 3px past its place and came back (jl-side), which showed as every

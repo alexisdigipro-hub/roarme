@@ -979,3 +979,34 @@ html[data-skin='halo'][data-theme='stone'] .room-head.set-head > .round:not(.bac
 /* words never run wider than the pictures and the other things (Alex, 12 Nov): a text message stops at the same
    --media-w edge, so every message's widest edge falls on one line */
 html[data-skin='halo'] .msg:not(.wide-media) .bubble-col .bubble { max-width: min(100%, var(--media-w)); box-sizing: border-box; }
+
+/* Encrypted Chat's window and its bar in the look of Schedule Message and Locked Message (Alex, 27 Dec 2026) */
+.sealw { --sealw-tile: rgba(255, 255, 255, .6); display: flex; flex-direction: column; }
+html[data-mode='dark'] .sealw { --sealw-tile: rgba(255, 255, 255, .06); }
+.sealw :is(p, ul) { margin: 0; }
+.sealw-lead { padding: 0 6px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.sealw-pad { position: relative; align-self: center; width: 132px; height: 132px; margin: 2px 0 4px; }
+.sealw-pad img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .2s; }
+.sealw-pad img + img, .sealw-pad.shut img:first-child { opacity: 0; }
+.sealw-pad.shut img + img { opacity: 1; }
+.sealw-pad svg { position: absolute; left: 25.400%; top: 43.200%; width: 48.600%; height: 48.600%; }
+.sealw-facts { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 22px; background: var(--sealw-tile); list-style: none; }
+.sealw-facts li { display: flex; gap: 14px; }
+.sealw-facts i { flex: none; display: grid; place-items: center; width: 24px; height: 20px; color: var(--text); font-style: normal; }
+.sealw-facts i svg { width: 21px; height: 21px; }
+.sealw-facts span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sealw-facts b { font-size: 15px; font-weight: 600; line-height: 20px; }
+.sealw-facts small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.sealw-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; padding: 14px 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.sealw-line button { height: 50px; padding: 0 16px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .78); color: var(--text); font: inherit; white-space: nowrap; cursor: pointer; }
+html[data-mode='dark'] .sealw-line button { background: rgba(255, 255, 255, .09); }
+html[data-skin='halo'][data-mode] .sealw .sealw-line button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--halo)), var(--halo-mine, var(--halo))); color: var(--halo-ink, #fff); }
+.sealw-say { display: grid; place-content: center; min-height: 84px; padding: 14px 18px; border-radius: 22px; background: var(--sealw-tile); font-size: 14.5px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.sealw-warn { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; border-radius: 22px; background: color-mix(in srgb, var(--danger) 12%, transparent); text-align: center; }
+.sealw-warn b { font-size: 14px; font-weight: 600; }
+.sealw-warn small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+html[data-skin='halo'][data-mode] .e2e-bar { padding: 9px 9px 9px 16px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .72); box-shadow: none; }
+html[data-skin='halo'][data-mode='dark'] .e2e-bar { background: rgba(255, 255, 255, .07); }
+html[data-skin='halo'][data-mode] .e2e-ico { width: 22px; height: 22px; color: #22b14c; background: none; }
+.e2e-ico svg { width: 20px; height: 20px; }
+.e2e-text b { font-weight: 600; }

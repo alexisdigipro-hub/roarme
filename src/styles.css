@@ -10461,6 +10461,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-packs b { font-weight: 600; }
 .rx-packs span { display: flex; justify-content: center; gap: 5px; }
 .rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
+@media (min-width: 761px) { .rx-packs { grid-template-columns: repeat(5, 1fr); } .rx-packs button { font-size: 14px; padding-inline: 2px; } .rx-packs span { gap: 3px; } .rx-packs .rxp { width: 28px; height: 28px; } }
 .rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
 .rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
 .rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }

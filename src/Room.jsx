@@ -30,7 +30,7 @@ import { startLive } from './live.js'
 import { batteryText, onComputer } from './battery.js'
 import { markName } from './fancy.jsx'
 import { POP_ROOM, wsDock } from './wsPop.js'
-import { CAPSULE_BODY, CapsuleCard, CapsuleWindow } from './capsule.jsx'
+import { CAPSULE_BODY, CapsuleCard, CapsuleWindow, keepWords } from './capsule.jsx'
 import { Dynamite, RoaryCard, keptHere, sendRoary } from './roary.jsx'
 import { RxPic, RxPick, rxFly, rxPic } from './rx.jsx'
 import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, useGroupCall } from './groupcall.jsx'
@@ -3031,6 +3031,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         if (error) return errText(error)
         const { error: e2 } = await supabase.rpc('roar_capsule_put', { msg: data.id, words, at, la: place?.lat ?? null, lo: place?.lng ?? null, r: place?.r ?? null })
         if (e2) { await supabase.from('roar_messages').delete().eq('id', data.id); return errText(e2) }
+        keepWords(data.id, words)
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
         stick.current = true; setText(''); setCapOpen(false)
         return ''

@@ -1,4 +1,4 @@
-// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and who wears the PRO mark. The server decides
+// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and whose name is gold. The server decides
 // everything again (supabase/roarme-pro.sql, roartransfer-r2); this only shows it. Bought on the web only, and nothing of it
 // is sold, or opened, inside the iPhone app (Apple 3.1.1 / 3.1.3b): there it stays as Free, and big files are received.
 import { useEffect, useState } from 'react'
@@ -17,7 +17,7 @@ const MB = 1e6
 const KEY = (id) => `roarme-mepro-${id}`
 const read = (id) => { try { return JSON.parse(localStorage.getItem(KEY(id)) || 'null') } catch { return null } }
 let meNow = null
-let st = null // { pro, admin, until, billing, badge, limit, used, left, chat, transfers }
+let st = null // { pro, admin, until, billing, badge, gift (given and not seen yet, only from the server), limit, used, left, chat, transfers }
 const tell = () => window.dispatchEvent(new Event('roarme-mepro'))
 
 /** the App Store's copies, iPhone and Mac: nothing of Pro shows there */
@@ -35,10 +35,12 @@ export async function loadMePro(me) {
   const { data } = await supabase.rpc('roar_me_pro_me')
   if (!data || meNow.id !== id) return st
   st = data
-  try { localStorage.setItem(KEY(id), JSON.stringify(data)) } catch { /* private window */ }
+  try { localStorage.setItem(KEY(id), JSON.stringify({ ...data, gift: false })) } catch { /* private window */ }
   tell()
   return st
 }
+/** the gift's card was closed (giftPro.jsx) */
+export const giftSeen = () => { if (st?.gift) { st = { ...st, gift: false }; tell() } }
 export function useMePro() {
   const [, set] = useState(0)
   useEffect(() => { const f = () => set((n) => n + 1); window.addEventListener('roarme-mepro', f); return () => window.removeEventListener('roarme-mepro', f) }, [])

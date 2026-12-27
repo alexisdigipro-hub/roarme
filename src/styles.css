@@ -10308,7 +10308,6 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .rp-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 20px 22px; gap: 6px; }
 .rp-lion { position: relative; width: 92px; height: 92px; margin-bottom: 10px; }
 .rp-lion img { width: 92px; height: 92px; border-radius: 26px; display: block; }
-.rp-lion .rp-pill { position: absolute; right: -16px; bottom: -8px; height: 28px; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); }
 .rp-top b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 .rp-top small { font-size: 15px; color: var(--muted); line-height: 1.45; max-width: 32ch; }
 .rp-per { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
@@ -10336,7 +10335,7 @@ html:root:root:root .rp-ico { color: #fff !important; background: var(--k) !impo
 .set-chev.rp-open { transform: rotate(90deg); }
 /* PRO in a gold pill, on the lion of Pro's own page */
 .rp-pill { display: block; width: auto; border-radius: 99px; color: #3b2703; background: linear-gradient(#f7d571, #e2ab38); }
-.rp-nav .rp-word, html:root:root:root .rp-ico .rp-word { width: 20px; height: auto; }
+.rp-nav .rp-word, html:root:root:root .rp-ico .rp-word { width: 18px; height: auto; }
 /* the name of who has RoarMe Pro: gold, cut to its letters, and a light that crosses it once every eight seconds. Dark gold by Day, light by
    Night and on the profile's dark top. color stays a real gold, for what takes currentColor; only the letters' own paint is let through */
 .gname { --gn1: #7d5106; --gn2: #ab7310; --gn3: #e6b03c; color: var(--gn2); -webkit-text-fill-color: transparent; background: linear-gradient(105deg, transparent 42%, var(--gn3) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat, linear-gradient(100deg, var(--gn1), var(--gn2) 50%, var(--gn1)); -webkit-background-clip: text; background-clip: text; animation: gname 8s linear infinite; }

@@ -101,6 +101,25 @@ async function road(label, { w, h, phone }) {
     await b.click(); await page.waitForTimeout(400)
     if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
   })
+  if (phone) await step('a slide answers: another\'s message to the right, mine to the left; from the edge it goes back', async () => {
+    const cdp = await ctx.newCDPSession(page)
+    const slide = async (x0, x1, y) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] })
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 8, y }] }); await page.waitForTimeout(16) }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(500)
+    }
+    const mid = async (t) => { const b = await page.locator('.msg .bubble', { hasText: t }).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } }
+    const answers = async () => (await page.locator('.room-view .compose-ref-x').count()) > 0
+    const his = await mid('Lens test'), mine = await mid('Perfect, keep')
+    await slide(his.x, his.x - 100, his.y); if (await answers()) throw new Error('another\'s message answered with a slide to the left')
+    await slide(his.x, his.x + 100, his.y); if (!(await answers())) throw new Error('another\'s message does not answer with a slide to the right')
+    await page.locator('.room-view .compose-ref-x').first().click(); await page.waitForTimeout(400)
+    await slide(mine.x, mine.x - 100, mine.y); if (!(await answers())) throw new Error('my message does not answer with a slide to the left')
+    await page.locator('.room-view .compose-ref-x').first().click(); await page.waitForTimeout(400)
+    await slide(8, 200, his.y); await page.waitForTimeout(400)
+    if (await page.locator('.room-view [data-back]').first().isVisible().catch(() => false)) throw new Error('a slide from the left edge does not go back')
+    await page.locator('.rooms .room', { hasText: 'Camera Dept' }).first().click(); await page.waitForTimeout(800)
+  })
   if (phone) await step('back to the list', async () => { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) })
   if (phone) await step('a slide in the middle turns the folder, from the edge it opens the chat\'s buttons', async () => {
     const box = await page.locator('.rooms .room').first().boundingBox(), y = box.y + box.height / 2

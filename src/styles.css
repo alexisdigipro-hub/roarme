@@ -2971,6 +2971,7 @@ html[data-theme='stone'] .set-head > .round.set-done { color: #1f1f20; }
   .scroll .msg, .scroll .msg * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
 .swipe-reply { position: absolute; right: 10px; top: 50%; transform: translateY(-50%) scale(.6); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--glass-2); color: var(--accent); opacity: 0; pointer-events: none; }
+.swipe-reply.from-left { right: auto; left: 10px; }
 .swipe-reply.ready { background: var(--accent); color: var(--accent-ink); }
 
 /* RoarTransfer panels (Alex, 21 Oct): Settings > RoarTransfer for everyone, Admin > RoarTransfer for the admin */

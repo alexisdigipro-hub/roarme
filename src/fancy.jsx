@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 
 /* Bold, italic, underline and strike in a name (folder names and group names; Alex, 15 Nov). A name is plain text
    everywhere it goes (the folder bar, the chat list, a notification), so the marks are letters of Unicode's own:
@@ -75,6 +75,34 @@ export function markName(text, a, b, k) {
 }
 
 export const nameHas = (text, k) => { const l = read(text).filter((x) => !/\s/.test(x.ch)); return l.length > 0 && l.every((x) => x[k]) }
+
+/* The same letters where they are only read (messages, names, the chat list): plain letters again, truly bold or italic in
+   the face the reader chose, with a real line under or through them (Alex, 27 Dec 2026: "the bold in Greek is a bit odd").
+   Unicode has no bold έ, so that letter, and the whole word, stood in another font. What stands between two words of one
+   style takes it too. rest(s) draws the words themselves. */
+const STYLED = /[\u{1d5d4}-\u{1d63b}\u{1d6e2}-\u{1d715}\u{1d756}-\u{1d789}\u{1d7ec}-\u{1d7f5}\u0332\u0336]/u
+const styleOf = (l) => (l.b ? 'b' : '') + (l.i ? 'i' : '') + (l.u ? 'u' : '') + (l.s ? 's' : '')
+export function drawMarks(text, rest = (t) => t) {
+  if (typeof text !== 'string' || !STYLED.test(text)) return rest(text)
+  const letters = read(text)
+  const st = letters.map(styleOf)
+  let last = -1
+  letters.forEach((l, i) => {
+    if (!st[i] && !/[\p{L}\p{N}]/u.test(l.ch)) return
+    if (last >= 0 && st[last] && st[last] === st[i]) for (let j = last + 1; j < i; j++) st[j] = st[i]
+    last = i
+  })
+  const runs = []
+  letters.forEach((l, i) => {
+    const r = runs[runs.length - 1]
+    if (r && r.st === st[i]) r.t += l.ch + (l.acc || '')
+    else runs.push({ st: st[i], t: l.ch + (l.acc || '') })
+  })
+  return runs.map((r, i) => {
+    const t = r.t.normalize('NFC')
+    return r.st ? <em key={`k${i}`} className={`mrk ${[...r.st].map((c) => `mrk-${c}`).join(' ')}`}>{rest(t)}</em> : <Fragment key={`k${i}`}>{rest(t)}</Fragment>
+  })
+}
 
 const MARKS = [['b', 'Bold', <b key="b">B</b>], ['i', 'Italic', <i key="i">I</i>], ['u', 'Underline', <u key="u">U</u>], ['s', 'Strikethrough', <s key="s">S</s>]]
 

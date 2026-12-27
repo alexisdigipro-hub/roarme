@@ -38,6 +38,7 @@ export const NEWS = [
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
         'In Edit, the folder you are in keeps its colour, so its name reads clearly by day too.',
+        'Bold in Greek is right: letters with an accent are the same as the rest, and bold, italic and underlined words in messages and names are in the font you chose.',
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message can open with Face ID: tap the round button beside Send. When its time comes, the other person taps the padlock and it opens with their face, their finger on a Mac, or their RoarMe password. It locks again when they leave the chat.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',

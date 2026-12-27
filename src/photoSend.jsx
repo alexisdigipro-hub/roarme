@@ -789,7 +789,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
       </div>
 
       {!mode && (
-        <div className={`phx-foot${full ? ' phx-fq-on' : ''}`}>
+        <div className={`phx-foot phx-plate${full ? ' phx-fq-on' : ''}`}>
           {failed && <small className="phx-note">That did not work, so nothing was sent. Try again.</small>}
           {vidEdit && <Trim url={vidUrl} lib={lib?.libId} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
           {slow && <small className="phx-note">Getting it ready takes about as long as the video.</small>}
@@ -802,16 +802,16 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
               <small>{`until ${untilDate(Date.now() + days * 864e5)}`}</small>
             </div>
           )}
-          <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
           <div className="phx-row">
-            <div className="phx-g phx-tools">
-              <button type="button" disabled={!editable} onClick={() => open('crop')}>{IC.crop}<small>Crop</small></button>
-              <button type="button" disabled={!editable} onClick={() => open('draw')}>{IC.draw}<small>Draw</small></button>
-              <button type="button" disabled={!editable} onClick={() => open('adjust')}>{IC.adjust}<small>Adjust</small></button>
-              <button type="button" disabled={!editable} onClick={() => open('looks')}>{IC.looks}<small>Looks</small></button>
-              {onFull && <button type="button" className={full ? 'on-hd' : ''} onClick={() => { setFull((v) => !v); tick() }} aria-pressed={full} aria-label="Full Quality"><span className="phx-hd">FULL</span><small>Quality</small></button>}
-            </div>
+            <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
             <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullSize > (plans.find((x) => x.days === days) || plans[0]).max)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
+          </div>
+          <div className="phx-tools">
+            <button type="button" disabled={!editable} onClick={() => open('crop')}>{IC.crop}<small>Crop</small></button>
+            <button type="button" disabled={!editable} onClick={() => open('draw')}>{IC.draw}<small>Draw</small></button>
+            <button type="button" disabled={!editable} onClick={() => open('adjust')}>{IC.adjust}<small>Adjust</small></button>
+            <button type="button" disabled={!editable} onClick={() => open('looks')}>{IC.looks}<small>Looks</small></button>
+            {onFull && <button type="button" className={full ? 'on-hd' : ''} onClick={() => { setFull((v) => !v); tick() }} aria-pressed={full} aria-label="Full Quality"><span className="phx-hd">FULL</span><small>Quality</small></button>}
           </div>
         </div>
       )}

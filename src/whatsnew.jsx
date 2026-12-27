@@ -23,6 +23,9 @@ export const NEWS = [
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
       ] },
+      { title: 'On a computer', items: [
+        'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',
+      ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',
       ] },

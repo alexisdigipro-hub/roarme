@@ -1,12 +1,13 @@
 /* A video made again with its edits (Alex, 21 Nov: the photo editor on videos, with Trim): it plays once, unseen and
    unheard, from the trim's start to its end, each frame drawn through the edit steps (photoKit.js applySteps, colours on
    the GPU by videoGL.js) into a canvas that MediaRecorder records with the clip's own sound, as videoCompress.js does,
-   so it takes as long as the trimmed part lasts. Standard: at most 1280 px on the long side, about the bit rate the
+   so it takes as long as the trimmed part lasts; the quick way (videoFast.js, 27 Dec 2026), which does not, is tried
+   first. Standard: at most 1280 px on the long side, about the bit rate the
    chat's own shrinking aims for (so it is not shrunk again); HD: at most 1920 px, 8 Mbit/s. The handle comes from
    prepareVideo, called inside the Send tap (Safari plays sound only from a tap). */
 import { applySteps } from './photoKit.js'
 import { getGL } from './videoGL.js'
-import { bpsFor, once, even, pickType, releaseVideo } from './videoCompress.js'
+import { bpsFor, once, even, pickType, quickVideo, releaseVideo } from './videoCompress.js'
 
 export const canEditVideo = () => typeof window !== 'undefined' && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream && !!pickType()
 
@@ -57,14 +58,35 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const pk = Math.min(1, 640 / Math.max(W, H)), pc = document.createElement('canvas')
     pc.width = Math.round(W * pk); pc.height = Math.round(H * pk); pc.getContext('2d').drawImage(out, 0, 0, pc.width, pc.height)
     const poster = await new Promise((ok) => pc.toBlob((x) => ok(x), 'image/jpeg', 0.72))
+    // a long part gets fewer bits a second, so it still fits the chat (videoCompress.js)
+    const bps = hd ? 8_000_000 : bpsFor(b - a)
+    const base = (file.name || 'video').replace(/\.[^.]+$/, '')
+    const made = (blob, mime) => {
+      const nf = new File([blob], `${base}.${mime === 'video/mp4' ? 'mp4' : 'webm'}`, { type: mime, lastModified: Date.now() })
+      if (!hd) nf.shrunk = true // light already: the chat does not play it all again to make it smaller
+      if (poster) nf.poster = new File([poster], `${base}-still.jpg`, { type: 'image/jpeg' })
+      return nf
+    }
+    const raw = { w: even(src.width), h: even(src.height) }
+    const quick = await quickVideo(h, {
+      w: W, h: H, bps, ...(recipe.trim ? { from: a, to: b } : {}),
+      onProgress: (p) => { if (stopped?.()) h.onStop?.(); else onProgress?.(p) },
+      size: raw,
+      draw: (sample) => {
+        sample.draw(src.getContext('2d'), 0, 0, src.width, src.height)
+        g.drawImage(applySteps(src, recipe.steps || [], gl, pool), 0, 0, W, H)
+        return out
+      },
+    })
+    if (stopped?.() || h.done) return null
+    if (quick) return made(quick, 'video/mp4')
+    g.drawImage(first, 0, 0, W, H)
     const perFrame = !!v.requestVideoFrameCallback && !!window.CanvasCaptureMediaStreamTrack && 'requestFrame' in window.CanvasCaptureMediaStreamTrack.prototype
     const stream = out.captureStream(perFrame ? 0 : 30)
     const vtrack = stream.getVideoTracks()[0]
     const frame = () => { if (perFrame) vtrack.requestFrame() }
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
     const type = pickType()
-    // a long part gets fewer bits a second, so it still fits the chat (videoCompress.js)
-    const bps = hd ? 8_000_000 : bpsFor(b - a)
     rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bps, audioBitsPerSecond: 128_000 })
     const chunks = []
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
@@ -113,11 +135,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const mime = type.split(';')[0]
     const blob = new Blob(chunks, { type: mime })
     if (!blob.size) return null
-    const base = (file.name || 'video').replace(/\.[^.]+$/, '')
-    const nf = new File([blob], `${base}.${mime === 'video/mp4' ? 'mp4' : 'webm'}`, { type: mime, lastModified: Date.now() })
-    if (!hd) nf.shrunk = true // light already: the chat does not play it all again to make it smaller
-    if (poster) nf.poster = new File([poster], `${base}-still.jpg`, { type: 'image/jpeg' })
-    return nf
+    return made(blob, mime)
   } catch (e) {
     console.warn('video edit', e)
     return null

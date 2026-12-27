@@ -1,6 +1,7 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: στη συνομιλία φαίνεται πια μόνο ο δυναμίτης, με το αστέρι του να καίει. Τον πατάς και σκάει στη φωτογραφία ή το βίντεό του.",
+  "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Τα βίντεο μικραίνουν πολύ πιο γρήγορα στον υπολογιστή: δεν περιμένεις πια όσο διαρκεί το βίντεο. Το ίδιο και όσα κόβεις ή επεξεργάζεσαι.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "Οι αντιδράσεις έχουν δικές μας εικόνες που κινούνται, και ο δυναμίτης πήρε τη θέση του κυπέλλου. Ποια μπαίνει με διπλό πάτημα: Ρυθμίσεις > Συνομιλίες > Γρήγορη αντίδραση.",
   "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: όποιο ανοίχτηκε φεύγει μόνο του από τη συνομιλία μετά από 2 λεπτά, όπως και η γραμμή για το screenshot αφού διαβαστεί.",
   "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: πάτα το δικό σου για να το ξαναδείς, μέχρι να το ανοίξει κάποιος. Μετά χάνεται και για σένα.",

@@ -1209,3 +1209,8 @@ The same evening ("no frame, that round one, just the icon where it is"): a reac
 same place, a count stands bare beside it.
 And the long-press menu ("the icons' frame and the menu's have another colour, texture and width; the same rounding, taller if need be"): they were the same 72% glass, but each took the colour of what lay behind it and spread its
 light over its own shape. Now both are 94%, light in px, corners 30px, the bar 60px tall with 28px icons, on phone and computer (the 85% bar of 18 Dec on the computer is gone).
+**27 Dec 2026, videos made smaller fast on a computer** (Alex, with a picture of "Making it smaller · 81%": "why is ours so slow, Telegram and WhatsApp are much faster"). On the web, the Mac and Windows a clip played through once while it was
+recorded, so it took as long as it lasts. Now videoFast.js (fetched only when a video is sent) reads its pictures from the file and hands them to the device's own encoder (WebCodecs), with the library mediabunny (MPL-2.0, locked at 1.66.8):
+same 720p, same 2.5 Mbit/s, every frame at its own time, H.264 and AAC, the index first, nothing of the file's tags (place, camera). videoCompress.js (chat, light copies) and videoEdit.js (trim, edits, HD) try it first and fall back to
+playing and recording when it cannot: no H.264 or AAC encoder, HDR outside Chromium, a kind of file it does not read, 20 s with no picture. The encoder is told the clip's frames a second, or a clip of 60 came out twice the weight.
+Measured in the Mac app's own Electron 43 on a Linux container of 4 cores with no video hardware: 30 s of 1080p at 30 Mbit/s took 6.7 s, 30.1 s before. Not tried on a real Mac, Windows or iPhone. The iPhone app's own way (RoarShrink.swift) did not change.

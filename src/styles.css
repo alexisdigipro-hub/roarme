@@ -2350,11 +2350,6 @@ html[data-theme] .side-brand .wordmark b.wm { font-size: 17.46px; }
 .sealed-none { font-style: italic; color: var(--muted); }
 .head-lock { display: inline-flex; margin-right: 5px; vertical-align: -2px; font-style: normal; color: var(--accent); }
 .head-lock svg { width: 14px; height: 14px; stroke-width: 2.2; }
-.e2e-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--danger) 10%, var(--glass)); border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--edge)); }
-.e2e-warn > svg { flex: none; margin-top: 1px; color: var(--danger); }
-.e2e-warn > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.e2e-warn b { font-size: 14px; }
-.e2e-warn small { font-size: 13px; line-height: 1.45; color: var(--muted); }
 @media (max-width: 760px) {
   .e2e-bar { gap: 10px; padding: 7px 7px 7px 8px; }
   .e2e-text small { font-size: 12px; }
@@ -3389,9 +3384,6 @@ html[data-theme='stone']:not([data-skin]) .compose-ref { border-radius: 9px; }
 
 /* the empty bar above the rail on Settings: only Halo shows it (themes-halo.css) */
 .foot-bar-empty { display: none; }
-
-/* the settings sign has two drawings: filled (every theme) and in lines (Halo's rail, themes-halo.css) */
-.fi-line { display: none; }
 
 /* Edit at the top of the lists is a word; Halo makes it a round sign like + (themes-halo.css) */
 .head-edit .he-ico { display: none; }
@@ -4808,9 +4800,9 @@ html:root:root:root:root .calls-list .call-row.dragging > .call-swipe-del { tran
 html:is([data-lite], [data-still]) .calls-list .call-row > :is(.call-log, .call-info) { transition: none; }
 
 /* The main bar's Calls sign is the profile's handset (Alex, 19 Nov): the same drawing (ui.jsx FOOT_I.calls, the phone
-   mask), 24px so its fine line stands as large as the bar's other signs, in the words' colour (the accent when chosen);
+   mask), 24px so it stands as large as the bar's other signs, in the words' colour (the accent when chosen);
    it rings once when Calls is chosen, as the old handset did. */
-html:root:root:root:root .foot button .ic-mask.fi-phone { width: 24px; height: 24px; margin: -1px 0; transform-origin: 30% 70%; }
+html:root:root:root:root .foot button .ic-mask.fi-phone { width: 24px; height: 24px; margin: 0; transform-origin: 30% 70%; }
 @media (prefers-reduced-motion: no-preference) {
   html:root:root:root:root:not([data-still]):not([data-lite]) .foot > button.foot-calls.on .ic-mask.fi-phone { animation: gi-ring .56s cubic-bezier(.3, .7, .4, 1) backwards; }
 }
@@ -7584,7 +7576,7 @@ html:root:root:root .as-sheet .menu.asf-sortm { position: absolute; top: 36px !i
 .asf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 761px) { .asf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .asf-card { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; border: 0; border-radius: 16px; background: var(--float, var(--panel)); color: var(--text); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
-.asf-card.on { box-shadow: 0 0 0 2px var(--halo-mine, var(--accent)); }
+.asf-card.on { background: color-mix(in srgb, var(--text) 13%, transparent); box-shadow: none; }
 .asf-pic { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: 5px; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 75%, #fff), var(--tint)); color: #fff; }
 .asf-pic img { width: 100%; height: 100%; object-fit: cover; }
 .asf-pic b { font-size: 13px; font-weight: 800; letter-spacing: .03em; }
@@ -9910,8 +9902,12 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
   html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
 }
-/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"); the player itself stays as it is. */
+/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"). */
 html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-top: -8.1px !important; }
+/* The list's player is the folders' twin (Alex, 27 Dec 2026: "the player feels bigger than the bar above it, make it like
+   the one above"): 44px tall as they are and, on a computer, 5px in from each side, where they stand. */
+html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { height: 44px; border-radius: 999px; }
+@media (min-width: 761px) { html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-left: 5px; margin-right: 5px; } }
 
 /* The big player, new look (Alex, 19 Dec 2026, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU): a page in a soft
    colour of the cover (player.jsx tintCss: --bpx-tn / --bpx-td, the deep fall at the foot --bpx-dn / --bpx-dd; with no
@@ -10230,12 +10226,9 @@ html[data-mode='dark'] .phx .phx-playbig { background: rgba(20,20,24,.5); }
 .phx .phx-dial { color: var(--pe-ink); background: var(--pe-btn); }
 .phx .phx-pick:not(.on) b { box-shadow: 0 0 0 2px var(--pe-soft); }
 @media (max-width: 760px) { .phx .phx-foot:not(.phx-plate) { padding-left: 20px; padding-right: 20px; } .phx .phx-top { left: 20px; right: 20px; } .phx :is(.phx-pens, .phx-dials, .phx-looks) { margin-left: -20px; margin-right: -20px; } }
-/* B&W: the bar's icons are full, the count lies on the second bubble in the same ink (Alex, 24 Dec 2026: "in B&W the
-   icons full, like this"); every other colour keeps the fine lines */
-.fi-full { display: none; }
-html[data-bw] .foot .fi-thin, html:root[data-bw][data-skin][data-theme] .foot .fi-line { display: none; }
-html[data-bw] .foot .fi-full, html:root[data-bw][data-skin][data-theme] .foot .fi-solid { display: inline; stroke: none; fill: currentColor; }
-html[data-bw] .foot .fi-phone::before { -webkit-mask-image: var(--full); mask-image: var(--full); }
+/* The bar's icons are full in every colour (Alex, 27 Dec 2026: "I like the full one more than the empty one"); in B&W the
+   count lies on the second bubble in the same ink (24 Dec) */
+.fi-full { stroke: none; fill: currentColor; }
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { top: -5px; right: auto; left: 12px; min-width: 16px; color: inherit; background: currentColor; box-shadow: none; }
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #fff; }
 html:root[data-bw][data-skin][data-theme][data-mode='dark'] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #1b1b20; }
@@ -10246,7 +10239,7 @@ html:root:root:root:root[data-nowords] .side .foot.lens > button > span:last-chi
 /* measured on Telegram's own bar, which he laid over ours: 48px high, the icons about 25px of ink */
 html:root:root:root:root[data-nowords][data-skin][data-theme] .side .foot.lens { padding-top: 3px; padding-bottom: 3px; }
 html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button :is(svg, .fi-phone) { width: 26px; height: 26px; margin: 0; }
-html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
+html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
 html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme] .side .foot.lens > button.foot-main .foot-ico i { top: -3px; left: 15px; }
 /* The bar at the foot is Telegram's glass (Alex, 24 Dec 2026, his picture: "blurred and see-through, without the white
    frame"): a soft grey tint measured on it, a fine dark line round it, what passes behind seen blurred. Night: the same
@@ -10302,9 +10295,11 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .rp-top b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 .rp-top small { font-size: 15px; color: var(--muted); line-height: 1.45; max-width: 32ch; }
 .rp-per { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; }
-[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .07); }
-.rp-per button.on { border-color: var(--halo, #3aa7e8); }
+.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; position: relative; transition: background .2s; }
+[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .05); }
+/* the chosen plan: a flat tint and the tick, no frame (27 Dec 2026) */
+.rp-per button.on, [data-mode='dark'] .rp-per button.on { background: color-mix(in srgb, currentColor 13%, transparent); }
+.rp-per button.on::after { content: ''; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--halo-mine, var(--accent)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .rp-per span { font-size: 14px; color: var(--muted); }
 .rp-per b { font-size: 22px; font-weight: 700; }
 .rp-per small { font-size: 13px; color: var(--muted); }
@@ -10465,7 +10460,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-packs span { display: flex; justify-content: center; gap: 5px; }
 .rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
 @media (min-width: 761px) { .rx-packs { grid-template-columns: repeat(5, 1fr); } .rx-packs button { font-size: 14px; padding-inline: 2px; } .rx-packs span { gap: 3px; } .rx-packs .rxp { width: 28px; height: 28px; } }
-.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
+.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 14%, transparent); }
 .rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
 .rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 .rx-places button { height: 50px; border-radius: 16px; }
@@ -10477,7 +10472,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-dragging, .rx-dragging button { cursor: grabbing; }
 .rx-set .rx-lifted .rxp { opacity: .15; }
 .rx-dragging .rx-places button { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 20%, transparent); }
-.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 2.5px var(--rx-accent, var(--halo-mine)); }
+.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 20%, transparent); box-shadow: none; }
 .rx-dragging .rx-places .rxp { transition: transform .15s; } .rx-dragging .rx-over .rxp { transform: scale(.7); opacity: .4; }
 .rx-ghost { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; }
 
@@ -10510,6 +10505,8 @@ html:is([data-lite], [data-still]) .cmt .cmt-row { transition: none; }
 @media (prefers-reduced-motion: reduce) { .cmt .cmt-row { transition: none; } }
 
 /* our own emoji in the words (ours.jsx) */
+/* while its film plays: the film's canvas is 1.28 of the still picture (rx.jsx) */
+img:is(.rme, .rxp)[data-live] { scale: 1.28; }
 .rme { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .06em; vertical-align: -.4em; object-fit: contain; -webkit-user-drag: none; }
 .bubble.big-emoji.rme-b .rme { width: 118px; height: 118px; margin: 0; vertical-align: bottom; cursor: pointer; }
 .bubble.big-emoji.rme-n .rme { width: 68px; height: 68px; }

@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.": "У шифрования более спокойное окно: всё, что оно делает, собрано на одной мягкой плитке, с одной кнопкой для включения. Панель над полем ввода, пока оно включено, теперь без рамки.",
   "Add Media": "Добавить медиа",
   "Hold to record · Tap for video": "Удерживай для записи · Нажми для видео",
   "Hold to record video · Tap for Roary": "Удерживай для записи видео · Нажми для Roary",
@@ -15,9 +16,12 @@ export const EL = {
   "Symbols": "Символы",
   "Flags": "Флаги",
   "Emoji, Formatting, Encrypted Chat": "Эмодзи, форматирование, шифрованный чат",
+  "The song playing in your list is exactly as wide and as tall as the folders above it.": "Плеер в списке чатов теперь точно такой же ширины и высоты, как папки над ним.",
   "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.": "Настройки стали компактнее: 11 строк на первой странице вместо 17, в том же порядке, что и на iPhone. Устройства теперь в Аккаунте, папки и автоответ в Чатах, Язык, Что нового и Экономия в Общих, AllMedia в данных и памяти. Ничего не убрано.",
   "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, эмодзи, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
+  "RoarMoji are alive: every Puffy one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.": "RoarMoji ожили: у каждого Puffy своё движение, в сообщении без остановки, а в ряду реакций один раз. Наведи на него там, и он сыграет снова.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Наши эмодзи встают прямо в текст, а отправленный один большой и двигается. Нажми, чтобы увидеть ещё раз.",
+  "The icons of the menu at the bottom are full now, in every colour and theme. Until now they were so only in B&W.": "Значки нижнего меню теперь залитые, в любом цвете и теме. Раньше такими они были только в B&W.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Эмодзи, форматирование и замок шифрованного чата: три значка в одном стиле, на компьютере всегда на месте. На телефоне их поднимает одна кнопка.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIF: сделай свою из короткого видео, до 6 секунд. Она останется в «Мои GIF», чтобы отправить снова в любой чат.",
   "My GIFs": "Мои GIF",

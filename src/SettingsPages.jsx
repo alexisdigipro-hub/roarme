@@ -9,6 +9,7 @@ import { PAW } from './chatCommon.jsx'
 import { roomForAccount, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
 import { RINGS, SENT, URGENT } from './sounds.js'
 import { QrScan } from './qrLogin.jsx'
+import { RxPic } from './rx.jsx'
 import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
@@ -487,7 +488,7 @@ function Chats({ p }) {
         {[['react', 'Add Reaction'], ['reply', 'Reply to Message'], ['edit', 'Edit Message'], ['forward', 'Forward Message']].map(([k, l]) => <Check key={k} on={p.doubleTap === k} onClick={() => setPrefs({ doubleTap: k })}>{l}</Check>)}
       </Box>
       <Box title="Quick reaction" note={`The reaction a ${onPhone() ? 'double tap' : 'double click'} adds.`}>
-        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{REACTIONS.map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}>{e}</button>)}</Lens></div>
+        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{REACTIONS.map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}><RxPic e={e} /></button>)}</Lens></div>
       </Box>
       <Box title="Messages">
         <Switch on={p.bigEmoji} set={(v) => setPrefs({ bigEmoji: v })} hint="A message of only emoji shows them big">Large Emoji</Switch>

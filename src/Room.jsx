@@ -3,7 +3,7 @@
 import { looking, onLook } from './here.js'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
-import { Avatar, I, Lens, Modal, OnTop, burst, calm, colorOf, svg } from './ui.jsx'
+import { Avatar, I, Lens, Modal, OnTop, calm, colorOf, svg } from './ui.jsx'
 import { createPortal } from 'react-dom'
 import { choose, sure } from './sure.jsx'
 import { dropMsg, queueMsg, retryMsg, useQueue } from './sendQueue.js'
@@ -31,7 +31,8 @@ import { batteryText, onComputer } from './battery.js'
 import { markName } from './fancy.jsx'
 import { POP_ROOM, wsDock } from './wsPop.js'
 import { CAPSULE_BODY, CapsuleCard, CapsuleWindow } from './capsule.jsx'
-import { Dynamite, RoaryCard, keptHere, roaryOver, sendRoary } from './roary.jsx'
+import { Dynamite, RoaryCard, keptHere, sendRoary } from './roary.jsx'
+import { RxPic, RxPick, rxFly, rxPic } from './rx.jsx'
 import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, useGroupCall } from './groupcall.jsx'
 import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
@@ -96,7 +97,6 @@ let adminAsk = null
 const amAdmin = () => (adminAsk ||= supabase.rpc('roar_is_admin').then(({ data }) => data === true, () => false))
 // three full dots for Edit as a round sign in Halo (Alex, 12 Nov, from a picture he sent)
 // the heart reaction drawn as ours, in the accent (Alex, 14 Nov: "this heart, in the chosen accent")
-const RX_HEART = <svg className="rx-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9C.9 8.6 3 4.6 6.9 4.5c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.9.1 6 4.1 4.5 7.5C19.5 16.4 12 21 12 21z" /></svg>
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
 const mediaMsg = (m) => !!m && !m.sealed && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
 const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
@@ -1674,7 +1674,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (how === 'edit' && canEdit(m)) { setReplyTo(null); setEditing(m); setText(textOf(m)) }
     else if (how === 'forward') { if (!keptHere(m)) setForward([m]) }
     else if (how === 'reply' || how === 'edit') setReplyTo(m)
-    else { react(m, prefs.quick); if (!reactsOf[m.id]?.[prefs.quick]?.mine) burst(prefs.quick, e?.clientX, e?.clientY) }
+    else { react(m, prefs.quick); if (!reactsOf[m.id]?.[prefs.quick]?.mine) rxFly(prefs.quick, e?.clientX, e?.clientY, m.id) }
   }
 
   // Quote (Alex, 31 Oct, after Telegram): words selected in one message with the mouse get a small bar, Copy and Quote;
@@ -2503,7 +2503,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ` ry-b${roaryOver(m, me.id) ? ' ry-o' : ''}` : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && paws?.includes(m.user_id) && PAW_MARK}{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
@@ -2539,7 +2539,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                     {/* reactions inside the bubble, on its outer side (Alex, 15 Nov: "never towards the middle, and inside the frame") */}
                     {(rx || replyCount[m.id]) && (
                       <span className="rx rx-in">
-                        {rx && Object.entries(rx).map(([e, v]) => <button key={e} type="button" className={v.mine ? 'on' : ''} title={v.who.map((u) => (u === me.id ? 'You' : nameOf(people[u]))).join(', ')} onClick={(ev) => { ev.stopPropagation(); hands.current.react(m, e) }}>{mojiOf(e) ? <Moji e={e} /> : e === '❤️' ? RX_HEART : e}{v.n > 1 && <small>{v.n}</small>}</button>)}
+                        {rx && Object.entries(rx).map(([e, v]) => <button key={e} type="button" data-rx={e} className={v.mine ? 'on' : ''} title={v.who.map((u) => (u === me.id ? 'You' : nameOf(people[u]))).join(', ')} onClick={(ev) => { ev.stopPropagation(); hands.current.react(m, e) }}>{rxPic(e) ? <RxPic e={e} /> : mojiOf(e) ? <Moji e={e} /> : e}{v.n > 1 && <small>{v.n}</small>}</button>)}
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
@@ -3052,7 +3052,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         <OnTop>
           <button type="button" className="scrim blur msg-veil" aria-label="Close" onClick={() => { if (!lifting()) setMenu(null) }} onContextMenu={(e) => { e.preventDefault(); setMenu(null) }} />
           <div ref={menuRef} className="msg-menu" style={{ left: menu.x, top: menu.y }} onClick={(e) => { if (e.target === e.currentTarget && !lifting()) setMenu(null) }} onClickCapture={(e) => { if (lifting()) { e.stopPropagation(); e.preventDefault() } }}>
-            <div className="rx-pick">{REACTIONS.map((e) => <button key={e} type="button" className={reactsOf[menu.m.id]?.[e]?.mine ? 'on' : ''} onClick={(ev) => { if (!reactsOf[menu.m.id]?.[e]?.mine) burst(e, ev.clientX, ev.clientY); react(menu.m, e) }}>{mojiOf(e) ? <Moji e={e} /> : e}</button>)}</div>
+            <RxPick list={REACTIONS} mine={reactsOf[menu.m.id]} onPick={(e, x, y) => { const m = menu.m, on = reactsOf[m.id]?.[e]?.mine; react(m, e); if (!on) rxFly(e, x, y, m.id) }} />
             <div className="menu-list">
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
               {menu.m.body && !menu.m.file?.roary && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}

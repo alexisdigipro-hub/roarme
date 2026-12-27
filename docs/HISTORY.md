@@ -1192,3 +1192,10 @@ read it (roar_roary_shots). Soft delete, so it goes live in every app, build 435
 icon: electron-builder, told no icon, looks for a folder named icons before build/icon.png, and desktop/icons (the icons one chooses from, #1259) has none of the names it wants, so it fell back
 with only a warning. appIcon.js drew ours over it while RoarMe was open; closed, the Dock showed Electron's. The icon is now named in desktop/package.json, and desktop.yml fails if the warning
 is ever in the log.
+
+**27 Dec 2026, the dynamite alone, and reactions of our own that move** (Alex: "take that arrow away and put our dynamite", "one with no words, only the dynamite", then of five looks shown: "put the plain
+dynamite, with an animation when it appears"). A Roary in the chat has no bubble and no words: roary.jsx RoaryCard draws the puffy body and its star apart, so the star burns, throws sparks and the
+sticks tremble every few seconds; a tap blows it up into its photo; opened it is grey and still. The reactions ("take the cup out, put the dynamite in, make them all like the dynamite", and a film
+of Telegram's: "they should have an animation") are rx.jsx: seven puffy pictures (Seedream 5.5, the dynamite as reference; full size in the project's files), each with its own motion as the row opens,
+the picked one leaps, falls on the message and throws small ones of its kind. roar_reactions keeps the plain emoji, so older apps show them as before; a cup already given still shows; a quick
+reaction that was the cup became the dynamite. The quick reaction's default stays the heart. Off with Power Saving and reduced motion.

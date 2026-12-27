@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { I, Modal } from './ui.jsx'
 import { errText, supabase } from './lib.js'
-import { locale } from './i18n.js'
+import { lang, locale } from './i18n.js'
 import { formatText } from './format.jsx'
 
 /* Scheduled messages, as in Telegram (Alex, 18 Oct): hold Send (or right click it) and the message waits for a day
@@ -128,28 +128,72 @@ export function DayStrip({ value, onChange }) {
 
 const SHORT = { '3months': '3 Months', '6months': '6 Months' }
 
+/* The window is one sentence (Alex, 27 Dec 2026: "this is 1983", then the third of three samples): Send it [Tomorrow]
+   at [09:00] [just once]. A tap on a piece brings its own panel under it: a month, a number pad, the repeats. On a
+   computer the time is typed too. The sentence has its own words in each language, as its order and endings need */
+const SENTENCE = {
+  en: { send: 'Send it', at: () => 'at', today: 'Today', tomorrow: 'Tomorrow', rep: ['just once', 'every day', 'every week', 'every 2 weeks', 'every month', 'every 3 months', 'every 6 months', 'every year'] },
+  el: { send: 'Να φύγει', at: (h) => (h === 1 ? 'στη' : 'στις'), today: 'σήμερα', tomorrow: 'αύριο', rep: ['μία φορά', 'κάθε μέρα', 'κάθε εβδομάδα', 'κάθε 2 εβδομάδες', 'κάθε μήνα', 'κάθε 3 μήνες', 'κάθε 6 μήνες', 'κάθε χρόνο'] },
+  ru: { send: 'Отправить', at: () => 'в', today: 'сегодня', tomorrow: 'завтра', rep: ['один раз', 'каждый день', 'каждую неделю', 'каждые 2 недели', 'каждый месяц', 'каждые 3 месяца', 'каждые 6 месяцев', 'каждый год'] },
+  de: { send: 'Senden', at: () => 'um', today: 'heute', tomorrow: 'morgen', rep: ['einmal', 'jeden Tag', 'jede Woche', 'alle 2 Wochen', 'jeden Monat', 'alle 3 Monate', 'alle 6 Monate', 'jedes Jahr'] },
+}
+const midnight = (x) => { const d = new Date(x); d.setHours(0, 0, 0, 0); return d }
+const plusDays = (x, n) => { const d = new Date(x); d.setDate(d.getDate() + n); return d }
+const atTime = (x, h, m) => { const d = new Date(x); d.setHours(h, m, 0, 0); return d }
+const sameDay = (a, b) => dateIn(a) === dateIn(b)
+
+/* one month, Monday first, from today to a year ahead */
+function Month({ value, onPick }) {
+  const [m, setM] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1))
+  const today = midnight(new Date()), last = plusDays(today, 365)
+  const next = new Date(m.getFullYear(), m.getMonth() + 1, 1)
+  const count = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()
+  const go = (n) => setM(new Date(m.getFullYear(), m.getMonth() + n, 1))
+  return (
+    <div className="sayw-cal">
+      <div className="sayw-cal-head">
+        <button type="button" className="round" onClick={() => go(-1)} disabled={m <= today} aria-label="Previous month">{I.left}</button>
+        <b>{m.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })}</b>
+        <button type="button" className="round" onClick={() => go(1)} disabled={next > last} aria-label="Next month">{I.right}</button>
+      </div>
+      <div className="sayw-days">
+        {Array.from({ length: 7 }, (_, n) => <small key={n}>{new Date(2024, 0, 1 + n).toLocaleDateString(locale(), { weekday: 'short' }).slice(0, 2)}</small>)}
+        {Array.from({ length: count }, (_, n) => {
+          const d = new Date(m.getFullYear(), m.getMonth(), n + 1)
+          return (
+            <button key={dateIn(d)} type="button" style={n ? undefined : { gridColumnStart: ((m.getDay() + 6) % 7) + 1 }} disabled={d < today || d > last}
+              className={`${sameDay(d, value) ? 'on' : ''}${sameDay(d, today) ? ' now' : ''}`} aria-pressed={sameDay(d, value)}
+              aria-label={d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => onPick(d)}>{n + 1}</button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+const DEL = <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" /></svg>
+
 /* the window: day, time, repeat, and the button that says when it goes */
 export function ScheduleMessage({ item, body: firstBody = '', onSave, onClose }) {
-  const start = item ? new Date(item.send_at) : new Date(Math.ceil((Date.now() + 2 * 60e3) / 60e3) * 60e3 + 60 * 60e3)
-  const [d, setD] = useState(dateIn(start))
-  const [t, setT] = useState(timeIn(start))
+  const [at, setAt] = useState(() => (item ? new Date(item.send_at) : new Date(Math.ceil((Date.now() + 2 * 60e3) / 60e3) * 60e3 + 60 * 60e3)))
   const [repeat, setRepeat] = useState(item?.repeat || 'never')
   const [body, setBody] = useState(item?.body || firstBody)
+  const [part, setPart] = useState('time') // which piece of the sentence is open: day, time, repeat
+  const [typed, setTyped] = useState(null) // the digits of a time half written, null when it is whole
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState('')
-  const at = new Date(`${d}T${t}`)
-  const [hh, mm] = t.split(':').map(Number)
+  const say = SENTENCE[lang()] || SENTENCE.en
   // the usual moments, one tap each
   const quick = (() => {
     const now = new Date()
     const hour = new Date(Math.ceil((now.getTime() + 60 * 60e3) / (5 * 60e3)) * 5 * 60e3)
-    const tonight = new Date(now); tonight.setHours(20, 0, 0, 0)
-    const early = new Date(now); early.setDate(now.getDate() + 1); early.setHours(8, 0, 0, 0) // a call time (Alex, 20 Oct)
-    const morning = new Date(now); morning.setDate(now.getDate() + 1); morning.setHours(9, 0, 0, 0)
-    const monday = new Date(now); monday.setDate(now.getDate() + (((8 - now.getDay()) % 7) || 7)); monday.setHours(9, 0, 0, 0)
+    const tonight = atTime(now, 20, 0)
+    const early = atTime(plusDays(now, 1), 8, 0) // a call time (Alex, 20 Oct)
+    const morning = atTime(plusDays(now, 1), 9, 0)
+    const monday = atTime(plusDays(now, ((8 - now.getDay()) % 7) || 7), 9, 0)
     return [['In 1 hour', hour], ...(tonight > now ? [['Tonight 20:00', tonight]] : []), ['Tomorrow 08:00', early], ['Tomorrow 09:00', morning], ['Monday 09:00', monday]]
   })()
-  const err = Number.isNaN(at.getTime()) ? 'Pick a day and a time.'
+  const err = typed !== null ? 'Pick a time.'
     : at.getTime() < Date.now() + 30e3 ? 'Pick a time later than now.'
     : at.getTime() > Date.now() + 366 * 864e5 ? 'At most a year ahead.'
     : !body.trim() ? 'Write the message.' : ''
@@ -160,32 +204,69 @@ export function ScheduleMessage({ item, body: firstBody = '', onSave, onClose })
     setBusy(false)
     if (e) setFail(e)
   }
+  const open = (k) => { setTyped(null); setPart(k) }
+  // four digits make a time: 2130, or 9 for 09; what cannot be a time is not taken
+  const press = (k) => {
+    let s = typed ?? ''
+    if (k === 'x') s = typed === null ? timeIn(at).replace(':', '').slice(0, 3) : s.slice(0, -1)
+    else {
+      if (!s && +k > 2) s = '0'
+      if ((s === '2' && +k > 3) || (s.length === 2 && +k > 5)) return
+      s += k
+    }
+    if (s.length < 4) { setTyped(s); return }
+    setAt(atTime(at, +s.slice(0, 2), +s.slice(2))); setTyped(null)
+  }
+  // on a computer the digits are typed, unless one writes in the message itself
+  const pressRef = useRef(press)
+  pressRef.current = part === 'time' ? press : null
+  useEffect(() => {
+    document.activeElement?.blur?.() // the chat's own box, under the window, must not take them
+    const k = (e) => {
+      if (!pressRef.current || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return
+      if (/^\d$/.test(e.key)) pressRef.current(e.key)
+      else if (e.key === 'Backspace') pressRef.current('x')
+      else return
+      e.preventDefault()
+    }
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }, [])
+  const today = new Date()
+  const day = sameDay(at, today) ? say.today : sameDay(at, plusDays(today, 1)) ? say.tomorrow
+    : at.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[,.]/g, '')
+  const time = typed === null ? timeIn(at) : typed.slice(0, 2) + (typed.length > 1 ? ':' : '') + typed.slice(2)
+  const piece = (k, words, label) => <button type="button" className={part === k ? 'on' : ''} aria-label={`${label}: ${words}`} aria-expanded={part === k} onClick={() => open(k)}>{words}{k === 'time' && typed !== null && <i />}</button>
   return (
     <Modal title={item ? 'Edit Scheduled Message' : 'Schedule Message'} onClose={onClose}
       foot={<button type="button" className="btn btn-main sch-send smsg-go" disabled={!!err || busy} onClick={save}>{I.timer}<span>{err || (item ? `Save for ${whenText(at)}` : `Send on ${whenText(at)}`)}</span></button>}>
-      <div className="sch smsg">
+      <div className="sch smsg sayw">
         {(item || !firstBody) && (
           <div className="sch-box">
-            <label className="sch-note"><textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, 8000))} rows={3} placeholder="Message" /></label>
+            <label className="sch-note"><textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, 8000))} rows={2} placeholder="Message" /></label>
           </div>
         )}
-        <div className="squick">
-          {quick.map(([label, when]) => <button key={label} type="button" className={dateIn(when) === d && timeIn(when) === t ? 'on' : ''} onClick={() => { setD(dateIn(when)); setT(timeIn(when)) }}>{label}</button>)}
+        <div className="squick sayw-quick">
+          {quick.map(([label, when]) => <button key={label} type="button" className={typed === null && dateIn(when) === dateIn(at) && timeIn(when) === timeIn(at) ? 'on' : ''} onClick={() => { setTyped(null); setAt(when) }}>{label}</button>)}
         </div>
-        <div className="sch-box">
-          <DayStrip value={d} onChange={setD} />
-          <div className="tpick">
-            <span className="tpick-lens" />
-            <Wheel label="Hour" count={24} value={hh} onChange={(n) => setT(`${pad(n)}:${pad(mm)}`)} />
-            <b className="tpick-colon">:</b>
-            <Wheel label="Minute" count={60} value={mm} onChange={(n) => setT(`${pad(hh)}:${pad(n)}`)} />
-          </div>
+        <div className="sayw-line">
+          <span>{say.send}</span>{piece('day', day, 'Day')}<span>{say.at(at.getHours())}</span>{piece('time', time, 'Time')}{piece('repeat', say.rep[REPEATS.findIndex((r) => r[0] === repeat)] || say.rep[0], 'Repeat')}
         </div>
-        <div className="sch-box">
-          <div className="sch-row srep-head"><span>Repeat</span></div>
-          <div className="squick srep">
-            {REPEATS.map(([k, n]) => <button key={k} type="button" className={repeat === k ? 'on' : ''} onClick={() => setRepeat(k)}>{SHORT[k] || n}</button>)}
-          </div>
+        <div className="sayw-panel">
+          {part === 'day' && <Month key={`${at.getFullYear()}-${at.getMonth()}`} value={at} onPick={(d) => setAt(atTime(d, at.getHours(), at.getMinutes()))} />}
+          {part === 'time' && (
+            <div className="sayw-keys">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <button key={n} type="button" onClick={() => press(String(n))}>{n}</button>)}
+              <button type="button" className="sayw-half" onClick={() => { setTyped(null); setAt(new Date(at.getTime() + 30 * 60e3)) }}>+30 min</button>
+              <button type="button" onClick={() => press('0')}>0</button>
+              <button type="button" onClick={() => press('x')} aria-label="Delete">{DEL}</button>
+            </div>
+          )}
+          {part === 'repeat' && (
+            <div className="sayw-reps">
+              {REPEATS.map(([k, n]) => <button key={k} type="button" className={repeat === k ? 'on' : ''} aria-pressed={repeat === k} onClick={() => setRepeat(k)}>{SHORT[k] || n}</button>)}
+            </div>
+          )}
         </div>
         {fail && <p className="sch-err">{fail}</p>}
         <p className="sch-hint">It goes out by itself at that time, even with RoarMe closed.</p>

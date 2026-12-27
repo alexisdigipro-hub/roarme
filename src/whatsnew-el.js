@@ -203,7 +203,7 @@ export const NEWS_EL = {
   "RoarMe’s own camera, with photo, video and dual, and pro controls.": "Η δική μας κάμερα του RoarMe, με φωτογραφία, βίντεο και dual, και επαγγελματικά χειριστήρια.",
   "Pinch to zoom the photo library.": "Ζουμ με δύο δάχτυλα στη βιβλιοθήκη φωτογραφιών.",
   "Your status: Online, Away, Do Not Disturb, Invisible, or a status of your own.": "Η κατάστασή σου: Σε σύνδεση, Λείπω, Μην ενοχλείτε, Αόρατος ή δική σου κατάσταση.",
-  "Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.": "Προγραμματισμός μηνύματος: το «Αύριο» μένει μέσα στο πλακάκι του, και σε μικρή οθόνη το κουμπί δείχνει ολόκληρη την ώρα.",
+  "Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.": "Ο Προγραμματισμός είναι καινούριος: διαβάζεται σαν πρόταση, «Να φύγει αύριο στις 09:00». Πάτα τη μέρα για ημερολόγιο, την ώρα για να τη γράψεις με τέσσερα ψηφία, και την τελευταία λέξη για επανάληψη.",
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Κράτα το Αποστολή για Αθόρυβα, Προγραμματισμό και Κλειδωμένο μήνυμα.",
   "Birthdays: a small bar on the day, with Wish.": "Γενέθλια: μια μικρή μπάρα τη μέρα, με Ευχήσου.",
   "Share Battery, if you want your contacts to see it.": "Μπαταρία: αν θες να τη βλέπουν οι επαφές σου.",

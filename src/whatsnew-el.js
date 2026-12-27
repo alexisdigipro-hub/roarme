@@ -1,5 +1,7 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "GIFs: the GIF button in the writing box opens a window with thousands of them. Search, or pick a feeling, and one tap sends it.": "GIF: το κουμπί GIF στο κουτί που γράφεις ανοίγει ένα παράθυρο με χιλιάδες. Ψάξε ή διάλεξε μια διάθεση, και με ένα πάτημα φεύγει.",
+  "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIF: φτιάξε το δικό σου από ένα μικρό βίντεο, ως 6 δευτερόλεπτα. Μένει στα Δικά μου, για να το ξαναστείλεις σε όποια συνομιλία θες.",
   "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Η οθόνη πριν στείλεις φωτό ή βίντεο έχει νέα εμφάνιση: η κοπή, η λεζάντα, η αποστολή και τα εργαλεία μαζί, σε μία γυάλινη πλάκα.",
   "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.": "Ομάδες: όταν βγαίνει ο μοναδικός admin, η ομάδα και τα μηνύματά της σβήνονται για όλους. Η εφαρμογή ρωτάει πρώτα.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Τριάντα δικές μας αντιδράσεις σε δύο πακέτα, Φουσκωτό και Χρώμιο. Το βελάκι στην άκρη τις κατεβάζει όλες, και στις Ρυθμίσεις > Συνομιλίες διαλέγεις το πακέτο και τη δική σου εξάδα.",

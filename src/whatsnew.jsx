@@ -17,6 +17,8 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        'GIFs: the GIF button in the writing box opens a window with thousands of them. Search, or pick a feeling, and one tap sends it.',
+        'GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.',
         'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
         'Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.',
         'Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.',

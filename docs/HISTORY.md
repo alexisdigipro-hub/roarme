@@ -1234,3 +1234,12 @@ button of before is still there. What only the old page used left styles.css and
 the one who leaves was its last admin; while another admin stays, or a plain member leaves, only that person goes. The question before it says so (chatCommon.jsx leaveWords), from the profile and from the chat list. A group gone from
 the list takes its kept messages off the device too (cache.js dropMsgs, Chat.jsx loadRooms). The rule is the server's, so installed iPhone apps follow it at once, with the old question until their next version.
 Two groups he had left without an admin were deleted by hand after his answer. An account deleted (roar_delete_me, roar_admin_delete) can still leave a group with no admin: not changed.
+
+**27 Dec 2026, GIFs** (Alex: "this is how GIFs are in Telegram", four screenshots, then "can every user put up a small video and we make it a GIF, inside our application"; sample
+https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig, "2 πιο roarme"). A GIF button left of the lock in the writing box, on the phone and the computer, while nothing is written and Encrypted Chat is off. It opens a window (gifPick.jsx):
+search on top, Recent, Trending and eight feelings, the GIFs in columns, and GIFs | My GIFs at the foot. On a phone it takes the keyboard's place and stays open; on a computer it stands over the button and closes with a sent one.
+The GIFs are KLIPY's (Tenor closed to others on 30 Jun 2026, GIPHY asks for money by offer). Their rules: straight from the device, no copy, no cache of ours, their search field says "Search KLIPY", never mixed with another source in
+one grid. So the function roar-gif gives a signed-in person the key (secret KLIPY_KEY, set by Alex, changed there with no new app) and the app asks KLIPY itself, with no referrer and no customer_id. GET ?check says if the key works.
+A KLIPY GIF is a text message, "GIF <address>", no_preview, with file.gif (src klipy): an app without GIFs shows a link. Only addresses of static*.klipy.com are drawn. One's own is made in the editor (photoSend.jsx, GIF: the cut is
+6 seconds at most and slides whole, 480 px, no sound, 900 kbit/s), goes as a video with file.gif (src own), and a copy stays in the bucket roar-gifs, in a folder of one's own (supabase/gifs.sql, no table); held or right-clicked it is
+deleted. Lists, quotes, pins and notifications say GIF. Settings > GIFs off: the still, a tap moves it. The key began as KLIPY's Testing one (100 questions an hour for everybody together): it needs their Production before many use it.

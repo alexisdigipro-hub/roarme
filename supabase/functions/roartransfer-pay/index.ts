@@ -58,6 +58,44 @@ async function signed(header: string, raw: string, key: string) {
   return false
 }
 
+// a first order of RoarFx Mask: the key and the download, by mail (27 Dec 2026). The order is already open on the account
+// and the tool shows the same key, so nothing here may ever stop or fail the notification
+async function maskMail(user: string, order: string, life: boolean) {
+  try {
+    const mail = Deno.env.get('RESEND_API_KEY')
+    if (!mail) return
+    const { data: k } = await sb.rpc('roarmask_key_of', { u: user })
+    const { data: u } = await sb.auth.admin.getUserById(user)
+    const to = u?.user?.email
+    if (!k?.key || !to) { console.error('no mask mail', order); return }
+    const TOOL = 'https://themadlions.com/lab/roarmask/', PKG = 'https://themadlions.com/lab/plugins/roarfx-mask/RoarFx-Mask.pkg'
+    const row = (t: string) => `<tr><td style="color:#c9ced6;font-size:15px;line-height:1.55;padding-bottom:14px">${t}</td></tr>`
+    const btn = (href: string, t: string) => `<a href="${href}" style="display:inline-block;background:#e1ae58;color:#0f0f0f;text-decoration:none;font-weight:700;font-size:15px;padding:14px 30px;border-radius:999px">${t}</a>`
+    const after = life ? 'It is yours for life, with no renewals. For invoices, open your account in RoarFx Mask on the web.' : 'To change the card, get invoices or cancel, open your account in RoarFx Mask on the web.'
+    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:40px 14px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0f0f0f" style="max-width:520px;background:#0f0f0f;border-radius:28px"><tr><td style="padding:34px 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="padding-bottom:22px;font-size:21px;letter-spacing:.05em;color:#ffffff"><span style="font-weight:300">ROARFX </span><span style="font-weight:800">MASK</span></td></tr>
+<tr><td style="color:#ffffff;font-size:22px;font-weight:700;padding-bottom:12px">It is open on your account</td></tr>
+${row('Thank you for your order. This is your licence key for the DaVinci Resolve plugin, for up to 2 Macs:')}
+<tr><td style="padding-bottom:20px"><div style="background:#1d1d1d;border-radius:16px;padding:16px;color:#ffffff;font-family:Menlo,Consolas,monospace;font-size:16px;text-align:center">${k.key}</div></td></tr>
+<tr><td align="center" style="padding-bottom:22px">${btn(PKG, 'Download the plugin')}</td></tr>
+${row('1. Open the installer and follow the steps, then close and open DaVinci Resolve Studio.')}
+${row('2. In Resolve: Workspace, Workflow Integrations, RoarFxMask. Paste the key once.')}
+${row('3. Draw your masks on the web, signed in with the same Roar Account. The plugin finds them there.')}
+<tr><td align="center" style="padding:8px 0 22px">${btn(TOOL, 'Open RoarFx Mask')}</td></tr>
+${row(after + ' Paddle sends the receipt separately. For anything else, reply to this email.')}
+</table></td></tr></table></td></tr></table></body></html>`
+    const text = `RoarFx Mask is open on your account. Thank you for your order.\n\nYour licence key, for up to 2 Macs:\n${k.key}\n\nDownload the plugin: ${PKG}\n\n1. Open the installer and follow the steps, then close and open DaVinci Resolve Studio.\n2. In Resolve: Workspace, Workflow Integrations, RoarFxMask. Paste the key once.\n3. Draw your masks at ${TOOL}, signed in with the same Roar Account. The plugin finds them there.\n\n${after}\nPaddle sends the receipt separately. For anything else, reply to this email.`
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', signal: AbortSignal.timeout(8000), headers: { Authorization: `Bearer ${mail}`, 'Content-Type': 'application/json', 'Idempotency-Key': `mask-${order}` }, // Paddle may say the same thing twice
+      body: JSON.stringify({ from: 'RoarFx Mask <noreply@themadlions.com>', reply_to: 'support@roarstars.com', to: [to], subject: 'Your RoarFx Mask key and download', html, text }),
+    })
+    if (!r.ok) console.error('mask mail', order, r.status)
+  } catch (e) { console.error('mask mail', order, String((e as Error)?.message || e)) }
+}
+
 async function hook(req: Request, env: Env) {
   const raw = await req.text()
   if (!(await signed(req.headers.get('Paddle-Signature') || '', raw, secret('WEBHOOK_SECRET', env)))) return json({ error: 'bad signature' }, 401)
@@ -93,6 +131,10 @@ async function hook(req: Request, env: Env) {
     const { data, error } = await sb.rpc(fn, { e: p })
     if (error) { console.error(fn, error.message); return json({ error: 'try again' }, 500) } // Paddle sends it again
     if (!p.kind && !data?.old && !data?.user) console.error('an order with no account', d.id)
+    if (fn === 'roarmask_paddle' && !p.kind && data?.user && ['subscription.created', 'subscription.activated', 'transaction.completed'].includes(type)) {
+      const job = maskMail(data.user, d.id, p.billing === 'life'), edge = (globalThis as any).EdgeRuntime
+      if (edge?.waitUntil) edge.waitUntil(job); else await job
+    }
   }
   return json({ ok: true })
 }

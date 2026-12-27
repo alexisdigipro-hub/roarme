@@ -1164,3 +1164,7 @@ Night, the (i) of a call by Night, and (every colour) the time beside a photo's 
 **27 Dec 2026, the phone number on roarme.app** (Alex: "we have the phone too, let us not hide it; just say it can be done with only an email"). Nothing on the page says "no phone number"
 any more: an email (or Apple, Google) is enough, and a number can be added, so friends who have it in their contacts find one. Never write that one signs in with the number: the
 app always asks for an email. Same words on /u/, llms.txt and RoarMe's page on roarstars.com.
+
+**27 Dec 2026, RoarFx Mask goes on sale** (Alex: "start the sale of the Mask, normally"). roartransfer-pay mails the buyer the key and the installer after a first order (subscription.created / activated, or
+transaction.completed for life), once, and never fails Paddle's notification for it. Paddle sends transaction.completed to our address since the same night, for every
+product: only the Mask's lifetime price is acted on, the rest is answered 200 and skipped. The sale itself is roarmask_sale.open in the database.

@@ -10308,8 +10308,7 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .rp-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 20px 22px; gap: 6px; }
 .rp-lion { position: relative; width: 92px; height: 92px; margin-bottom: 10px; }
 .rp-lion img { width: 92px; height: 92px; border-radius: 26px; display: block; }
-.rp-lion i { position: absolute; right: -14px; bottom: -8px; height: 30px; padding: 0 10px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(#ffe9a8, #f0c04c 45%, #d2921f); color: #2b1a02; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 3px 10px rgba(0, 0, 0, .25); }
-.rp-lion svg { display: block; width: auto; height: 15px; }
+.rp-lion .rp-pill { position: absolute; right: -16px; bottom: -8px; height: 28px; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); }
 .rp-top b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 .rp-top small { font-size: 15px; color: var(--muted); line-height: 1.45; max-width: 32ch; }
 .rp-per { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
@@ -10333,13 +10332,11 @@ html:root:root:root .rp-ico { color: #fff !important; background: var(--k) !impo
 .rp-key span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--k); margin-right: 6px; }
 .rp-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .set-chev.rp-open { transform: rotate(90deg); }
-/* PRO, the gold plate: its middle on the middle of the capitals beside it, in a list, a chat's head, a group and a profile */
-.rp-badge { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; height: 15px; margin-left: 6px; padding: 0 5px; border-radius: 4.5px; line-height: 0; vertical-align: 1.4px; color: #2b1a02; background: linear-gradient(#ffe9a8, #f0c04c 45%, #d2921f); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .75), 0 .5px 1px rgba(60, 35, 0, .35); }
-.rp-badge svg { display: block; width: auto; height: 8px; margin-top: .5px; }
-.who .rp-badge { align-self: center; vertical-align: 0; }
-.pf-name .rp-badge { position: relative; top: -1.3px; }
-@media (max-width: 760px) { .room .rp-badge { position: relative; top: 1.5px; } }
-.rp-nav svg, html:root:root:root .rp-ico svg[viewBox='0 0 35 12'] { width: 21px; height: auto; }
+/* PRO, a round gold pill as tall as the capitals beside it (cap = the height of a capital in that very font), on their line */
+.rp-pill { display: block; width: auto; border-radius: 99px; color: #3b2703; background: linear-gradient(#f7d571, #e2ab38); }
+.rp-badge { display: inline-block; flex: none; height: .727em; margin-left: .4em; vertical-align: baseline; overflow: hidden; }
+@supports (height: 1cap) { .rp-badge { height: 1cap; } }
+.rp-nav .rp-word, html:root:root:root .rp-ico .rp-word { width: 20px; height: auto; }
 /* a voice message in writing, a message translated (words.jsx): under the message, a hair line over it */
 .wd-box { display: block; margin-top: 7px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); max-width: 34em; }
 .wd-voice { display: block; flex: 1; min-width: 0; }

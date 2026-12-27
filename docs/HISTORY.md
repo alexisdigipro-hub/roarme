@@ -1282,3 +1282,7 @@ switch is now Show My PRO. Names inside (roarme-paws, loadPaws, usePaws) stay. T
 **27 Dec 2026, Schedule Message is a sentence** (Alex: "this is 1983, we have almost 2027"; sample https://claude.ai/artifact/Qxec8Qp6213RegNeCXie8M: 1 a chrome watch, 2 a sky, 3 a sentence; he chose "3"). scheduled.jsx, classes sayw-: Send it [Tomorrow] at [09:00]
 [just once], each piece a pill that opens its panel under it (a month up to a year ahead, a number pad, the eight repeats); the panel keeps one height. Four digits make the time, typed on a computer too; +30 min passes midnight. The quick moments are one row that slides.
 The sentence's words are in SENTENCE, not in the translation lists, as each language has its own order and endings. Remind Me keeps the day tiles and the wheels (DayStrip, Wheel). Smoke test: a step on phone and computer.
+
+**27 Dec 2026, the gold PRO is a round pill at the height of the letters** (Alex, a screenshot from the Mac: "it is not symmetrical, make it round, at the height of the letters"). It was a plate of a fixed 15px moved by hand in each place, taller than the
+name and above it. Now .rp-badge is one svg whose height is 1cap, the capital's height in that very font and size, standing on the name's own line: measured within 0.05px in the list, a chat's head, a group, the profile, Greek and Latin. No shadow, thinner letters,
+the same room left and right. RoarMe Pro's page has the same pill (PRO_PILL); its rows and the Settings row have the word alone (PRO_WORD). Never give it a fixed size or a nudge again.

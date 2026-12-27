@@ -17,6 +17,7 @@ import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji,
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
+import { RDR_I, inPlace, lastFive, placeOf, useGlide, useReorder } from './reorder.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, PAW_MARK, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
@@ -2120,8 +2121,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const b = nav?.querySelector('button.on')
     if (b && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' })
   }, [tag]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Reorder (reorder.jsx): the order in hand, until a tap elsewhere settles it: { ids, slots, hands, from }
+  const [reo, setReo] = useState(null)
   const shownMsgs = useMemo(() => {
-    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || chanOf(m) === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag))))
+    const base = inPlace(msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || chanOf(m) === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag)))), reo)
     if (!assetsAside) return base
     // the small lines are off unless turned on in the project's settings (Alex, 22 Nov: "I don't want them shown, but a setting")
     const notes = !!prefs.proNotes
@@ -2138,7 +2141,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       if ((m.kind === 'image' || m.kind === 'file') && (m.body || '').trim()) out.push({ ...m, kind: 'text', file: null, asideAsset: true })
     }
     return out
-  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag])
+  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag, reo])
+  useGlide(shownMsgs)
   shownCount.current = shownMsgs.length
   // photos and videos in a row from one person stand as one collage (Alex, 15 Dec 2026): the group is worked out here, and
   // whether it shows as a collage or one by one is kept on its first message (roar_messages.collage, null = collage), so
@@ -2152,7 +2156,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     for (const m of shownMsgs) {
       const p = run[run.length - 1]
       const fits = ok(m)
-      if (fits && p && p.user_id === m.user_id && new Date(m.created_at) - new Date(p.created_at) <= 5 * 60 * 1000 && new Date(p.created_at).toDateString() === new Date(m.created_at).toDateString()) { run.push(m); continue }
+      if (fits && p && p.user_id === m.user_id && Math.abs(new Date(m.created_at) - new Date(p.created_at)) <= 5 * 60 * 1000 && new Date(p.created_at).toDateString() === new Date(m.created_at).toDateString()) { run.push(m); continue }
       flush()
       if (fits) run.push(m)
     }
@@ -2160,7 +2164,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     return map
   }, [shownMsgs])
   // while selecting, searching, or going to one of its photos, a group shows one by one
-  const cgShown = (g) => g.on && !picked && find === null && !g.items.some((x) => x.id === flash)
+  const cgShown = (g) => g.on && !picked && !reo && find === null && !g.items.some((x) => x.id === flash)
   // Select opens a collage into single photos and Cancel gathers it again, so the chat grows or shrinks above or under
   // what one was looking at (Alex, 16 Dec: "it takes me higher when I press Select"): the message in hand keeps its place
   const pickAnchor = useRef(null)
@@ -2186,7 +2190,37 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
   const pickStart = (id) => { holdPlace(id); setPicked([id]) }
   const pickEnd = () => { holdPlace(picked?.find((id) => { const el = anchorEl(id); const sc = scrollRef.current; if (!el || !sc) return false; const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom })); setPicked(null); setPickMove(null) }
-  const picking = !!picked
+  const picking = !!picked || !!reo
+  const reoStart = (m) => {
+    const l = lastFive(msgs, shownMsgs, m, me.id)
+    if (l.length < 2) return
+    holdPlace(m.id)
+    setReo({ ids: l.map((x) => x.id), slots: l.map(placeOf), hands: [], from: l.map((x) => x.id) })
+  }
+  // settled: it stands here at once and goes to the others; refused, it goes back to how it was
+  const reoEnd = (gone) => {
+    const o = reoNow.current
+    if (!o) return
+    reoNow.current = null
+    const did = o.ids.join() !== o.from.join()
+    const old = new Map(msgs.filter((x) => o.ids.includes(x.id)).map((x) => [x.id, { ord_at: x.ord_at, reordered: x.reordered }]))
+    if (!gone) {
+      holdPlace(o.ids[o.ids.length - 1])
+      if (did) setMsgs((all) => all.map((x) => { const i = o.ids.indexOf(x.id); return i < 0 ? x : { ...x, ord_at: o.slots[i] === x.created_at ? null : o.slots[i], reordered: x.reordered || o.hands.includes(x.id) || null } }))
+      setReo(null)
+    }
+    if (did) supabase.rpc('roar_reorder', { room: room.room_id, ids: o.ids, hands: o.hands }).then(({ error }) => {
+      if (!error || gone) return
+      setMsgs((all) => all.map((x) => (old.has(x.id) ? { ...x, ...old.get(x.id) } : x)))
+      setErr('The order was not saved. Try again.')
+    })
+  }
+  const reoNow = useRef(null)
+  reoNow.current = reo
+  const reoLast = useRef(null)
+  reoLast.current = reoEnd
+  useReorder(scrollRef, reo, setReo, () => reoLast.current())
+  useEffect(() => () => reoLast.current(true), []) // left with a slide or by a notification: what was dragged stays dragged
   useLayoutEffect(() => {
     const a = pickAnchor.current, sc = scrollRef.current
     pickAnchor.current = null
@@ -2195,6 +2229,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     let stop = false, raf = 0
     const user = () => { stop = true }
     const put = () => {
+      if (sc.querySelector('.rdr-ride')) { stop = true; return } // a message in hand (reorder.jsx) moves by the finger alone
       if (a.bottom && !picking) { sc.scrollTop = sc.scrollHeight; return }
       const el = anchorEl(a.id)
       if (!el) return
@@ -2404,7 +2439,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const prev = shownMsgs[i - 1]
       const quoted = m.reply_to ? byId[m.reply_to] : null
       const rx = reactsOf[m.id]
-      const key = [m, prev?.user_id, prev?.created_at, quoted, rx ? JSON.stringify(rx) : '', m.user_id === me.id ? seenBy(m).join() : '',
+      const key = [m, prev?.user_id, prev && placeOf(prev), quoted, rx ? JSON.stringify(rx) : '', m.user_id === me.id ? seenBy(m).join() : '',
         !!picked?.includes(m.id), wideIds.has(m.id), hits?.has(m.id) ? `${find}${nowId === m.id ? '*' : ''}` : '', flash === m.id, pinnedSet.has(m.id), replyCount[m.id] || 0, m.file?.groupcall ? `${gcLive === m.file.groupcall.id}|${gcHere}` : '', cgOf.get(m.id) ? `${cgOf.get(m.id).lead.id === m.id ? cgOf.get(m.id).ids : 'in'}|${cgShown(cgOf.get(m.id))}|${cgOf.get(m.id).on}` : '']
       const had = c.rows.get(m.id)
       const el = had && key.every((x, j) => x === had.key[j]) ? had.el : drawMsg(m, i)
@@ -2416,11 +2451,11 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }, [drawn, shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf, ownerId]) // eslint-disable-line react-hooks/exhaustive-deps
   function drawMsg(m, i) {
           const prev = shownMsgs[i - 1]
-          const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()
+          const newDay = !prev || new Date(placeOf(prev)).toDateString() !== new Date(placeOf(m)).toDateString() // the day of its place (reorder.jsx)
           // brought from Telegram under a name that is not a member here: shown as that person's, never as mine
           const ghost = m.file?.imported?.as || ''
           const mine = m.user_id === me.id && !ghost
-          const first = newDay || !prev || prev.user_id !== m.user_id || (prev.file?.imported?.as || '') !== ghost || new Date(m.created_at) - new Date(prev.created_at) > 5 * 60 * 1000
+          const first = newDay || !prev || prev.user_id !== m.user_id || (prev.file?.imported?.as || '') !== ghost || new Date(placeOf(m)) - new Date(placeOf(prev)) > 5 * 60 * 1000
           const who = ghost ? { display_name: ghost } : people[m.user_id]
           const quoted = m.reply_to ? byId[m.reply_to] : null
           const qs = m.reply_to && m.body && !m.deleted_at ? splitQuote(m.body) : null
@@ -2455,7 +2490,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             const said = ks.map((k) => `${n[k]} ${ASIDE_TABS[k][n[k] > 1 ? 2 : 1]}`).join(', ')
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className="aside-note"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: ks[0] } }))}><b>{mine ? 'You' : nameOf(who)}</b><span>{said}</span><i>in {ASIDE_TABS[ks[0]][0]}</i></button></div>
               </div>
             )
@@ -2468,7 +2503,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             const nt = nk === 'assign' ? `${mine ? 'You' : nameOf(who)} put you on a task` : nk === 'done' ? `${mine ? 'You' : nameOf(who)} marked your task done` : nk === 'due' ? 'A task of yours is due tomorrow' : 'Notice'
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`ntc ntc-${nk}`} role="button" tabIndex={0} onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: 'tasks' } }))}>
                   <i className="ntc-dot" /><span className="ntc-tx"><b>{nt}:</b> {m.file.notice.title || ''}</span>
                   <button type="button" className="ntc-x" onClick={(e) => { e.stopPropagation(); hideForMe(m) }} aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
@@ -2480,7 +2515,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           if (m.file?.fromPanel && dots.has(m.id) && !m.deleted_at) {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`msg-dot${mine ? ' mine' : ''}`}><button type="button" onClick={() => flipDot(m.id)} title="Show" aria-label="Show"><i /></button></div>
               </div>
             )
@@ -2489,14 +2524,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           if (m.kind === 'system') {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`sys-note${/ a Roary$/.test(m.body) ? ' ry-note' : ''}`}><span>{/ a Roary$/.test(m.body) ? I.eye : m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span>{mine && / a Roary$/.test(m.body) && <span>{room.kind === 'group' ? 'Everyone here was told.' : 'They were told.'}</span>}<small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
               </div>
             )
           }
           return (
             <div key={m.id} id={`m-${m.id}`}>
-              {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+              {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
               <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-msg' : ''}${topic ? ' tp-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
@@ -2547,7 +2582,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
-                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{timeOf(m.created_at)}{m.pending && <i className={`ticks sq-${m.failed ? 'no' : 'wait'}`} title={m.failed ? 'Not sent' : 'Waiting to send'} onClick={() => hands.current.notSent(m)}>{m.failed ? SQ_NO : SQ_WAIT}</i>}{mine && !m.pending && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
+                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{(m.reordered || (cgLead && cgOn && cg.items.some((x) => x.reordered))) && !m.deleted_at && <i className="rdr-mark" title="Moved up or down by its sender">reordered · </i>}{timeOf(m.created_at)}{m.pending && <i className={`ticks sq-${m.failed ? 'no' : 'wait'}`} title={m.failed ? 'Not sent' : 'Waiting to send'} onClick={() => hands.current.notSent(m)}>{m.failed ? SQ_NO : SQ_WAIT}</i>}{mine && !m.pending && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
                   {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}
@@ -3100,6 +3135,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   )}
                 </div>
               )}
+              {!room.request && !blocked && lastFive(msgs, shownMsgs, menu.m, me.id).length > 1 && <button type="button" onClick={() => { const m = menu.m; setMenu(null); reoStart(m) }}>{RDR_I}<span>Reorder</span></button>}
               <button type="button" onClick={() => { pickStart(menu.m.id); setMenu(null) }}>{I.select}<span>Select</span></button>
               {/* who has seen one's own message, then the deletes in one order (Alex, 19 Nov): Report above them,
                   Delete for Me, Delete for Everyone (one's own, or anyone's for an admin), Ask to Delete */}

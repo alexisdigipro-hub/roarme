@@ -10467,13 +10467,21 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-packs b { font-weight: 600; }
 .rx-packs span { display: flex; justify-content: center; gap: 5px; }
 .rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
-.rx-packs button.on, .rx-places button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
+.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
 .rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
 .rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 .rx-places button { height: 50px; border-radius: 16px; }
 .rx-pool button { height: 48px; border-radius: 14px; }
 .rx-places .rxp { width: 36px; height: 36px; } .rx-pool .rxp { width: 33px; height: 33px; }
 .rx-pool .in .rxp { opacity: .3; }
+.rx-set { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rx-set button { cursor: grab; touch-action: pan-y; } .rx-set .rxp { pointer-events: none; }
+.rx-dragging, .rx-dragging button { cursor: grabbing; }
+.rx-set .rx-lifted .rxp { opacity: .15; }
+.rx-dragging .rx-places button { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 20%, transparent); }
+.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 2.5px var(--rx-accent, var(--halo-mine)); }
+.rx-dragging .rx-places .rxp { transition: transform .15s; } .rx-dragging .rx-over .rxp { transform: scale(.7); opacity: .4; }
+.rx-ghost { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; }
 
 /* ---------- GIFs (Alex, 27 Dec 2026, "2 πιο RoarMe"; gif.jsx, gifPick.jsx) ---------- */
 .compose-box .emoji-btn.gfx-btn { right: 40px; color: var(--muted); }

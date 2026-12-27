@@ -2178,8 +2178,6 @@ html[data-mode='light'] .wordmark.with-by .rm-mark { filter: none; }
 .adm-stats span { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--edge); }
 .adm-stats b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .adm-stats small { font-size: 11.5px; color: var(--muted); }
-.adm-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.adm-search { flex: 1; min-width: 180px; margin: 0; }
 .adm-err { margin: 0; padding: 10px 14px; border-radius: 14px; color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .adm-list { display: flex; flex-direction: column; gap: 6px; }
 .adm-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--edge); flex-wrap: wrap; }
@@ -2198,17 +2196,6 @@ html[data-mode='light'] .wordmark.with-by .rm-mark { filter: none; }
 .adm-ico svg { width: 18px; height: 18px; }
 .adm-more { align-self: center; border-radius: 999px; }
 .adm-note { margin: 4px 2px 0; font-size: 12px; }
-/* Block and Delete on each account (Alex, 19 Oct) */
-/* an account: the photo down the left, name and email with the round Block / Delete on their right, the chips under
-   them (Alex, 19 Oct: a tidier row) */
-.adm-row.adm-person { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: 'av main acts' 'av chips chips'; column-gap: 12px; row-gap: 8px; align-items: center; padding: 12px 14px; }
-.adm-person > .av { grid-area: av; align-self: start; }
-.adm-person > .adm-main { grid-area: main; }
-.adm-person > .adm-chips { grid-area: chips; align-items: center; gap: 4px 16px; }
-/* the numbers as one quiet line, wrapping cleanly on a phone; Blocked stays a red chip */
-.adm-person .adm-chips i:not(.gone) { height: auto; padding: 0; background: none; font-weight: 500; font-size: 12px; }
-.adm-person .adm-chips i:not(.gone)::before { content: none; }
-.adm-acts { grid-area: acts; display: flex; gap: 6px; }
 .adm-act { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass-2); color: var(--text); cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .1s; }
 .adm-act svg { width: 17px; height: 17px; }
 .adm-act:hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
@@ -2991,16 +2978,7 @@ html[data-theme='stone'] .set-head > .round.set-done { color: #1f1f20; }
 .rt-stats b { font-size: 21px; }
 .rt-seg { align-self: flex-start; }
 .rt-acts { display: flex; gap: 6px; margin-left: auto; }
-.rt-h { margin: 8px 4px 0; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.rt-chart { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--edge); }
-.rt-bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; }
-.rt-bars i { flex: 1; min-width: 0; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: .85; }
-.rt-bars i.none { opacity: .18; }
-.rt-chart small { font-size: 11.5px; color: var(--muted); }
-.rt-kinds { padding: 0 2px; }
 .rt-top { display: flex; flex-direction: column; gap: 6px; }
-.rt-sender { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
-.rt-sender.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--glass)); }
 @media (max-width: 760px) { .rt-stats { grid-template-columns: repeat(2, 1fr); } }
 
 /* the keyboard is up on a phone (main.jsx html.kb; Alex, 21 Oct): no gap between it and the writing box. The bottom
@@ -8615,24 +8593,11 @@ html:root:root:root:root:root:root:root:root .contacts-list .contact.has-cap > .
 .root-fail .pill-btn { margin-top: 8px; min-width: 120px; }
 
 /* Admin > Errors (27 Nov): a row as a report's, the code's trail in a soft box that scrolls sideways */
-html:root:root[data-glass] .adm-errr { flex-wrap: wrap; }
-html:root:root[data-glass] .adm-errr .adm-main b, html:root:root[data-glass] .adm-errr .adm-main small { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
 html:root:root[data-glass] .adm-err-stack { flex: 1 1 100%; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--lg-chip); font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; max-height: 260px; user-select: text; -webkit-user-select: text; }
 
 /* Admin > Service and Backup (27 Nov): boxes in the Settings boxes' glass, a coloured dot for each, rows with Block */
 html:root:root[data-glass] .adm-svc { gap: 12px; }
-html:root:root[data-glass] .adm-sv-top { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 4px 0 2px; }
-html:root:root[data-glass] .adm-sv-top small { color: var(--muted); font-size: 12.5px; max-width: 420px; }
-html:root:root[data-glass] .adm-sv-run { min-width: 200px; height: 46px; border-radius: 23px; font-size: 16px; font-weight: 600; }
 html:root:root[data-glass] .adm-sv-note { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
-html:root:root[data-glass] .adm-sv, html:root:root[data-glass] .adm-sv-bk { border-radius: 20px; padding: 12px 14px; background: var(--lg, rgba(255, 255, 255, .7)); box-shadow: inset 0 0 0 1px var(--lg-rim, rgba(255, 255, 255, .6)); }
-html:root:root[data-glass] .adm-sv-bk { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-html:root:root[data-glass] .adm-sv-h { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
-html:root:root[data-glass] .adm-sv-h b { font-size: 15.5px; font-weight: 600; }
-html:root:root[data-glass] .adm-sv-h small { margin-left: auto; font-size: 12px; color: var(--muted); }
-html:root:root[data-glass] .adm-sv-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #34c759; box-shadow: 0 0 0 3px rgba(52, 199, 89, .18); }
-html:root:root[data-glass] .adm-sv-warn .adm-sv-dot { background: #ff9f0a; box-shadow: 0 0 0 3px rgba(255, 159, 10, .2); }
-html:root:root[data-glass] .adm-sv-bad .adm-sv-dot { background: #ff3b30; box-shadow: 0 0 0 3px rgba(255, 59, 48, .2); }
 html:root:root[data-glass] .adm-sv-b { display: flex; flex-direction: column; gap: 4px; }
 html:root:root[data-glass] .adm-sv-b p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
 html:root:root[data-glass] .adm-sv-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }

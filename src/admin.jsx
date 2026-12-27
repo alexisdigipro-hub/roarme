@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { errText, fmtBytes, nameOf, shrinkImage, supabase } from './lib.js'
-import { Avatar, I, Lens, svg, useTabSwipe } from './ui.jsx'
+import { Avatar, I, Lens, Modal, calm, inkOf, svg, useTabSwipe } from './ui.jsx'
+import './admin.css'
 import { locale } from './i18n.js'
 import { transferAlive, transferIcon } from './transfer.jsx'
 import { WALL_BUCKET, loadWalls, useWalls, wallUrl } from './walls.js'
@@ -12,7 +13,10 @@ import { setAuthBg, useAuthBg } from './authBg.js'
    shown only to Alex; the database answers only the accounts in roar_admins (supabase/admin.sql), so nobody else gets
    anything even by calling it directly. Names, sizes, types, who and when: never message text, never the files.
    Block and Delete on each account (Alex, 19 Oct; supabase/suspend.sql): Block cuts it off at once and keeps it out,
-   Unblock lets it back; Delete removes it for good with its one-to-one chats and everything it sent. */
+   Unblock lets it back; Delete removes it for good with its one-to-one chats and everything it sent.
+   The look (Alex, 27 Dec 2026, "2, the quiet one" of three samples): the numbers in one soft box, the sections as words on the
+   usual lens bar, lists in soft boxes with a hairline between rows. A person's row is a name and when they were seen; a tap
+   opens their card in their picture's colours, and Block and Delete are there. src/admin.css, classes adq-. */
 
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '–')
 const ago = (iso) => {
@@ -22,7 +26,21 @@ const ago = (iso) => {
 }
 const PAGE = 100
 const many = (n, word) => `${n} ${word}${Number(n) === 1 ? '' : 's'}`
-// round icons on each account (Alex, 19 Oct: a tidier row)
+const ERR_I = svg(<path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1" />, 19)
+const CHEV = <i className="adq-chev" aria-hidden="true">{I.right}</i>
+// the day without its year while it is this year's, for a small tile
+const dayShort = (iso) => { if (!iso) return '–'; const d = new Date(iso); return d.toLocaleDateString(locale(), d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' }) }
+const Nums = ({ of }) => <div className="adq-box adq-nums">{of.map(([b, l, more]) => <span key={l}><b>{b}</b><small>{l}</small>{more && <small>{more}</small>}</span>)}</div>
+// a row that opens under itself
+function Fold({ head, children, start = false }) {
+  const [open, setOpen] = useState(start)
+  return (
+    <div className={`adq-it${open ? ' open' : ''}`}>
+      <button type="button" className="adq-row" aria-expanded={open} onClick={() => setOpen(!open)}>{head}{CHEV}</button>
+      {open && <div className="adq-more">{children}</div>}
+    </div>
+  )
+}
 const BLOCK_I = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></>, 17)
 const UNBLOCK_I = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>, 17)
 
@@ -41,6 +59,7 @@ export function Admin() {
   const [working, setWorking] = useState('') // the account a Block or Delete is running on
   const [meId, setMeId] = useState('')
   const [official, setOfficial] = useState([]) // the RoarMe account: never blocked or deleted
+  const [person, setPerson] = useState('') // whose card is open
   const [openReports, setOpenReports] = useState(0)
   const [newErrors, setNewErrors] = useState(0)
 
@@ -79,95 +98,114 @@ export function Admin() {
     const { error } = await supabase.rpc('roar_admin_delete', { u: u.id })
     setWorking('')
     if (error) { setErr(errText(error)); return }
+    setPerson('')
     setUsers((l) => l.filter((x) => x.id !== u.id))
   }
+  // on a phone the bar slides: the chosen section comes to its middle
+  useEffect(() => {
+    const on = admRef.current?.querySelector('.adq-tabs > .on'), bar = on?.parentElement
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' })
+  }, [tab])
 
   const s = q.trim().toLowerCase()
   const shownUsers = useMemo(() => (users || []).filter((u) => !s || [u.username, u.display_name, u.email].some((x) => (x || '').toLowerCase().includes(s))), [users, s])
   const shownFiles = useMemo(() => (files || []).filter((f) => !s || [f.name, f.username, f.display_name, f.room_title, f.type].some((x) => (x || '').toLowerCase().includes(s))), [files, s])
+  const shownPerson = (users || []).find((u) => u.id === person)
   const totalBytes = (users || []).reduce((a, u) => a + Number(u.bytes || 0), 0)
   const totalFiles = (users || []).reduce((a, u) => a + Number(u.files || 0), 0)
 
   return (
-    <div className="adm" ref={admRef} data-tabs-swipe={tab === 'people' ? 'first' : 'mid'}>
-      <div className="adm-stats">
-        <span><b>{users ? users.length : '…'}</b><small>Accounts</small></span>
-        <span><b>{users ? totalFiles : '…'}</b><small>Files sent</small></span>
-        <span><b>{users ? fmtBytes(totalBytes) : '…'}</b><small>In chats now</small></span>
-      </div>
-      <div className="adm-bar">
-        <Lens className="seg" dep={tab}>
-          <button type="button" className={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}>People</button>
-          <button type="button" className={tab === 'reports' ? 'on' : ''} onClick={() => setTab('reports')}>Reports{openReports > 0 && <i className="adm-count">{openReports}</i>}</button>
-          <button type="button" className={tab === 'errors' ? 'on' : ''} onClick={() => setTab('errors')}>Errors{newErrors > 0 && <i className="adm-count">{newErrors}</i>}</button>
-          <button type="button" className={tab === 'service' ? 'on' : ''} onClick={() => setTab('service')}>Service</button>
-          <button type="button" className={tab === 'files' ? 'on' : ''} onClick={() => setTab('files')}>Files</button>
-          <button type="button" className={tab === 'transfer' ? 'on' : ''} onClick={() => setTab('transfer')}>RoarTransfer</button>
-          <button type="button" className={tab === 'walls' ? 'on' : ''} onClick={() => setTab('walls')}>Wallpapers</button>
-        </Lens>
-        {tab !== 'walls' && tab !== 'reports' && tab !== 'errors' && tab !== 'service' && <label className="search adm-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'people' ? 'Name, @username or email' : tab === 'transfer' ? 'File or person' : 'File, person or group'} /></label>}
-      </div>
+    <div className="adm adq" ref={admRef} data-tabs-swipe={tab === 'people' ? 'first' : 'mid'}>
+      <Nums of={[[users ? users.length : '…', 'Accounts'], [users ? totalFiles : '…', 'Files sent'], [users ? fmtBytes(totalBytes) : '…', 'In chats now']]} />
+      <Lens className="seg adq-tabs" dep={tab}>
+        {[['people', 'People'], ['reports', 'Reports', openReports], ['errors', 'Errors', newErrors], ['service', 'Service'], ['files', 'Files'], ['transfer', 'RoarTransfer'], ['walls', 'Wallpapers']].map(([k, l, n]) => (
+          <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span>{l}</span>{n > 0 && <i className="adm-count">{n}</i>}</button>
+        ))}
+      </Lens>
+      {['people', 'files', 'transfer'].includes(tab) && <label className="search adq-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'people' ? 'Name, @username or email' : tab === 'transfer' ? 'File or person' : 'File, person or group'} /></label>}
       {err && <p className="adm-err">{err}</p>}
 
-      {tab === 'people' && (
-        <div className="adm-list">
-          {!users && !err && <p className="muted">Loading…</p>}
-          {users && !shownUsers.length && <p className="muted">Nobody found.</p>}
+      {tab === 'people' && (!users && !err ? <p className="adq-empty">Loading…</p> : users && !shownUsers.length ? <p className="adq-box adq-empty">Nobody found.</p> : (
+        <div className="adq-box">
           {shownUsers.map((u) => (
-            <div key={u.id} className={`adm-row adm-person${blocked.has(u.id) ? ' blocked' : ''}`}>
-              <Avatar src={u.avatar_url} name={u.username ? nameOf(u) : (u.email || '?')} size={44} />
-              <span className="adm-main">
-                <b>{u.username ? nameOf(u) : 'No username yet'}{u.username && <small> @{u.username}</small>}{blocked.has(u.id) && <em className="adm-tag">Blocked</em>}</b>
-                <small>{u.email || 'no email'}</small>
-              </span>
-              {u.id !== meId && !official.includes(u.id) && (
-                <span className="adm-acts">
-                  <button type="button" className={`adm-act${blocked.has(u.id) ? ' on' : ''}`} disabled={working === u.id} onClick={() => block(u, !blocked.has(u.id))}
-                    title={blocked.has(u.id) ? 'Unblock' : 'Block'} aria-label={blocked.has(u.id) ? 'Unblock' : 'Block'}>{blocked.has(u.id) ? UNBLOCK_I : BLOCK_I}</button>
-                  <button type="button" className="adm-act del" disabled={working === u.id} onClick={() => remove(u)} title="Delete" aria-label="Delete">{I.trash}</button>
+            <div key={u.id} className={`adq-it${blocked.has(u.id) ? ' off' : ''}`}>
+              <button type="button" className="adq-row" onClick={() => setPerson(u.id)}>
+                <Avatar src={u.avatar_url} name={u.username ? nameOf(u) : (u.email || '?')} size={42} />
+                <span className="adq-main">
+                  {u.username ? <b data-raw="">{nameOf(u)}</b> : <b>No username yet</b>}
+                  <small data-raw="">{u.username ? `@${u.username}` : u.email || '–'}</small>
                 </span>
-              )}
-              <span className="adm-chips">
-                <i>Joined {day(u.joined)}</i>
-                <i>Seen {ago(u.last_seen || u.last_sign_in)}</i>
-                <i>{many(u.messages, 'message')}</i>
-                <i>{many(u.files, 'file')} · {fmtBytes(Number(u.bytes || 0))}</i>
-                <i>{many(u.chats, 'chat')}</i>
-              </span>
+                {blocked.has(u.id) ? <em className="adm-tag">Blocked</em> : <span className="adq-side">{ago(u.last_seen || u.last_sign_in)}</span>}
+                {CHEV}
+              </button>
             </div>
           ))}
         </div>
+      ))}
+      {shownPerson && (
+        <PersonCard u={shownPerson} blocked={blocked.has(shownPerson.id)} mine={shownPerson.id === meId || official.includes(shownPerson.id)} busy={working === shownPerson.id} err={err}
+          onBlock={() => block(shownPerson, !blocked.has(shownPerson.id))} onDelete={() => remove(shownPerson)} onClose={() => setPerson('')} />
       )}
 
       {tab === 'files' && (
-        <div className="adm-list">
-          {!files && !err && <p className="muted">Loading…</p>}
-          {files && !shownFiles.length && <p className="muted">No files.</p>}
-          {shownFiles.map((f) => (
-            <div key={f.id} className={`adm-row${f.deleted ? ' gone' : ''}`}>
-              <span className={`adm-ico${f.transfer ? ' tr' : ''}`}>{f.transfer ? I.transfer : f.kind === 'image' || /^image\//.test(f.type || '') ? I.image : f.kind === 'voice' ? I.mic : /^video\//.test(f.type || '') ? I.play : I.file}</span>
-              <span className="adm-main">
-                <b title={f.name}>{f.kind === 'voice' ? 'Voice message' : f.name || 'File'}</b>
-                <small>{f.username ? `@${f.username}` : 'Someone'} · {f.room_kind === 'group' ? (f.room_title || 'a group') : 'a one-to-one chat'} · {day(f.created_at)}</small>
-              </span>
-              <span className="adm-chips">
-                <i>{fmtBytes(Number(f.size || 0))}</i>
-                {f.type && <i>{f.type.split('/')[1]?.toUpperCase() || f.type}</i>}
-                {f.transfer && <i className="tr">RoarTransfer{f.expires ? ` · until ${day(f.expires)}` : ''}</i>}
-                {f.deleted && <i className="gone">Deleted</i>}
-              </span>
-            </div>
-          ))}
+        <>
+          {!files && !err && <p className="adq-empty">Loading…</p>}
+          {files && !shownFiles.length && <p className="adq-box adq-empty">No files.</p>}
+          {shownFiles.length > 0 && <div className="adq-box">
+            {shownFiles.map((f) => (
+              <div key={f.id} className={`adq-it adq-row${f.deleted ? ' off' : ''}`}>
+                <span className="adq-ico">{f.transfer ? I.transfer : f.kind === 'image' || /^image\//.test(f.type || '') ? I.image : f.kind === 'voice' ? I.mic : /^video\//.test(f.type || '') ? I.play : I.file}</span>
+                <span className="adq-main">
+                  <b title={f.name}>{f.kind === 'voice' ? 'Voice message' : f.name || 'File'}</b>
+                  <small>{f.username ? `@${f.username}` : 'Someone'} · {f.room_kind === 'group' ? (f.room_title || 'a group') : 'a one-to-one chat'} · {day(f.created_at)}</small>
+                  {f.transfer && <small>RoarTransfer{f.expires ? ` · until ${day(f.expires)}` : ''}</small>}
+                </span>
+                <span className="adq-side"><span>{fmtBytes(Number(f.size || 0))}</span>{f.deleted ? <em className="adm-tag">Deleted</em> : f.type ? <span>{f.type.split('/')[1]?.toUpperCase() || f.type}</span> : null}</span>
+              </div>
+            ))}
+          </div>}
           {more && !s && <button type="button" className="btn adm-more" disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'More'}</button>}
-        </div>
+        </>
       )}
       {tab === 'reports' && <AdminReports onCount={setOpenReports} blockedSet={blocked} onBlock={block} />}
       {tab === 'errors' && <AdminErrors onCount={setNewErrors} />}
       {tab === 'service' && <AdminService blockedSet={blocked} onBlock={block} />}
       {tab === 'transfer' && <AdminTransfers q={s} />}
       {tab === 'walls' && <AdminWalls />}
-      <p className="adm-note muted">Only you see this page. It shows who is on RoarMe and what files they sent (name, size, type, when), never what the messages or the files say.</p>
+      <p className="adq-cap">Only you see this page. It shows who is on RoarMe and what files they sent (name, size, type, when), never what the messages or the files say.</p>
     </div>
+  )
+}
+
+/* one account's card: the picture with its own colours behind it (as My Profile), the address, four numbers, Block and Delete */
+function PersonCard({ u, blocked, mine, busy, err, onBlock, onDelete, onClose }) {
+  const name = u.username ? nameOf(u) : u.email || '?'
+  return (
+    <Modal title={u.username ? nameOf(u) : 'No username yet'} onClose={onClose}>
+      <div className="adq-pc">
+        <div className="adq-hero" style={u.avatar_url ? undefined : inkOf(name)}>
+          {u.avatar_url && <img className="adq-hbg" src={u.avatar_url} alt="" aria-hidden="true" decoding="async" />}
+          <Avatar src={u.avatar_url} name={name} size={88} />
+          {u.username ? <b data-raw="">{nameOf(u)}</b> : <b>No username yet</b>}
+          {u.username && <span data-raw="">@{u.username}</span>}
+          <small>Seen {ago(u.last_seen || u.last_sign_in)}</small>
+        </div>
+        <p className="adq-mail">{u.email ? <span data-raw="">{u.email}</span> : <span>no email</span>}{blocked && <em className="adm-tag">Blocked</em>}<small>Joined {day(u.joined)}</small></p>
+        <div className="adq-facts">
+          <span><b>{Number(u.messages || 0)}</b><small>Messages</small></span>
+          <span><b>{Number(u.files || 0)}</b><small>Files</small></span>
+          <span><b>{fmtBytes(Number(u.bytes || 0))}</b><small>Size</small></span>
+          <span><b>{Number(u.chats || 0)}</b><small>Chats</small></span>
+        </div>
+        {err && <p className="adm-err">{err}</p>}
+        {!mine && (
+          <div className="adq-acts">
+            <button type="button" className="adq-btn" disabled={busy} onClick={onBlock}>{blocked ? UNBLOCK_I : BLOCK_I}<span>{blocked ? 'Unblock' : 'Block'}</span></button>
+            <button type="button" className="adq-btn red" disabled={busy} onClick={onDelete}>{I.trash}<span>Delete</span></button>
+          </div>
+        )}
+      </div>
+    </Modal>
   )
 }
 
@@ -209,30 +247,37 @@ function AdminReports({ onCount, blockedSet, onBlock }) {
         </Lens>
       </div>
       {err && <p className="adm-err">{err}</p>}
-      {!list && !err && <p className="muted">Loading…</p>}
-      {list && !list.length && <p className="muted">{all ? 'No reports yet.' : 'Nothing waiting. Every report has been looked at.'}</p>}
-      {(list || []).map((r) => (
-        <div key={r.id} className={`adm-row adm-rep${r.handled_at ? ' gone' : ''}`}>
-          <Avatar src={r.reported_avatar} name={r.reported_name || r.reported_username || '?'} size={44} />
-          <span className="adm-main">
-            <b data-raw="">{r.reported_name || 'Account deleted'}{r.reported_username && <small> @{r.reported_username}</small>}{r.reported && blockedSet.has(r.reported) && <em className="adm-tag">Blocked</em>}</b>
-            <small>{REASON_WORD[r.reason] || r.reason} · reported by <span data-raw="">{who(r.reporter_username, r.reporter_name)}</span> · {day(r.created_at)}</small>
-          </span>
-          {r.message_id && <p className="adm-rep-words" data-raw="">{r.body || (r.kind === 'text' ? 'Encrypted message: its words are locked' : r.kind === 'image' ? 'Photo' : r.kind === 'voice' ? 'Voice message' : 'File')}</p>}
-          {r.note && <p className="adm-rep-note" data-raw="">“{r.note}”</p>}
-          <span className="adm-chips">
-            <i>{r.message_id ? 'A message' : 'The person'}</i>
-            {Number(r.others) > 0 && <i className="gone">{many(r.others, 'other report')} about them</i>}
-            {r.message_id && r.message_gone && <i className="gone">Message deleted</i>}
-            {r.handled_at && <i>Looked at {day(r.handled_at)}</i>}
-          </span>
-          <span className="adm-rep-acts">
-            {r.message_id && !r.message_gone && <button type="button" className="pill-btn danger" disabled={busy === r.id} onClick={() => removeMsg(r)}>Delete Message</button>}
-            {r.reported && !blockedSet.has(r.reported) && <button type="button" className="pill-btn danger" disabled={busy === r.id} onClick={() => onBlock({ id: r.reported, username: r.reported_username }, true)}>Block Account</button>}
-            <button type="button" className="pill-btn" disabled={busy === r.id} onClick={() => done(r, !r.handled_at)}>{r.handled_at ? 'Reopen' : 'Done'}</button>
-          </span>
-        </div>
-      ))}
+      {!list && !err && <p className="adq-empty">Loading…</p>}
+      {list && !list.length && <p className="adq-box adq-empty">{all ? 'No reports yet.' : 'Nothing waiting. Every report has been looked at.'}</p>}
+      {(list || []).length > 0 && <div className="adq-box">
+        {list.map((r) => (
+          <div key={r.id} className={`adq-it${r.handled_at ? ' off' : ''}`}>
+            <div className="adq-row">
+              <Avatar src={r.reported_avatar} name={r.reported_name || r.reported_username || '?'} size={42} />
+              <span className="adq-main">
+                <b data-raw="">{r.reported_name || 'Account deleted'}{r.reported_username && <small> @{r.reported_username}</small>}</b>
+                <small className="wrap">{REASON_WORD[r.reason] || r.reason} · reported by <span data-raw="">{who(r.reporter_username, r.reporter_name)}</span> · {day(r.created_at)}</small>
+              </span>
+              {r.reported && blockedSet.has(r.reported) && <em className="adm-tag">Blocked</em>}
+            </div>
+            <div className="adq-more">
+              {r.message_id && <p className="adm-rep-words" data-raw="">{r.body || (r.kind === 'text' ? 'Encrypted message: its words are locked' : r.kind === 'image' ? 'Photo' : r.kind === 'voice' ? 'Voice message' : 'File')}</p>}
+              {r.note && <p className="adm-rep-note" data-raw="">“{r.note}”</p>}
+              <span className="adm-chips">
+                <i>{r.message_id ? 'A message' : 'The person'}</i>
+                {Number(r.others) > 0 && <i className="gone">{many(r.others, 'other report')} about them</i>}
+                {r.message_id && r.message_gone && <i className="gone">Message deleted</i>}
+                {r.handled_at && <i>Looked at {day(r.handled_at)}</i>}
+              </span>
+              <span className="adq-acts">
+                {r.message_id && !r.message_gone && <button type="button" className="adq-btn red" disabled={busy === r.id} onClick={() => removeMsg(r)}>Delete Message</button>}
+                {r.reported && !blockedSet.has(r.reported) && <button type="button" className="adq-btn red" disabled={busy === r.id} onClick={() => onBlock({ id: r.reported, username: r.reported_username }, true)}>Block Account</button>}
+                <button type="button" className="adq-btn" disabled={busy === r.id} onClick={() => done(r, !r.handled_at)}>{r.handled_at ? 'Reopen' : 'Done'}</button>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>}
     </div>
   )
 }
@@ -259,22 +304,25 @@ function AdminErrors({ onCount }) {
     <div className="adm-list">
       {fresh > 0 && <div className="adm-rep-top"><button type="button" className="pill-btn" onClick={() => seen(null, true)}>Mark All Seen</button></div>}
       {err && <p className="adm-err">{err}</p>}
-      {!list && !err && <p className="muted">Loading…</p>}
-      {list && !list.length && <p className="muted">No errors so far. Everything is running smoothly.</p>}
-      {(list || []).map((e) => (
-        <div key={e.id} className={`adm-row adm-errr${e.seen ? ' gone' : ''}`}>
-          <span className="adm-main">
-            <b data-raw="">{e.msg || 'Unknown error'}</b>
-            <small>{many(e.hits, 'time')} · {Number(e.people) === 1 ? '1 person' : `${e.people} people`} · last {ago(e.last_at)}{e.username ? <> · <span data-raw="">@{e.username}</span></> : null}</small>
-            <small data-raw="">{[e.device, e.place].filter(Boolean).join(' · ')}</small>
-          </span>
-          {open === e.id && <pre className="adm-err-stack" data-raw="">{e.stack || 'No trail.'}{e.build ? `\n\nbuild ${e.build} · first ${day(e.first_at)}` : ''}</pre>}
-          <span className="adm-rep-acts">
-            <button type="button" className="pill-btn" onClick={() => setOpen(open === e.id ? '' : e.id)}>{open === e.id ? 'Hide Details' : 'Details'}</button>
-            <button type="button" className="pill-btn" onClick={() => seen(e.id, !e.seen)}>{e.seen ? 'Mark New' : 'Seen'}</button>
-          </span>
-        </div>
-      ))}
+      {!list && !err && <p className="adq-empty">Loading…</p>}
+      {list && !list.length && <p className="adq-box adq-empty">No errors so far. Everything is running smoothly.</p>}
+      {(list || []).length > 0 && <div className="adq-box">
+        {list.map((e) => (
+          <div key={e.id} className={`adq-err${e.seen ? ' off' : ''}`}>
+            <Fold head={<><span className={`adq-ico${e.seen ? '' : ' red'}`}>{ERR_I}</span><span className="adq-main">
+              <b className="wrap" data-raw="">{e.msg || 'Unknown error'}</b>
+              <small className="wrap">{many(e.hits, 'time')} · {Number(e.people) === 1 ? '1 person' : `${e.people} people`} · last {ago(e.last_at)}</small>
+            </span></>}>
+              <p className="adq-line" data-raw="">{[e.username && `@${e.username}`, e.device, e.place].filter(Boolean).join(' · ')}</p>
+              {open === e.id && <pre className="adm-err-stack" data-raw="">{e.stack || 'No trail.'}{e.build ? `\n\nbuild ${e.build} · first ${day(e.first_at)}` : ''}</pre>}
+              <span className="adq-acts">
+                <button type="button" className="adq-btn" onClick={() => setOpen(open === e.id ? '' : e.id)}>{open === e.id ? 'Hide Details' : 'Details'}</button>
+                <button type="button" className="adq-btn" onClick={() => seen(e.id, !e.seen)}>{e.seen ? 'Mark New' : 'Seen'}</button>
+              </span>
+            </Fold>
+          </div>
+        ))}
+      </div>}
     </div>
   )
 }
@@ -288,12 +336,8 @@ function AdminErrors({ onCount }) {
 const PUBLIC_OK = ['roar-avatars', 'roar-walls', 'roarref-share', 'roartransfer-brand']
 const SV_DOT = { ok: 'Green', warn: 'Worth a look', bad: 'Needs you' }
 function SvBox({ title, state, children }) {
-  return (
-    <div className={`adm-sv adm-sv-${state}`}>
-      <div className="adm-sv-h"><i className="adm-sv-dot" aria-label={SV_DOT[state]} /><b>{title}</b><small>{SV_DOT[state]}</small></div>
-      <div className="adm-sv-b">{children}</div>
-    </div>
-  )
+  // what needs a look stands open by itself
+  return <Fold key={state} start={state !== 'ok'} head={<><i className={`adq-dot ${state}`} aria-hidden="true" /><span className="adq-main"><b>{title}</b></span><span className="adq-side">{SV_DOT[state]}</span></>}><div className="adm-sv-b">{children}</div></Fold>
 }
 const svWorst = (...xs) => (xs.includes('bad') ? 'bad' : xs.includes('warn') ? 'warn' : 'ok')
 function AdminService({ blockedSet, onBlock }) {
@@ -386,12 +430,14 @@ function AdminService({ blockedSet, onBlock }) {
 
   return (
     <div className="adm-list adm-svc">
-      <div className="adm-sv-top">
-        <button type="button" className="btn btn-main adm-sv-run" disabled={!!busy} onClick={run}>{busy === 'run' ? 'Running…' : 'Run Service'}</button>
-        <small>{r ? `${r.old ? 'Last run' : 'Ran'} ${ago(r.at)}` : 'Security, attacks, fake profiles, spam and health, in one go.'}</small>
+      <div className="adq-acts">
+        <button type="button" className="adq-btn go" disabled={!!busy} onClick={run}>{busy === 'run' ? 'Running…' : 'Run Service'}</button>
+        <button type="button" className="adq-btn" disabled={!!busy} onClick={backup}>{busy === 'backup' ? 'Backing up…' : 'Back Up Now'}</button>
       </div>
+      <p className="adq-cap">{r ? `${r.old ? 'Last run' : 'Ran'} ${ago(r.at)}` : 'Security, attacks, fake profiles, spam and health, in one go.'}</p>
       {err && <p className="adm-err">{err}</p>}
       {note && <p className="adm-sv-note">{note}</p>}
+      <div className="adq-box">
       {r && <>
         <SvBox title="Security" state={secState}>
           <p>{(S.no_rls || []).length ? `Tables without their rules: ${S.no_rls.join(', ')}` : 'Every table is behind its rules.'}</p>
@@ -430,20 +476,19 @@ function AdminService({ blockedSet, onBlock }) {
           ? <><p>Last check {ago(weekly.at)}.</p>{(weekly.report?.lines || []).map((l, i) => <p key={i} data-raw="">{l}</p>)}</>
           : <p>Every Sunday evening Claude checks the code: the smoke test, the stylesheets, security in the code and the libraries, and fixes what it finds. The first check has not run yet.</p>}
       </SvBox>
+      </div>
 
-      <div className="adm-sv-bk">
-        <div className="adm-sv-top">
-          <button type="button" className="btn adm-sv-run" disabled={!!busy} onClick={backup}>{busy === 'backup' ? 'Backing up…' : 'Back Up Now'}</button>
-          <small>Every RoarMe table, kept in the database (the newest 10), one made by itself every night. Supabase keeps its own daily backups too.</small>
-        </div>
-        {(backups || []).map((b) => (
-          <div key={b.id} className="adm-sv-row">
-            <span><b>{new Date(b.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b><small>{b.kind === 'auto' ? 'Nightly' : 'By hand'} · {b.tables} tables · {Number(b.rows).toLocaleString()} rows · {fmtBytes(b.bytes)}</small></span>
-            <button type="button" className="pill-btn" disabled={!!busy} onClick={() => download(b)}>{busy === `dl${b.id}` ? 'Preparing…' : 'Download'}</button>
+      <p className="adq-h">Backups</p>
+      {(backups || []).length > 0 && <div className="adq-box">
+        {backups.map((b) => (
+          <div key={b.id} className="adq-it adq-row">
+            <span className="adq-main"><b>{new Date(b.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b><small className="wrap">{b.kind === 'auto' ? 'Nightly' : 'By hand'} · {b.tables} tables · {Number(b.rows).toLocaleString()} rows · {fmtBytes(b.bytes)}</small></span>
+            <button type="button" className="adq-btn slim" disabled={!!busy} onClick={() => download(b)}>{busy === `dl${b.id}` ? 'Preparing…' : 'Download'}</button>
           </div>
         ))}
-        {backups && !backups.length && <p className="muted">No backups yet.</p>}
-      </div>
+      </div>}
+      {backups && !backups.length && <p className="adq-box adq-empty">No backups yet.</p>}
+      <p className="adq-cap">Every RoarMe table, kept in the database (the newest 10), one made by itself every night. Supabase keeps its own daily backups too.</p>
     </div>
   )
 }
@@ -484,59 +529,50 @@ function AdminTransfers({ q }) {
   return (
     <div className="adm-list">
       {err && <p className="adm-err">{err}</p>}
-      <div className="adm-stats rt-stats">
-        <span><b>{st ? st.transfers : '…'}</b><small>Transfers</small></span>
-        <span><b>{st ? fmtBytes(Number(st.bytes || 0)) : '…'}</b><small>Sent in all</small></span>
-        <span><b>{st ? st.senders : '…'}</b><small>People sending</small></span>
-        <span><b>{st ? st.active : '…'}</b><small>Live now · {st ? fmtBytes(Number(st.active_bytes || 0)) : '…'}</small></span>
-        <span><b>{st ? st.week : '…'}</b><small>This week · {st ? fmtBytes(Number(st.week_bytes || 0)) : '…'}</small></span>
-        <span><b>{st ? `${st.opens} / ${st.downloads}` : '…'}</b><small>Opened / downloaded</small></span>
-        <span><b>{st ? fmtBytes(Number(st.stored_bytes || 0)) : '…'}</b><small>On the server now · {st ? st.stored : '…'} files</small></span>
-        <span><b>{st ? fmtBytes(Number(st.biggest || 0)) : '…'}</b><small>Biggest file</small></span>
-        <span><b>{st ? `${st.from_chat} / ${st.from_link}` : '…'}</b><small>From chats / by email</small></span>
-      </div>
+      <Nums of={st ? [[st.transfers, 'Transfers'], [fmtBytes(Number(st.bytes || 0)), 'Sent in all'], [st.senders, 'People sending'],
+        [st.active, 'Live now', fmtBytes(Number(st.active_bytes || 0))], [st.week, 'This week', fmtBytes(Number(st.week_bytes || 0))], [fmtBytes(Number(st.stored_bytes || 0)), 'On the server now', `${st.stored} files`],
+        [`${st.opens} / ${st.downloads}`, 'Opened / downloaded'], [fmtBytes(Number(st.biggest || 0)), 'Biggest file'], [`${st.from_chat} / ${st.from_link}`, 'From chats / by email']]
+        : [['…', 'Transfers'], ['…', 'Sent in all'], ['…', 'People sending']]} />
       {days.length > 0 && (
-        <div className="rt-chart" aria-label="The last 30 days">
-          <div className="rt-bars">{days.map((d) => <i key={d.day} style={{ height: `${Math.max(3, (Number(d.bytes || 0) / peak) * 100)}%` }} title={`${day(d.day)}: ${d.n} · ${fmtBytes(Number(d.bytes || 0))}`} className={Number(d.n) ? '' : 'none'} />)}</div>
+        <div className="adq-box adq-chart" aria-label="The last 30 days">
+          <div className="adq-bars">{days.map((d) => <i key={d.day} style={{ height: `${Math.max(3, (Number(d.bytes || 0) / peak) * 100)}%` }} title={`${day(d.day)}: ${d.n} · ${fmtBytes(Number(d.bytes || 0))}`} className={Number(d.n) ? '' : 'none'} />)}</div>
           <small>The last 30 days, by size sent</small>
+          {(st?.kinds || []).length > 0 && <span className="adm-chips">{st.kinds.map((k) => <i key={k.kind}>{KIND[k.kind] || k.kind} · {k.n} · {fmtBytes(Number(k.bytes || 0))}</i>)}</span>}
         </div>
-      )}
-      {(st?.kinds || []).length > 0 && (
-        <span className="adm-chips rt-kinds">{st.kinds.map((k) => <i key={k.kind}>{KIND[k.kind] || k.kind} · {k.n} · {fmtBytes(Number(k.bytes || 0))}</i>)}</span>
       )}
       {(st?.top || []).length > 0 && (
         <>
-          <p className="rt-h">Who sends the most{who ? ' · tap again to show everyone' : ''}</p>
-          <div className="rt-top">
+          <p className="adq-h">Who sends the most{who ? ' · tap again to show everyone' : ''}</p>
+          <div className="adq-box">
             {st.top.map((u) => (
-              <button key={u.id} type="button" className={`adm-row rt-sender${who?.id === u.id ? ' on' : ''}`} onClick={() => pick(u)}>
-                <Avatar src={u.avatar_url} name={u.username ? nameOf(u) : (u.email || '?')} size={36} />
-                <span className="adm-main"><b>{u.username ? nameOf(u) : (u.email || 'Someone')}</b><small>{many(u.n, 'transfer')} · {fmtBytes(Number(u.bytes || 0))} · {many(u.downloads, 'download')} · last {day(u.last)}</small></span>
-              </button>
+              <div key={u.id} className="adq-it"><button type="button" className={`adq-row${who?.id === u.id ? ' on' : ''}`} aria-pressed={who?.id === u.id} onClick={() => pick(u)}>
+                <Avatar src={u.avatar_url} name={u.username ? nameOf(u) : (u.email || '?')} size={42} />
+                <span className="adq-main"><b>{u.username ? nameOf(u) : (u.email || 'Someone')}</b><small className="wrap">{many(u.n, 'transfer')} · {many(u.downloads, 'download')} · last {day(u.last)}</small></span>
+                <span className="adq-side">{fmtBytes(Number(u.bytes || 0))}</span>
+              </button></div>
             ))}
           </div>
         </>
       )}
-      <p className="rt-h">{who ? `Sent by ${who.username ? nameOf(who) : who.email}` : 'Every transfer'}</p>
-      {!list && !err && <p className="muted">Loading…</p>}
-      {list && !shown.length && <p className="muted">No transfers.</p>}
-      {shown.map((t) => {
-        const alive = transferAlive(t)
-        return (
-          <div key={t.path} className={`adm-row${alive ? '' : ' gone'}`}>
-            <span className="adm-ico tr">{transferIcon(t.type)}</span>
-            <span className="adm-main">
-              <b title={t.name}>{t.name}</b>
-              <small>{t.username ? `@${t.username}` : (t.email || 'Someone')} · {t.source === 'link' ? 'by email' : t.room_kind === 'group' ? (t.room_title || 'a group') : 'a private chat'} · {day(t.created_at)}</small>
-            </span>
-            <span className="adm-chips">
-              <i>{fmtBytes(Number(t.size || 0))}</i>
-              <i className={alive ? 'tr' : 'gone'}>{t.deleted ? 'Deleted' : t.stopped ? 'Stopped' : alive ? `until ${day(t.expires)}` : 'Expired'}</i>
-              <i>{Number(t.opens || 0)} opened · {Number(t.downloads || 0)} downloaded</i>
-            </span>
-          </div>
-        )
-      })}
+      <p className="adq-h">{who ? `Sent by ${who.username ? nameOf(who) : who.email}` : 'Every transfer'}</p>
+      {!list && !err && <p className="adq-empty">Loading…</p>}
+      {list && !shown.length && <p className="adq-box adq-empty">No transfers.</p>}
+      {shown.length > 0 && <div className="adq-box">
+        {shown.map((t) => {
+          const alive = transferAlive(t)
+          return (
+            <div key={t.path} className={`adq-it adq-row${alive ? '' : ' off'}`}>
+              <span className="adq-ico">{transferIcon(t.type)}</span>
+              <span className="adq-main">
+                <b title={t.name}>{t.name}</b>
+                <small>{t.username ? `@${t.username}` : (t.email || 'Someone')} · {t.source === 'link' ? 'by email' : t.room_kind === 'group' ? (t.room_title || 'a group') : 'a private chat'} · {day(t.created_at)}</small>
+                <small>{Number(t.opens || 0)} opened · {Number(t.downloads || 0)} downloaded</small>
+              </span>
+              <span className="adq-side"><span>{fmtBytes(Number(t.size || 0))}</span>{alive ? <span>until {dayShort(t.expires)}</span> : <em className="adm-tag">{t.deleted ? 'Deleted' : t.stopped ? 'Stopped' : 'Expired'}</em>}</span>
+            </div>
+          )
+        })}
+      </div>}
       {more && !q && <button type="button" className="btn adm-more" disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'More'}</button>}
     </div>
   )

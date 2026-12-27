@@ -5,7 +5,7 @@
 const { app, BrowserWindow, nativeImage } = require('electron')
 const path = require('path')
 
-const NAMES = ['Mane', 'Gummy', 'Lava', 'Chrome', 'LionEye', 'Slime', 'Sixties', 'Balloon', 'Claws', 'Leopard', 'Roar', 'Thermal']
+const NAMES = ['Mane', 'Gummy', 'Lava', 'Chrome', 'LionEye', 'Slime', 'Sixties', 'Balloon', 'Claws', 'ClawsWhite', 'ClawsMono', 'ClawsLight', 'ClawsRed', 'Leopard', 'Roar', 'Thermal']
 // On a Mac the usual icon is drawn too (null = nothing drawn yet): macOS makes the app file's own icon a little smaller, so without
 // this it changed size between picking Classic and the next start (Alex, 26 Dec 2026)
 let now = process.platform === 'darwin' ? null : ''

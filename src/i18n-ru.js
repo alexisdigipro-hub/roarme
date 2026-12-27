@@ -1498,6 +1498,8 @@ export const EL = {
   "Balloon": "Шарик",
   "Claws 1": "Когти 1", "Claws 2": "Когти 2",
   "Claws": "Когти",
+  "Four new Claws to choose as the app icon: Settings > Appearance > App Icon": "Четыре новых варианта «Когти» для значка приложения: Настройки > Оформление > Значок приложения",
+  "White Claws": "Белые когти", "Mono Claws": "Чёрно-белые когти", "Light Claws": "Светлые когти", "Red Claws": "Красные когти",
   "Leopard": "Леопард",
   "Thermal": "Тепло",
   "The icon did not change. Try again.": "Значок не изменился. Попробуйте ещё раз.",

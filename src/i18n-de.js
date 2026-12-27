@@ -1497,6 +1497,8 @@ export const EL = {
   "Balloon": "Ballon",
   "Claws 1": "Krallen 1", "Claws 2": "Krallen 2",
   "Claws": "Krallen",
+  "Four new Claws to choose as the app icon: Settings > Appearance > App Icon": "Vier neue Krallen als App-Symbol: Einstellungen > Aussehen > App-Symbol",
+  "White Claws": "Weiße Krallen", "Mono Claws": "Schwarzweiße Krallen", "Light Claws": "Helle Krallen", "Red Claws": "Rote Krallen",
   "Leopard": "Leopard",
   "Thermal": "Wärmebild",
   "The icon did not change. Try again.": "Das Symbol wurde nicht geändert. Versuch es noch einmal.",

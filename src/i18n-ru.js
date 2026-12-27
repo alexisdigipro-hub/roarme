@@ -72,6 +72,7 @@ export const EL = {
   "Opened": "Открыто",
   "It was opened, so it is gone.": "Его открыли, поэтому его больше нет.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: теперь Roary в чате это только динамит с горящей звездой. Нажми, и он взорвётся своим фото или видео.",
+  "In Edit, the folder you are in keeps its colour, so its name reads clearly by day too.": "В режиме правки папка, в которой вы находитесь, сохраняет цвет, и её название хорошо читается и днём.",
   "The X on a photo, video or file on its way stops it at any moment: nothing is sent.": "Крестик на фото, видео или файле, который отправляется, останавливает его в любой момент: ничего не уходит.",
   "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Видео сжимаются на компьютере намного быстрее: больше не нужно ждать столько, сколько длится видео. Обрезанные и отредактированные тоже.",
   "Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.": "«Сохранить фото» и «Сохранить видео» в меню сообщения сохраняют сразу. Фото больше не открывается.",

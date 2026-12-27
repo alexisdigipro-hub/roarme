@@ -11,7 +11,7 @@ import star from './assets/roary/star.webp'
 /* The packs (Alex, 27 Dec 2026: "20 to 30 of the most used, whose design we change ourselves"): the same thirty in each folder
    of assets/rx, drawn by Seedream 5.5 from that pack's dynamite. A new pack is a folder with the same names and a line here.
    One sees one's own pack on everyone's reactions. */
-export const PACKS = [['puffy', 'Puffy'], ['chrome', 'Chrome']]
+export const PACKS = [['puffy', 'Puffy'], ['chrome', 'Chrome'], ['graffiti', 'Graffiti'], ['tattoo', 'Tattoo'], ['punk', 'Punk'], ['bling', 'Bling'], ['lava', 'Lava'], ['rag', 'Rag Doll'], ['scrap', 'Scrap Metal'], ['slime', 'Slime']]
 const NAMES = ['heart', 'like', 'joy', 'fire', 'clap', 'dynamite', 'hearteyes', 'love', 'kiss', 'wow', 'sad', 'cry', 'pray', 'ok', 'strong', 'down', 'tada', 'hundred', 'cool', 'think', 'angry', 'party', 'eyes', 'camera', 'mind', 'skull', 'check', 'rocket', 'crown', 'lion']
 const FILES = import.meta.glob('./assets/rx/*/*.webp', { eager: true, query: '?url', import: 'default' })
 const nameOf = (e) => NAMES[REACTIONS.indexOf(e)]

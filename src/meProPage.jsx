@@ -1,10 +1,10 @@
 // Settings > RoarMe Pro (Alex, 26 Dec 2026, from the sample https://claude.ai/artifact/M5dpawpWpXF7AUdDJ85zTu): what it
-// gives and Get Pro, or, for who has it, the space, their biggest files, the PRO mark and the plan. Web, Mac and Windows only
+// gives and Get Pro, or, for who has it, the space, their biggest files, the gold name and the plan. Web, Mac and Windows only
 import { useEffect, useState } from 'react'
 import { fmtBytes, supabase } from './lib.js'
 import { I, svg } from './ui.jsx'
 import { locale } from './i18n.js'
-import { PRO_PILL, PRO_WORD } from './chatCommon.jsx'
+import { PRO_PILL } from './chatCommon.jsx'
 import { WORDS_OPEN, askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
 
 const S = 17
@@ -15,7 +15,7 @@ const ROWS = [
   ['#34a56f', svg(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.8 3 5.5" /></>, S), '10 accounts', 'All on one device. Free keeps 2.'],
   ...(WORDS_OPEN ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
     ['#b0588f', I.translate, 'Translation', 'In your own language. 1,000 messages a month.']] : []),
-  ['#c9902a', PRO_WORD, 'A gold PRO', 'Beside your name.'],
+  ['#c9902a', svg(<path d="M5 20 12 4l7 16M7.6 14h8.8" />, S), 'A gold name', 'Everyone sees yours in gold.'],
 ]
 const day = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 const gb = (n) => `${(n / 1e9).toFixed(n >= 1e10 || n === 0 ? 0 : 1)} GB`
@@ -83,7 +83,7 @@ export function MeProPage({ me, toast }) {
               <span className="set-text"><span className="rp-name" data-raw="">{f.name || 'File'}</span><small data-raw="">{day(f.at)}</small></span><small className="set-val" data-raw="">{fmtBytes(f.size)}</small>
             </button>
           ))}
-          <label className="set-row"><span className="set-text">Show My PRO</span><span className="switch"><input type="checkbox" checked={pro.badge !== false} onChange={(e) => paw(e.target.checked)} /><span /></span></label>
+          <label className="set-row"><span className="set-text">My Gold Name</span><span className="switch"><input type="checkbox" checked={pro.badge !== false} onChange={(e) => paw(e.target.checked)} /><span /></span></label>
           {(sub || pay?.had) && <button type="button" className="set-row set-pick set-nav" disabled={!!busy} onClick={() => go('portal')}><span className="set-text">Plan and Invoices{sub && <small>{sub.billing === 'year' ? '€39.99 a year' : '€4.99 a month'}</small>}</span><i className="set-chev">{I.right}</i></button>}
         </div>
         {asFree}

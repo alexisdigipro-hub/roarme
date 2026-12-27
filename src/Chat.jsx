@@ -15,7 +15,7 @@ import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, isSealed, myDevice, previewText } from './e2e.js'
-import { OFFICIAL, PRO_MARK, SubFly, arrowOpen, isSavedRoom, leaveWords } from './chatCommon.jsx'
+import { OFFICIAL, SubFly, arrowOpen, goldName, isSavedRoom, leaveWords } from './chatCommon.jsx'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
@@ -1999,7 +1999,7 @@ export default function Chat({ me, setMe }) {
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
         <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
         <span className="room-main">
-          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}{r.kind === 'direct' && paws.includes(otherOf(r)?.id) && PRO_MARK}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
+          <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
           <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
@@ -2198,7 +2198,7 @@ export default function Chat({ me, setMe }) {
                       <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
                         <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
                         <span className="room-main">
-                          <span className="room-top"><strong>{tmlWord(titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}{r.kind === 'direct' && paws.includes(otherOf(r)?.id) && PRO_MARK}</strong><small>{listTime(h.created_at)}</small></span>
+                          <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
                           <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
                         </span>
                       </button>

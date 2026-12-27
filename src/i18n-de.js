@@ -35,6 +35,7 @@ export const EL = {
   "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Videos werden am Computer viel schneller verkleinert: kein Warten mehr, so lange wie das Video dauert. Auch geschnittene und bearbeitete.",
   "Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.": "Bild sichern und Video sichern im Menü einer Nachricht speichern sofort. Das Foto wird nicht mehr geöffnet.",
   "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.": "In der App für Mac und Windows beginnt ein Foto, ein Video oder ein Anruf im ganzen Fenster unter den Fenstertasten, so ist Zurück immer frei.",
+  "Settings, AllMedia has its Back button on a computer too.": "Einstellungen, alle Medien: Die Zurück-Taste gibt es jetzt auch am Computer.",
   "It is ready to save.": "Bereit zum Speichern.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "Reaktionen haben jetzt eigene Bilder, die sich bewegen, und das Dynamit ersetzt den Pokal. Welche ein Doppeltippen setzt: Einstellungen > Chats > Schnelle Reaktion.",
   "Open Roary": "Roary öffnen",

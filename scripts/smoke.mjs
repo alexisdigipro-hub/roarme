@@ -204,6 +204,16 @@ async function road(label, { w, h, phone }) {
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')
   })
+  await step('Toys: B&W goes on, Off brings the colour back', async () => {
+    const toy = (n) => page.locator('.toy-pick button').nth(n), look = () => page.evaluate(() => { const p = JSON.parse(localStorage.getItem('roarme-prefs')); return [document.documentElement.dataset.bw || '', p.accent, p.background, p.toy].join('|') })
+    await toy(1).click(); await page.waitForTimeout(600)
+    if (!(await look()).startsWith('1|h-bw|white|')) throw new Error(`B&W did not go on: ${await look()}`)
+    if (process.env.SMOKE_SHOTS) { await toy(1).scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-toys.png` }) }
+    await toy(2).click(); await page.waitForTimeout(600)
+    if ((await look()).startsWith('1|')) throw new Error('Claws kept B&W on')
+    await toy(1).click(); await page.waitForTimeout(300); await toy(0).click(); await page.waitForTimeout(600)
+    if ((await look()) !== '|h-roar|halo-sky|') throw new Error(`Off did not bring the look back: ${await look()}`) // the look RoarMe starts with
+  })
   await step('Media from Settings, and Back out of it', async () => {
     if (w < 761) { await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600) }
     await page.locator('.set-menu').getByText('AllMedia', { exact: true }).first().click()

@@ -3003,6 +3003,7 @@ export const EL = {
   "RoarMe’s own camera, with photo, video and dual, and pro controls.": "Своя камера RoarMe: фото, видео и двойная съёмка, с профессиональными настройками.",
   "Pinch to zoom the photo library.": "Масштабируй медиатеку щипком.",
   "Your status: Online, Away, Do Not Disturb, Invisible, or a status of your own.": "Твой статус: В сети, Отошёл, Не беспокоить, Невидимка или свой статус.",
+  "B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.": "B&W, чёрно-белое оформление, теперь есть и в Toys: Настройки > Оформление > Toys. «Выкл.» вернёт ваш цвет.",
   "Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.": "Запланировать сообщение теперь читается как фраза: «Отправить завтра в 09:00». Нажми на день, чтобы открыть месяц, на время, чтобы набрать четыре цифры, и на последнее слово, чтобы повторять.",
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Удерживай Отправить: Без звука, Запланировать сообщение и Закрытое сообщение.",
   "Birthdays: a small bar on the day, with Wish.": "Дни рождения: маленькая панель в этот день, с кнопкой Поздравить.",

@@ -3002,6 +3002,7 @@ export const EL = {
   "RoarMe’s own camera, with photo, video and dual, and pro controls.": "Die eigene Kamera von RoarMe, mit Foto, Video und Dual, und Profi-Reglern.",
   "Pinch to zoom the photo library.": "Fotomediathek mit zwei Fingern zoomen.",
   "Your status: Online, Away, Do Not Disturb, Invisible, or a status of your own.": "Dein Status: Online, Abwesend, Nicht stören, Unsichtbar oder ein eigener Status.",
+  "B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.": "B&W, das schwarz-weiße Aussehen, gibt es jetzt auch unter Toys: Einstellungen > Darstellung > Toys. „Aus“ bringt deine Farbe zurück.",
   "Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.": "Nachricht planen ist neu und liest sich wie ein Satz: „Senden morgen um 09:00“. Tippe auf den Tag für den Monat, auf die Zeit für vier Ziffern und auf das letzte Wort zum Wiederholen.",
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Halte Senden gedrückt für Ohne Ton senden, Nachricht planen und Gesperrte Nachricht.",
   "Birthdays: a small bar on the day, with Wish.": "Geburtstage: eine kleine Leiste am Tag, mit Gratulieren.",

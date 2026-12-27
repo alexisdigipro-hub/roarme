@@ -341,7 +341,7 @@ export default function Chat({ me, setMe }) {
     let s = null
     // only what moves sideways itself keeps the slide (a field, a slider, a row that scrolls sideways, a map); buttons, segments
     // and colour dots do not (Alex, 25 Nov, the third time: "swipe left and right does not work on all pages")
-    const NO = 'input, textarea, select, [contenteditable="true"], canvas, .map, .leaflet-container, .viewer, .modal-back, .call, .menu, [data-tabs-swipe="mid"], .prw-phone, .chan-swipe, .music-main.seekable, .scroll:not(.picking) [data-answer]'
+    const NO = 'input, textarea, select, [contenteditable="true"], canvas, .map, .leaflet-container, .viewer, .modal-back, .call, .menu, [data-tabs-swipe="mid"], .prw-phone, .chan-swipe, .music-main.seekable, .voice-wave.seekable, .scroll:not(.picking) [data-answer]'
     const sideScroll = (t, main) => { for (let n = t; n && n !== main; n = n.parentElement) { const ox = getComputedStyle(n).overflowX; if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true } return false }
     // the page follows the finger as it slides (Alex, 9 Nov: "with a slide it goes to the menu"), like an iPhone: let go
     // past about 90 px (a quarter of a phone's width), or with a quick flick, and it goes back; let go before, and it
@@ -2282,7 +2282,7 @@ export default function Chat({ me, setMe }) {
           </div>
           </>
         )}
-        {tab === 'settings' && <Suspense fallback={<div className="side-scroll" />}><SettingsMenu me={me} setMe={setMe} page={setPage || 'general'} onPage={setSetPage} onMedia={() => { if (window.matchMedia('(max-width: 760px)').matches) setSetPage(''); setTab('media') }} onRoarMe={officialIds.length && !officialIds.includes(me.id) && !isAdmin ? openRoarMe : null}
+        {tab === 'settings' && <Suspense fallback={<div className="side-scroll" />}><SettingsMenu me={me} setMe={setMe} page={setPage || 'general'} onPage={setSetPage} onRoarMe={officialIds.length && !officialIds.includes(me.id) && !isAdmin ? openRoarMe : null}
           onInbox={isAdmin && officialIds.length ? () => setInboxOpen(true) : null} inboxCount={inboxCount} /></Suspense>}
         {/* the bar above the rail on Settings, with only THEMADLIONS in it, MAD bold, a link to themadlions.com, so every page has the same two bars (Alex, 12 Nov; shown by Halo only) */}
         {tab === 'settings' && <a className="foot-bar-empty" href="https://www.themadlions.com" target="_blank" rel="noopener noreferrer" aria-label="THEMADLIONS website"><span>THE<b>MAD</b>LIONS</span></a>}
@@ -2329,7 +2329,7 @@ export default function Chat({ me, setMe }) {
       <main className="main">
         <NowPlaying onOpen={(id) => { setTab('chats'); setActiveId(id) }} />
         {tab === 'settings' ? (
-          <Suspense fallback={<div className="set-body" />}><SettingsPage page={setPage || 'general'} chosen={!!setPage} onPage={setSetPage} onBack={() => setSetPage('')} onFolderDone={doneFolder} toast={toast} me={me} setMe={setMe} onMedia={() => { if (window.matchMedia('(max-width: 760px)').matches) setSetPage(''); setTab('media') }} onRoarMe={officialIds.length && !officialIds.includes(me.id) && !isAdmin ? openRoarMe : null}
+          <Suspense fallback={<div className="set-body" />}><SettingsPage page={setPage || 'general'} chosen={!!setPage} onPage={setSetPage} onBack={() => setSetPage('')} onFolderDone={doneFolder} toast={toast} me={me} setMe={setMe} onMedia={() => setTab('media')}
             profile={<Settings me={me} setMe={setMe} inline />} folders={allFolders} onFolders={(m) => (m === 'newfolder' ? editFolder('new') : m.startsWith('folder:') ? editFolder(m.slice(7)) : m.startsWith('delete:') ? deleteFolder(allFolders.find((f) => f.id === m.slice(7))) : openFolders())}
             folderKit={{ folders: myFolders, setFolders: setMyFolders, rooms: visible, titleOf, seed: folderSeed, pickNow: folderPick, face: (r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />, onDeleted: (id) => { if (folder === id) setFolder('all') } }}
             onFolderMenu={(f, e) => setFolderMenu({ f, x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - 160) })} /></Suspense>

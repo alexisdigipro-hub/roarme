@@ -1,5 +1,9 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Add Media": "Προσθήκη πολυμέσων",
+  "Hold to record · Tap for video": "Κράτα για εγγραφή · Πάτα για βίντεο",
+  "Hold to record video · Tap for Roary": "Κράτα για εγγραφή βίντεο · Πάτα για Roary",
+  "Hold for a Roary · Tap for voice": "Κράτα για Roary · Πάτα για φωνή",
   "Emoji and GIFs": "Emoji και GIF",
   "No emoji found": "Δεν βρέθηκε emoji",
   "Smileys": "Φατσούλες",
@@ -1707,7 +1711,7 @@ export const EL = {
   "Without sound, notifications from this chat still come, quietly.": "Χωρίς ήχο, οι ειδοποιήσεις έρχονται κανονικά, αλλά αθόρυβα.",
   "Tone": "Ήχος",
   "Default sound for this chat": "Προεπιλεγμένος ήχος",
-  "Default is the sound chosen in Settings, Sounds.": "Προεπιλογή είναι ο ήχος που διάλεξες στις Ρυθμίσεις, Ήχοι.",
+  "Default is the sound chosen in Settings, Notifications and Sounds.": "Προεπιλογή είναι ο ήχος των Ρυθμίσεων, Ειδοποιήσεις και ήχοι.",
   "Start Video Chat": "Έναρξη",
   "Schedule Video Chat": "Προγραμματισμός",
   "Mute for…": "Σίγαση για…",

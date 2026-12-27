@@ -45,8 +45,6 @@ export const PAGES = [
   ['general', 'General', '#8e8e93', svg(<><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>, 16), 'The app, what is turned on, the language and the shortcuts.', 1],
   ['calls', 'Calls', '#34c759', svg(<path d="M7 4h2.6l1.6 4-2.1 1.5a11 11 0 0 0 5.4 5.4L16 12.8l4 1.6V17a3 3 0 0 1-3 3A13 13 0 0 1 4 7a3 3 0 0 1 3-3z" />, 16), '', 1],
   ['account', 'Account', '#0a84ff', svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.4 18.8c1-2.4 3-3.7 5.6-3.7s4.6 1.3 5.6 3.7" /></>, 16), '', 4],
-  ['passcode', 'Passcode Lock', '#30d158', svg(<><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, 16), '', 4],
-  ['sounds', 'Sounds', '#ff375f', svg(<><path d="M5 9.5v5h3.2L13 18.5V5.5L8.2 9.5z" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.4 6.5a8 8 0 0 1 0 11" /></>, 16), '', 1],
   ['wallpaper', 'Wallpaper', '#40c8e0', svg(<><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.6" /><path d="M4.5 17l4.5-4 3.5 3 3-2.5 4 3.5" /></>, 16), '', 1],
   ['chats', 'Chats', '#5e5ce6', svg(<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z" />, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
   ['appearance', 'Appearance', '#40c8e0', svg(<><path d="M14.5 4.5l5 5L11 18l-5-5z" /><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5.5 5-1 1.5-3 0-4" /></>, 16), 'Theme, colours, text and wallpaper.', 1],
@@ -60,22 +58,17 @@ export const PAGES = [
   ['contacts', 'Contacts', '#34c759', svg(<><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5" /></>, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
   ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
 ]
-const SETV = (typeof window !== 'undefined' && window.ROAR_SETV) || 3
-// the doors that live inside another page, in boxes, at its top (Alex, 27 Dec 2026: "the iPhone has many menus, gather them")
-const KIDS = SETV === 3
-  ? { account: [['sessions']], general: [['language', 'news']], appearance: [['wallpaper']], privacy: [['contacts']], chats: [['folders', 'autoreply']], data: [['media']] }
-  : { account: [['sessions']], general: [['language', 'data'], ['projects', 'mail', 'tasks'], ['news', 'roarme']], appearance: [['wallpaper']], privacy: [['contacts']], chats: [['folders', 'autoreply', 'calls', 'media']] }
-// the page a page is reached from, for Back and for the way it slides
-const PARENT = { keys: 'general', ...Object.fromEntries(Object.entries(KIDS).flatMap(([up, boxes]) => boxes.flat().map((id) => [id, up]))) }
+// the menu, in the order of the iPhone's own Settings, with what belongs together behind one door (Alex, 27 Dec 2026: "the
+// iPhone has many menus, gather them a little", version 3 of https://claude.ai/artifact/LpGzfhSJzk54CHKUFvKMNr)
+const MENU = [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
+// the doors that stand inside another page, at its top
+const KIDS = { account: ['sessions'], general: ['language', 'news'], appearance: ['wallpaper'], privacy: ['contacts'], chats: ['folders', 'autoreply'], data: ['media'] }
+// the page a page is reached from, for Back, for the way it slides and for the door lit in the menu
+const PARENT = { keys: 'general', ...Object.fromEntries(Object.entries(KIDS).flatMap(([up, ids]) => ids.map((id) => [id, up]))) }
 const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : PARENT[id] || '')
 const topOf = (id) => (parentOf(id) ? topOf(parentOf(id)) : id)
-// pages whose rows stand on another page, for the search
-const FOLD = { sounds: 'notify', passcode: 'privacy' }
 // not a door in the menu: RoarTransfer's list is in AllMedia > Transfers
-const TUCKED = ['transfer', 'sounds', 'passcode']
-const MENU = SETV === 3
-  ? [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
-  : [['status', 'account', 'pro'], ['privacy', 'notify', 'appearance'], ['chats', 'general'], ['inbox', 'admin']]
+const TUCKED = ['transfer']
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'features' ? 'Calls' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
@@ -83,21 +76,21 @@ export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.start
 const FIND = [
   ['profile', 'My Profile', 'name username bio photo picture birthday'],
   ['notify', 'Message Preview', 'notification'], ['notify', 'Notifications With the App Closed', 'push notification'],
-  ['sounds', 'Sound When a Message Arrives', 'sound notification'], ['sounds', 'Message Sound', 'tone sound'],
-  ['sounds', 'Mentions and Urgent', 'sound mention'], ['sounds', 'Sound When Sending', 'send sound'],
-  ['sounds', 'Ringtone', 'call ring sound'], ['notify', 'Unread Count on the App Icon', 'badge number icon'],
+  ['notify', 'Sound When a Message Arrives', 'sound notification'], ['notify', 'Message Sound', 'tone sound'],
+  ['notify', 'Mentions and Urgent', 'sound mention'], ['notify', 'Sound When Sending', 'send sound'],
+  ['notify', 'Ringtone', 'call ring sound'], ['notify', 'Unread Count on the App Icon', 'badge number icon'],
   ['privacy', 'Last Seen and Online', 'privacy online'], ['privacy', 'Profile Photo', 'privacy picture'],
   ['privacy', 'Who Can Add Me to Groups', 'privacy groups'], ['privacy', 'Who Can Call Me', 'privacy calls'],
   ['privacy', 'Share Battery', 'battery'], ['account', 'Phone Number', 'phone sms'],
   ['privacy', 'Let People Find Me', 'find contacts'], ['account', 'Two-Step Verification', '2fa authenticator security'],
-  ['passcode', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
+  ['privacy', 'Passcode Lock', 'lock pin code face id touch id security'], ['privacy', 'Blocked users', 'block'],
   ['account', 'Change Password', 'password security'], ['account', 'Delete My Account', 'delete account'],
   ['general', 'Legal', 'terms privacy policy'],
   ['contacts', 'Sync Contacts From Phone', 'contacts address book iphone sync upload'], ['contacts', 'Save to iPhone Contacts', 'contacts iphone save ask always never'], ['contacts', 'Remove Uploaded Contacts', 'contacts delete remove'],
   ['sessions', 'Active devices', 'devices sessions sign out computer qr'], ['sessions', 'Sign out old devices by itself', 'devices'],
   ['data', 'Compress Photos', 'photo quality'], ['data', 'Send Large Photos', 'photo quality hd'],
   ['data', 'Automatic media download', 'download auto'], ['data', 'Auto-play media', 'video gif play'],
-  ['calls', 'Use Less Data for Calls', 'data calls'], ['sounds', 'Pause Music While Recording', 'music voice record'], ['data', 'Storage Usage', 'space room'], ['data', 'Clear Cache', 'storage space cache'],
+  ['calls', 'Use Less Data for Calls', 'data calls'], ['notify', 'Pause Music While Recording', 'music voice record'], ['data', 'Storage Usage', 'space room'], ['data', 'Clear Cache', 'storage space cache'],
   ['chats', 'Show Saved Messages', 'saved bookmark'], ['chats', 'Formatting Bar', 'bold italic format'],
   ['chats', 'Check Spelling While Typing', 'spell'], ['chats', 'Reactions', 'reaction emoji pack puffy chrome'], ['chats', 'Your six', 'reaction emoji row'], ['chats', 'Quick reaction', 'reaction heart emoji'],
   ['chats', 'Large Emoji', 'emoji'], ['chats', 'Faces Next to Messages in Groups', 'avatar group'],
@@ -115,7 +108,7 @@ const FIND = [
   ['general', 'Keyboard Shortcuts', 'keys shortcuts'], ['general', 'Open When the Computer Starts', 'startup'],
   ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
   ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
-].map(([id, ...x]) => [FOLD[id] || id, ...x])
+]
 const pageIco = (id) => PAGES.find(([k]) => k === id)
 // lights the row a search led to, once its page is drawn
 const lightRow = (label) => {
@@ -267,13 +260,13 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
   }
   return door
 }
-const rowsOf = (boxes, door) => boxes.map((ids, g) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <div key={g} className="set-box">{rows}</div> : null })
+const DoorBox = ({ ids, door }) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <div className="set-box">{rows}</div> : null }
 /* the list in the side panel */
-export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
+export function SettingsMenu({ me, setMe, page, onPage, onRoarMe, onInbox, inboxCount = 0 }) {
   const [statusOpen, setStatusOpen] = useState(false)
   const [sq, setSq] = useState('')
   const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
-  const door = useDoors({ me, setMe, at: topOf(page), onPage, onMedia, onRoarMe, onInbox, inboxCount, onStatus: () => setStatusOpen(true) })
+  const door = useDoors({ me, setMe, at: topOf(page), onPage, onRoarMe, onInbox, inboxCount, onStatus: () => setStatusOpen(true) })
   return (
     <div className="side-scroll set-menu stagger">
       <button type="button" className={`set-me${page === 'profile' ? ' on' : ''}`} onClick={() => onPage('profile')}>
@@ -286,7 +279,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       {!sq.trim() && <>
       {statusOpen && <StatusSheet me={me} setMe={setMe} onClose={() => setStatusOpen(false)} />}
       <AccountsBox me={me} />
-      {rowsOf(MENU, door)}
+      {MENU.map((ids, g) => <DoorBox key={g} ids={ids} door={door} />)}
       <div className="set-box">
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
@@ -297,9 +290,9 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
 }
 
 /* the page on the right */
-export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profile, folders, onFolders, onFolderMenu, folderKit, toast, me, setMe, onMedia, onRoarMe }) {
+export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profile, folders, onFolders, onFolderMenu, folderKit, toast, me, setMe, onMedia }) {
   const p = usePrefs()
-  const door = useDoors({ me, setMe, onPage, onMedia, onRoarMe })
+  const door = useDoors({ me, setMe, onPage, onMedia })
   const title = pageTitle(page)
   // going in slides the page from the right, going back up from the left
   const lastPage = useRef(page)
@@ -318,7 +311,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
       </header>
       <div className={`set-body stagger${goingBack ? ' back' : ''}`} key={page}>
         <Hero id={page} />
-        {KIDS[page] && <div className="set-kids">{rowsOf(KIDS[page], door)}</div>}
+        {KIDS[page] && <DoorBox ids={KIDS[page]} door={door} />}
         {page === 'profile' && profile}
         {page === 'general' && <><General p={p} onPage={onPage} /><Legal /><ResetAll p={p} toast={toast} /></>}
         {(page === 'calls' || page === 'features') && <CallsPage p={p} />}

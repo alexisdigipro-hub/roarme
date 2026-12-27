@@ -848,7 +848,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const body = typed && tagRef.current && !editing && !tagsIn(typed).includes(tagRef.current) ? `${typed} #${tagRef.current}` : typed
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
-    if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Sounds > Sound When Sending (30 Nov)
+    if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Notifications and Sounds > Sound When Sending (30 Nov)
     setErr('')
     // while Encrypted Chat is on the text is locked here, before it leaves the device
     const kept = editing?.reply_to ? splitQuote(editing.body).quote : ''
@@ -2426,7 +2426,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const start = (e) => {
       g = null
       if (e.touches.length !== 1 || !window.matchMedia('(max-width: 760px)').matches || hands.current.picked) return
-      if (e.target.closest?.('.music-main.seekable')) return // a song's card is dragged through the song
+      if (e.target.closest?.('.music-main.seekable, .voice-wave.seekable')) return // a song's card is dragged through the song, a voice message that has started through its wave
       const row = e.target.closest?.('[id^="m-"]')
       const msg = row?.querySelector(':scope > .msg')
       const m = row && hands.current.byId[row.id.slice(2)]
@@ -2625,7 +2625,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : cgLead && cgOn ? <Collage items={cg.items} onOpen={(x) => hands.current.openPhoto(x)} />
                       : gm ? <GifTile m={m} still={prefs.autoplayGifs === false || !autoDl} />
                       : m.kind === 'image' || isGifFile ? (m.file?.editedCopy ? <span className="ecopy-wrap"><span className="ecopy">{I.edit}Edited copy</span><Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} /></span> : <Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} />)
-                      : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} /><Words m={m} /></span>
+                      : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} mine={mine} sentAt={m.created_at} /><Words m={m} /></span>
                       : isTransfer ? <TransferTile file={m.file} onCinema={hands.current.setCinema} />
                       : isVideo && m.file?.round ? <NoteTile file={m.file} />
                       : isVideo ? <VideoTile file={m.file} auto={autoDl} play={prefs.autoplayVideos} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} onOpen={() => hands.current.openPhoto(m)} />
@@ -3020,8 +3020,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               </Suspense>
             )}
             {editing && mediaMsg(editing) && <button type="button" className="round edit-media-btn" disabled={savingMedia} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setEditMenu({ left: r.left, bottom: window.innerHeight - r.top + 8 }) }} aria-label="Change Photo" title="Change Photo">{SWAP_I}</button>}
-            {!editing && !sealOn && <button type="button" className="round" onClick={() => { attachCam.current = true; setAttach([]) }} aria-label="Photo, video or file" title="Photo, video or file">{I.plus}</button>}
-            {!editing && !sealOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer: big files as they are, one link for all, 1 day up to 5 GB or 3 days up to 3 GB'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
+            {!editing && !sealOn && <button type="button" className="round" onClick={() => { attachCam.current = true; setAttach([]) }} aria-label="Photo, video or file" title="Add Media">{I.plus}</button>}
+            {!editing && !sealOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" data-tip="transfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}${sched.list.length ? ' cmt-far' : ''}`}>
@@ -3109,7 +3109,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               : <button key="rec" type="button" ref={noLoupe} className={`round rec-btn${recMode === 'video' ? ' vmode' : ''}${rec || vrec ? ' holding' : ''}`} onPointerDown={holdStart} onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => { if (e.detail === 0) (recMode === 'roary' ? openRoaryCam() : recMode === 'video' ? startVideo(true) : startVoice(true)) }}
                   aria-label={recMode === 'roary' ? 'Roary: hold for the camera, tap for voice' : recMode === 'video' ? 'Video message: hold to record, tap for Roary' : 'Voice message: hold to record, tap for video'}
-                  title={recMode === 'roary' ? 'Hold for the camera · tap for voice' : recMode === 'video' ? 'Hold to record a video message · tap for Roary' : 'Hold to record a voice message · tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
+                  title={recMode === 'roary' ? 'Hold for a Roary · Tap for voice' : recMode === 'video' ? 'Hold to record video · Tap for Roary' : 'Hold to record · Tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
           </div>
         )}
         {gifOpen && !sealOn && (

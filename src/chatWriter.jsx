@@ -131,7 +131,7 @@ export function BigWriter({ text, setText, onClose, onSend, onAttach, align = 'l
         onCompositionEnd={(e) => { const was = composing.current ?? ''; composing.current = null; const r = markTypedText(was, e.currentTarget.value, marks); if (r) put(r.t, r.caret) }}
         placeholder="Write a message…" />
       <div className="bw-foot">
-        <button type="button" className="round" onClick={onAttach} aria-label="Photo, video or file" title="Photo, video or file">{I.plus}</button>
+        <button type="button" className="round" onClick={onAttach} aria-label="Photo, video or file" title="Add Media">{I.plus}</button>
         <span className="fmt-bar fmt-full bw-fmt two" role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()}>
           <span className="fmt-line">
             <span className="fmt-g" style={{ flex: '2 1 0' }}>

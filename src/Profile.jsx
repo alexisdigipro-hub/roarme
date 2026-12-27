@@ -401,7 +401,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
                     <button key={k || 'def'} type="button" className="ns-row" disabled={!!own.silent} onClick={() => { if (k) chime(k); setOwnPref({ sound: k || null }, k ? `${l} for this chat` : 'Default sound for this chat') }}><span>{l}</span>{(own.sound || '') === k && <i>{I.check}</i>}</button>
                   ))}
                 </div>
-                <p className="ns-note">Default is the sound chosen in Settings, Sounds.</p>
+                <p className="ns-note">Default is the sound chosen in Settings, Notifications and Sounds.</p>
               </div>
             </Modal>
           )}
@@ -588,7 +588,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
           )) : <p className="muted pf-empty">No music yet.</p>)}
 
           {tab === 'voice' && items && (sets.voice.length ? sets.voice.map((m) => (
-            <div key={m.id} className="pf-row"><span className="pf-row-ico">{I.mic}</span><span className="pf-row-text"><b>{m.user_id === me.id ? 'You' : nameOf(people[m.user_id])}</b><small>{when(m.created_at)}</small></span><AudioNote file={m.file} /></div>
+            <div key={m.id} className="pf-row"><span className="pf-row-ico">{I.mic}</span><span className="pf-row-text"><b>{m.user_id === me.id ? 'You' : nameOf(people[m.user_id])}</b><small>{when(m.created_at)}</small></span><AudioNote file={m.file} mine={m.user_id === me.id} sentAt={m.created_at} /></div>
           )) : <p className="muted pf-empty">No voice messages yet.</p>)}
 
           {tab === 'gifs' && items && (sets.gifs.length ? <div className="pf-grid">{sets.gifs.map((m) => <Thumb key={m.id} m={m} onClick={() => openFile(m)} />)}</div> : <p className="muted pf-empty">No GIFs yet.</p>)}

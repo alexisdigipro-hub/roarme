@@ -3220,13 +3220,15 @@ html[data-theme='stone'] .peek-msg.mine {
 html[data-theme='stone'] .peek-msg.mine small { color: rgba(255, 255, 255, .6); }
 html[data-theme='stone'] .peek-msg.mine :is(a, .msg-link) { color: var(--mint, #74dca4); }
 
-/* the voice message's waveform (Alex, 8 Nov): thin rounded bars in the bubble's own text colour; what has played is
-   lit, the rest is faint; a tap or click on it goes there */
-.voice-wave { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 1.5px; height: 26px; cursor: pointer; color: inherit; }
-.voice-wave i { flex: 1 1 0; max-width: 3px; min-width: 1px; min-height: 3px; border-radius: 3px; background: currentColor; opacity: .3; transition: opacity .15s; }
-.voice-wave i.on { opacity: 1; }
-.msg:not(.mine) .voice-wave i.on { color: var(--accent); }
-html[data-theme='stone'] .msg:not(.mine) .voice-wave i.on { color: var(--text); }
+/* the voice message's wave, Silk (Alex, 27 Dec 2026): drawn by voiceWave.jsx in this colour, the bubble's own ink in one's
+   own and the accent in another's; it reaches out of its box to the message's height, behind the button */
+.voice-wave { position: relative; flex: 1; min-width: 0; height: 26px; cursor: pointer; color: inherit; touch-action: pan-y; }
+.vsilk { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; color: inherit; }
+.voice > :is(.voice-btn, small, .voice-rate) { position: relative; z-index: 1; }
+.msg:not(.mine) .vsilk, .pf-row .vsilk { color: var(--halo, var(--accent)); }
+html:is([data-their-bubble], [data-toy]) .msg:not(.mine) .vsilk { color: inherit; }
+.voice-new small::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--halo, var(--accent)); vertical-align: 1px; }
+html:is([data-their-bubble], [data-toy]) .voice-new small::before { background: currentColor; }
 
 /* RoarMe Inbox moderation (Alex, 8 Nov): correct RoarMe's own messages, delete any; the buttons show beside a message on
    hover (always on a phone), and a line over the box says when a correction is being written */
@@ -10602,6 +10604,16 @@ html.h-black .mwb { color: #fff; }
 /* the Status row's dot stands under the round icons of the rows round it (27 Dec 2026) */
 .set-dotcol { flex: none; display: grid; place-items: center; width: 30px; }
 .set-dotcol > * { margin: 0; }
-/* the doors that live inside a page, at its top */
-.set-kids { display: grid; gap: 14px; }
-.set-kids:empty { display: none; }
+/* What a button is, in a frame of our own (tips.js; Alex, 27 Dec 2026): a pill of one line that travels from button to button */
+.rtip { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; opacity: 0; width: max-content; max-width: min(520px, calc(100vw - 20px)); color: var(--text); transition: opacity .16s ease; }
+.rtip.on { opacity: 1; }
+.rtip.go { transition: opacity .16s ease, transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+.rtip-in { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 8px 14px; border-radius: 17px; box-sizing: border-box; font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; overflow-wrap: anywhere; background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 8px 24px rgba(20, 24, 32, .18); transform: translateY(5px) scale(.96); transform-origin: var(--tx, 50%) 100%; transition: transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+.rtip.under .rtip-in { transform: translateY(-5px) scale(.96); transform-origin: var(--tx, 50%) 0; }
+.rtip.on .rtip-in { transform: none; }
+.rtip-logo { padding-left: 9px; }
+.rtip-in img { display: block; flex: none; width: 18px; height: 18px; }
+.rtip-in i { display: inline-block; width: 3px; height: 3px; margin: 0 8px; border-radius: 50%; vertical-align: middle; background: currentColor; opacity: .45; }
+html[data-mode='dark'] .rtip-in { background: rgba(48, 48, 54, .97); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 10px 28px rgba(0, 0, 0, .45); }
+html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rtip-in { transition: none; transform: none; } }

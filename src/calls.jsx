@@ -43,7 +43,7 @@ async function signal(to, event, payload) {
 // a ring made with WebAudio: two notes for an incoming call, one long note while calling out
 function ringer(kind) {
   let stop = false
-  // the ring picked in Settings > Sounds > Ringtone (sounds.js RINGS, Alex, 30 Nov)
+  // the ring picked in Settings > Notifications and Sounds > Ringtone (sounds.js RINGS, Alex, 30 Nov)
   const ring = kind === 'in' ? SPEC[getPrefs().ringSound] || SPEC.classic : null
   const play = () => {
     if (stop) return

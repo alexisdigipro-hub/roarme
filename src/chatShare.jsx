@@ -1,10 +1,10 @@
 // The sheets that pick chats: Share with, Forward, Add Person to a call.
 // (out of Chat.jsx, 22 Dec 2026)
-import { inApp } from './push.js'
 import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { errText, fileLink, foldHas, supabase } from './lib.js'
+import { getLink } from './saveFile.js'
 import { Avatar, I } from './ui.jsx'
 import { klipyOf } from './gif.jsx'
 import { TOPIC_GENERAL, copyMessageTo, isSavedRoom } from './chatCommon.jsx'
@@ -106,7 +106,7 @@ export function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClo
   // to another app: the file itself through the phone's share sheet; a computer saves it
   const out = async () => {
     if (busy) return
-    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'file'); if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener'); return } // up to 2 GB: never through memory
+    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'file'); if (l) getLink(l); return } // up to 2 GB: never through memory
     setBusy('out'); setErr('')
     if (onOut) { try { await onOut() } catch (e) { if (e?.name !== 'AbortError') setErr("Couldn't share it. Try again.") } setBusy(''); return }
     try {
@@ -212,7 +212,7 @@ export function Forward({ msgs, me, rooms, titleOf, onClose, onDone, here, hereC
   const onOut = async () => {
     const m = live[0]
     if (!m) return
-    if (m.file?.store === 'pro') { const l = await fileLink(m.file, m.file.name || 'file'); if (l) window.open(l, inApp() ? '_blank' : '_self', 'noopener'); return }
+    if (m.file?.store === 'pro') { const l = await fileLink(m.file, m.file.name || 'file'); if (l) getLink(l); return }
     if (m.file?.path) {
       const blob = await (await fetch(await fileLink(m.file))).blob()
       const f = new File([blob], m.file.name || 'file', { type: m.file.type || blob.type || 'application/octet-stream' })

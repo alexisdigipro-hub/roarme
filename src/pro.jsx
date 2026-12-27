@@ -7,6 +7,7 @@ import { Avatar, CropModal, I, Lens, Modal } from './ui.jsx'
 import { AUDIO_EXT, mmss, player, shapeOf, usePlayer, useWave } from './player.jsx'
 import { useSongMeta, copySongMeta } from './songMeta.js'
 import { errText, fileLink, haptic, nameOf, picLink, shrinkImage, supabase } from './lib.js'
+import { getLink } from './saveFile.js'
 import { hubCall, hubLink, hubMe, hubPull, hubState } from './hub.jsx'
 import { DEFAULT_STAGES, EXT, FWD_I, OrdinoView, ProChip, TAB_I, WSALL_KEY, folderOf, isAsset, isDelivered, isFileMsg, isMediaMsg, ordName, stageOf, stagesOf, tsv, wsAllNow, wsAllPatch } from './proCore.jsx'
 import { HubCalendar } from './hubCal.jsx'
@@ -789,7 +790,7 @@ function DocView({ m, onClose }) {
   }, [m.id])
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
   if (pdf) return url ? createPortal(<Suspense fallback={null}><PdfView url={url} name={m.file.name} onClose={onClose} /></Suspense>, document.body) : null
-  const save = async () => { const u = await fileLink(m.file, m.file.name || 'file'); if (u) window.open(u, '_blank') }
+  const save = async () => { const u = await fileLink(m.file, m.file.name || 'file'); getLink(u, '_blank') }
   return createPortal(
     <div className="prd" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="prd-card">

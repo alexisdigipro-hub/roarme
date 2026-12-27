@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { dayLabel, fileLink, thumbOf, fmtBytes, nameOf, supabase, picLink } from './lib.js'
+import { getLink } from './saveFile.js'
 import { I, Lens, useSeen, useTabSwipe } from './ui.jsx'
 import { MediaViewer, MusicTile, isAudioFile } from './extras.jsx'
 import { CopyLink, MyTransfers } from './transfer.jsx'
@@ -172,7 +173,7 @@ export function Library({ data, room, people, me, rooms, titleOf, onChat, onBack
               const ext = ((m.file?.name || '').match(/\.(\w{1,5})$/) || [])[1]?.toUpperCase()
               return (
                 <div key={m.id} className={`lib-row lib-tr${left < 864e5 ? ' soon' : ''}`} role="button" tabIndex={0}
-                  onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); if (u) window.open(u, '_blank', 'noopener') }}>
+                  onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); getLink(u, '_blank') }}>
                   <span className="lib-ico tr">{I.transfer}</span>
                   <span className="lib-row-text"><b>{fmtBytes(m.file?.size)}{ext ? ` · ${ext}` : ''}</b><small>{`${who(m)} · ${where(m)} · ${when(m)}`}</small></span>
                   <span className="pf-tr-left">{I.timer}<span>{short}</span></span>
@@ -189,7 +190,7 @@ export function Library({ data, room, people, me, rooms, titleOf, onChat, onBack
               const ext = ((m.file?.name || '').match(/\.(\w{1,5})$/) || [])[1]?.toUpperCase() || 'FILE'
               return (
                 <Row key={m.id} icon={<span className="lib-ico doc"><b>{ext}</b></span>} title={m.file?.name} meta={`${fmtBytes(m.file?.size)} · ${who(m)} · ${where(m)} · ${when(m)}`}
-                  onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); if (u) window.open(u, '_blank', 'noopener') }} onChat={() => onChat(m.room_id, m.id)} />
+                  onClick={async () => { const u = await fileLink(m.file, m.file?.name || 'file'); getLink(u, '_blank') }} onChat={() => onChat(m.room_id, m.id)} />
               )
             })}
           </div>

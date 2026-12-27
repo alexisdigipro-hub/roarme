@@ -1,0 +1,21 @@
+{
+  "bundleId": "com.themadlions.roarref",
+  "subtitle": "Character sheets for AI",
+  "privacyPolicyUrl": "https://themadlions.com/legal/roarref/#privacy",
+  "primaryCategory": "PHOTO_AND_VIDEO",
+  "secondaryCategory": "GRAPHICS_AND_DESIGN",
+  "copyright": "2026 The Mad Lions",
+  "supportUrl": "https://themadlions.com/lab/roarref/",
+  "promotionalText": "Put a character's front, back and face on one clean sheet, tune the light and colour, and export it up to 8K.",
+  "keywords": "character sheet,reference,ai,moodboard,storyboard,film,casting,wardrobe,collage,layout,photo,grid",
+  "description": "RoarRef puts the photos of a character on one clean reference sheet, ready for AI image and video tools, for a storyboard or for your crew.\n\nLayout\nPick a layout of windows, drop in the front, the back and the face, and choose 16:9, 1:1, 2:1 or 9:16.\n\nLook\nSet the colour of the sheet, the gap and the rounding, and turn on names, cover or a grid.\n\nPhoto\nZoom, move, flip and turn each photo inside its window, without touching the original.\n\nEdit\nLight, tone curve, colour, colour grading, detail and effects for every photo, or the same settings for all of them.\n\nExport\nJPEG or PNG, from HD to 8K.\n\nYour characters wait for you in your Roar Account, on your iPhone, your iPad and your computer. Only you see them, unless you make a share link. We never use your photos to train AI.\n\nRoarRef is made by The Mad Lions, a film production company. No ads, no tracking.",
+  "demoAccountRequired": true,
+  "reviewFrom": "com.themadlions.roarme",
+  "ageRating": {
+    "messagingAndChat": false,
+    "userGeneratedContent": false,
+    "sharedLocation": false,
+    "socialMedia": false
+  },
+  "reviewNotes": "1. PURPOSE AND AUDIENCE\nRoarRef makes character reference sheets: a person's photos (front, back, face) laid out on one sheet, colour corrected and exported as one picture. It is for people who make films, storyboards and AI images. Made by The Mad Lions.\n\n2. HOW TO USE IT\nSign in with the demo account in the review details. Tap New character, add photos from the library, then use the tabs Layout, Look, Photo and Edit. The red button at the top right exports the sheet.\n\n3. ACCOUNT DELETION\nTap the account button on the first screen, then Delete account, and type DELETE. The account is deleted with all characters and photos.\n\n4. PRIVACY OF WHAT PEOPLE MAKE\nThere is no public feed, no search for people and no messaging. A character is seen by its owner only, unless the owner makes a share link for it.\n\n5. FACE AND BODY TOOLS\nThe Face and Body tools find the outline of a face or a body in the photo the person has chosen, so its shape can be adjusted. The photo is read on the device and is not sent to Google or anyone else for this. The points found are kept with the photo in the owner's own account, only so its shape is the same when the photo is opened again. They are never used to identify or recognise anyone, never used for advertising or AI training, never shared with third parties, and are deleted with the photo. This is written in the Privacy Policy, under On your device.\n\n6. PRO\nSome accounts have RoarRef Pro, given by us. Nothing is sold in the app and the app does not point to any way to buy it.\n\n7. EXTERNAL SERVICES\nSupabase (accounts, database and photo storage). The models of the Face and Body tools are downloaded from Google and jsDelivr. No ads, no tracking, no AI generation, no payments.\n\n8. CONTACT\ninfo@themadlions.com"
+}

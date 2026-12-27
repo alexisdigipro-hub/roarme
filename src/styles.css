@@ -5014,7 +5014,22 @@ html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:h
 .cap-card.open > :is(.cap-said, .cap-rule, .cap-far) { flex: 0 0 100%; }
 .cap-card.open > .cap-rule { opacity: .16; }
 .cap-card.open > .cap-sub { margin: 0; text-align: left; }
-.cap-card.turning > :not(.cap-lock) { opacity: 0; transition: opacity .25s .45s; }
+/* with Face ID (Alex, 27 Dec 2026, version 2 of the sample): a round button beside Send; its time come, the watch is a face and the padlock is the button */
+.cap-two { display: flex; gap: 10px; }
+.cap-two .cap-go { flex: 1; min-width: 0; }
+html:root:root:root:root .cap-fbtn { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; border: 0 !important; color: inherit; cursor: pointer; background: color-mix(in srgb, currentColor 8%, transparent) !important; }
+html:root:root:root:root .cap-fbtn.on { color: var(--halo-ink) !important; background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; }
+.cap-fg { fill: none; stroke: var(--halo-d, #7cc6f1); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cap-wf { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; }
+.cap-wf svg { width: 15px; height: 15px; }
+html:root:root:root:root .cap-tap { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0 !important; border-radius: 22px; background: none !important; box-shadow: none !important; color: inherit; font: inherit; cursor: pointer; }
+.cap-tap .cap-lock { transition: transform .15s; }
+.cap-tap:active .cap-lock { transform: scale(.96); }
+.cap-key .cap-hint { text-align: center; }
+.cap-num { text-align: center; font-size: 22px; letter-spacing: .2em; }
+.cap-other { align-self: center; }
+.cap-card.turning .cap-tap > .cap-count { opacity: 0; transition: opacity .25s .45s; }
+.cap-card.turning > :not(.cap-lock, .cap-tap) { opacity: 0; transition: opacity .25s .45s; }
 .cap-lock.hop { animation: cap-hop .7s cubic-bezier(.3, .1, .4, 1); }
 .cap-card.popped > :not(.cap-lock) { animation: cap-words-in .55s .16s cubic-bezier(.22, 1, .36, 1) backwards; }
 .cap-card.popped .cap-lock { animation: cap-up .6s cubic-bezier(.25, 1.2, .45, 1) backwards; }

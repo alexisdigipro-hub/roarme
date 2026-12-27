@@ -91,6 +91,15 @@ const newToken = (n = 12) => {
 }
 const safeName = (n: string) => (n || 'file').normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-80) || 'file'
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   // anything unexpected still answers with CORS, so the page shows the reason instead of "Load failed"
@@ -129,7 +138,7 @@ async function handle(req: Request): Promise<Response> {
 
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
   const { data: who } = jwt ? await sb.auth.getUser(jwt) : { data: { user: null } }
-  const uid = who?.user?.id
+  const uid = who?.user?.id && (await fullIn(jwt)) ? who.user.id : undefined
   // Admin > Storage (Alex, 22 Oct: "how much room is left"): what is in the bucket right now, by kind, and the uploads
   // that never finished (they take room too until R2's 7-day rule clears them). Cloudflare gives 10 GB free.
   if (b.action === 'usage') {
@@ -178,11 +187,19 @@ async function handle(req: Request): Promise<Response> {
       }
     }
     let live: any[], bundles: any[]
+    const projects = new Set<string>()
     const chats = new Set<string>()
     try {
       const nowIso = new Date().toISOString(), graceIso = new Date(Date.now() - 3 * 864e5).toISOString()
       live = await everyRow(() => sb.from('roar_transfer_links').select('token, path, expires_at').eq('store', 'r2').gt('expires_at', graceIso).is('stopped_at', null))
-      bundles = await everyRow(() => sb.from('roar_transfer_bundles').select('token').gt('expires_at', nowIso))
+      bundles = await everyRow(() => sb.from('roar_transfer_bundles').select('token, tokens, folder').gt('expires_at', nowIso))
+      // the Studio's projects there are now: the files of one that is gone (its account was deleted) go too (28 Dec 2026)
+      for (let last = '00000000-0000-0000-0000-000000000000'; ;) {
+        const { data, error } = await sb.from('roarstudio_projects').select('id').gt('id', last).order('id').limit(1000)
+        if (error || !data) throw new Error(error?.message || 'Could not read the projects')
+        if (!data.length) break
+        data.forEach((p: any) => projects.add(p.id)); last = data[data.length - 1].id
+      }
       // the chats' big files (RoarMe Pro) that a message still shows; asked page by page as the links
       for (let after = ''; ;) {
         const { data, error } = await sb.rpc('roar_me_pro_keep', { after })
@@ -195,11 +212,16 @@ async function handle(req: Request): Promise<Response> {
     const freeAcc = (p: string) => /^(free|week)\//.test(p) && !/^free\/guest\//.test(p)
     const keep = new Set(live.filter((r: any) => freeAcc(r.path) || new Date(r.expires_at).getTime() > Date.now()).map((r: any) => r.path))
     // each live link's preview picture (og/<token>.jpg) stays as long as its link
-    for (const r of bundles) keep.add(`og/${r.token}.jpg`)
+    // and goes with it when it is stopped
+    const alive = new Set(live.map((r: any) => r.token))
+    for (const r of bundles) if (r.folder || (r.tokens || []).some((x: string) => alive.has(x))) keep.add(`og/${r.token}.jpg`)
     const old = Date.now() - 6 * 36e5
     const out = { removed: 0, bytes: 0, kept: 0, aborted: 0 }
     // the wrong-password tries are needed for 15 minutes only (roar-transfer-get)
-    await sb.from('roar_transfer_pw_fails').delete().lt('at', new Date(Date.now() - 864e5).toISOString())
+    const day = new Date(Date.now() - 864e5).toISOString()
+    await sb.from('roar_transfer_pw_fails').delete().lt('at', day)
+    await sb.from('roarstudio_pw_fails').delete().lt('at', day)
+    await sb.from('roar_transfer_starts').delete().lt('at', day)
     let next = ''
     for (let i = 0; i < 50; i++) {
       const r = await r2.fetch(`${base}?list-type=2&max-keys=1000${next ? '&continuation-token=' + encodeURIComponent(next) : ''}`)
@@ -208,9 +230,13 @@ async function handle(req: Request): Promise<Response> {
       for (const c of xml.split('<Contents>').slice(1)) {
         const key = tag(c, 'Key'), size = Number(tag(c, 'Size')) || 0
         // RoarTransfer Studio's files (studio/<project>/…) live as long as their project, never by link (Alex, 8 Nov 2026:
-        // this sweep was deleting them six hours after they went up); studio.ts deletes them with their version or project
-        if (key.startsWith('studio/')) { out.kept++; continue }
-        if (keep.has(key) || chats.has(key) || new Date(tag(c, 'LastModified')).getTime() > old) { out.kept++; continue }
+        // this sweep was deleting them six hours after they went up); roarstudio deletes them with their version or project.
+        // Only a project that is not there any more lets its files go: a full list was read, and the file is a day old
+        if (key.startsWith('studio/')) {
+          const pid = key.split('/')[1] || ''
+          const lost = projects.size > 0 && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(pid) && !projects.has(pid) && new Date(tag(c, 'LastModified')).getTime() < Date.now() - 864e5
+          if (!lost) { out.kept++; continue }
+        } else if (keep.has(key) || chats.has(key) || new Date(tag(c, 'LastModified')).getTime() > old) { out.kept++; continue }
         const d = await r2.fetch(at(key), { method: 'DELETE' })
         if (d.ok || d.status === 404) { out.removed++; out.bytes += size; if (key.startsWith('chat/')) await sb.from('roar_me_pro_files').delete().eq('key', key) }
       }
@@ -392,9 +418,16 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
       if ((today || []).reduce((a: number, r: any) => a + Number(r.size || 0), 0) + size > GUEST.max * GUEST.perDay) return json({ error: 'limit', limit: true }, 429)
     }
     const key = box ? `pro/${box.user_id}/inbox/${crypto.randomUUID()}-${safeName(b.name)}` : guest ? `free/guest/${crypto.randomUUID()}/${safeName(b.name)}` : mePro ? `${chat ? 'chat' : 'me'}/${uid}/${crypto.randomUUID()}-${safeName(b.name)}` : proMe ? `pro/${uid}/${crypto.randomUUID()}-${safeName(b.name)}` : `${days === 7 ? 'week' : 'free'}/${uid}/${crypto.randomUUID()}-${safeName(b.name)}`
+    // uploads begun and never finished count for a guest too (28 Dec 2026): twice what a day's transfers may hold, so a
+    // real sender who starts again is not stopped
+    if (guest && !box) {
+      const { data: begun } = await sb.from('roar_transfer_starts').select('size').eq('kind', 'guest').eq('ip', ip).gte('at', dayAgo)
+      if ((begun || []).length >= 1000 || (begun || []).reduce((a: number, r: any) => a + Number(r.size || 0), 0) + size > 2 * GUEST.max * GUEST.perDay) return json({ error: 'limit', limit: true }, 429)
+    }
     const r = await r2.fetch(`${at(key)}?uploads`, { method: 'POST', headers: { 'Content-Type': b.type || 'application/octet-stream' } })
     const uploadId = tag(await r.text(), 'UploadId')
     if (!r.ok || !uploadId) return json({ error: `Could not start the upload (${r.status})` }, 502)
+    if (guest && !box) await sb.from('roar_transfer_starts').insert({ kind: 'guest', ref: key, ip, size })
     return json({ key, uploadId, part: proMe ? partOf(size) : PART })
   }
 
@@ -404,7 +437,9 @@ ${message ? `<tr><td style="padding-bottom:18px"><div style="color:#d9dde2;font-
     // 26 Oct): else the upload is aborted, so nobody can fill the storage with pieces of a file they never finish
     const meUp = /^(me|chat)\//.test(b.key)
     const proUp = !box && !guest && !asFree && !meUp && (await isPro(uid))
-    const cap = box ? INBOX.max : guest ? GUEST.max : meUp ? (mePro ? meMax() : 0) : proUp ? room(await spaceOf(uid as string)) : 5 * GB
+    // a guest's file may be as big as it said when it began, not more
+    const said = guest && !box ? Number((await sb.from('roar_transfer_starts').select('size').eq('kind', 'guest').eq('ref', b.key).maybeSingle()).data?.size) || 0 : 0
+    const cap = box ? INBOX.max : guest ? said || GUEST.max : meUp ? (mePro ? meMax() : 0) : proUp ? room(await spaceOf(uid as string)) : 5 * GB
     const most = proUp ? 10000 : Math.ceil(cap / PART)
     let up = 0, marker = ''
     for (let i = 0; i < 10; i++) {

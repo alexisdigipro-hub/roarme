@@ -22,13 +22,22 @@ async function sha(s: string) {
   return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('')
 }
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   let b: Record<string, any> = {}
   try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
   const { data: who } = jwt ? await sb.auth.getUser(jwt) : { data: { user: null } }
-  const uid = who?.user?.id
+  const uid = who?.user?.id && (await fullIn(jwt)) ? who.user.id : undefined
   if (!uid) return json({ error: 'signed-out' }, 401)
   const { data: adminRow } = await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()
   const admin = !!adminRow

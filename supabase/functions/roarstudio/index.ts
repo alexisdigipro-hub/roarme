@@ -41,6 +41,15 @@ async function sha(s: string) {
 }
 const isId = (s: unknown) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s)
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try { return await handle(req) } catch (e) {
@@ -76,6 +85,8 @@ async function openShare(b: Record<string, any>) {
       sb.from('roarstudio_pw_fails').select('id', { count: 'exact', head: true }).eq('token', token).gte('at', since),
     ])
     if ((byIp || 0) >= 10 || (all || 0) >= 50) return { error: 'Too many wrong passwords. Try again in 15 minutes.', status: 429 }
+    // the page asks once without a password to learn that there is one: not a wrong try
+    if (!String(b.password || '')) return { error: 'password', status: 401, locked: true }
     if (s.password_hash !== (await sha(`${token}:${String(b.password || '')}`))) {
       await sb.from('roarstudio_pw_fails').insert({ token, ip: b._ip || null })
       return { error: 'password', status: 401, locked: true }
@@ -248,6 +259,13 @@ async function togglePick(projectId: string, trackId: string, userId: string | n
   return json({ picked: !had, picks: await picksOf(projectId) })
 }
 
+// an address to upload to, given to someone with a link, is counted even when no note follows (28 Dec 2026)
+async function startOk(kind: string, project: string, ip: string, size: number) {
+  const { count } = await sb.from('roar_transfer_starts').select('id', { count: 'exact', head: true }).eq('kind', kind).eq('ref', project).gte('at', new Date(Date.now() - 36e5).toISOString())
+  if ((count || 0) >= 120) return false
+  await sb.from('roar_transfer_starts').insert({ kind, ref: project, ip: ip || null, size })
+  return true
+}
 async function guestBusy(projectId: string) {
   const { count } = await sb.from('roarstudio_comments').select('id', { count: 'exact', head: true }).eq('project_id', projectId).not('guest_name', 'is', null).gte('created_at', new Date(Date.now() - 36e5).toISOString())
   return (count || 0) >= 60
@@ -271,7 +289,7 @@ async function handle(req: Request): Promise<Response> {
   let uid: string | null = null
   if (jwt && jwt.split('.').length === 3) {
     const { data } = await sb.auth.getUser(jwt)
-    uid = data?.user?.id || null
+    uid = data?.user?.id && (await fullIn(jwt)) ? data.user.id : null
   }
 
   if (b.action === 'health') return json({ ok: !!(account && Deno.env.get('R2_ACCESS_KEY_ID')) })
@@ -389,6 +407,11 @@ async function handle(req: Request): Promise<Response> {
       const v = await inShare(b.version)
       if (!v) return json({ error: 'not found' }, 404)
       if (b.download && !s.can_download && s.kind !== 'finals') return json({ error: 'not allowed' }, 403)
+      // a selection's PIN is asked here too, not only by the page
+      if (b.download && s.kind === 'select' && !mine) {
+        const { data: fo } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
+        if (fo?.sel?.pin && String(b.pin || '') !== String(fo.sel.pin)) return json({ error: 'pin' }, 401)
+      }
       if (!mine) await logEvent(s.project_id, b.download ? 'download' : 'stream', v, String(b.name || '').slice(0, 60) || 'Someone with the link')
       const q: Record<string, string> = b.download ? { 'response-content-disposition': `attachment; filename="${safeName(v.file_name)}"` } : {}
       return json({ url: await presign('GET', v.file_key, q, 6 * 3600) })
@@ -482,6 +505,7 @@ async function handle(req: Request): Promise<Response> {
     if (b.action === 'share-voice-add') {
       if (!s.can_comment || s.kind === 'finals') return json({ error: 'not allowed' }, 403)
       if (await guestBusy(s.project_id)) return json({ error: 'Too many notes from links in the last hour. Try again later.' }, 429)
+      if (!(await startOk('studio', s.project_id, b._ip, 0))) return json({ error: 'Too many notes from links in the last hour. Try again later.' }, 429)
       return await voicePut(s.project_id, b.type)
     }
     const inLinkNote = async (cid: unknown) => {
@@ -493,6 +517,7 @@ async function handle(req: Request): Promise<Response> {
     if (b.action === 'share-att-add') {
       if (!s.can_comment || s.kind === 'finals') return json({ error: 'not allowed' }, 403)
       if (await guestBusy(s.project_id)) return json({ error: 'Too many notes from links in the last hour. Try again later.' }, 429)
+      if (!(await startOk('studio', s.project_id, b._ip, 0))) return json({ error: 'Too many notes from links in the last hour. Try again later.' }, 429)
       return await attPut(s.project_id)
     }
     if (b.action === 'share-att-url') { if (!(await inLinkNote(b.comment))) return json({ error: 'not found' }, 404); return await attUrl(b.comment, s.project_id) }

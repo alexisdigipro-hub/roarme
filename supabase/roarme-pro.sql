@@ -13,8 +13,12 @@ create table if not exists public.roar_me_pro (
   told_end timestamptz,                      -- the `until` the email "Pro ended" went out for
   told_last timestamptz,                     -- the `until` the email "three days left" went out for
   told_last_at timestamptz,                  -- and when: the files stay three days more, however late it went
+  gift_at timestamptz,                       -- given from Admin, and when the person closed the card that says so
+  gift_seen timestamptz,                     -- (roarme-pro-gift.sql)
   created_at timestamptz not null default now()
 );
+alter table public.roar_me_pro add column if not exists gift_at timestamptz;
+alter table public.roar_me_pro add column if not exists gift_seen timestamptz;
 create table if not exists public.roar_me_pro_subs (
   id text primary key,                       -- Paddle's sub_…
   env text not null default 'live',
@@ -138,7 +142,8 @@ begin
   if u is null then return null; end if;
   select * into p from roar_me_pro where user_id = u;
   select exists (select 1 from roar_admins a where a.user_id = u) into adm;
-  return roar_me_pro_space(u) || jsonb_build_object('admin', adm, 'until', case when adm then null else p.until end, 'billing', p.billing, 'badge', coalesce(p.badge, true));
+  return roar_me_pro_space(u) || jsonb_build_object('admin', adm, 'until', case when adm then null else p.until end, 'billing', p.billing, 'badge', coalesce(p.badge, true),
+    'gift', p.gift_at is not null and p.gift_seen is null and (p.until is null or p.until > now()));
 end $$;
 
 -- my own big files, the biggest first, each with the message it stands in

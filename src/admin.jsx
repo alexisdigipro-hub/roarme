@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { errText, fmtBytes, nameOf, shrinkImage, supabase } from './lib.js'
 import { Avatar, I, Lens, Modal, calm, inkOf, svg, useTabSwipe } from './ui.jsx'
+import { AdminPro } from './adminPro.jsx'
 import './admin.css'
 import { locale } from './i18n.js'
 import { WALL_BUCKET, loadWalls, useWalls, wallUrl } from './walls.js'
@@ -46,7 +47,7 @@ export function Admin() {
   const [tab, setTab] = useState('people')
   // a slide left or right goes to the next tab (Alex, 19 Nov)
   const admRef = useRef(null)
-  useTabSwipe(admRef, ['people', 'reports', 'errors', 'service', 'files', 'walls'], tab, setTab)
+  useTabSwipe(admRef, ['people', 'pro', 'reports', 'errors', 'service', 'files', 'walls'], tab, setTab)
   const [users, setUsers] = useState(null)
   const [files, setFiles] = useState(null)
   const [more, setMore] = useState(false)
@@ -116,7 +117,7 @@ export function Admin() {
     <div className="adm adq" ref={admRef} data-tabs-swipe={tab === 'people' ? 'first' : 'mid'}>
       <Nums of={[[users ? users.length : '…', 'Accounts'], [users ? totalFiles : '…', 'Files sent'], [users ? fmtBytes(totalBytes) : '…', 'In chats now']]} />
       <Lens className="seg adq-tabs" dep={tab}>
-        {[['people', 'People'], ['reports', 'Reports', openReports], ['errors', 'Errors', newErrors], ['service', 'Service'], ['files', 'Files'], ['walls', 'Wallpapers']].map(([k, l, n]) => (
+        {[['people', 'People'], ['pro', 'Pro'], ['reports', 'Reports', openReports], ['errors', 'Errors', newErrors], ['service', 'Service'], ['files', 'Files'], ['walls', 'Wallpapers']].map(([k, l, n]) => (
           <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span>{l}</span>{n > 0 && <i className="adm-count">{n}</i>}</button>
         ))}
       </Lens>
@@ -165,6 +166,7 @@ export function Admin() {
           {more && !s && <button type="button" className="btn adm-more" disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'More'}</button>}
         </>
       )}
+      {tab === 'pro' && <AdminPro users={users} />}
       {tab === 'reports' && <AdminReports onCount={setOpenReports} blockedSet={blocked} onBlock={block} />}
       {tab === 'errors' && <AdminErrors onCount={setNewErrors} />}
       {tab === 'service' && <AdminService blockedSet={blocked} onBlock={block} />}

@@ -1,0 +1,21 @@
+/* The card of a RoarMe Pro gift, giftPro.jsx: the window holds it alone, its X over the corner */
+.modal:has(.gfp) { position: relative; max-width: 340px; }
+html:root:root:root .modal:has(.gfp) .modal-head { position: absolute; z-index: 2; top: 0; right: 0; left: auto; width: auto; min-height: 0; padding: 14px 14px 0 0; border: 0; background: none; }
+html:root:root:root .modal:has(.gfp) .modal-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:root:root:root .modal:has(.gfp) .modal-head .round { position: static; width: 36px; height: 36px; min-height: 36px; }
+html:root:root:root .modal:has(.gfp) .modal-body { padding: 56px 22px 20px; }
+.gfp { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--text); }
+.gfp > * { flex: none; }
+.gfp-card { position: relative; width: 100%; aspect-ratio: 1.62; box-sizing: border-box; border-radius: 22px; overflow: hidden; text-align: left; color: #fff; background: linear-gradient(135deg, #34302a, #141210 60%, #2a2213); box-shadow: 0 12px 26px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(247, 213, 113, .38); }
+.gfp-card > img { position: absolute; left: 18px; top: 16px; width: 38px; height: 38px; border-radius: 11px; }
+.gfp-card > .rp-pill { position: absolute; right: 18px; top: 20px; height: 22px; }
+.gfp-card > b { position: absolute; left: 18px; right: 18px; bottom: 36px; font-size: 20px; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .gfp-card .gname { --gn1: #d79b2b; --gn2: #f3cd68; --gn3: #fff8dd; }
+.gfp-card > small { position: absolute; left: 18px; bottom: 16px; font-size: 13px; line-height: 1.3; color: rgba(255, 255, 255, .66); }
+.gfp h3 { margin: 18px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; text-wrap: balance; }
+.gfp p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.gfp ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+.gfp li { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1.45; }
+.gfp li svg { flex: none; color: #d29a28; }
+.gfp-ok { width: 100%; height: 50px; margin: 20px 0 0; padding: 0; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 700; color: #3b2703; background: linear-gradient(#f7d571, #e2ab38); cursor: pointer; }
+.gfp-ok:active { transform: scale(.98); }

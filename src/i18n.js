@@ -224,7 +224,7 @@ export function tr(s) {
 }
 
 // what is never translated: messages, names, bios, file names, previews of themes and wallpapers
-const SKIP = '.bubble .text, .quote span, .peek-msg span, .pf-field span, .compose-ref-text span, .fmt-pre, .fmt-code, .room-top strong, .head-text strong, .person-text b, .pf-name, .set-me-text, .call-who b, .file-text b, .music-top b, .wall-b, .set-preview, .mfa-secret, kbd, [data-raw]'
+const SKIP = '.rtip, .bubble .text, .quote span, .peek-msg span, .pf-field span, .compose-ref-text span, .fmt-pre, .fmt-code, .room-top strong, .head-text strong, .person-text b, .pf-name, .set-me-text, .call-who b, .file-text b, .music-top b, .wall-b, .set-preview, .mfa-secret, kbd, [data-raw]'
 const ATTRS = ['placeholder', 'title', 'aria-label']
 
 function fixText(node) {

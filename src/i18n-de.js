@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Media": "Medien hinzufügen",
+  "Hold to record · Tap for video": "Halten zum Aufnehmen · Tippen für Video",
+  "Hold to record video · Tap for Roary": "Halten für Videoaufnahme · Tippen für Roary",
+  "Hold for a Roary · Tap for voice": "Halten für Roary · Tippen für Sprache",
+  "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.": "Halte die Maus über eine Taste, und ein kleiner eigener Rahmen sagt, was sie ist, statt des Rahmens vom Computer. Beim Mikrofon sagt er, was Halten und was Tippen macht.",
   "Emoji and GIFs": "Emoji und GIFs",
   "No emoji found": "Kein Emoji gefunden",
   "Animals": "Tiere",

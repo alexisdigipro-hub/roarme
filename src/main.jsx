@@ -14,6 +14,7 @@ import { nativeTap, swAt, warmKept } from './lib.js'
 import { reportError, startErrLog } from './errlog.js'
 import { startHasFlags } from './hasFlags.js'
 import { startExits } from './exits.js'
+import { startTips } from './tips.js'
 
 // the Privacy Policy and the Terms come only when opened, not with every start of RoarMe
 const LegalPage = lazy(() => import('./legal.jsx').then((m) => ({ default: m.LegalPage })))
@@ -23,6 +24,7 @@ startI18n()
 startErrLog()
 startHasFlags()
 startExits()
+startTips()
 warmKept() // the pictures and videos kept on the device, ready before the first chat opens (lib.js)
 // Glass, the one theme, is on <html> before the first paint (prefs.js dressTheme)
 dressTheme()

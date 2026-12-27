@@ -101,6 +101,14 @@ async function road(label, { w, h, phone }) {
     await b.click(); await page.waitForTimeout(400)
     if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
   })
+  if (!phone) await step('the mouse over a button brings our own frame, and the computer\'s stays away', async () => {
+    const tip = page.locator('.rtip.on'), b = page.locator('.compose-transfer')
+    await b.hover(); await tip.waitFor({ timeout: 3000 })
+    if ((await tip.innerText()).trim() !== 'RoarTransfer' || await b.getAttribute('title')) throw new Error('the frame of RoarTransfer is not right')
+    await page.locator('.room-view .rec-btn').first().hover(); await page.locator('.rtip.on', { hasText: 'Tap for video' }).waitFor({ timeout: 3000 })
+    await page.mouse.move(700, 400); await page.waitForTimeout(300)
+    if (await tip.count() || (await b.getAttribute('title')) !== 'RoarTransfer') throw new Error('the frame does not leave, or the title does not come back')
+  })
   await step('the face opens emoji and ours, and one of ours is drawn in the writing box', async () => {
     if (phone) { await page.locator('.cmt-one').click(); await page.waitForTimeout(400) }
     await page.locator('.cmt-row button').first().click()

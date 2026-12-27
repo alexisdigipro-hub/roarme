@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Media": "Добавить медиа",
+  "Hold to record · Tap for video": "Удерживай для записи · Нажми для видео",
+  "Hold to record video · Tap for Roary": "Удерживай для записи видео · Нажми для Roary",
+  "Hold for a Roary · Tap for voice": "Удерживай для Roary · Нажми для голоса",
+  "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.": "Наведи мышь на кнопку, и маленькая рамка, наша, а не компьютера, скажет, что это. На микрофоне она говорит, что делает удержание, а что нажатие.",
   "Emoji and GIFs": "Эмодзи и GIF",
   "No emoji found": "Эмодзи не найдены",
   "Smileys": "Смайлики",

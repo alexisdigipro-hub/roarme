@@ -10,6 +10,7 @@ export const EL = {
   "Opened": "Открыто",
   "It was opened, so it is gone.": "Его открыли, поэтому его больше нет.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: теперь Roary в чате это только динамит с горящей звездой. Нажми, и он взорвётся своим фото или видео.",
+  "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Видео сжимаются на компьютере намного быстрее: больше не нужно ждать столько, сколько длится видео. Обрезанные и отредактированные тоже.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "У реакций теперь свои живые картинки, а динамит занял место кубка. Какую ставит двойное касание: Настройки > Чаты > Быстрая реакция.",
   "Open Roary": "Открыть Roary",
   "Roary: hold for the camera, tap for voice": "Roary: удерживай для камеры, нажми для голоса",

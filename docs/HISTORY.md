@@ -1325,6 +1325,9 @@ cloud in RoarTransfer's red; he chose "1"). tips.js, started in main.jsx, works 
   name and the order: it still opens on Emoji the first time and then where it was left. The name is the one the first set had
   (moji.jsx, MOJI_ON, still off); what the tab holds is the reactions' packs.
 
+**27 Dec 2026, the chosen row, second look** (Alex had asked for every screen): walked with made-up people, chats, a project, a mailbox and the inbox, Day and Night. The bars of choices that are no Lens (.seg without .lens, .wn-seg, .lk-tabs, .asf-view, the theme editor's) were still a white raised pill by Day: --lg-chip
+too. A picked mail had square corners: 20px. Left: the blue ring of a reactions pack and of RoarMe Pro's plan, the Workspace's own tabs.
+
 **27 Dec 2026, who has RoarMe Pro has a gold name** (Alex on the gold PRO beside a name: "not symmetrical", "round, my friend", then "a wholly different approach, five of them"; sample https://claude.ai/artifact/Q7jeiirbks5tNdRK4p9kX9: 1 a lion's eye, 2 a mane round the
 photo, 3 the name itself in gold, 4 a crown on the photo, 5 a burning fuse round it; he chose "3"). goldName() in chatCommon.jsx, class gname: gold cut to the letters, dark by Day, light by Night and on the profile's dark top, and a light that crosses it every eight seconds. In the
 lists, a chat's head, a group's messages and the profile, as the mark was; an emoji in a name keeps its colours. The light moves a background, not a transform, since that is the only thing that can cross letters; it stops with Power Saving and reduced motion. PRO in its pill stays on

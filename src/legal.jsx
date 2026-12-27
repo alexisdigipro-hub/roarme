@@ -84,7 +84,7 @@ const DOCS = {
         ]],
         ['How long we keep it, and how to delete it', [
           'Messages stay until they are deleted. You can delete your own messages for everyone, clear a chat, and turn on Auto-Delete in any chat so that messages older than the time you pick are removed.',
-          'Settings > Privacy and Security > Delete My Account deletes your account at once, inside the app: your profile, phone number, contacts, folders, push tokens and your one-to-one chats. Messages you sent in groups stay for the other members, shown without your name. If you were a group\'s only admin, everyone else in it becomes an admin.',
+          'Settings > Privacy and Security > Delete My Account deletes your account at once, inside the app: your profile, phone number, contacts, folders, push tokens and your one-to-one chats. Messages you sent in groups stay for the other members, shown without your name. If you were a group\'s only admin, everyone else in it becomes an admin; a PROject whose only admin you were is deleted for everyone.',
           'When the only admin of a group leaves it, the group and all its messages are deleted for everyone in it. The app says so before.',
           'Devices that stay unused for a long time are signed out automatically. Server logs are kept by our providers for a short time only.',
         ]],
@@ -171,7 +171,7 @@ const DOCS = {
         ]],
         ['Πόσο τα κρατάμε και πώς τα σβήνεις', [
           'Τα μηνύματα μένουν μέχρι να σβηστούν. Μπορείς να σβήσεις τα δικά σου μηνύματα για όλους, να καθαρίσεις μια συζήτηση και να ενεργοποιήσεις την Αυτόματη διαγραφή σε κάθε συζήτηση, ώστε να σβήνονται τα μηνύματα που είναι παλιότερα από τον χρόνο που διάλεξες.',
-          'Ρυθμίσεις > Απόρρητο και ασφάλεια > Διαγραφή του λογαριασμού μου: σβήνει αμέσως, μέσα από την εφαρμογή, τον λογαριασμό, το προφίλ, τον αριθμό, τις επαφές, τους φακέλους, τα push tokens και τις ιδιωτικές σου συζητήσεις. Τα μηνύματα που έστειλες σε ομάδες μένουν για τα άλλα μέλη, χωρίς το όνομά σου. Αν ήσουν ο μοναδικός admin μιας ομάδας, γίνονται admin όλοι οι υπόλοιποι.',
+          'Ρυθμίσεις > Απόρρητο και ασφάλεια > Διαγραφή του λογαριασμού μου: σβήνει αμέσως, μέσα από την εφαρμογή, τον λογαριασμό, το προφίλ, τον αριθμό, τις επαφές, τους φακέλους, τα push tokens και τις ιδιωτικές σου συζητήσεις. Τα μηνύματα που έστειλες σε ομάδες μένουν για τα άλλα μέλη, χωρίς το όνομά σου. Αν ήσουν ο μοναδικός admin μιας ομάδας, γίνονται admin όλοι οι υπόλοιποι· ένα PROject με μοναδικό admin εσένα σβήνεται για όλους.',
           'Όταν ο μοναδικός admin μιας ομάδας βγαίνει από αυτήν, η ομάδα και όλα τα μηνύματά της σβήνονται για όλους. Η εφαρμογή το λέει πριν.',
           'Συσκευές που μένουν πολύ καιρό αχρησιμοποίητες αποσυνδέονται αυτόματα. Τα τεχνικά αρχεία των παρόχων κρατιούνται για λίγο μόνο.',
         ]],

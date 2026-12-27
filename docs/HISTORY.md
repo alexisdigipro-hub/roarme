@@ -1239,4 +1239,4 @@ to the right with the arrow on its left (.swipe-reply.from-left); a slide left o
 its .bubble-col, in Chat.jsx's NO list) it answers; from the screen's left edge (30px), beside a message, on one's own message, on a deleted one or while selecting it goes back as before. The smoke test slides both ways.
 
 **27 Dec 2026, the only admin deletes their account** (Alex: "the group stays then, and whoever is in it can be admin, all of them, and they can delete it"). supabase/delete-account-admins.sql: roar_pass_admin(u), called by roar_delete_me()
-and roar_admin_delete() before the account goes, makes everyone else an admin where u was the group's only one. In a PROjects group that means they all see its admin side (budget, fees) too.
+and roar_admin_delete() before the account goes, makes everyone else an admin where u was the group's only one. A PROject (a row in roar_pro_projects) whose only admin goes is deleted whole, for everyone (Alex, asked about its budget and fees: "in a project the group is deleted entirely").

@@ -104,7 +104,7 @@ const FIND = [
   ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
   ['appearance', 'Day and Night', 'dark light mode theme'], ['appearance', 'Colour', 'accent color theme'],
   ['appearance', 'Message Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'],
-  ['appearance', 'Message Corners', 'bubble round square'], ['wallpaper', 'Wallpaper', 'background'], ['appearance', 'Toys', 'claws'],
+  ['appearance', 'Message Corners', 'bubble round square'], ['wallpaper', 'Wallpaper', 'background'], ['appearance', 'Toys', 'b&w black and white claws theme'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
   ['general', 'Power Saving Mode', 'battery animation motion'], ['general', 'Reset Appearance', 'reset default'], ...(canIcon() ? [['appearance', 'App Icon', 'icon home screen dock']] : []),
@@ -1178,9 +1178,19 @@ function Appearance({ p, toast, me, setMe }) {
   // B&W wears a plain white (black by Night) wallpaper; the one worn before comes back with any other colour (17 Dec)
   const pickAccent = (patch) => {
     const toBw = patch.accent === 'h-bw', wasBw = p.accent === 'h-bw'
-    if (toBw && !wasBw) setPrefs({ ...patch, bwBack: p.background || '', background: 'white' })
+    if (toBw && !wasBw) setPrefs({ ...patch, bwBack: p.background || '', bwWas: [p.accent, p.accentHex || ''], background: 'white' })
     else if (!toBw && wasBw) setPrefs({ ...patch, background: p.bwBack || DEFAULTS.background, bwBack: '' })
     else setPrefs(patch)
+  }
+  // B&W stands among the Toys too (Alex, 27 Dec: "put the black and white theme here"): the same look as the colour's dot, one
+  // choice of four, so Off and Claws bring back the colour and the wallpaper worn before it
+  const toyOn = toyNow || (p.accent === 'h-bw' ? 'bw' : '')
+  const pickToy = (k) => {
+    if (k === toyOn) return
+    if (k === 'bw') { pickAccent({ accent: 'h-bw', accentHex: '', toy: '' }); return }
+    const [accent, accentHex] = p.bwWas || [DEFAULTS.accent, DEFAULTS.accentHex]
+    if (p.accent === 'h-bw') pickAccent({ accent, accentHex, toy: k })
+    else setPrefs({ toy: k })
   }
   // one page, no tabs (Alex, 22 Nov, version A of https://claude.ai/artifact/C7LfJgv4JLwTeQh9iJdekw): one preview on top
   // shows everything changed under it, then three small boxes, Colour, Messages and App
@@ -1258,7 +1268,7 @@ function Appearance({ p, toast, me, setMe }) {
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
           </Box>
           <Box title="Toys">
-            <div className="set-row toy-pick"><Lens className="seg" dep={toyNow || 'off'}>{TOYS.map(([k, l]) => <button key={l} type="button" className={toyNow === k ? 'on' : ''} onClick={() => setPrefs({ toy: k })}>{l}</button>)}</Lens></div>
+            <div className="set-row toy-pick"><Lens className="seg" dep={toyOn || 'off'}>{[TOYS[0], ['bw', 'B&W'], ...TOYS.slice(1)].map(([k, l]) => <button key={l} type="button" className={toyOn === k ? 'on' : ''} onClick={() => pickToy(k)}>{l}</button>)}</Lens></div>
           </Box>
           {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
       </div>

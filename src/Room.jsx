@@ -12,8 +12,10 @@ import { PinSheet } from './pinSheet.jsx'
 import { NoticeView, NoticeWriter } from './notice.jsx'
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
-import { GIF_I, GifTile, gifRow, isGifMsg, keepMyGif, klipyOf, myGifRow } from './gif.jsx'
+import { GifTile, gifRow, isGifMsg, keepMyGif, klipyOf, myGifRow } from './gif.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
+import { ComposeTools } from './composeTools.jsx'
+import { OursOver, besideOurs, cleanOurs, drawOurs, oursCount } from './ours.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
@@ -104,7 +106,6 @@ const amAdmin = () => (adminAsk ||= supabase.rpc('roar_is_admin').then(({ data }
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
 const mediaMsg = (m) => !!m && !m.sealed && !m.file?.gif && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
 const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
-const LOCK_OPEN = svg(<><rect x="5" y="10.5" width="14" height="10" rx="2.6" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.9-.8" /></>, 16) // Encrypted Chat off
 
 /* A message that is deleted dissolves and the ones under it close the gap (Alex, 12 Nov), before it leaves the list.
    back() puts it as it was if the deleting failed. */
@@ -903,8 +904,25 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
 
   const canSched = !editing && !sealOn && !!text.trim()
-  const gifShown = !editing && !sealOn && !text
-  useEffect(() => { if (!gifShown) setGifOpen(false) }, [gifShown])
+  useEffect(() => { if (sealOn) setGifOpen(false) }, [sealOn])
+  /* an emoji from the window goes where the words were left. The box may not have the keyboard then, and giving it a caret
+     would bring it up on some phones, so the place is kept here until the box is typed in again. */
+  const emoAt = useRef(null)
+  const putEmoji = (e) => {
+    const el = inputRef.current
+    if (emoAt.current > text.length) emoAt.current = text.length
+    const a = besideOurs(text, emoAt.current ?? el?.selectionStart ?? text.length), b = Math.max(a, besideOurs(text, emoAt.current ?? el?.selectionEnd ?? text.length))
+    emoAt.current = a + e.length
+    setText(text.slice(0, a) + e + text.slice(b))
+    if (a >= text.length) requestAnimationFrame(() => { if (el) el.scrollTop = el.scrollHeight })
+    sendTyping(room.room_id, me.id)
+  }
+  const shutEmoji = () => {
+    setGifOpen(false)
+    const at = emoAt.current, el = inputRef.current
+    emoAt.current = null
+    if (at != null && el && !onPhone()) requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = Math.min(at, el.value.length); setCaret(el.selectionStart) })
+  }
   const scheduleIt = async ({ body, at, repeat }) => {
     const out = prefs.autoEmoji ? swapEmoji(body) : body
     const e = await sched.add({ body: replyTo && quote ? withQuote(quote, out) : out, replyTo: replyTo?.id, at, repeat })
@@ -1839,7 +1857,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const [fmtOpen, setFmtOpen] = useState(false)
   const [typeMarks, setTypeMarks] = useState([])
   const composing = useRef(null) // where the keyboard's composition started (Greek accents), marked once it ends
-  useEffect(() => { if (!text) { setFmtOpen(false); setTypeMarks([]) } }, [text])
+  useEffect(() => { if (!text) { setFmtOpen(false); setTypeMarks([]); setBarOff(false) } }, [text])
   const markTyped = (prev, next) => {
     if (!typeMarks.length || next.length <= prev.length) return null
     let a = 0
@@ -1853,6 +1871,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     return { t, caret: rb }
   }
   const typeIn = (el, v) => {
+    emoAt.current = null
+    const c = composing.current == null ? cleanOurs(text, v, el.selectionStart) : null
+    if (c) { setText(c.t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = c.at; setCaret(c.at) }); return }
     const r = composing.current == null ? markTyped(text, v) : null
     if (!r) { setText(v); return }
     setText(r.t)
@@ -1862,6 +1883,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
      Formatting Bar on, it rises by itself over the box with the first letter, exactly as wide as the box: Undo, Redo · B, I,
      U, S · Bullets, Numbers. Off, the Aa and the bar over selected words stay as they were. */
   const barOn = !!prefs.fmtBar
+  const [barOff, setBarOff] = useState(false) // put away with Aa, for this message
   // the message's alignment, set in full-screen writing and kept when it closes, so the writing box shows it and sends it too
   const [boxAlign, setBoxAlign] = useState('left')
   const [boxIn, setBoxIn] = useState(false)
@@ -1869,7 +1891,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   /* room for the Formatting Bar (18 Dec 2026, a colleague's screenshot: "when I go to write the last message does not show,
      the bar is over it, it needs a little space"): while the bar stands over the box the message list gets the bar's
      own height more at its foot, and a chat at its newest stays at its newest, so the last message is just over the bar. */
-  const fmtShown = !!(text && !sealOn && ((barOn && boxIn) || fmtOpen || sel))
+  const barUp = !sealOn && (fmtOpen || !!(text && barOn && boxIn && !barOff))
+  const fmtShown = barUp || !!(text && !sealOn && sel)
+  const flipBar = () => { setFmtOpen(!barUp); setBarOff(barUp); inputRef.current?.focus() }
   useLayoutEffect(() => {
     const sc = scrollRef.current
     if (!sc) return
@@ -2037,7 +2061,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
   // @username in a message, lit up
   // links that open (in the browser, a new tab) and @usernames lit up, inside a message's text
-  const markFound = (s) => withMentions(s).flatMap((part, n) => (typeof part !== 'string' || !findRx ? [part]
+  const markFound = (s) => withMentions(s).flat(3).flatMap((part, n) => (typeof part !== 'string' || !findRx ? [part]
     : part.split(findRx).map((x, j) => (j % 2 ? <mark key={`f${n}-${j}`} className="find-mark">{x}</mark> : x))))
   // a long link stays on one line and fades out where it is cut, only to the eye (Alex, 5 Dec 2026); tapped or copied it is whole
   const fitLink = (el) => { if (el) el.classList.toggle('cut', el.scrollWidth > el.clientWidth + 1) }
@@ -2046,7 +2070,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const withMentions = (s) => {
     const parts = String(s).split(tagKey ? /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24}|#[\p{L}\p{N}_]{2,24})/gu : /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|@[\p{L}\p{N}_]{2,24})/gu)
     return parts.map((p, i) => {
-      if (!(i % 2)) return tmlWord(p, true, mojify) // our own emoji in place of the phone's (RoarMoji); THEMADLIONS as its logo
+      if (!(i % 2)) return tmlWord(p, true, (x) => drawOurs(x, mojify)) // our own emoji (ours.jsx); THEMADLIONS as its logo
       if (p.startsWith('#')) return roomTags.includes(p.slice(1).toLowerCase()) ? <span key={i} role="button" tabIndex={0} className="ht-word" onClick={(e) => { e.stopPropagation(); pickTag(p.slice(1).toLowerCase()) }}>{p}</span> : p
       if (p.startsWith('@')) return <span key={i} className={`mention${mentionsMe(p, me, roles) ? ' me' : ''}`}>{p}</span>
       const tail = (p.match(/[.,;:!?)\]]+$/) || [''])[0]
@@ -2580,7 +2604,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col" data-answer={!mine && !m.deleted_at ? '' : undefined}>
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || gm || vOnly) && !m.deleted_at ? ' pic' : ''}${gm ? ' gfx-b' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${m.file?.capsule && !m.deleted_at ? ' cap-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || gm || vOnly) && !m.deleted_at ? ' pic' : ''}${gm ? ' gfx-b' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${m.file?.capsule && !m.deleted_at ? ' cap-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ` big-emoji${oursCount(m.body) ? ` rme-b${oursCount(m.body) > 1 ? ' rme-n' : ''}` : ''}` : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && paws?.includes(m.user_id) && PRO_MARK}{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
@@ -3000,14 +3024,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             {!editing && !sealOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer: big files as they are, one link for all, 1 day up to 5 GB or 3 days up to 3 GB'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
-            <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}${gifShown ? ` gfx-has${sched.list.length ? ' gfx-far' : ''}` : ''}`}>
-              {ownMenu && pasteUp && !sel && !(text && !sealOn && ((barOn && boxIn) || fmtOpen)) && (
+            <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}${sched.list.length ? ' cmt-far' : ''}`}>
+              {ownMenu && pasteUp && !sel && !barUp && (
                 <span className="clip-row clip-solo" role="menu" aria-label="Edit" onMouseDown={(e) => e.preventDefault()}>
                   {fixBtns}
                   <button type="button" onClick={() => { setPasteUp(false); clip('paste') }}>Paste</button>
                 </span>
               )}
-              {text && !sealOn && ((barOn && boxIn) || fmtOpen || sel) && (
+              {fmtShown && (
                 <span className={`fmt-bar fmt-full${sel && menuUp ? " sel-up" : ""}`} role="toolbar" aria-label="Format" onMouseDown={(e) => e.preventDefault()} onPointerDown={() => { barHold.current = Date.now(); barTap.current = true; setMenuUp(false); setTimeout(() => { barTap.current = false }, 400) }}>
                   <span className="fmt-g">
                     <button type="button" onClick={() => histGo(-1)} disabled={hist.current.at === 0} aria-label="Undo" title="Undo">{BW_UNDO}</button>
@@ -3042,10 +3066,11 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   <button type="button" className="compose-ref-x" onClick={() => { setReplyTo(null); if (editing) { setEditing(null); setText('') } }} aria-label="Cancel">{I.x}</button>
                 </span>
               )}
+              <OursOver box={inputRef} text={text} />
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { setPasteUp(false); spellAsk.current++; setFix(null); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v); if (e.currentTarget.selectionStart === e.currentTarget.selectionEnd) spellAt(e.currentTarget.selectionStart, e.currentTarget.selectionEnd) }} onKeyDown={onKey}
                 onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) { haptic(12); setPasteUp(true) } }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
-                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); setGifOpen(false); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { emoAt.current = null; focusAt.current = Date.now(); setBoxIn(true); setGifOpen(false); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
                 onBlur={() => { setSel(null); setPasteUp(false); spellAsk.current++; setFix(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
@@ -3053,12 +3078,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 disabled={!!sealOn && !keyOk} placeholder={sealOn ? 'Encrypted message…' : 'Write a message…'} />
               {tall && !sealOn && <button type="button" className="compose-grow" onMouseDown={(e) => e.preventDefault()} onClick={() => setWriter(true)} aria-label="Write in full screen" title="Write in full screen">{GROW_ON}</button>}
               {sched.list.length > 0 && <button type="button" className="sched-btn" onClick={() => setSchedList(true)} aria-label="Scheduled Messages" title="Scheduled Messages">{I.timer}<i>{sched.list.length}</i></button>}
-              {/* the GIFs, while nothing is written (Alex, 27 Dec 2026) */}
-              {gifShown && <button ref={gifBtn} type="button" className={`emoji-btn gfx-btn${gifOpen ? ' on' : ''}`} onClick={() => { if (!gifOpen && onPhone()) inputRef.current?.blur(); setGifOpen((v) => !v) }} aria-label="GIF" aria-expanded={gifOpen} title="GIF">{GIF_I}</button>}
-              {/* a small lock in place of the emoji button turns Encrypted Chat on and off (Alex, 14 Nov: "a small discreet lock in
-                  the writing box, and take the emoji out"); on asks first, as from the profile's More, off at once */}
-              {(text || fmtOpen) && !sealOn && !barOn && <button type="button" className={`emoji-btn fmt-toggle${fmtOpen || typeMarks.length ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setFmtOpen((v) => !v); inputRef.current?.focus() }} aria-label="Formatting" title="Bold, italic, underline…">Aa</button>}
-              <button type="button" className={`emoji-btn seal-btn${sealOn ? ' on' : ''}`} onClick={() => (sealOn ? turnOff() : askSeal())} aria-label={sealOn ? 'Turn off Encrypted Chat' : 'Turn on Encrypted Chat'} title={sealOn ? 'Encrypted Chat is on' : 'Encrypted Chat'}>{sealOn ? I.lock : LOCK_OPEN}</button>
+              {/* emoji, Aa and the lock, always there (Alex, 27 Dec 2026) */}
+              <ComposeTools sealed={!!sealOn} emo={gifOpen} fmt={barUp || typeMarks.length > 0} bar={fmtShown} faceRef={gifBtn} onFmt={flipBar} onSeal={() => (sealOn ? turnOff() : askSeal())}
+                onEmo={() => { if (gifOpen) shutEmoji(); else { if (onPhone()) inputRef.current?.blur(); setGifOpen(true) } }} />
             </span>
             {text.trim() || editing || sealOn
               ? <button key="send" ref={sendBtn} type="button" className={`round send${text.trim() || editing ? ' ready' : ''}`}
@@ -3090,9 +3112,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   title={recMode === 'roary' ? 'Hold for the camera · tap for voice' : recMode === 'video' ? 'Hold to record a video message · tap for Roary' : 'Hold to record a voice message · tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
           </div>
         )}
-        {gifOpen && gifShown && (
+        {gifOpen && !sealOn && (
           <Suspense fallback={null}>
-            <GifPick me={me} btn={gifBtn} onClose={() => setGifOpen(false)} onError={setErr} onGif={(g) => sendGif(() => gifRow(g))} onMine={(x) => sendGif(() => myGifRow(x, room.room_id))}
+            <GifPick me={me} btn={gifBtn} gifs={!editing} onEmoji={putEmoji} onClose={shutEmoji} onError={setErr} onGif={(g) => sendGif(() => gifRow(g))} onMine={(x) => sendGif(() => myGifRow(x, room.room_id))}
               onMake={(f) => { setGifOpen(false); setGifMake({ files: [f], cap: '' }) }} />
           </Suspense>
         )}

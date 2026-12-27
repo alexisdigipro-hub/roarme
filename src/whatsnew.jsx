@@ -17,7 +17,9 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
-        'GIFs: the GIF button in the writing box opens a window with thousands of them. Search, or pick a feeling, and one tap sends it.',
+        'Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
+        'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',
+        'Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.',
         'GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.',
         'Reorder: hold one of your last five messages (right click on a computer), choose Reorder and they tremble. Drag them up or down, tap anywhere else and they stay there. What you moved says reordered, for everyone.',
         'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
@@ -31,6 +33,7 @@ export const NEWS = [
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
+        'B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.',
         'Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
@@ -42,6 +45,7 @@ export const NEWS = [
       { title: 'On a computer', items: [
         'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',
         "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.",
+        'Settings, AllMedia has its Back button on a computer too.',
       ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',

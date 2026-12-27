@@ -101,6 +101,15 @@ async function road(label, { w, h, phone }) {
     await b.click(); await page.waitForTimeout(400)
     if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
   })
+  await step('the face opens emoji and ours, and one of ours is drawn in the writing box', async () => {
+    if (phone) { await page.locator('.cmt-one').click(); await page.waitForTimeout(400) }
+    await page.locator('.cmt-row button').first().click()
+    await page.locator('.emo-g button').first().waitFor()
+    await page.locator('.gfx-seg button').nth(1).click(); await page.locator('.emo-r button').first().click()
+    await page.locator('.compose-box .rme-in img').waitFor()
+    await page.locator('.compose-box textarea').click(); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(200)
+    if (await page.locator('.compose-box textarea').inputValue()) throw new Error('one Backspace does not take one of ours whole')
+  })
   await step('Schedule Message: the sentence takes a day, a time and a repeat', async () => {
     const box = page.locator('.room-view textarea').first()
     await box.fill('See you on set'); await page.waitForTimeout(300)
@@ -194,6 +203,24 @@ async function road(label, { w, h, phone }) {
     await page.getByText('Appearance', { exact: true }).first().click()
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')
+  })
+  await step('Toys: B&W goes on, Off brings the colour back', async () => {
+    const toy = (n) => page.locator('.toy-pick button').nth(n), look = () => page.evaluate(() => { const p = JSON.parse(localStorage.getItem('roarme-prefs')); return [document.documentElement.dataset.bw || '', p.accent, p.background, p.toy].join('|') })
+    await toy(1).click(); await page.waitForTimeout(600)
+    if (!(await look()).startsWith('1|h-bw|white|')) throw new Error(`B&W did not go on: ${await look()}`)
+    if (process.env.SMOKE_SHOTS) { await toy(1).scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-toys.png` }) }
+    await toy(2).click(); await page.waitForTimeout(600)
+    if ((await look()).startsWith('1|')) throw new Error('Claws kept B&W on')
+    await toy(1).click(); await page.waitForTimeout(300); await toy(0).click(); await page.waitForTimeout(600)
+    if ((await look()) !== '|h-roar|halo-sky|') throw new Error(`Off did not bring the look back: ${await look()}`) // the look RoarMe starts with
+  })
+  await step('Media from Settings, and Back out of it', async () => {
+    if (w < 761) { await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600) }
+    await page.locator('.set-menu').getByText('AllMedia', { exact: true }).first().click()
+    await page.locator('.lib-top').waitFor({ timeout: 5000 }); await page.waitForTimeout(400)
+    if (process.env.SMOKE_SHOTS) await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-media.png` })
+    await page.locator('.lib-top .lib-back').click({ timeout: 3000 })
+    await page.locator('.set-menu').waitFor({ timeout: 3000 })
   })
   await step('nothing is wider than the screen', async () => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

@@ -298,7 +298,7 @@ export default function Chat({ me, setMe }) {
   const [folderPick, setFolderPick] = useState(false) // Add Chats from an empty folder opens the chats picker at once
   const editFolder = (id, seed = [], pickNow = false) => { folderBack.current = tab === 'settings' ? '' : tab; setModal(''); setFolderSeed(seed); setFolderPick(pickNow); setTab('settings'); setSetPage(`folder:${id}`) }
   const doneFolder = () => { document.activeElement?.blur?.(); const back = folderBack.current; folderBack.current = ''; if (back) { setSetPage(''); setTab(back) } else setSetPage('folders') }
-  const tabsLens = useLens(`${tab}|${folder}|${prefs.folderTabs}|${prefs.theme}|${myFolders.length}|${!q.trim()}`)
+  const tabsLens = useLens(`${tab}|${folder}|${prefs.folderTabs}|${prefs.theme}|${myFolders.length}|${!q.trim()}|${picking || tabsEdit}`) // Edit writes the bar's class again, which takes the lens off: put it back
   // the folder tabs fade at the right edge only while more tabs wait past it (Alex, 21 Oct: the last tab looked shaded)
   useEffect(() => {
     const el = tabsLens.current

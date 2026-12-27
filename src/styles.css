@@ -2881,6 +2881,9 @@ html[data-theme='stone'] .tasks-tabs.at-bottom button { font-size: 13.5px; }
 html[data-theme='stone'] .install-card { background: #f4f4f5; }
 html[data-theme='stone'] .install-ico { color: #2a2a2c; }
 html[data-theme='stone'] .install-card .btn-main { background: #2a2a2c; color: #fff; }
+/* Night: the card is a dark window like the others, its words are light (27 Dec 2026) */
+html[data-theme='stone'][data-mode='dark'] .install-card { background: var(--float); }
+html[data-theme='stone'][data-mode='dark'] .install-ico { color: var(--text); }
 html[data-theme] .install-card .install-later, html .install-card .install-later { border: 0; background: none; box-shadow: none; color: var(--muted); }
 
 /* the chat list on a phone in Telegram's measures (Alex, 21 Oct, from his own Telegram on the iPhone): a row of 56,

@@ -36,6 +36,7 @@ export const EL = {
   "Screenshot of a Roary": "Снимок экрана Roary",
   "Screen recording of a Roary": "Запись экрана Roary",
   "On iPhone": "На iPhone",
+  "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.": "Ответ движением: чужое сообщение теперь сдвигается вправо, своё, как и раньше, влево. Чтобы вернуться к чатам, проведите от левого края экрана или рядом с сообщением.",
   "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: открытый сам исчезает из чата через 2 минуты, как и строка о снимке экрана, когда её прочитали.",
   "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: нажми на свой, чтобы посмотреть его снова, пока его кто-нибудь не откроет. Потом он исчезнет и для тебя.",
   "Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.": "У Закрытого сообщения новый вид: хромированный замок с часами внутри. Стрелки показывают, когда оно откроется, и в нужный момент замок открывается у тебя на глазах.",

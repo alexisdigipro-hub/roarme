@@ -27,6 +27,9 @@ export const NEWS = [
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
       ] },
+      { title: 'On a phone', items: [
+        "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",
+      ] },
       { title: 'On a computer', items: [
         'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',
       ] },

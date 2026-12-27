@@ -59,9 +59,9 @@ export const rxOwn = (el, e, delay = 0) => { if (el && OWN[e] && !calm()) el.ani
    public/rx/<pack>, made by scripts/roarmoji from that very picture: it begins and ends on the still one, and its canvas is
    1.28 of it, for what flies out. A pack without films keeps the whole picture's motion above, and so does a phone too old
    for them. [data-live] in styles.css gives the size. */
-const FILMS = new Set(['puffy'])
+const FILMS = new Set(['puffy', 'chrome', 'graffiti', 'tattoo', 'punk', 'bling', 'lava', 'rag', 'scrap', 'slime'])
 const LONG = { sad: 84, think: 90, cool: 84, pray: 84, wow: 78, love: 78, kiss: 72, angry: 78, party: 78, eyes: 78, rocket: 84, crown: 72, lion: 78, check: 66, ok: 78, strong: 78 } // frames of 33 ms, else 60
-const film = (e, p) => (FILMS.has(p) && nameOf(e) ? new URL(`${import.meta.env.BASE_URL}rx/${p}/${nameOf(e)}.avif?1`, document.baseURI).href : null)
+const film = (e, p) => (FILMS.has(p) && nameOf(e) ? new URL(`${import.meta.env.BASE_URL}rx/${p}/${nameOf(e)}.avif?2`, document.baseURI).href : null)
 const ready = new Map() // address: a promise of its blob, or null when this device cannot show it
 const fetched = (url) => {
   if (!ready.has(url)) {

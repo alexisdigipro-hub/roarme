@@ -20,7 +20,7 @@ export const NEWS = [
         "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.",
         'The icons are full now, all over the app and in every theme: the menu at the bottom, Settings, the menu of a message, a person\'s card, the calls.',
         'RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
-        'RoarMoji are alive: every Puffy one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.',
+        'RoarMoji are alive: in all ten packs each one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.',
         'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',
         'Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.',
         'GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.',

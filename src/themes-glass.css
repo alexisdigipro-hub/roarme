@@ -419,7 +419,7 @@ html:root:root[data-glass][data-skin='halo'][data-theme='stone']:not([data-nopan
    motion. The waves of the handset show only on Calls' own tab being chosen, faint otherwise */
 
 html:root:root[data-glass][data-skin='halo'] .foot button svg { overflow: visible; }
-html:root:root[data-glass][data-skin='halo'] .foot button svg :is(.fi-hand, .fi-wave, .fi-line, .fi-solid) { transform-box: fill-box; transform-origin: 50% 50%; }
+html:root:root[data-glass][data-skin='halo'] .foot button svg :is(.fi-hand, .fi-wave, .fi-full) { transform-box: fill-box; transform-origin: 50% 50%; }
 /* the words under the signs keep their tails (g, y, p were cut at the foot) */
 html:root:root[data-glass][data-skin='halo'][data-theme='stone'][data-mode] .foot button > span:last-child { line-height: 1.4; overflow: visible; padding-bottom: 1px; }
 @media (prefers-reduced-motion: no-preference) {

@@ -18,6 +18,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.",
+        'The icons of the menu at the bottom are full now, in every colour and theme. Until now they were so only in B&W.',
         'RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
         'RoarMoji are alive: every Puffy one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.',
         'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',

@@ -10510,6 +10510,8 @@ html:is([data-lite], [data-still]) .cmt .cmt-row { transition: none; }
 @media (prefers-reduced-motion: reduce) { .cmt .cmt-row { transition: none; } }
 
 /* our own emoji in the words (ours.jsx) */
+/* while its film plays: the film's canvas is 1.28 of the still picture (rx.jsx) */
+img:is(.rme, .rxp)[data-live] { scale: 1.28; }
 .rme { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .06em; vertical-align: -.4em; object-fit: contain; -webkit-user-drag: none; }
 .bubble.big-emoji.rme-b .rme { width: 118px; height: 118px; margin: 0; vertical-align: bottom; cursor: pointer; }
 .bubble.big-emoji.rme-n .rme { width: 68px; height: 68px; }

@@ -54,6 +54,73 @@ Object.assign(OWN, {
 for (const [k, l] of Object.entries(LIKE)) for (const e of REACTIONS) if (l.includes(e)) OWN[e] = OWN[k]
 export const rxOwn = (el, e, delay = 0) => { if (el && OWN[e] && !calm()) el.animate(OWN[e][0], { duration: OWN[e][1], delay, easing: 'ease-in-out' }) }
 
+/* The motion of the drawing itself (Alex, 27 Dec 2026, on Telegram's: "they move all the time, like GIFs, and it must be a
+   beautiful motion"; of two ways he chose the second, the parts of the pictures we have). One film for each picture in
+   public/rx/<pack>, made by scripts/roarmoji from that very picture: it begins and ends on the still one, and its canvas is
+   1.28 of it, for what flies out. A pack without films keeps the whole picture's motion above, and so does a phone too old
+   for them. [data-live] in styles.css gives the size. */
+const FILMS = new Set(['puffy'])
+const LONG = { sad: 84, think: 90, cool: 84, pray: 84, wow: 78, love: 78, kiss: 72, angry: 78, party: 78, eyes: 78, rocket: 84, crown: 72, lion: 78, check: 66, ok: 78, strong: 78 } // frames of 33 ms, else 60
+const film = (e, p) => (FILMS.has(p) && nameOf(e) ? new URL(`${import.meta.env.BASE_URL}rx/${p}/${nameOf(e)}.avif?1`, document.baseURI).href : null)
+const ready = new Map() // address: a promise of its blob, or null when this device cannot show it
+const fetched = (url) => {
+  if (!ready.has(url)) {
+    ready.set(url, fetch(url).then((r) => (r.ok ? r.blob() : null)).then(async (b) => {
+      if (!b) return null
+      const u = URL.createObjectURL(b), i = new Image()
+      i.src = u
+      try { await i.decode(); return b } catch { return null } finally { URL.revokeObjectURL(u) }
+    }).catch(() => { ready.delete(url); return null }))
+  }
+  return ready.get(url)
+}
+const still = (el) => {
+  if (!el.dataset.live) return
+  clearTimeout(el.rxT); delete el.dataset.live
+  if (el.src === el.rxNow) el.src = el.rxStill // else it has been given another picture meanwhile
+  if (el.rxUrl) { URL.revokeObjectURL(el.rxUrl); el.rxUrl = null }
+}
+const show = (el, src, own) => { still(el); el.rxStill = el.src; el.rxUrl = own; el.src = src; el.rxNow = el.src; el.dataset.live = '1' }
+
+/* once, from its beginning: a picture of the row, the one pointed at, the one that has just landed on a message */
+export async function rxPlay(el, e, delay = 0, p = pack) {
+  if (!el || calm()) return
+  const url = film(e, p), turn = (el.rxTurn || 0) + 1
+  el.rxTurn = turn
+  if (!url) { rxOwn(el, e, delay); return }
+  const from = Date.now(), blob = await fetched(url), wait = delay - (Date.now() - from)
+  if (wait > 0) await new Promise((r) => { setTimeout(r, wait) })
+  if (el.rxTurn !== turn || !el.isConnected) return
+  if (!blob) { rxOwn(el, e); return }
+  const u = URL.createObjectURL(blob), i = new Image()
+  i.src = u // a film of its own address starts at its own beginning
+  try { await i.decode() } catch { URL.revokeObjectURL(u); return }
+  if (el.rxTurn !== turn || !el.isConnected) { URL.revokeObjectURL(u); return }
+  show(el, u, u)
+  el.rxT = setTimeout(() => still(el), (LONG[nameOf(e)] || 60) * 33)
+}
+
+/* on and on while it is in sight: the ones in a message. Returns what stops it. */
+let eye = null
+const seen = new WeakMap()
+export function rxLive(el, e, p) {
+  const url = film(e, p)
+  if (!url || typeof IntersectionObserver === 'undefined') return undefined
+  let here = false, gone = false
+  const go = async () => {
+    if (!here || calm()) { still(el); return }
+    if (el.dataset.live) return
+    const blob = await fetched(url)
+    if (!blob || gone || !here || calm() || el.dataset.live) return
+    show(el, url)
+  }
+  eye ||= new IntersectionObserver((l) => l.forEach((x) => seen.get(x.target)?.(x.isIntersecting)), { rootMargin: '60px' })
+  seen.set(el, (on) => { here = on; go() }); eye.observe(el)
+  window.addEventListener('roarme-prefs', go)
+  return () => { gone = true; eye.unobserve(el); seen.delete(el); window.removeEventListener('roarme-prefs', go); still(el) }
+}
+export const rxMoves = (p) => FILMS.has(p)
+
 // a layer over everything for what flies, gone when the last piece is
 const sky = () => { const d = document.createElement('div'); d.className = 'rx-sky'; document.body.appendChild(d); return d }
 const piece = (layer, src, w) => { const i = document.createElement('img'); i.src = src; i.alt = ''; i.style.width = i.style.height = `${w}px`; layer.appendChild(i); return i }
@@ -105,7 +172,7 @@ export function rxFly(e, x, y, id) {
       layer.remove(); hidden.cancel()
       if (!chip.isConnected) return
       chip.animate(t('scale(1.3, .7)', 'scale(.9, 1.16)', 'scale(1)'), { duration: 260, easing: 'ease-out' })
-      rxOwn(pic, e)
+      rxPlay(pic, e)
       setTimeout(() => {
         if (!chip.isConnected) return
         const [bx, by] = mid()
@@ -124,7 +191,7 @@ export function RxPick({ list, mine, onPick }) {
   const box = useRef(null)
   const [open, setOpen] = useState(false)
   const rest = REACTIONS.filter((e) => !list.includes(e))
-  useEffect(() => { warm(rest); box.current?.querySelectorAll('.rxp').forEach((el, i) => rxOwn(el, list[i], 380 + i * 60)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { warm(rest); box.current?.querySelectorAll('.rxp').forEach((el, i) => rxPlay(el, list[i], 380 + i * 60)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const flip = () => {
     const el = box.current, was = open, h = el.offsetHeight
     if (!was) {
@@ -143,7 +210,7 @@ export function RxPick({ list, mine, onPick }) {
   useEffect(() => {
     if (open && !calm()) box.current?.querySelectorAll('.rx-more .rxp').forEach((el, i) => el.animate(t('scale(0)', 'scale(1.18)', 'scale(1)'), { duration: 280, delay: 40 + i * 12, fill: 'backwards', easing: 'ease-out' }))
   }, [open])
-  const one = (e) => <button key={e} type="button" className={mine?.[e]?.mine ? 'on' : ''} onPointerEnter={(ev) => { if (ev.pointerType === 'mouse') rxOwn(ev.currentTarget.firstChild, e) }}
+  const one = (e) => <button key={e} type="button" className={mine?.[e]?.mine ? 'on' : ''} onPointerEnter={(ev) => { if (ev.pointerType === 'mouse') rxPlay(ev.currentTarget.firstChild, e) }}
     onClick={(ev) => { const b = ev.currentTarget.getBoundingClientRect(); onPick(e, b.left + b.width / 2, b.top + b.height / 2) }}><RxPic e={e} /></button>
   return (
     <div className={`rx-pick rx-six${open ? ' rx-all' : ''}`} ref={box}>

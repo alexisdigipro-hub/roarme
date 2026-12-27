@@ -15,6 +15,7 @@ export const EL = {
   "Flags": "Flaggen",
   "Emoji, Formatting, Encrypted Chat": "Emoji, Formatierung, verschlüsselter Chat",
   "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, Emoji, GIFs: Das kleine Gesicht im Schreibfeld öffnet ein Fenster mit allem. Die üblichen Emoji, unsere in Puffy und Chrome und Tausende GIFs.",
+  "RoarMoji are alive: every Puffy one has its own motion, on and on in a message and once in the row of reactions. Point at one there and it plays again.": "RoarMoji leben: Jedes Puffy hat seine eigene Bewegung, in einer Nachricht ohne Pause, in der Reihe der Reaktionen einmal. Zeig dort auf eines, und es spielt noch einmal.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Unsere eigenen Emoji stehen mitten im Text, und ein allein gesendetes ist groß und bewegt sich. Tipp darauf, um es noch einmal zu sehen.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Emoji, Formatierung und das Schloss des verschlüsselten Chats sind drei Symbole in einer Linie, am Computer immer da. Auf dem Handy holt sie eine Taste hervor.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIFs: Mach dein eigenes aus einem kurzen Video, bis zu 6 Sekunden. Es bleibt in Meine GIFs, um es in jedem Chat wieder zu schicken.",

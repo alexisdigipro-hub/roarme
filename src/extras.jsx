@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component
 import { pickPhoto } from './photoPick.jsx'
 import { openCamera, pickAudio } from './camera.js'
 import { TransferMark } from './transfer.jsx'
-import { plansFor, transferPro, transferProNow } from './r2upload.js'
+import { gbOf, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { createPortal, flushSync } from 'react-dom'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
@@ -848,7 +848,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   // the chat's + opens the camera first (Alex, 21 Nov): the sheet waits unseen behind it; the camera's library picture
   // brings the Gallery, its X the whole sheet, a photo or video goes on to the editor as any picked one
   const [proHead, setProHead] = useState(transferProNow) // PRO beside the mark in the Transfer tab's head
-  useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setProHead(!!r.pro) }).catch(() => {}); return () => { alive = false } }, []) // asked as the sheet opens, so Transfer knows before it is tapped
+  useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setProHead(r.pro) }).catch(() => {}); return () => { alive = false } }, []) // asked as the sheet opens, so Transfer knows before it is tapped
   const [camFirst, setCamFirst] = useState(false) // the + opens the sheet on Media now, the camera its first square (Alex, 24 Nov)
   useEffect(() => {
     if (!camFirst) return
@@ -1004,7 +1004,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
               {/* papers only, sent exactly as they are (Alex, 24 Dec 2026: "keep Files only for documents"); photos and videos
                   go from Media, with Full Quality there */}
               <div className="as-tiles"><AsTile wide icon={FT_I.folder} title="Choose Files" sub="PDF, scripts, ZIP. Sent as they are" onClick={() => doc.current?.click()} /></div>
-              <div className="asf-limit"><span><b>{proOn() ? 'Up to 2 GB in the chat' : `Up to ${chatMax() / 1e6} MB in the chat`}</b><small>{`Bigger? RoarTransfer sends up to ${plansFor(proHead)[0].max / 1024 ** 3} GB.`}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
+              <div className="asf-limit"><span><b>{proOn() ? 'Up to 2 GB in the chat' : `Up to ${chatMax() / 1e6} MB in the chat`}</b><small>{`Bigger? RoarTransfer sends up to ${gbOf(plansFor(proHead)[0])} GB.`}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>

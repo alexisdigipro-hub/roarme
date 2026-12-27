@@ -10087,6 +10087,8 @@ html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg
 /* RoarTransfer's window, low enough that its Transfer button is always in sight (Alex, 24 Dec 2026) */
 .rtc-days { display: flex; gap: 6px; }
 .rtc-days button { flex: 1 1 0; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; border: 1px solid #fff; border-radius: 20px; background: rgba(255, 255, 255, .7); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform .16s; }
+.rtc-days.many, .phx-fq-days.many { gap: 4px; }
+.rtc-days.many button, .phx-fq-days.many button { font-size: 12px; padding: 0 2px; gap: 2px; }
 .rtc-days button:active { transform: scale(.95); }
 .rtc-days .rt-leaf svg { width: 12px; height: 12px; }
 html[data-mode='dark'] .rtc-days button, html[data-mode='dark'] .rtc-opts > input { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }

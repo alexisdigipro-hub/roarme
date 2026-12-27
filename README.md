@@ -45,7 +45,9 @@ the text), where a click goes to the message, × unpins it and "Unpin all" clear
 
 ## RoarTransfer (16 Oct)
 A file over 100 MB (HD photos and videos, documents, or a video still over 100 MB after Standard shrinks it)
-goes by RoarTransfer: up to 3 GB, uploaded in 6 MB pieces that resume after a dropped connection, kept 3 days.
+goes by RoarTransfer. Sizes and days since 26 Dec 2026 (`plansFor` in `src/r2upload.js`): Free 1 GB for 1 or 3 days, RoarMe Pro
+20 GB for 1, 3 or 7, RoarTransfer Pro up to 200 GB (or what is left of its 500 GB) for the days the server gives. What follows is
+how it began, in October: up to 3 GB, uploaded in 6 MB pieces that resume after a dropped connection, kept 3 days.
 The cloud button beside the clip (and the RoarTransfer tile in the send window) opens RoarTransfer's own window
 (`src/transfer.jsx`), as on WeTransfer: drop or pick files, a meter against 3 GB, the expiry date,
 then Transfer. The window shows the upload with a big ring; "Keep chatting" closes it and the upload goes on in the

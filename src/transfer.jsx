@@ -5,7 +5,7 @@ import { SUPABASE_KEY, SUPABASE_URL, fileLink, fmtBytes, picLink, picNow, supaba
 import { dropLight, lightPath, readyLight } from './light.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
-import { PRICING, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
+import { PRICING, daysWord, endOf, gbOf, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
 import { proOn } from './mePro.js'
 import { MiniPlayer, MusicTile } from './extras.jsx'
@@ -95,12 +95,13 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const [copied, setCopied] = useState(false)
   const job = useRef(null)
   const pick = useRef(null)
-  // a Pro account gets Pro's choices (up to 50 GB, up to 30 days, no download limit); the server checks it again
+  // a Pro account gets Pro's choices (up to 200 GB or what is left of the space, more days, no download limit); the server checks it again
   const [pro, setPro] = useState(transferProNow)
-  useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [])
+  useEffect(() => { let alive = true; transferPro().then((r) => { if (alive) setPro(r.pro) }); return () => { alive = false } }, [])
   const plans = plansFor(pro)
   const free = !pro && !proOn()
-  const { max } = plans.find((x) => x.days === days) || plans[0]
+  const plan = plans.find((x) => x.days === days) || plans[0]
+  const { max } = plan, gb = gbOf(plan)
   // the call to Pro is not shown inside the App Store apps (Apple 3.1.1: no buying outside the store from inside them)
   const sell = free && !inApp() && !(typeof window !== 'undefined' && window.roarDesktop?.store)
   const total = files.reduce((n, f) => n + f.size, 0)
@@ -126,7 +127,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
   const start = async () => {
     if (!pw) readyLight(files)
     setPhase('up'); setDone(0)
-    const opts = { days, title: name.trim(), message: '', password: pw, notify }
+    const opts = { days: plan.days, title: name.trim(), message: '', password: pw, notify }
     job.current = r2Transfer({ onProgress: setDone })
     const r = await job.current.start(files, opts)
     setRes(r); setPhase('done')
@@ -168,25 +169,25 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
             {files.length > 0 && (
               <div className={`rt-meter${tooBig ? ' over' : ''}`}>
                 <span className="rt-bar"><i style={{ width: `${Math.min(100, (total / max) * 100)}%` }} /></span>
-                <small><b>{fmtBytes(total)}</b>{` of ${max / 1024 ** 3} GB`}<span>{' · '}</span><span>{many ? 'Only the first file was kept' : 'One file at a time'}</span></small>
+                <small><b>{fmtBytes(total)}</b>{` of ${gb} GB`}<span>{' · '}</span><span>{many ? 'Only the first file was kept' : 'One file at a time'}</span></small>
               </div>
             )}
             {/* how long it stays, in one low row, with one line for the day picked (Alex, 24 Dec 2026: "the Transfer button is out of
                 sight, the days much lower, title and the rest much smaller, no message") */}
-            <div className="rtc-days" role="radiogroup" aria-label="How long the link lasts">
+            <div className={`rtc-days${plans.length > 4 ? ' many' : ''}`} role="radiogroup" aria-label="How long the link lasts">
               {plans.map((x) => (
-                <button key={x.days} type="button" role="radio" aria-checked={days === x.days} className={days === x.days ? 'on' : ''} onClick={() => setDays(x.days)}>
-                  {x.days === 1 ? '1 day' : `${x.days} days`}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}
+                <button key={x.days} type="button" role="radio" aria-checked={plan === x} className={plan === x ? 'on' : ''} onClick={() => setDays(x.days)}>
+                  {daysWord(x.days)}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}
                 </button>
               ))}
             </div>
-            <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${max / 1024 ** 3} GB`}</span><span>{!free ? 'No download limit' : 'Up to 5 downloads'}</span></p>
-            {!files.length && <p className="rt-eco">{LEAF}<span>{!pro && plans[0].max === plans[1].max ? 'The greener choice: most files are picked up the same day, so a 1-day link spends less time on our servers.' : pro ? 'The greener choice is also the bigger one: a 1-day link spends less time on our servers and carries up to 50 GB.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
+            <p className="rtc-line"><span>{`until ${untilDate(endOf(plan))}`}</span><span>{`up to ${gb} GB`}</span><span>{!free ? 'No download limit' : 'Up to 5 downloads'}</span></p>
+            {!files.length && <p className="rt-eco">{LEAF}<span>{plans[0].max === plans[1].max ? 'The greener choice: most files are picked up the same day, so a 1-day link spends less time on our servers.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
             {sell && !files.length && (
               <div className="rt-upsell">
                 <span className="rt-pro">PRO</span>
                 <b>Send bigger, keep longer</b>
-                <ul><li>Up to 50 GB a transfer</li><li>Links up to 30 days</li><li>No download limit</li><li>Your own page to receive files</li></ul>
+                <ul><li>500 GB of space, with the Studio</li><li>Up to 200 GB a transfer</li><li>Links up to 3 months with a yearly plan</li><li>No download limit</li><li>Your own page to receive files</li></ul>
                 <a className="rt-upsell-go" href={PRICING} target="_blank" rel="noreferrer noopener">See RoarTransfer Pro</a>
               </div>
             )}
@@ -197,7 +198,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
                 <label className="rt-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /><span>Email me when it is downloaded</span></label>
               </div>
             )}
-            {files.length > 0 && <button type="button" className="rt-send" disabled={tooBig} onClick={start}>{tooBig ? `Over ${max / 1024 ** 3} GB` : 'Transfer'}{!tooBig && I.send}</button>}
+            {files.length > 0 && <button type="button" className="rt-send" disabled={tooBig} onClick={start}>{tooBig ? `Over ${gb} GB` : 'Transfer'}{!tooBig && I.send}</button>}
           </>
   )
   const R = 54

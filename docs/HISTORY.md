@@ -1355,6 +1355,11 @@ the title in the middle, the same words as before on one soft tile with plain ic
 gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
 (scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.
 
+**27 Dec 2026, RoarTransfer in a chat: what Free and Pro may send** (Alex: "Free has only the 1 GB, a time, and the days we put here; the Pro sends all the combinations we have as Pro"). The Transfer tab had 1 GB for 1 or 3 days since 26 Dec, but the editor's Full Quality still
+offered Free the site's 5 / 3 / 1 GB and 7 days (the server refused over 1 GB a file and cut the 7 to 3, and several files could add up to more): both now ask r2upload.js plansFor(), and Room.jsx sendFull weighs the whole lot, the library's originals too. RoarTransfer Pro had the old 50 / 40 /
+30 / 20 GB up to 30 days: transferPro() asks roartransfer-r2 'pro' and gives { days, max } from their space (up to 200 GB, 1 / 3 / 7 days, what is left of the month, 30 and 90 on a yearly one), kept in roarme-rt-pro. A file past 128 GB goes in the 64 MB pieces the server asks for, never the way round
+(roartransfer-put takes 16 MB and 3,200 of them). The server is as it was. RoarMe Pro keeps its own 20 GB for 1, 3 or 7 days.
+
 **27 Dec 2026, the bar's icons are full everywhere** (Alex, two pictures, B&W's bar beside the blue one: "I like the full one more than the empty one we have now", then "all over the app, in every theme, let the full one be the standard"). The full drawings of 24 Dec were B&W's alone;
 they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; the drawings in lines and phone-bold.png are gone. The colour of the chosen one and the count's bead stay each theme's own; in B&W the count still lies on the second bubble. The rest of the app's icons: a sample first.
 

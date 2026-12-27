@@ -41,10 +41,12 @@ export const NEWS = [
         'B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.',
         'Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.',
         'Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.',
+        'RoarTransfer in a chat has one rule wherever you send from, Full Quality too. Free: up to 1 GB at a time, for 1 or 3 days.',
         'Voice messages have a new wave: soft and low, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'The name of who has RoarMe Pro is gold, and a light passes over it. It takes the place of the paw.',
+        'RoarTransfer Pro, inside a chat: everything your plan gives. Up to 200 GB at a time, for 1, 3 or 7 days or what is left of your month, and 30 days or 3 months on a yearly plan.',
       ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",

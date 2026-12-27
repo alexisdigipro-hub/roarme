@@ -28,8 +28,8 @@ async function soundOf(t) {
 }
 
 /* w, h: the new size. from, to: the part of it, in seconds (none: all of it). For the editor, draw(sample): the
-   picture made from a frame, which comes to it at `size`. onStop(fn): called with what stops the work. */
-export async function fastVideo(file, { w, h, bps, from, to, draw, size, onProgress, onStop }) {
+   picture made from a frame, which comes to it at `size`. mute: with no sound (a GIF). onStop(fn): called with what stops the work. */
+export async function fastVideo(file, { w, h, bps, from, to, draw, size, mute, onProgress, onStop }) {
   if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') return null
   const input = new Input({ source: new BlobSource(file), formats: [MP4, QTFF, WEBM, MATROSKA] })
   const target = new BufferTarget()
@@ -44,7 +44,7 @@ export async function fastVideo(file, { w, h, bps, from, to, draw, size, onProgr
   }
   onStop?.(stop)
   const work = async () => {
-    const track = await input.getPrimaryVideoTrack(), audio = await input.getPrimaryAudioTrack()
+    const track = await input.getPrimaryVideoTrack(), audio = mute ? null : await input.getPrimaryAudioTrack()
     if (!track || !(await track.canDecode())) return null
     // the colours of an HDR clip are brought down by the browser as it draws; seen right in Chromium only
     if (!chromium() && await track.hasHighDynamicRange()) return null

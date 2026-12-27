@@ -10466,3 +10466,59 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-pool button { height: 48px; border-radius: 14px; }
 .rx-places .rxp { width: 36px; height: 36px; } .rx-pool .rxp { width: 33px; height: 33px; }
 .rx-pool .in .rxp { opacity: .3; }
+
+/* ---------- GIFs (Alex, 27 Dec 2026, "2 πιο RoarMe"; gif.jsx, gifPick.jsx) ---------- */
+.compose-box .emoji-btn.gfx-btn { right: 40px; color: var(--muted); }
+.compose-box.gfx-far .emoji-btn.gfx-btn { right: 76px; }
+.compose-box .emoji-btn.gfx-btn.on { color: var(--halo, var(--accent)); }
+.compose-box.gfx-has textarea { padding-right: 78px !important; }
+.compose-box.gfx-far textarea { padding-right: 114px !important; }
+
+.gfx { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 12px 12px 0; overflow: hidden; color: var(--text); }
+.gfx-kb { position: relative; flex: none; height: calc(336px + env(safe-area-inset-bottom, 0px)); margin: 2px calc(-1 * var(--gfx-x, 10px)) 0; border-radius: 26px 26px 0 0; background: #1c1d21; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+html[data-mode='light'] .gfx-kb { background: #eef0f5; box-shadow: inset 0 1px 0 #fff, 0 -1px 0 rgba(20, 20, 40, .06); }
+html:root:root .main .room-view .compose-wrap.gfx-on { padding-bottom: 0; }
+/* its own search has the keyboard: a shorter window over it, so the chat keeps some room */
+html.kb .gfx-kb { height: 252px; }
+.gfx-pop { position: fixed; z-index: 60; width: 400px; height: 460px; border-radius: 24px; background: #222328; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 20px 50px rgba(0, 0, 0, .4); transform-origin: 90% 100%; animation: gfx-in .22s cubic-bezier(.2, 1.1, .4, 1); }
+html[data-mode='light'] .gfx-pop { background: #f7f8fb; box-shadow: inset 0 0 0 1px #fff, 0 20px 50px rgba(30, 40, 70, .24); }
+@keyframes gfx-in { from { opacity: 0; transform: scale(.94) translateY(8px); } }
+.gfx > .search { flex: none; width: 100%; margin: 0; box-sizing: border-box; }
+.gfx-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(127, 127, 140, .2); color: inherit; cursor: pointer; }
+.gfx-x svg { width: 13px; height: 13px; }
+.gfx-chips { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+.gfx-chips::-webkit-scrollbar, .gfx-body::-webkit-scrollbar { display: none; }
+.gfx-chips button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: rgba(127, 127, 140, .16); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; }
+.gfx-chips button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
+.gfx-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 12px 12px 0 0; padding-bottom: 66px; }
+.gfx-kb .gfx-body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+.gfx-grid { display: flex; gap: 6px; align-items: flex-start; }
+.gfx-grid > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gfx-t { position: relative; display: block; flex: none; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 140, .16); cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.gfx-t :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.gfx-mine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gfx-mine .gfx-t { aspect-ratio: 1.15; }
+.gfx-new { display: grid; place-items: center; color: var(--text); }
+.gfx-new i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
+.gfx-none { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 10px; font-size: 14px; text-align: center; }
+.gfx-kb .gfx-none { gap: 10px; padding: 10px; }
+.gfx-none p, .gfx-hint { margin: 0; color: var(--muted); }
+.gfx-hint { padding: 22px 10px; font-size: 14px; text-align: center; }
+.gfx-seg { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; display: flex; padding: 4px; border-radius: 22px; background: #2d2e34; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 22px rgba(0, 0, 0, .3); }
+.gfx-kb .gfx-seg { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+html.kb .gfx-kb .gfx-seg { bottom: 12px; }
+html[data-mode='light'] .gfx-seg { background: #fafbfd; box-shadow: inset 0 0 0 1px #fff, 0 8px 22px rgba(30, 40, 70, .2); }
+.gfx-seg button { position: relative; min-width: 92px; height: 36px; padding: 0 12px; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+.gfx-seg i { position: absolute; left: 0; top: 4px; height: 36px; border-radius: 18px; background: rgba(127, 127, 140, .26); transition: transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+html:is([data-lite], [data-still]) .gfx-seg i { transition: none; }
+html:is([data-lite], [data-still]) .gfx-pop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gfx-seg i { transition: none; } .gfx-pop { animation: none; } }
+/* in the chat */
+.gfx-box { position: relative; display: block; overflow: hidden; background: rgba(127, 127, 140, .16); }
+.gfx-box > * { pointer-events: none; }
+.gfx-tag { position: absolute; z-index: 2; left: 8px; top: 8px; height: 20px; padding: 0 7px; border-radius: 10px; background: rgba(20, 20, 26, .55); color: #fff; font-size: 11px; font-weight: 600; font-style: normal; line-height: 20px; }
+.gfx-none-box { display: block; width: 100%; }
+.gfx-box .vid-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; }
+.gfx-box .vid-play svg { width: 24px; height: 24px; margin-left: 3px; }
+/* the time on a GIF of another in a group reads white on its dark chip */
+html:root:root:root:root:root:root .bubble.gfx-b > .meta, html:root:root:root:root:root:root .bubble.gfx-b > .meta :is(small, .ticks, i) { color: #fff !important; }

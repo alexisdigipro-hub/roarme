@@ -200,7 +200,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
     const tries = { n: 0 }
     const run = () => Promise.all([
       supabase.from('roar_messages').select('id, user_id, kind, file, created_at').eq('room_id', room.room_id).in('kind', ['image', 'file', 'voice']).is('deleted_at', null).order('created_at', { ascending: false }).limit(600),
-      supabase.from('roar_messages').select('id, user_id, body, created_at').eq('room_id', room.room_id).ilike('body', '%http%').is('deleted_at', null).order('created_at', { ascending: false }).limit(300),
+      supabase.from('roar_messages').select('id, user_id, body, created_at').not('body', 'like', 'GIF https://static%klipy.com/%').eq('room_id', room.room_id).ilike('body', '%http%').is('deleted_at', null).order('created_at', { ascending: false }).limit(300),
     ]).then(([a, b]) => {
       if (!alive) return
       // a load cut by the network (the phone locked meanwhile) is tried again quietly, never shown as an error

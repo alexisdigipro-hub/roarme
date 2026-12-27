@@ -50,25 +50,32 @@ export const PAGES = [
   ['wallpaper', 'Wallpaper', '#40c8e0', svg(<><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.6" /><path d="M4.5 17l4.5-4 3.5 3 3-2.5 4 3.5" /></>, 16), '', 1],
   ['chats', 'Chats', '#5e5ce6', svg(<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z" />, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
   ['appearance', 'Appearance', '#40c8e0', svg(<><path d="M14.5 4.5l5 5L11 18l-5-5z" /><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5.5 5-1 1.5-3 0-4" /></>, 16), 'Theme, colours, text and wallpaper.', 1],
-  ['notify', 'Notifications', '#ff453a', svg(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>, 16), 'What reaches you, and how it sounds.', 1],
+  ['notify', 'Notifications and Sounds', '#ff453a', svg(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>, 16), 'What reaches you, and how it sounds.', 1],
   ['language', 'Language', '#bf5af2', svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>, 16), 'The language of RoarMe and of translations.', 1],
   ['transfer', 'RoarTransfer', '#ff6b57', I.transfer, 'Everything you sent with RoarTransfer: where it went, how long it stays, who opened and downloaded it.', 3],
   ['folders', 'Chat Folders', '#a78bfa', I.folder, 'Create folders for different groups of chats and quickly switch between them.', 2],
   ['autoreply', 'Auto-Reply', '#64d2ff', svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /><path d="M8.5 12.5h7M8.5 9.5h4" /></>, 16), 'An answer that goes out by itself while you are busy.', 2],
   ['data', 'Data and Storage', '#30d158', svg(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>, 16), 'How photos are sent and what loads by itself.', 2],
-  ['privacy', 'Privacy', '#0a84ff', svg(<><path d="M12 3.5l7 2.7v5.3c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.2z" /><path d="M9 12l2.2 2.2L15.2 10" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
+  ['privacy', 'Privacy and Security', '#0a84ff', svg(<><path d="M12 3.5l7 2.7v5.3c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.2z" /><path d="M9 12l2.2 2.2L15.2 10" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
   ['contacts', 'Contacts', '#34c759', svg(<><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5" /></>, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
   ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
 ]
+const SETV = (typeof window !== 'undefined' && window.ROAR_SETV) || 3
+// the doors that live inside another page, in boxes, at its top (Alex, 27 Dec 2026: "the iPhone has many menus, gather them")
+const KIDS = SETV === 3
+  ? { account: [['sessions']], general: [['language', 'news']], appearance: [['wallpaper']], privacy: [['contacts']], chats: [['folders', 'autoreply']], data: [['media']] }
+  : { account: [['sessions']], general: [['language', 'data'], ['projects', 'mail', 'tasks'], ['news', 'roarme']], appearance: [['wallpaper']], privacy: [['contacts']], chats: [['folders', 'autoreply', 'calls', 'media']] }
 // the page a page is reached from, for Back and for the way it slides
-const PARENT = { keys: 'general', language: 'general' } // every other page is a door of its own in the menu
+const PARENT = { keys: 'general', ...Object.fromEntries(Object.entries(KIDS).flatMap(([up, boxes]) => boxes.flat().map((id) => [id, up]))) }
 const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : PARENT[id] || '')
+const topOf = (id) => (parentOf(id) ? topOf(parentOf(id)) : id)
+// pages whose rows stand on another page, for the search
+const FOLD = { sounds: 'notify', passcode: 'privacy' }
 // not a door in the menu: RoarTransfer's list is in AllMedia > Transfers
-const TUCKED = ['transfer']
-// the menu, in the order of the iPhone's own Settings (Alex, 27 Dec 2026, version 1 of https://claude.ai/artifact/5Qt2dhH4bUVQ9yXXVFGWLn):
-// you; the app and its look; what reaches you; who gets in; the parts of RoarMe; the gold ones; the team's
-const MENU = [['status', 'account', 'sessions', 'pro'], ['general', 'appearance', 'wallpaper'], ['notify', 'sounds', 'autoreply'], ['passcode', 'privacy', 'contacts'],
-  ['chats', 'folders', 'calls', 'media', 'data'], ['projects', 'mail', 'tasks'], ['news', 'roarme'], ['inbox', 'admin']]
+const TUCKED = ['transfer', 'sounds', 'passcode']
+const MENU = SETV === 3
+  ? [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
+  : [['status', 'account', 'pro'], ['privacy', 'notify', 'appearance'], ['chats', 'general'], ['inbox', 'admin']]
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'features' ? 'Calls' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
@@ -108,7 +115,7 @@ const FIND = [
   ['general', 'Keyboard Shortcuts', 'keys shortcuts'], ['general', 'Open When the Computer Starts', 'startup'],
   ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
   ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
-]
+].map(([id, ...x]) => [FOLD[id] || id, ...x])
 const pageIco = (id) => PAGES.find(([k]) => k === id)
 // lights the row a search led to, once its page is drawn
 const lightRow = (label) => {
@@ -232,22 +239,19 @@ function useDesktop() {
 }
 
 const NEWS_I = svg(<><path d="M12 3l2.2 4.8L19 9l-3.6 3.3.9 5L12 15l-4.3 2.3.9-5L5 9l4.8-1.2z" /></>, 16)
-/* the list in the side panel */
-export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
-  const [statusOpen, setStatusOpen] = useState(false)
-  const [sq, setSq] = useState('')
-  const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
+/* every door of Settings, for the menu and for the page it stands inside */
+function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0, onStatus }) {
   // the numbers beside a door: how many devices, how many folders of one's own (Alex, 30 Nov, the sample)
   const [devN, setDevN] = useState(null)
   useEffect(() => { supabase.rpc('roar_my_sessions').then(({ data }) => setDevN(data?.length || null)).catch(() => {}) }, [])
   const foldN = (() => { try { return (JSON.parse(localStorage.getItem('roarme-folders') || '[]') || []).length || null } catch { return null } })()
-  const VAL = { sessions: devN, folders: foldN }
+  const VAL = { sessions: devN, folders: foldN, language: langName() }
   const pres = PRESENCE.find(([k]) => k === (me.presence || 'online')) || PRESENCE[0]
-  const nav = (id, ico, c, words, on, more, cls = '') => <button key={id} type="button" className={`set-row set-pick set-nav${cls}${page === id ? ' on' : ''}`} onClick={on || (() => onPage(id))}><span className={`nav-ico${c ? '' : ' set-proj-ico'}${id === 'pro' ? ' rp-nav' : ''}`} style={c ? { '--c': c } : undefined}>{ico}</span><span className="set-text">{words}</span>{more}<i className="set-chev">{I.right}</i></button>
+  const nav = (id, ico, c, words, on, more, cls = '') => <button key={id} type="button" className={`set-row set-pick set-nav${cls}${at === id ? ' on' : ''}`} onClick={on || (() => onPage(id))}><span className={`nav-ico${c ? '' : ' set-proj-ico'}${id === 'pro' ? ' rp-nav' : ''}`} style={c ? { '--c': c } : undefined}>{ico}</span><span className="set-text">{words}</span>{more}<i className="set-chev">{I.right}</i></button>
   const lab = inThemeLab(me)
   const door = (id) => {
     switch (id) {
-      case 'status': return setMe && <button key="status" type="button" className="set-row set-pick set-nav st-open" onClick={() => setStatusOpen(true)}><span className="set-dotcol"><PresenceDot k={pres[0]} /></span><span className="set-text">{pres[1]}{statusOf(me) && <small>{statusOf(me)}</small>}</span><i className="set-chev">{I.right}</i></button>
+      case 'status': return setMe && <button key="status" type="button" className="set-row set-pick set-nav st-open" onClick={() => onStatus()}><span className="set-dotcol"><PresenceDot k={pres[0]} /></span><span className="set-text">{pres[1]}{statusOf(me) && <small>{statusOf(me)}</small>}</span><i className="set-chev">{I.right}</i></button>
       case 'media': return onMedia && nav(id, I.media, '#ff9f0a', 'AllMedia', onMedia)
       case 'inbox': return onInbox && nav(id, I.chats, '#d40000', <>Customer Service<small>Messages and feedback to RoarMe · you answer as RoarMe</small></>, onInbox, inboxCount > 0 && <i className="set-count">{inboxCount}</i>)
       case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')
@@ -261,6 +265,15 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       default: { const x = pageIco(id); return x && nav(id, x[3], x[2], x[1], null, VAL[id] != null && <small className="set-val" data-raw="">{VAL[id]}</small>) }
     }
   }
+  return door
+}
+const rowsOf = (boxes, door) => boxes.map((ids, g) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <div key={g} className="set-box">{rows}</div> : null })
+/* the list in the side panel */
+export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0 }) {
+  const [statusOpen, setStatusOpen] = useState(false)
+  const [sq, setSq] = useState('')
+  const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
+  const door = useDoors({ me, setMe, at: topOf(page), onPage, onMedia, onRoarMe, onInbox, inboxCount, onStatus: () => setStatusOpen(true) })
   return (
     <div className="side-scroll set-menu stagger">
       <button type="button" className={`set-me${page === 'profile' ? ' on' : ''}`} onClick={() => onPage('profile')}>
@@ -273,7 +286,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       {!sq.trim() && <>
       {statusOpen && <StatusSheet me={me} setMe={setMe} onClose={() => setStatusOpen(false)} />}
       <AccountsBox me={me} />
-      {MENU.map((ids, g) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <div key={g} className="set-box">{rows}</div> : null })}
+      {rowsOf(MENU, door)}
       <div className="set-box">
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
@@ -284,8 +297,9 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
 }
 
 /* the page on the right */
-export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profile, folders, onFolders, onFolderMenu, folderKit, toast, me, setMe }) {
+export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profile, folders, onFolders, onFolderMenu, folderKit, toast, me, setMe, onMedia, onRoarMe }) {
   const p = usePrefs()
+  const door = useDoors({ me, setMe, onPage, onMedia, onRoarMe })
   const title = pageTitle(page)
   // going in slides the page from the right, going back up from the left
   const lastPage = useRef(page)
@@ -304,12 +318,11 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
       </header>
       <div className={`set-body stagger${goingBack ? ' back' : ''}`} key={page}>
         <Hero id={page} />
+        {KIDS[page] && <div className="set-kids">{rowsOf(KIDS[page], door)}</div>}
         {page === 'profile' && profile}
         {page === 'general' && <><General p={p} onPage={onPage} /><Legal /><ResetAll p={p} toast={toast} /></>}
         {(page === 'calls' || page === 'features') && <CallsPage p={p} />}
         {page === 'account' && <Account me={me} toast={toast} />}
-        {page === 'passcode' && <Passcode toast={toast} />}
-        {page === 'sounds' && <Sounds p={p} />}
         {page === 'wallpaper' && <WallpaperPage p={p} toast={toast} />}
         {page === 'chats' && <Chats p={p} />}
         {page === 'keys' && <Keys p={p} />}
@@ -322,9 +335,9 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         )}
         {page === 'mail' && inThemeLab(me) && <Suspense fallback={null}>{mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
         {page === 'pro' && proShown(me) && <Suspense fallback={null}><MeProPage me={me} toast={toast} /></Suspense>}
-        {page === 'notify' && <Notify p={p} toast={toast} />}
+        {page === 'notify' && <><Notify p={p} toast={toast} /><Sounds p={p} /></>}
         {page === 'autoreply' && <AutoReply toast={toast} />}
-        {page === 'privacy' && <Privacy me={me} setMe={setMe} toast={toast} />}
+        {page === 'privacy' && <><Privacy me={me} setMe={setMe} toast={toast} /><Passcode toast={toast} /></>}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
         {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
@@ -416,7 +429,6 @@ function General({ p, onPage }) {
       </Box>
       )}
       <Box>
-        <Nav onClick={() => onPage('language')} value={<span data-raw="">{langName()}</span>}>Language</Nav>
         {!onPhone() && <Nav onClick={() => onPage('keys')} value="⌘ /">Keyboard Shortcuts</Nav>}
         <Switch on={p.lite} set={(v) => setPrefs({ lite: v })} hint="No animations and no glass blur, easier on the battery">Power Saving Mode</Switch>
       </Box>
@@ -584,7 +596,7 @@ function Sounds({ p }) {
   const [soundPick, setSoundPick] = useState('') // msg | urgent | sent | ring: the list of that kind open
   return (
     <>
-      <Box>
+      <Box title="Sounds">
         <Switch on={p.sound} set={(v) => { setPrefs({ sound: v }); syncPushSound(); if (v) chime() }} hint="While RoarMe is open">Sound When a Message Arrives</Switch>
         {/* one row a kind of sound, its choice beside it; a tap opens the list (Alex, 30 Nov: "fix the menu in Settings") */}
         {p.sound && <Nav value={labelOf(SOUNDS, p.soundKind || 'glass')} onClick={() => setSoundPick('msg')}>Message Sound</Nav>}
@@ -734,7 +746,7 @@ function Passcode({ toast }) {
     setOffCode(null); clearLock(); toast('Passcode off')
   }
   return (
-    <Box note="Kept on this device only. If you forget it, sign out and in again.">
+    <Box title="Passcode lock" note="Kept on this device only. If you forget it, sign out and in again.">
       {!form && !lock && <Nav onClick={() => setForm({ a: '', b: '', old: '' })} value="Off">Passcode Lock</Nav>}
       {!form && lock && (
         <>

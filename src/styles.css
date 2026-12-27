@@ -10602,3 +10602,6 @@ html.h-black .mwb { color: #fff; }
 /* the Status row's dot stands under the round icons of the rows round it (27 Dec 2026) */
 .set-dotcol { flex: none; display: grid; place-items: center; width: 30px; }
 .set-dotcol > * { margin: 0; }
+/* the doors that live inside a page, at its top */
+.set-kids { display: grid; gap: 14px; }
+.set-kids:empty { display: none; }

@@ -1324,3 +1324,6 @@ cloud in RoarTransfer's red; he chose "1"). tips.js, started in main.jsx, works 
   writing box's window the tab RoarMe is called RoarMoji, and the order is RoarMoji, Emoji, GIFs, phone and computer. Only the
   name and the order: it still opens on Emoji the first time and then where it was left. The name is the one the first set had
   (moji.jsx, MOJI_ON, still off); what the tab holds is the reactions' packs.
+
+**27 Dec 2026, the chosen row, second look** (Alex had asked for every screen): walked with made-up people, chats, a project, a mailbox and the inbox, Day and Night. The bars of choices that are no Lens (.seg without .lens, .wn-seg, .lk-tabs, .asf-view, the theme editor's) were still a white raised pill by Day: --lg-chip
+too. A picked mail had square corners: 20px. Left: the blue ring of a reactions pack and of RoarMe Pro's plan, the Workspace's own tabs.

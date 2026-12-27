@@ -10613,6 +10613,9 @@ html .set-pick.set-pick:hover { background: none; }
 @media (hover: hover) { .set-box > .set-pick:not(:disabled):hover, .set-box > .set-pick:not(:disabled):hover + .set-row { border-top-color: transparent !important; } }
 @media (max-width: 760px) { .set-menu .set-nav.on:not(:hover):not(:focus-visible)::before { background: none; } }
 html:root:root:root:root .rooms .room:focus-visible { border-radius: 20px !important; }
+/* the small bars of choices that are no Lens (Inbox, ROARMAIL's settings, What's New, Locked Message) wear the same chip, not a white raised pill; a picked mail is round as a picked chat */
+html:root:root:root:root:root:root:root :is(.seg:not(.lens), .wn-seg, .lk-tabs, .asf-view, .te-tabs, .te-who) > button.on { background: var(--lg-chip) !important; border-color: transparent; box-shadow: none !important; color: var(--text) !important; opacity: 1; }
+html:root:root:root:root:root:root .rmx .rmx-row.rmx-checked { border-radius: 20px !important; }
 /* the keyboard's place: a row takes the tint, never the browser's frame; anything else a thin quiet ring. The bold ring (data-focus) stays above it */
 :where(:focus-visible) { outline: 2px solid color-mix(in srgb, currentColor 32%, transparent); outline-offset: 2px; }
 html:root:root:root:root:root:root:root:root:not([data-focus='bold']) :is(.room, .person, .contact, .call-row, .call-log, .set-me, .set-row, .pf-row, .as-row, .lib-row, .lib-chat, .inbox-row, .prw-sendrow, .rpl-row, .rep-reason, .adq-row, .rmx-row, .menu > button, .menu-list > button, .sub-menu > button, .pf-menu > button, .mention-pick > button, .prj-atlist > button):focus-visible { outline: none; }

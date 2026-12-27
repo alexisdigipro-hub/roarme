@@ -3158,11 +3158,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         </>, document.body)}
       {roaryCam && <Suspense fallback={null}><RoaryCam onClose={() => setRoaryCam(false)} onSend={roaryGo} /></Suspense>}
       {roaryUp && <Suspense fallback={null}><RoaryView key={roaryUp.m.id} m={roaryUp.m} from={roaryUp.from} onClose={() => setRoaryUp(null)} onSay={toast} /></Suspense>}
-      {capOpen && <CapsuleWindow text={text.trim()} onClose={() => setCapOpen(false)} onSend={async ({ words, at, place }) => {
+      {capOpen && <CapsuleWindow text={text.trim()} onClose={() => setCapOpen(false)} onSend={async ({ words, at, place, face }) => {
         const capsule = at ? { at } : { place: { name: place.name || '', lat: place.lat, lng: place.lng, r: place.r } }
+        if (face) capsule.face = true
         const { data, error } = await supabase.from('roar_messages').insert({ room_id: room.room_id, user_id: me.id, kind: 'text', body: CAPSULE_BODY, file: { capsule } }).select().single()
         if (error) return errText(error)
-        const { error: e2 } = await supabase.rpc('roar_capsule_put', { msg: data.id, words, at, la: place?.lat ?? null, lo: place?.lng ?? null, r: place?.r ?? null })
+        const { error: e2 } = await supabase.rpc(face ? 'roar_capsule_put_face' : 'roar_capsule_put', { msg: data.id, words, at, la: place?.lat ?? null, lo: place?.lng ?? null, r: place?.r ?? null })
         if (e2) { await supabase.from('roar_messages').delete().eq('id', data.id); return errText(e2) }
         keepWords(data.id, words)
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))

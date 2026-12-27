@@ -38,6 +38,7 @@ export const NEWS = [
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
+        'Locked Message can open with Face ID: tap the round button beside Send. When its time comes, the other person taps the padlock and it opens with their face, their finger on a Mac, or their RoarMe password. It locks again when they leave the chat.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
         'B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.',
         'Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.',

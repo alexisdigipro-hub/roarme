@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal, I } from './ui.jsx'
 import { errText, picLink, supabase, thumbOf } from './lib.js'
+import { useBlur } from './blurMedia.jsx'
 
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } })()
 const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -15,7 +16,8 @@ const WD = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 function DayPic({ file, children, ...rest }) {
   const [url, setUrl] = useState('')
   useEffect(() => { let on = true; picLink(thumbOf(file)).then((u) => { if (on && u) setUrl(u) }, () => {}); return () => { on = false } }, [file])
-  return <button type="button" {...rest} style={url ? { backgroundImage: `url("${url}")` } : undefined}>{children}</button>
+  const blur = useBlur() // no picture at all behind the days of a chat whose photos are blurred
+  return <button type="button" {...rest} style={url && !blur ? { backgroundImage: `url("${url}")` } : undefined}>{children}</button>
 }
 
 export default function ChatCalendar({ room, other, onGo, onClose, onCleared }) {

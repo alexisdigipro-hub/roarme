@@ -6,6 +6,7 @@ import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { tmlWord } from './tml.jsx'
 import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, nameOf, onlineNow, statusOf, supabase, thumbOf, timeOf } from './lib.js'
+import { BlurZone, copyDrawn } from './blurMedia.jsx'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
 import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, usePrefs } from './prefs.js'
@@ -1939,6 +1940,7 @@ export default function Chat({ me, setMe }) {
     const page = document.querySelector('.modal-back.as-page')
     if (page && page.parentNode) {
       const ghost = page.cloneNode(true)
+      copyDrawn(page, ghost)
       ghost.classList.add('pf-leave')
       ghost.style.pointerEvents = 'none'
       page.parentNode.appendChild(ghost)
@@ -2335,16 +2337,16 @@ export default function Chat({ me, setMe }) {
             folderKit={{ folders: myFolders, setFolders: setMyFolders, rooms: visible, titleOf, seed: folderSeed, pickNow: folderPick, face: (r, size = 36) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={size} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />, onDeleted: (id) => { if (folder === id) setFolder('all') } }}
             onFolderMenu={(f, e) => setFolderMenu({ f, x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - 160) })} /></Suspense>
         ) : tab === 'media' ? (
-          <Library data={lib} room={libRoom} people={people} me={me} rooms={visible} titleOf={titleOf} onChat={libChat} onBack={() => setTab('settings')} toast={toast} />
+          <BlurZone><Library data={lib} room={libRoom} people={people} me={me} rooms={visible} titleOf={titleOf} onChat={libChat} onBack={() => setTab('settings')} toast={toast} /></BlurZone>
         ) : active ? (<div className={proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) ? 'prw big' : 'prw-off'}>
-          <Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} paws={paws} listen={listen} onRead={readHere} onInfo={hands.onInfo} onBack={hands.onBack}
+          <BlurZone key={`blur-${active.room_id}`} room={active.room_id}><Room key={active.room_id} room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} official={active.kind === 'direct' && officialIds.includes(otherOf(active)?.id)} paws={paws} listen={listen} onRead={readHere} onInfo={hands.onInfo} onBack={hands.onBack}
             rooms={rooms} titleOf={titleOf} toast={toast} jump={jump} onJumped={clearJump} prefs={prefs} clearedAt={cleared[active.room_id]} roles={activeRoles.current}
             onAct={hands.onAct} onNewGroup={hands.onNewGroup} onTasks={tasksOn ? hands.onTasks : null} tasksCount={tasksKit.count}
-            blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} />
+            blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onUnblock={hands.onUnblock} onAnswer={hands.onAnswer} onCall={hands.onCall} assetsAside={proOn && !!proKit.map[active.room_id] && (active.role === 'admin' || (Array.isArray(active.channels) ? active.channels : ['prod']).includes('pre'))} wsOpen={wsShown(active.room_id) || poppedWs.includes(active.room_id)} payOn={proOn && active.kind === 'group' && !!proKit.map[active.room_id]} proArtist={proOn ? String((proKit.map[active.room_id]?.fields || []).find((f) => f.k === 'Title')?.v || '').trim() : ''} /></BlurZone>
           {proOn && active.kind === 'group' && proKit.map[active.room_id] && wsShown(active.room_id) && <Suspense fallback={null}><ProPanel key={`pro-${active.room_id}`} profile={active.kind === 'direct' ? (
-            <Suspense fallback={null}><Profile inline room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
+            <Suspense fallback={null}><BlurZone room={active.room_id}><Profile inline room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
               onClose={() => {}} onMessage={() => {}} onOpenRoom={(id) => setActiveId(id)} onChanged={loadRooms} onLeft={() => { setActiveId(''); loadRooms() }} loadPeople={loadPeople}
-              blocked={blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={(v) => callRoom(active, v)} /></Suspense>
+              blocked={blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={(v) => callRoom(active, v)} /></BlurZone></Suspense>
           ) : null} room={active} other={otherOf(active)} project={proKit.map[active.room_id]} kit={proKit} rooms={rooms} titleOf={titleOf} toast={toast}
             onJump={(id) => libChat(active.room_id, id)} onOpenRoom={(id) => { setTab('chats'); setActiveId(id) }} me={me} people={people} title={titleOf(active)} onChanged={loadRooms} /></Suspense>}
         </div>) : (
@@ -2386,10 +2388,10 @@ export default function Chat({ me, setMe }) {
         onNewGroup={() => { contactHold.current = contactShare; setContactShare(null); setGroupWith(null); setModal('newgroup') }}
         sendOne={(id) => sendContactTo(contactShare, id, me.id)} onOut={() => shareVcf([contactShare.entry], `${entryName(contactShare.entry)}.vcf`)} />}
       {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } if (contactHold.current) { setContactShare(contactHold.current); contactHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; const c = contactHold.current; contactHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else if (c) { setModal(''); loadRooms(); setContactShare({ ...c, pre: [id] }) } else openRoom(id) }} />}
-      {modal === 'info' && active && <Suspense fallback={null}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
+      {modal === 'info' && active && <Suspense fallback={null}><BlurZone room={active.room_id}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}
-        blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={active.kind === 'direct' ? (v) => { setModal(''); callRoom(active, v) } : null} onShareContact={(p) => p && setContactShare({ entry: entryOfPerson(p), person: p })} /></Suspense>}
+        blocked={active.kind === 'direct' && blocks.has(otherOf(active)?.id)} onBlocks={loadBlocks} onCall={active.kind === 'direct' ? (v) => { setModal(''); callRoom(active, v) } : null} onShareContact={(p) => p && setContactShare({ entry: entryOfPerson(p), person: p })} /></BlurZone></Suspense>}
       {cardPerson && (() => {
         // one card for everyone (Alex, 30 Nov): a RoarMe person in my contacts shows their entry, anyone else an entry made
         // from them, with Add to Contacts

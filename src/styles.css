@@ -7718,7 +7718,7 @@ html:root:root:root:root .rmx-pics { display: inline-flex; align-items: center; 
 .rmx-dl { display: inline-flex; opacity: .7; }
 .rmx-acts { display: flex; justify-content: center; gap: 18px; padding: 14px 0 4px; }
 .rmx-acts .rmx-del { color: #ff453a; }
-.rmx-acts .rmx-on { color: #ff9f0a; }
+html:root:root:root:root:root:root .rmx-acts .round.rmx-on { color: #ff9f0a !important; } /* a starred mail: the star is full either way, so its colour says it */
 .rmx-wait { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 48px 28px; }
 .rmx-wait-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: color-mix(in srgb, currentColor 6%, transparent); }
 .rmx-wait-ico svg { width: 24px; height: 24px; }

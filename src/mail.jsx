@@ -1556,7 +1556,7 @@ const LOGO = {
   outlook: <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#0a64c9" /><rect x="22" y="13" width="17" height="22" rx="2" fill="#4fa3f5" /><path d="M22 18l8.5 6 8.5-6" stroke="#0a64c9" strokeWidth="2" fill="none" /><rect x="9" y="15" width="17" height="18" rx="2.5" fill="#fff" /><ellipse cx="17.5" cy="24" rx="4.4" ry="5.4" fill="none" stroke="#0a64c9" strokeWidth="2.6" /></svg>,
   yahoo: <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#6001d2" /><path d="M11 16h6l4.5 9 4.5-9h6l-8 15v6h-5v-6z" fill="#fff" /><circle cx="35" cy="33.5" r="2.6" fill="#fff" /><path d="M33.5 14h4l-1.2 15h-1.6z" fill="#fff" /></svg>,
   aol: <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#111" /><text x="24" y="29.5" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700" fontSize="15" fill="#fff">Aol.</text></svg>,
-  other: <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#8e8e96" /><rect x="11" y="15" width="26" height="18" rx="3" fill="none" stroke="#fff" strokeWidth="2.4" /><path d="M12 17l12 8.5L36 17" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" /></svg>,
+  other: <svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#8e8e96" /><g color="#fff" transform="translate(9 9) scale(1.25)">{FULL.mail}</g></svg>,
 }
 const PROV = {
   gmail: { n: 'Gmail', sub: 'Google Mail and Google Workspace', word: 'app password', where: 'Google', url: 'https://myaccount.google.com/apppasswords', btn: 'Open Google App Passwords', ph: 'name@gmail.com',

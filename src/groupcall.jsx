@@ -12,11 +12,13 @@ import { FULL } from './fullIcons.jsx'
    without joining. The last one out ends it; whoever started it, or an admin, can end it for all. */
 
 const MIC_OFF = svg(FULL.micOff, 24)
+const CAM = svg(FULL.video, 24) // drawn, not I.video's mask: the round button is the svg's own ground
 const CAM_OFF = svg(FULL.videoOff, 24)
 const FLIP = svg(FULL.cameraFlip, 24)
 const SCREEN = svg(FULL.screenUp, 24)
-const LEAVE = svg(FULL.hangUp, 26)
-const SMALLER = svg(<path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" />, 22)
+// the same receiver, lying down, as End in a call between two
+const LEAVE = svg(<path transform="rotate(135 12 12)" fill="currentColor" stroke="none" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />, 26)
+const SMALLER = svg(<path d="M10 4v6H4M14 20v-6h6M4 4l6 6M20 20l-6-6" />, 22)
 
 // one presence channel per video chat, shared by the bar and the call itself (two joins of one topic would clash)
 const chans = new Map()
@@ -253,7 +255,7 @@ function GroupCallScreen({ open, me, people, roomTitle, canEnd, onClose, toast }
           <div className="gc-grid">{tiles.map((p) => <Tile key={p.id} p={p} me={me} people={people} />)}</div>
           <div className="gc-acts">
             <button type="button" className={`gc-btn${!mic ? ' off' : ''}`} onClick={toggleMic} aria-label={mic ? 'Mute' : 'Unmute'}>{mic ? I.mic : MIC_OFF}<small>{mic ? 'Mute' : 'Unmute'}</small></button>
-            <button type="button" className={`gc-btn${!cam ? ' off' : ''}`} onClick={toggleCam} aria-label={cam ? 'Camera off' : 'Camera on'}>{cam ? I.video : CAM_OFF}<small>{cam ? 'Camera' : 'Camera off'}</small></button>
+            <button type="button" className={`gc-btn${!cam ? ' off' : ''}`} onClick={toggleCam} aria-label={cam ? 'Camera off' : 'Camera on'}>{cam ? CAM : CAM_OFF}<small>{cam ? 'Camera' : 'Camera off'}</small></button>
             {phone && cam && <button type="button" className="gc-btn" onClick={flip} aria-label="Flip camera">{FLIP}<small>Flip</small></button>}
             {canShare && <button type="button" className={`gc-btn${sharing ? ' on' : ''}`} onClick={share} aria-label="Share screen">{SCREEN}<small>{sharing ? 'Stop sharing' : 'Screen'}</small></button>}
             <button type="button" className="gc-btn leave" onClick={() => leave(false)} aria-label="Leave">{LEAVE}<small>Leave</small></button>

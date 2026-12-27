@@ -3,11 +3,13 @@
 //   { action: 'checkout', billing }   signed in: month, year or life -> { url } on roarstars.com
 //   { action: 'portal' }              signed in: Paddle's own page to change the card, get invoices or cancel -> { url }
 // Paddle's notifications come to roartransfer-pay?hook=live, which hands Mask's to roarmask_paddle() (supabase/roarmask-subs.sql).
-// On sale only when roarmask_sale.open is true and Paddle's two live secrets are set; an admin can buy before that, to test.
+// For life has its own switch, LIFE_OPEN. On sale only when roarmask_sale.open is true and Paddle's two live secrets are set; an admin can buy before that, to test.
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const PRICES: Record<string, string> = { month: 'pri_01masfcr8kse5ypa4dswf5rzme', year: 'pri_01masfdepkjv95q8788fds5wq3', life: 'pri_01masfedv7635chhy6v4qxmfw2' } // 15, 150, 399 euro, plus VAT
+// For life is one payment, told to us by Paddle's transaction.completed: false until that word is ticked on our notification address there
+const LIFE_OPEN = false
 const CHECKOUT = 'https://roarstars.com/checkout/'
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 const cors = {
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
   // paused still renews one day, so it is changed on Paddle's page, never bought a second time
   const sub = mine.find((s) => s.billing === 'life' && on(s)) || mine.find((s) => s.billing !== 'life' && ['active', 'trialing', 'past_due', 'paused'].includes(s.status)) || null
 
-  if (b.action === 'status') return json({ ...a, open: a.sale && keys, sub: sub && { status: sub.status, billing: sub.billing, ends: sub.ends_at, stops: sub.ends_for_good }, had: !!mine.length })
+  if (b.action === 'status') return json({ ...a, open: a.sale && keys, life: LIFE_OPEN, sub: sub && { status: sub.status, billing: sub.billing, ends: sub.ends_at, stops: sub.ends_for_good }, had: !!mine.length })
   if (!uid) return json({ error: 'signed-out' }, 401)
   if (b.action === 'checkout') {
     const admin = !!(await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()).data
@@ -49,6 +51,7 @@ Deno.serve(async (req) => {
     if (sub) return json({ error: 'already', sub: true }, 409)
     const price = Object.hasOwn(PRICES, b.billing) ? PRICES[b.billing] : ''
     if (!price) return json({ error: 'bad request' }, 400)
+    if (b.billing === 'life' && !LIFE_OPEN && !admin) return json({ error: 'The lifetime order opens soon. Month and year are open now.' }, 409)
     const t = await paddle('/transactions', { items: [{ price_id: price, quantity: 1 }], custom_data: { user_id: uid, app: 'roarfx-mask' }, checkout: { url: CHECKOUT } })
     if (!t?.checkout?.url) return json({ error: 'The checkout could not open. Try again in a minute.' }, 502)
     return json({ url: t.checkout.url })

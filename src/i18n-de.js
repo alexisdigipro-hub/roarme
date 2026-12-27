@@ -462,6 +462,7 @@ export const EL = {
   "Slide to cancel": "Zum Abbrechen wischen",
   "Photos and videos you drop or paste into a chat open in the editor first, and the editor stands in the middle of the screen as on the phone.": "Fotos und Videos, die du in einen Chat ziehst oder einfügst, öffnen sich zuerst im Editor, und der Editor steht wie auf dem Telefon in der Mitte des Bildschirms.",
   "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "Jedes Foto oder Video im Vollbild hat Bearbeiten: der Stift neben Teilen. Deins wird an seinem Platz geändert, das eines anderen geht als deine bearbeitete Kopie zurück.",
+  "The little photos beside Seen, in the menu of a message, show whole.": "Die kleinen Fotos neben „Gesehen“ im Menü einer Nachricht sind ganz zu sehen.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Ziehe Dateien in einen Chat und lass sie auf Unkomprimiert, Komprimiert oder RoarTransfer los, um zu wählen, wie sie gehen.",
   "Video message": "Videonachricht",
   "Uncompressed": "Unkomprimiert",

@@ -14,6 +14,7 @@ export const EL = {
   "Symbols": "Symbole",
   "Flags": "Flaggen",
   "Emoji, Formatting, Encrypted Chat": "Emoji, Formatierung, verschlüsselter Chat",
+  "The song playing in your list is exactly as wide and as tall as the folders above it.": "Der Player in der Liste ist genau so breit und hoch wie die Ordner darüber.",
   "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.": "Die Einstellungen sind aufgeräumter: 11 Zeilen auf der ersten Seite statt 17, in der Reihenfolge deines iPhones. Geräte stehen unter Konto, Ordner und Auto-Antwort unter Chats, Sprache, Neuigkeiten und Stromsparen unter Allgemein, AllMedia bei Daten und Speicher. Nichts wurde entfernt.",
   "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, Emoji, GIFs: Das kleine Gesicht im Schreibfeld öffnet ein Fenster mit allem. Die üblichen Emoji, unsere in Puffy und Chrome und Tausende GIFs.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Unsere eigenen Emoji stehen mitten im Text, und ein allein gesendetes ist groß und bewegt sich. Tipp darauf, um es noch einmal zu sehen.",

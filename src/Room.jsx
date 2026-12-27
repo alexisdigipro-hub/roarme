@@ -848,7 +848,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const body = typed && tagRef.current && !editing && !tagsIn(typed).includes(tagRef.current) ? `${typed} #${tagRef.current}` : typed
     if (!body && !(editing && editFile)) return
     haptic(6) // a soft tap as the message leaves (Alex, 27 Nov: micro-vibrations where there were none)
-    if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Notifications and Sounds > Sound When Sending (30 Nov)
+    if (prefs.sentSound && !quiet) chime(prefs.sentSound) // Settings > Sounds > Sound When Sending (30 Nov)
     setErr('')
     // while Encrypted Chat is on the text is locked here, before it leaves the device
     const kept = editing?.reply_to ? splitQuote(editing.body).quote : ''

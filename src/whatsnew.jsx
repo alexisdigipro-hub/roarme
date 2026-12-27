@@ -17,6 +17,7 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Settings are in groups now, in the order of your iPhone's own Settings. Account, Wallpaper, Sounds, Calls and Passcode Lock have a door of their own; Language and Power Saving Mode are in General.",
         'Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
         'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',
         'Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.',

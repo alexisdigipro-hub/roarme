@@ -1707,7 +1707,7 @@ export const EL = {
   "Without sound, notifications from this chat still come, quietly.": "Χωρίς ήχο, οι ειδοποιήσεις έρχονται κανονικά, αλλά αθόρυβα.",
   "Tone": "Ήχος",
   "Default sound for this chat": "Προεπιλεγμένος ήχος",
-  "Default is the sound chosen in Settings, Notifications and Sounds.": "Προεπιλογή είναι ο ήχος των Ρυθμίσεων, Ειδοποιήσεις και ήχοι.",
+  "Default is the sound chosen in Settings, Sounds.": "Προεπιλογή είναι ο ήχος που διάλεξες στις Ρυθμίσεις, Ήχοι.",
   "Start Video Chat": "Έναρξη",
   "Schedule Video Chat": "Προγραμματισμός",
   "Mute for…": "Σίγαση για…",

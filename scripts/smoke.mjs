@@ -204,6 +204,17 @@ async function road(label, { w, h, phone }) {
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')
   })
+  // every door of the menu opens its own page (Settings in the iPhone's order, 27 Dec 2026)
+  await step('The doors of Settings', async () => {
+    const back = async () => { if (w < 761) { await page.locator('.set-page.chosen .set-head [data-back]').first().click(); await page.waitForTimeout(600) } }
+    const door = async (name, has) => {
+      await page.locator('.set-menu .set-nav').filter({ hasText: name }).first().click(); await page.waitForTimeout(700)
+      if (!(await page.locator('.set-body').getByText(has, { exact: true }).count())) throw new Error(`${name} did not open with ${has}`)
+    }
+    await back()
+    for (const [name, has] of [['General', 'Reset All Settings'], ['Account', 'Delete My Account'], ['Wallpaper', 'Upload'], ['Sounds', 'Message Sound'], ['Notifications', 'Send Test'], ['Passcode Lock', 'Passcode Lock'], ['Privacy', 'Let People Find Me'], ['Calls', 'Microphone']]) { await door(name, has); await back() }
+    await door('Appearance', 'Message Text Size')
+  })
   await step('Toys: B&W goes on, Off brings the colour back', async () => {
     const toy = (n) => page.locator('.toy-pick button').nth(n), look = () => page.evaluate(() => { const p = JSON.parse(localStorage.getItem('roarme-prefs')); return [document.documentElement.dataset.bw || '', p.accent, p.background, p.toy].join('|') })
     await toy(1).click(); await page.waitForTimeout(600)

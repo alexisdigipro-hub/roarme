@@ -9,7 +9,7 @@ import { legalTitle } from './legalTitle.js'
    deletion inside the app; before that 25 Oct: emails, notifications, LiveKit calls,
    RoarTransfer on Cloudflare R2, folders synced, the other apps on the same account). Written to match what RoarMe really does: it keeps only what the
    chat needs, has no ads, no trackers and no analytics, and sells nothing. Greek when the app is in Greek.
-   Shown in Settings > Privacy and Security, and as public pages: ?legal=privacy and ?legal=terms. */
+   Shown in Settings > General, and as public pages: ?legal=privacy and ?legal=terms. */
 
 const UPDATED = { en: '27 December 2026', el: '27 Δεκεμβρίου 2026' }
 const CONTACT = 'info@themadlions.com'
@@ -23,7 +23,7 @@ const DOCS = {
         ['What we keep, and why', [
           'Your account: email address, a password (stored only as a secure hash by our database provider), your @username and display name and, if you add them, a profile photo, an "about" line and a name colour. We need these so you can sign in and people can find you.',
           'Signing in with Apple or Google, if you choose it: Apple or Google tells us your email address and, if you allow it, your name; we never receive your Apple or Google password. Signing in on a computer with a QR code uses a one-time code that lasts two minutes and is deleted after use.',
-          'Your phone number, only if you choose to add it. It is checked with a one-time code sent by SMS and is used so that friends who have your number can find you. You can remove it, and turn off Let People Find Me, in Settings > Privacy and Security.',
+          'Your phone number, only if you choose to add it. It is checked with a one-time code sent by SMS and is used so that friends who have your number can find you. You can remove it in Settings > Account, and turn off Let People Find Me in Settings > Privacy.',
           'What you send: messages, photos, videos, voice and video messages and files, and what you share in a chat (a place, a live location, a contact card, an event, a call), with reactions, pins, reminders, scheduled messages and the time each chat was last read. We keep them so they reach the people in the chat and stay in your history.',
           'GIFs (optional): the GIFs you find through the GIF button come from KLIPY (klipy.com), a separate service. When you open that window, search in it, or see a KLIPY GIF in a chat, your device asks KLIPY for it directly, so KLIPY sees the words you search for, your IP address and the kind of device, as any website does. We send it no name, account, number that marks you, or anything from your chats. The message keeps only the GIF\'s address and title. The last ones you sent are remembered on your device. A GIF you make from your own video is sent like any video, and a copy without sound is kept in My GIFs, which only you can see, until you delete it or your account.',
           'Your "last seen" time, if your privacy settings allow it to be shown, and the list of people you have blocked.',
@@ -57,7 +57,7 @@ const DOCS = {
         ['Emails, SMS and notifications', [
           'We email you to confirm your account and reset your password and, if you leave it on, to remind you of unread messages. These emails are sent through Resend and never contain what the messages say. Every reminder has a link that turns them off.',
           'If you add a phone number, the verification code is sent by SMS through Twilio, which receives your number for that purpose only.',
-          'If you turn on notifications, your device gives us an address for it (a push token). In a browser, each notification is encrypted for your device before it leaves our server. In the iPhone app, notifications are delivered by the Apple Push Notification service. A notification shows who wrote and, if you allow previews, the start of the message; you can turn previews off in Settings > Notifications and Sounds.',
+          'If you turn on notifications, your device gives us an address for it (a push token). In a browser, each notification is encrypted for your device before it leaves our server. In the iPhone app, notifications are delivered by the Apple Push Notification service. A notification shows who wrote and, if you allow previews, the start of the message; you can turn previews off in Settings > Notifications.',
         ]],
         ['Calls', [
           'Voice and video calls, group video chats and call links connect through LiveKit, our call service, or directly between the devices (WebRTC), helped by connection servers of Google and Cloudflare. They are encrypted in transit and we never record or store them. These services see the devices\' IP addresses for the length of the call. We keep the call log (who called whom, when, and how long).',
@@ -85,7 +85,7 @@ const DOCS = {
         ]],
         ['How long we keep it, and how to delete it', [
           'Messages stay until they are deleted. You can delete your own messages for everyone, clear a chat, and turn on Auto-Delete in any chat so that messages older than the time you pick are removed.',
-          'Settings > Privacy and Security > Delete My Account deletes your account at once, inside the app: your profile, phone number, contacts, folders, push tokens and your one-to-one chats. Messages you sent in groups stay for the other members, shown without your name. If you were a group\'s only admin, everyone else in it becomes an admin; a PROject whose only admin you were is deleted for everyone.',
+          'Settings > Account > Delete My Account deletes your account at once, inside the app: your profile, phone number, contacts, folders, push tokens and your one-to-one chats. Messages you sent in groups stay for the other members, shown without your name. If you were a group\'s only admin, everyone else in it becomes an admin; a PROject whose only admin you were is deleted for everyone.',
           'When the only admin of a group leaves it, the group and all its messages are deleted for everyone in it. The app says so before.',
           'Devices that stay unused for a long time are signed out automatically. Server logs are kept by our providers for a short time only.',
         ]],
@@ -111,7 +111,7 @@ const DOCS = {
         ['Τι κρατάμε και γιατί', [
           'Τον λογαριασμό σου: email, κωδικό (αποθηκεύεται μόνο κρυπτογραφημένος από τον πάροχο της βάσης), το @username και το όνομά σου και, αν τα προσθέσεις, φωτογραφία προφίλ, ένα «σχετικά» και ένα χρώμα ονόματος. Τα χρειαζόμαστε για να συνδέεσαι και να σε βρίσκουν.',
           'Σύνδεση με Apple ή Google, αν τη διαλέξεις: η Apple ή η Google μάς δίνει το email σου και, αν το επιτρέψεις, το όνομά σου· τον κωδικό σου στην Apple ή στη Google δεν τον λαμβάνουμε ποτέ. Η σύνδεση σε υπολογιστή με κωδικό QR χρησιμοποιεί κωδικό μιας χρήσης που ισχύει δύο λεπτά και σβήνεται μόλις χρησιμοποιηθεί.',
-          'Τον αριθμό του κινητού σου, μόνο αν διαλέξεις να τον προσθέσεις. Επιβεβαιώνεται με κωδικό μιας χρήσης μέσω SMS και χρησιμοποιείται για να σε βρίσκουν φίλοι που έχουν τον αριθμό σου. Μπορείς να τον αφαιρέσεις, και να κλείσεις το «Να με βρίσκουν», από Ρυθμίσεις > Απόρρητο και ασφάλεια.',
+          'Τον αριθμό του κινητού σου, μόνο αν διαλέξεις να τον προσθέσεις. Επιβεβαιώνεται με κωδικό μιας χρήσης μέσω SMS και χρησιμοποιείται για να σε βρίσκουν φίλοι που έχουν τον αριθμό σου. Μπορείς να τον αφαιρέσεις από Ρυθμίσεις > Λογαριασμός, και να κλείσεις το «Να με βρίσκουν» από Ρυθμίσεις > Απόρρητο.',
           'Ό,τι στέλνεις: μηνύματα, φωτογραφίες, βίντεο, φωνητικά και βιντεομηνύματα και αρχεία, και ό,τι μοιράζεσαι σε μια συζήτηση (μια τοποθεσία, μια ζωντανή τοποθεσία, μια επαφή, ένα γεγονός, μια κλήση), μαζί με αντιδράσεις, καρφιτσώματα, υπενθυμίσεις, προγραμματισμένα μηνύματα και πότε διαβάστηκε κάθε συζήτηση. Τα κρατάμε για να φτάνουν σε όσους είναι στη συζήτηση και να μένουν στο ιστορικό σου.',
           'GIF (προαιρετικά): τα GIF που βρίσκεις από το κουμπί GIF έρχονται από το KLIPY (klipy.com), μια ξεχωριστή υπηρεσία. Όταν ανοίγεις εκείνο το παράθυρο, ψάχνεις μέσα του ή βλέπεις ένα GIF του KLIPY σε συνομιλία, η συσκευή σου το ζητά κατευθείαν από το KLIPY, οπότε το KLIPY βλέπει τις λέξεις που ψάχνεις, τη διεύθυνση IP σου και το είδος της συσκευής, όπως κάθε ιστοσελίδα. Δεν του στέλνουμε όνομα, λογαριασμό, αριθμό που να σε ξεχωρίζει ή κάτι από τις συνομιλίες σου. Το μήνυμα κρατά μόνο τη διεύθυνση και τον τίτλο του GIF. Τα τελευταία που έστειλες τα θυμάται η συσκευή σου. Ένα GIF που φτιάχνεις από δικό σου βίντεο στέλνεται όπως κάθε βίντεο, και ένα αντίγραφο χωρίς ήχο μένει στα Δικά μου (My GIFs), που τα βλέπεις μόνο εσύ, μέχρι να το σβήσεις ή να σβήσεις τον λογαριασμό σου.',
           'Πότε ήσουν τελευταία φορά συνδεδεμένος, αν το επιτρέπουν οι ρυθμίσεις απορρήτου σου, και τη λίστα με όσους έχεις μπλοκάρει.',
@@ -145,7 +145,7 @@ const DOCS = {
         ['Emails, SMS και ειδοποιήσεις', [
           'Σου στέλνουμε email για να επιβεβαιώσεις τον λογαριασμό σου και να αλλάξεις κωδικό και, αν το αφήσεις ανοιχτό, για να σου θυμίσουμε αδιάβαστα μηνύματα. Τα emails αυτά στέλνονται μέσω της Resend και δεν περιέχουν ποτέ τι λένε τα μηνύματα. Κάθε υπενθύμιση έχει ένα link που τις σταματά.',
           'Αν προσθέσεις αριθμό κινητού, ο κωδικός επιβεβαίωσης στέλνεται με SMS μέσω της Twilio, που λαμβάνει τον αριθμό σου μόνο γι\' αυτόν τον σκοπό.',
-          'Αν ανοίξεις τις ειδοποιήσεις, η συσκευή σου μάς δίνει μια διεύθυνση γι\' αυτό (push token). Σε browser, κάθε ειδοποίηση κρυπτογραφείται για τη συσκευή σου πριν φύγει από τον διακομιστή μας. Στην εφαρμογή iPhone, οι ειδοποιήσεις παραδίδονται από την υπηρεσία Apple Push Notification. Μια ειδοποίηση δείχνει ποιος έγραψε και, αν επιτρέπεις την προεπισκόπηση, την αρχή του μηνύματος· μπορείς να κλείσεις την προεπισκόπηση από Ρυθμίσεις > Ειδοποιήσεις και ήχοι.',
+          'Αν ανοίξεις τις ειδοποιήσεις, η συσκευή σου μάς δίνει μια διεύθυνση γι\' αυτό (push token). Σε browser, κάθε ειδοποίηση κρυπτογραφείται για τη συσκευή σου πριν φύγει από τον διακομιστή μας. Στην εφαρμογή iPhone, οι ειδοποιήσεις παραδίδονται από την υπηρεσία Apple Push Notification. Μια ειδοποίηση δείχνει ποιος έγραψε και, αν επιτρέπεις την προεπισκόπηση, την αρχή του μηνύματος· μπορείς να κλείσεις την προεπισκόπηση από Ρυθμίσεις > Ειδοποιήσεις.',
         ]],
         ['Κλήσεις', [
           'Οι φωνητικές κλήσεις, οι βιντεοκλήσεις, οι ομαδικές βιντεοσυνομιλίες και τα links κλήσεων συνδέονται μέσω της LiveKit, της υπηρεσίας κλήσεων που χρησιμοποιούμε, ή απευθείας ανάμεσα στις συσκευές (WebRTC), με τη βοήθεια διακομιστών σύνδεσης της Google και της Cloudflare. Κρυπτογραφούνται κατά τη μεταφορά και δεν τις ηχογραφούμε ούτε τις αποθηκεύουμε ποτέ. Οι υπηρεσίες αυτές βλέπουν τις διευθύνσεις IP των συσκευών όσο κρατάει η κλήση. Κρατάμε το ιστορικό κλήσεων (ποιος κάλεσε ποιον, πότε και για πόσο).',
@@ -173,7 +173,7 @@ const DOCS = {
         ]],
         ['Πόσο τα κρατάμε και πώς τα σβήνεις', [
           'Τα μηνύματα μένουν μέχρι να σβηστούν. Μπορείς να σβήσεις τα δικά σου μηνύματα για όλους, να καθαρίσεις μια συζήτηση και να ενεργοποιήσεις την Αυτόματη διαγραφή σε κάθε συζήτηση, ώστε να σβήνονται τα μηνύματα που είναι παλιότερα από τον χρόνο που διάλεξες.',
-          'Ρυθμίσεις > Απόρρητο και ασφάλεια > Διαγραφή του λογαριασμού μου: σβήνει αμέσως, μέσα από την εφαρμογή, τον λογαριασμό, το προφίλ, τον αριθμό, τις επαφές, τους φακέλους, τα push tokens και τις ιδιωτικές σου συζητήσεις. Τα μηνύματα που έστειλες σε ομάδες μένουν για τα άλλα μέλη, χωρίς το όνομά σου. Αν ήσουν ο μοναδικός admin μιας ομάδας, γίνονται admin όλοι οι υπόλοιποι· ένα PROject με μοναδικό admin εσένα σβήνεται για όλους.',
+          'Ρυθμίσεις > Λογαριασμός > Διαγραφή του λογαριασμού μου: σβήνει αμέσως, μέσα από την εφαρμογή, τον λογαριασμό, το προφίλ, τον αριθμό, τις επαφές, τους φακέλους, τα push tokens και τις ιδιωτικές σου συζητήσεις. Τα μηνύματα που έστειλες σε ομάδες μένουν για τα άλλα μέλη, χωρίς το όνομά σου. Αν ήσουν ο μοναδικός admin μιας ομάδας, γίνονται admin όλοι οι υπόλοιποι· ένα PROject με μοναδικό admin εσένα σβήνεται για όλους.',
           'Όταν ο μοναδικός admin μιας ομάδας βγαίνει από αυτήν, η ομάδα και όλα τα μηνύματά της σβήνονται για όλους. Η εφαρμογή το λέει πριν.',
           'Συσκευές που μένουν πολύ καιρό αχρησιμοποίητες αποσυνδέονται αυτόματα. Τα τεχνικά αρχεία των παρόχων κρατιούνται για λίγο μόνο.',
         ]],
@@ -228,7 +228,7 @@ const DOCS = {
           'As far as the law allows, THE MAD LIONS is not liable for indirect losses or for loss of data or content. Nothing here limits rights you have as a consumer under Greek and EU law.',
         ]],
         ['Ending', [
-          'You can stop using RoarMe and delete your account at any time in Settings > Privacy and Security.',
+          'You can stop using RoarMe and delete your account at any time in Settings > Account.',
         ]],
         ['Law', [
           'These terms are governed by Greek law; the courts of Athens have jurisdiction, without affecting your rights as a consumer.',
@@ -272,7 +272,7 @@ const DOCS = {
           'Στον βαθμό που το επιτρέπει ο νόμος, η THE MAD LIONS δεν ευθύνεται για έμμεσες ζημίες ή για απώλεια δεδομένων ή περιεχομένου. Τίποτα εδώ δεν περιορίζει τα δικαιώματα που έχεις ως καταναλωτής σύμφωνα με το ελληνικό και το ευρωπαϊκό δίκαιο.',
         ]],
         ['Τερματισμός', [
-          'Μπορείς να σταματήσεις να χρησιμοποιείς το RoarMe και να σβήσεις τον λογαριασμό σου όποτε θέλεις, από Ρυθμίσεις > Απόρρητο και ασφάλεια.',
+          'Μπορείς να σταματήσεις να χρησιμοποιείς το RoarMe και να σβήσεις τον λογαριασμό σου όποτε θέλεις, από Ρυθμίσεις > Λογαριασμός.',
         ]],
         ['Δίκαιο', [
           'Οι όροι διέπονται από το ελληνικό δίκαιο· αρμόδια είναι τα δικαστήρια της Αθήνας, με την επιφύλαξη των δικαιωμάτων σου ως καταναλωτή.',

@@ -401,7 +401,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
                     <button key={k || 'def'} type="button" className="ns-row" disabled={!!own.silent} onClick={() => { if (k) chime(k); setOwnPref({ sound: k || null }, k ? `${l} for this chat` : 'Default sound for this chat') }}><span>{l}</span>{(own.sound || '') === k && <i>{I.check}</i>}</button>
                   ))}
                 </div>
-                <p className="ns-note">Default is the sound chosen in Settings, Notifications and Sounds.</p>
+                <p className="ns-note">Default is the sound chosen in Settings, Sounds.</p>
               </div>
             </Modal>
           )}

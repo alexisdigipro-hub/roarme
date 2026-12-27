@@ -1187,3 +1187,8 @@ bigger now and asks for it by name (exact), then for whichever there is. The mic
 **27 Dec 2026, opened Roaries leave by themselves** (Alex, with a picture of two "Opened" and a screenshot line: "these too should be deleted on their own after 2 minutes, if someone has seen
 them"). roar_roary_sweep, every minute: an opened Roary 2 minutes after the last who can open it has (in a group nobody loses theirs), a screenshot line 2 minutes after the Roary's sender has
 read it (roar_roary_shots). Soft delete, so it goes live in every app, build 435 too, and leaves no "Message deleted".
+
+**27 Dec 2026, the Mac and Windows app carries our icon again, 1.5.13** (Alex, with a picture of the Dock: "why does it show this icon and not ours?"). 1.5.11 and 1.5.12 were packed with Electron's
+icon: electron-builder, told no icon, looks for a folder named icons before build/icon.png, and desktop/icons (the icons one chooses from, #1259) has none of the names it wants, so it fell back
+with only a warning. appIcon.js drew ours over it while RoarMe was open; closed, the Dock showed Electron's. The icon is now named in desktop/package.json, and desktop.yml fails if the warning
+is ever in the log.

@@ -1,6 +1,17 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
-  "GIFs: the GIF button in the writing box opens a window with thousands of them. Search, or pick a feeling, and one tap sends it.": "GIFs: Der GIF-Knopf im Schreibfeld öffnet ein Fenster mit Tausenden davon. Such oder wähle eine Stimmung, und ein Tipp schickt es ab.",
+  "Emoji and GIFs": "Emoji und GIFs",
+  "No emoji found": "Kein Emoji gefunden",
+  "Animals": "Tiere",
+  "Travel": "Reisen",
+  "Activities": "Aktivitäten",
+  "Objects": "Objekte",
+  "Symbols": "Symbole",
+  "Flags": "Flaggen",
+  "Emoji, Formatting, Encrypted Chat": "Emoji, Formatierung, verschlüsselter Chat",
+  "Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "Emoji, RoarMe, GIFs: Das kleine Gesicht im Schreibfeld öffnet ein Fenster mit allem. Die üblichen Emoji, unsere in Puffy und Chrome und Tausende GIFs.",
+  "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Unsere eigenen Emoji stehen mitten im Text, und ein allein gesendetes ist groß und bewegt sich. Tipp darauf, um es noch einmal zu sehen.",
+  "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Emoji, Formatierung und das Schloss des verschlüsselten Chats sind drei Symbole in einer Linie, am Computer immer da. Auf dem Handy holt sie eine Taste hervor.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIFs: Mach dein eigenes aus einem kurzen Video, bis zu 6 Sekunden. Es bleibt in Meine GIFs, um es in jedem Chat wieder zu schicken.",
   "My GIFs": "Meine GIFs",
   "Trending": "Beliebt",

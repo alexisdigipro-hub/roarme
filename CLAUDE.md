@@ -85,6 +85,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Alone on a page, choices, chips and captions are centred; a list keeps its left edge. Things in a row are equal in size and gap.
 - A bar over messages is solid. Bars under a chat's head: 34px capsules, 10px from the sides, 8px apart. On a phone the lists'
   side gap is 20px.
+- A layer over the whole window takes its top from var(--sat, env(safe-area-inset-top, 0px)), so it starts under the window buttons in the Mac and Windows app.
 - No scroll bars anywhere. Nothing may be wider than the screen; a scrolling flex column's boxes get flex-shrink 0.
 - Words inside a message take --fs (Message Text Size), never fixed px. Pictures have no frame round them.
 - Menus, windows, questions already have one look each: use Modal, .menu, sure() / choose(); never window.alert, confirm or prompt.

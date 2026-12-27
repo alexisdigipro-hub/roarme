@@ -5,6 +5,8 @@
 // A new rule of that kind takes a line here and a class in the CSS, never :has() on html, .app, .main or .side.
 const FLAGS = [
   ['html', 'h-app', () => !!document.querySelector('.app')],
+  // something black over the whole window: the Mac's own buttons turn light (.mwb)
+  ['html', 'h-black', (e) => !!e.dataset.mwb && !!document.querySelector('.viewer, .phx, .pe, .gc-screen, .cx, .cqr, .qrs, .cinema, .prv, .ry-full')],
   ['.app', 'h-room', (e) => !!e.querySelector('.room-view')],
   ['.app', 'h-set', (e) => !!e.querySelector('.set-page.chosen')],
   ['.app', 'h-lib', (e) => !!e.querySelector('.lib')],

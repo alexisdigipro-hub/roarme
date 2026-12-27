@@ -9,8 +9,8 @@ import { PAW } from './chatCommon.jsx'
 import { roomForAccount, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
 import { RINGS, SENT, URGENT } from './sounds.js'
 import { QrScan } from './qrLogin.jsx'
-import { RxPic } from './rx.jsx'
-import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
+import { RxPic, RxSet } from './rx.jsx'
+import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, rxSix, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
 import { TOYS } from './toys.js'
@@ -89,7 +89,7 @@ const FIND = [
   ['data', 'Automatic media download', 'download auto'], ['data', 'Auto-play media', 'video gif play'],
   ['data', 'Use Less Data for Calls', 'data calls'], ['data', 'Clear Cache', 'storage space cache'],
   ['chats', 'Saved Messages', 'saved bookmark'], ['chats', 'Formatting Bar', 'bold italic format'],
-  ['chats', 'Check Spelling While Typing', 'spell'], ['chats', 'Quick reaction', 'reaction heart emoji'],
+  ['chats', 'Check Spelling While Typing', 'spell'], ['chats', 'Reactions', 'reaction emoji pack puffy chrome'], ['chats', 'Your six', 'reaction emoji row'], ['chats', 'Quick reaction', 'reaction heart emoji'],
   ['chats', 'Large Emoji', 'emoji'], ['chats', 'Faces Next to Messages in Groups', 'avatar group'],
   ['chats', 'Show Last Message', 'preview list'], ['chats', 'Preview Chats', 'preview'], ['chats', 'Typing', 'enter send keyboard'],
   ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
@@ -487,8 +487,9 @@ function Chats({ p }) {
       <Box title={tap} note={p.doubleTap === 'edit' ? "On someone else's message it replies." : null}>
         {[['react', 'Add Reaction'], ['reply', 'Reply to Message'], ['edit', 'Edit Message'], ['forward', 'Forward Message']].map(([k, l]) => <Check key={k} on={p.doubleTap === k} onClick={() => setPrefs({ doubleTap: k })}>{l}</Check>)}
       </Box>
+      <RxSet p={p} set={setPrefs} Box={Box} />
       <Box title="Quick reaction" note={`The reaction a ${onPhone() ? 'double tap' : 'double click'} adds.`}>
-        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{REACTIONS.map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}><RxPic e={e} /></button>)}</Lens></div>
+        <div className="set-row set-col"><Lens className="seg seg-emoji" dep={p.quick}>{[...new Set([...rxSix(p), p.quick])].filter((e) => REACTIONS.includes(e)).map((e) => <button key={e} type="button" className={p.quick === e ? 'on' : ''} onClick={() => setPrefs({ quick: e })}><RxPic e={e} /></button>)}</Lens></div>
       </Box>
       <Box title="Messages">
         <Switch on={p.bigEmoji} set={(v) => setPrefs({ bigEmoji: v })} hint="A message of only emoji shows them big">Large Emoji</Switch>

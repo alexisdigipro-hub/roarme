@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Τριάντα δικές μας αντιδράσεις σε δύο πακέτα, Φουσκωτό και Χρώμιο. Το βελάκι στην άκρη τις κατεβάζει όλες, και στις Ρυθμίσεις > Συνομιλίες διαλέγεις το πακέτο και τη δική σου εξάδα.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: στη συνομιλία φαίνεται πια μόνο ο δυναμίτης, με το αστέρι του να καίει. Τον πατάς και σκάει στη φωτογραφία ή το βίντεό του.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "Οι αντιδράσεις έχουν δικές μας εικόνες που κινούνται, και ο δυναμίτης πήρε τη θέση του κυπέλλου. Ποια μπαίνει με διπλό πάτημα: Ρυθμίσεις > Συνομιλίες > Γρήγορη αντίδραση.",
   "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: όποιο ανοίχτηκε φεύγει μόνο του από τη συνομιλία μετά από 2 λεπτά, όπως και η γραμμή για το screenshot αφού διαβαστεί.",

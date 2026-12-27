@@ -13,7 +13,7 @@ import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
-import { REACTIONS, TEXT_SIZES, chime, inThemeLab, isEmojiOnly, setPrefs, swapEmoji, useLocal } from './prefs.js'
+import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
@@ -2288,7 +2288,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       drop()
       if (e.touches.length !== 1 || hands.current.picked) return
       const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid, .bubble-col > .unf-out')
-      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out, .cgx, .file.ft'))) return // a round video message and a photo are held like words (Alex, 12 Nov)
+      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out, .cgx, .file.ft, .ry-tnt'))) return // a round video message and a photo are held like words, a Roary too (Alex, 12 Nov)
       const row = bubble.closest('[id^="m-"]')
       const m = hands.current.byId[e.target.closest('[data-cg]')?.dataset.cg] || (row && hands.current.byId[row.id.slice(2)]) // a photo of a collage is held as itself
       if (!m || m.deleted_at) return
@@ -3052,7 +3052,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         <OnTop>
           <button type="button" className="scrim blur msg-veil" aria-label="Close" onClick={() => { if (!lifting()) setMenu(null) }} onContextMenu={(e) => { e.preventDefault(); setMenu(null) }} />
           <div ref={menuRef} className="msg-menu" style={{ left: menu.x, top: menu.y }} onClick={(e) => { if (e.target === e.currentTarget && !lifting()) setMenu(null) }} onClickCapture={(e) => { if (lifting()) { e.stopPropagation(); e.preventDefault() } }}>
-            <RxPick list={REACTIONS} mine={reactsOf[menu.m.id]} onPick={(e, x, y) => { const m = menu.m, on = reactsOf[m.id]?.[e]?.mine; react(m, e); if (!on) rxFly(e, x, y, m.id) }} />
+            <RxPick list={rxSix(prefs)} mine={reactsOf[menu.m.id]} onPick={(e, x, y) => { const m = menu.m, on = reactsOf[m.id]?.[e]?.mine; react(m, e); if (!on) rxFly(e, x, y, m.id) }} />
             <div className="menu-list">
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
               {menu.m.body && !menu.m.file?.roary && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}

@@ -1,5 +1,11 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Dreißig eigene Reaktionen in zwei Paketen, Prall und Chrom. Der Pfeil am Ende der Reihe zeigt sie alle, und unter Einstellungen > Chats wählst du das Paket und deine sechs.",
+  "The pack is how you see them, in every chat.": "Das Paket ist, wie du sie siehst, in jedem Chat.",
+  "Your six": "Deine sechs",
+  "Pick a place, then the reaction you want there.": "Wähle einen Platz, dann die Reaktion dafür.",
+  "Puffy": "Prall",
+  "Reactions": "Reaktionen",
   "Opened": "Geöffnet",
   "It was opened, so it is gone.": "Es wurde geöffnet und ist weg.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: Im Chat ist ein Roary jetzt nur noch das Dynamit mit brennendem Stern. Tippe darauf, und es explodiert zu seinem Foto oder Video.",

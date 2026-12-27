@@ -1209,3 +1209,10 @@ The same evening ("no frame, that round one, just the icon where it is"): a reac
 same place, a count stands bare beside it.
 And the long-press menu ("the icons' frame and the menu's have another colour, texture and width; the same rounding, taller if need be"): they were the same 72% glass, but each took the colour of what lay behind it and spread its
 light over its own shape. Now both are 94%, light in px, corners 30px, the bar 60px tall with 28px icons, on phone and computer (the 85% bar of 18 Dec on the computer is gone).
+
+**27 Dec 2026, reaction packs, one's own six, and the arrow** (Alex: "six, and the arrow that brings the rest down; let me choose the six I want", "make a glossy pack too, 20 to 30 of the most used, whose
+design we change ourselves"; sample https://claude.ai/artifact/TqJabtVKsDEtUpzRpJNHCy, he took "1"). Thirty emoji drawn twice (assets/rx/puffy and assets/rx/chrome; full size in the project's files, roaries/pack), Seedream 5.5 with
+each pack's dynamite as reference. A new pack is a folder with the same thirty names and a line in PACKS (rx.jsx). The row over a message's menu has six and an arrow: the same frame opens down over the menu, which fades
+meanwhile. Settings > Chats: Reactions (the pack) and Your six. prefs rxPack, rxSix; they follow the account. One sees one's own pack on everyone's reactions; roar_reactions keeps the plain emoji, so nothing changed in the
+database and an installed app shows the new ones as the phone's emoji. The camera left the starting six and stands under the arrow.
+Found on the way: since the Roary became the dynamite alone, all of it was a button, so on a phone holding it gave no menu and the lift opened it. It is held like a photo again, and the lift never opens it.

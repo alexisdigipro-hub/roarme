@@ -57,7 +57,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Roaries (roary.jsx, roaryOpen.jsx, supabase/roaries.sql, mobile/ios-app/RoarShield.swift): a photo or video opened once for 15 seconds. The message never says which it is;
   in the chat it is the dynamite alone (class ry-big), with its own motion. The
   button's dynamite by season: roar_app_look 'roary' = puffy or chrome.
-- Reactions: rx.jsx has their pictures and motion (rxFly, rxBoom); what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with the puffy dynamite as reference.
+- Reactions: rx.jsx has their packs (assets/rx/<pack>, thirty each, PACKS), motion (rxFly, rxBoom), the row of six with its arrow and the settings; what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with that pack's dynamite as reference.
 - Our own emoji (RoarMoji, Roary, Roar Emoji) are off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)

@@ -61,7 +61,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - GIFs: gif.jsx (what a chat needs: the tile, My GIFs, the message's shape), gifPick.jsx (the window, classes gfx-). KLIPY is asked straight from the device, never through us, with the key roar-gif hands out (secret KLIPY_KEY); nothing of the person is sent. A message with file.gif is never shown as words, link or video: ask isGifMsg(). One's own: the editor's GIF button, 6 s at most (GIF_MAX), copies in the bucket roar-gifs (supabase/gifs.sql).
 - What a button is, on a computer: tips.js draws it from the title every button has (classes rtip-), the computer's own never shows. A new button needs a short title, ' · ' for a second part; never an svg <title>.
 - Reorder (reorder.jsx): a message's place in a chat is placeOf(m) (ord_at, else created_at); created_at stays when it was sent (time shown, read marks, pages).
-- Emoji, formatting (an A on its line), lock in the writing box: composeTools.jsx (classes cmt-, no frame, one line and height; always all three on a computer, one button on a phone). Its window is gifPick.jsx with emojiPick.jsx (Emoji | RoarMe | GIFs; the list and words in assets/emoji, Unicode CLDR).
+- Emoji, formatting (an A on its line), lock in the writing box: composeTools.jsx (classes cmt-, no frame, one line and height; always all three on a computer, one button on a phone). Its window is gifPick.jsx with emojiPick.jsx (RoarMoji | Emoji | GIFs, in that order; the list and words in assets/emoji, Unicode CLDR).
   Ours in a message (ours.jsx, classes rme-) are the reactions' pictures: the plain emoji and one unseen sign after it, U+2063 Puffy, U+2064 Chrome. What cuts, cleans or compares a message's words keeps those signs. A writing box draws them with OursOver.
 - The first set of our own emoji (RoarMoji, Roary, Roar Emoji) is off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
@@ -85,6 +85,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 ## Look
 - Glass in Day and Night: round glass buttons, pills, soft tiles. **Never a word (underlined or bare) as a button.** Accent fills use
   --halo-mine-top / --halo-mine with --halo-ink, never --halo alone.
+- A chosen row is a flat tint, never a shine, an edge or an accent: --pick, and --pick-over under the pointer or the keyboard (end of styles.css). The chosen one of a .seg is --lg-chip.
 - Alone on a page, choices, chips and captions are centred; a list keeps its left edge. Things in a row are equal in size and gap.
 - A bar over messages is solid. Bars under a chat's head: 34px capsules, 10px from the sides, 8px apart. On a phone the lists'
   side gap is 20px.

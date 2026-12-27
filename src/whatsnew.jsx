@@ -32,6 +32,7 @@ export const NEWS = [
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
         'Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.',
+        'B&W, the black and white look, is among the Toys too: Settings > Appearance > Toys. Off brings your colour back.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'A small gold PRO beside the name of who has RoarMe Pro, in the place of the paw.',

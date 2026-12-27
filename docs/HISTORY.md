@@ -1199,3 +1199,7 @@ sticks tremble every few seconds; a tap blows it up into its photo; opened it is
 of Telegram's: "they should have an animation") are rx.jsx: seven puffy pictures (Seedream 5.5, the dynamite as reference; full size in the project's files), each with its own motion as the row opens,
 the picked one leaps, falls on the message and throws small ones of its kind. roar_reactions keeps the plain emoji, so older apps show them as before; a cup already given still shows; a quick
 reaction that was the cup became the dynamite. The quick reaction's default stays the heart. Off with Power Saving and reduced motion.
+
+**27 Dec 2026, errors of browser add-ons are not counted** (Alex, with a picture of "Cannot read properties of undefined (reading 'M_ID')" in Admin > Errors: "can we fix this?"). Its trail is
+only chrome-extension:// lines: an add-on in that person's Chrome, nothing of ours. errlog.js leaves out an error whose first trail line is an add-on's; one of ours still comes even if an
+add-on stands further down its trail.

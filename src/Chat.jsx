@@ -9,7 +9,7 @@ import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, last
 import { BlurZone, copyDrawn } from './blurMedia.jsx'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
-import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, usePrefs } from './prefs.js'
+import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, useOneHand, usePrefs } from './prefs.js'
 import { plainText, splitQuote } from './format.jsx'
 import { CALL_EDGE, RecentCalls, useCalls } from './calls.jsx'
 import { callNameId, takeRedial } from './callkit.js'
@@ -332,10 +332,16 @@ export default function Chat({ me, setMe }) {
     const t = setTimeout(() => { if (document.activeElement !== searchRef.current) setSearchOpen(false) }, 3000)
     return () => clearTimeout(t)
   }, [searchOpen, q])
+  // One-Hand Mode (Alex, 27 Dec 2026): the list's head, with a search always in sight, and the folders stand over the bar at the foot
+  const hand = useOneHand()
+  const ohm = hand && !(mailOn && folder === 'mail' && tab === 'chats') ? hand : ''
+  const ohmNow = useRef('')
+  ohmNow.current = ohm
+  const [ohmSlot, setOhmSlot] = useState(null) // where Settings puts its own search
   const listAtTop = (e) => (e.target.closest?.('.rooms')?.scrollTop || 0) <= 0
   const searchBusy = () => !!q.trim() || document.activeElement === searchRef.current
   const onListWheel = (e) => {
-    if (e.deltaY < -4 && listAtTop(e)) setSearchOpen(true)
+    if (e.deltaY < -4 && listAtTop(e) && !ohm) setSearchOpen(true)
     else if (e.deltaY > 4 && !searchBusy()) setSearchOpen(false)
   }
   // on a phone a swipe to the right on an open page (a chat, a Settings page, AllMedia, the RoarMe inbox…) goes back,
@@ -1460,7 +1466,7 @@ export default function Chat({ me, setMe }) {
         if (!open) {
           sheet(0, true)
           // in ROARMAIL a pull reloads at once and comes back to the same page (stay.js), since the mail has no list search (Alex, 25 Nov)
-          if (pulled >= PULL_OPEN) { if (pagerNow.current.folder === 'mail') { setPull(2); setTimeout(() => window.location.reload(), 150) } else setSearchOpen(true) }
+          if (pulled >= PULL_OPEN) { if (pagerNow.current.folder === 'mail') { setPull(2); setTimeout(() => window.location.reload(), 150) } else if (!ohmNow.current) setSearchOpen(true) }
           return
         }
         // pulled far enough down with the search open: RoarMe reloads, with any new version (Alex, 19 Oct)
@@ -2030,8 +2036,9 @@ export default function Chat({ me, setMe }) {
   return (
     <div className={`app${intro ? ' intro' : ''}${tasksOpen ? ' tasks-open' : ''}`} style={{ '--side-w': `${sideW}px` }}>
       <span className="side-grip" onPointerDown={drag} onDoubleClick={() => { setSideW(370); try { localStorage.setItem('roarme-side', '370') } catch { /* private window */ } }} title="Drag to widen, double-click to reset" />
-      <aside className={`side${mailOn && folder === 'mail' ? ' mail-env' : ''}${mailSlide ? ` mail-${mailSlide}` : ''}`}>
+      <aside className={`side${ohm ? ' ohm' : ''}${mailOn && folder === 'mail' ? ' mail-env' : ''}${mailSlide ? ` mail-${mailSlide}` : ''}`}>
         <div className="side-col" {...onStopTouch}>
+        {ohm && <div className="ohm-top"><Wordmark b="ME" /></div>}
         <div className="side-head">
           {inMail ? (
             // inside ROARMAIL the head's own ⋯ is Edit Mailboxes and its + is New Mail (Alex, 25 Nov, from Apple Mail)
@@ -2062,7 +2069,11 @@ export default function Chat({ me, setMe }) {
           <span className="side-brand">{picking ? (picked.length ? `${picked.length} selected` : 'Select chats') : tab === 'calls' ? (
             // on Calls the head holds All | Missed in place of the name (Alex, 14 Nov, from the iPhone's Phone app)
             <Lens className="seg calls-seg" dep={callsFilter}>{[['all', 'All'], ['missed', 'Missed']].map(([k, l]) => <button key={k} type="button" className={callsFilter === k ? 'on' : ''} onClick={() => setCallsFilter(k)}>{l}</button>)}</Lens>
-          ) : <Wordmark b={mailOn && tab === 'chats' && folder === 'mail' ? 'MAIL' : 'ME'} />}</span>
+          ) : ohm && !tabsEdit && (tab === 'chats' || tab === 'contacts') ? (
+            <label className="search ohm-find">{I.search}<input ref={tab === 'chats' ? searchRef : undefined} value={tab === 'chats' ? q : cq} onChange={(e) => (tab === 'chats' ? setQ : setCq)(e.target.value)} placeholder="Search" enterKeyHint="search" autoCorrect="off" autoComplete="off" spellCheck={false}
+              onKeyDown={(e) => { if (e.key === 'Escape') { (tab === 'chats' ? setQ : setCq)(''); e.currentTarget.blur() } }} />{(tab === 'chats' ? q : cq) && <button type="button" className="set-search-x" onClick={() => (tab === 'chats' ? setQ : setCq)('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
+          ) : ohm && tab === 'settings' ? <span className="ohm-slot" ref={setOhmSlot} />
+          : <Wordmark b={mailOn && tab === 'chats' && folder === 'mail' ? 'MAIL' : 'ME'} />}</span>
           {picking ? (
             <button type="button" className="pill-btn" onClick={() => setPicked(picked.length === shown.length && shown.length ? [] : shown.map((r) => r.room_id))}>{picked.length === shown.length && shown.length ? 'None' : 'All'}</button>
           ) : (
@@ -2106,11 +2117,11 @@ export default function Chat({ me, setMe }) {
         {tab === 'chats' && (
           <>
             {/* no search over ROARMAIL: a pull down there does not bring it (Alex, 25 Nov) */}
-            <div className={`search-wrap${(searchOpen || q.trim()) && !(mailOn && folder === 'mail') ? ' open' : ''}`}><div>
+            {!ohm && <div className={`search-wrap${(searchOpen || q.trim()) && !(mailOn && folder === 'mail') ? ' open' : ''}`}><div>
               <label className="search">{I.search}<input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" tabIndex={searchOpen ? 0 : -1}
                 onBlur={() => { if (!q.trim()) setTimeout(() => setSearchOpen(false), 1200) }}
                 onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur(); setSearchOpen(false) } }} /></label>
-            </div></div>
+            </div></div>}
             <div className={`rooms-area${tabsDown && !q.trim() ? ' bottom' : ''}`} onWheel={onListWheel}>
             {!q.trim() && !(mailOn && folder === 'mail') && (
               <div className={`wheel-box${wheeling ? ' on' : ''}${uCount > 0 ? ' u-has' : ''}${folder === 'all' ? ' u-all' : ''}${uShown ? ' u-open' : ''}`}
@@ -2225,10 +2236,10 @@ export default function Chat({ me, setMe }) {
         )}
         {tab === 'contacts' && (
           <div className="side-scroll contacts" {...contactsTouch} onTouchCancel={contactsTouch.onTouchEnd}>
-            <div className="contacts-top">
-              <label className="search">{I.search}<input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="Search" /></label>
+            {(!ohm || cPull > 0) && <div className={`contacts-top${ohm ? ' ohm-pull' : ''}`}>
+              {!ohm && <label className="search">{I.search}<input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="Search" /></label>}
               {cPull > 0 && <div className={`ptr ptr-under${cPull >= 1 ? ' ready' : ''}${cPull === 2 ? ' spin' : ''}`} style={{ '--p': Math.min(cPull, 1) }} aria-hidden="true">{svg(<><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>, 20)}</div>}
-            </div>
+            </div>}
             {/* the same rows as the chat list (Alex, 21 Oct): its sizes, gaps and lines between them */}
             {/* the favourites in a row of their own on top, to be slid sideways (Alex, 12 Nov, the third of the looks he was shown) */}
             {/* groups of the address book, small, only when there are some (Alex, 22 Nov: "nicely grouped and lean") */}
@@ -2288,7 +2299,7 @@ export default function Chat({ me, setMe }) {
           </div>
           </>
         )}
-        {tab === 'settings' && <Suspense fallback={<div className="side-scroll" />}><SettingsMenu me={me} setMe={setMe} page={setPage || 'general'} onPage={setSetPage} onRoarMe={officialIds.length && !officialIds.includes(me.id) && !isAdmin ? openRoarMe : null}
+        {tab === 'settings' && <Suspense fallback={<div className="side-scroll" />}><SettingsMenu findAt={ohm ? ohmSlot : null} me={me} setMe={setMe} page={setPage || 'general'} onPage={setSetPage} onRoarMe={officialIds.length && !officialIds.includes(me.id) && !isAdmin ? openRoarMe : null}
           onInbox={isAdmin && officialIds.length ? () => setInboxOpen(true) : null} inboxCount={inboxCount} /></Suspense>}
         {/* the bar above the rail on Settings, with only THEMADLIONS in it, MAD bold, a link to themadlions.com, so every page has the same two bars (Alex, 12 Nov; shown by Halo only) */}
         {tab === 'settings' && <a className="foot-bar-empty" href="https://www.themadlions.com" target="_blank" rel="noopener noreferrer" aria-label="THEMADLIONS website"><span>THE<b>MAD</b>LIONS</span></a>}

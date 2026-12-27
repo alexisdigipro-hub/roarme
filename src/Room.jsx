@@ -17,7 +17,7 @@ import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from 
 import { ComposeTools } from './composeTools.jsx'
 import { OursOver, besideOurs, cleanOurs, drawOurs, oursCount } from './ours.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
-import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal } from './prefs.js'
+import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal, useOneHand } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
@@ -386,6 +386,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const [cinema, setCinema] = useState(null) // lights off: { kind: 'file' | 'embed', src, at }
   const flipWide = (id) => setWideIds((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const [headMenu, setHeadMenu] = useState(false)
+  const ohm = useOneHand() // One-Hand Mode: the head stands over the writing box and its picture opens a short menu (class ohm-)
+  const [handMenu, setHandMenu] = useState(false)
   // the picture in the chat's head turns into a capsule of Call and Video (Alex, 15 Nov: the name already opens the
   // profile, so the picture does something of its own); a tap anywhere else or a few seconds turn it back
   const [callsOpen, setCallsOpen] = useState(false)
@@ -1596,10 +1598,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (!sc || !host || typeof ResizeObserver === 'undefined') return
     let ro = null
     const put = () => {
-      let h = 0
+      let h = parseFloat(getComputedStyle(host).paddingTop) || 0
       for (let n = sc.previousElementSibling; n; n = n.previousElementSibling) {
         const cs = getComputedStyle(n)
-        if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none') continue
+        if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none' || +cs.order > 0) continue // an order: it stands under the messages (One-Hand Mode)
         h += n.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0)
       }
       host.style.setProperty('--under', `${Math.round(h)}px`)
@@ -1614,7 +1616,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     mo.observe(host, { childList: true })
     watch()
     return () => { mo.disconnect(); ro?.disconnect() }
-  }, [room.room_id])
+  }, [room.room_id, ohm])
   const menuRef = useRef(null)
   useLayoutEffect(() => {
     const el = menuRef.current
@@ -2717,11 +2719,25 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             {pinned && !picked && <button type="button" className="round pin-mini" onClick={openPins} aria-label="Pinned messages" title="Pinned messages">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
-              <button type="button" className="head-ava" onClick={() => (isSavedRoom(room, me.id) ? onInfo() : setCallsOpen(true))} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
+              <button type="button" className="head-ava" onClick={() => { if (ohm) { haptic(6); setHandMenu((v) => !v) } else if (isSavedRoom(room, me.id)) onInfo(); else setCallsOpen(true) }} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
               <span className="head-calls" aria-hidden={!callsOpen}>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(false) }} aria-label="Voice call" title="Voice call" tabIndex={callsOpen ? 0 : -1}>{I.phone}</button>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(true) }} aria-label="Video call" title="Video call" tabIndex={callsOpen ? 0 : -1}>{I.video}</button>
               </span>
+              {ohm && handMenu && (
+                <>
+                  <button type="button" className="scrim" aria-label="Close" onClick={() => setHandMenu(false)} />
+                  <div className="menu ohm-menu" onClick={() => setHandMenu(false)}>
+                    {/* the nearest to the thumb is the last one */}
+                    {!projChans && !room.project && !chans && !sealOn && <button type="button" onClick={newTopic}>{I.plus}<span>New Topic</span></button>}
+                    <button type="button" onClick={() => setMedia(true)}>{I.image}<span>Photos, videos & files</span></button>
+                    <button type="button" onClick={onInfo}>{I.info}<span>Info</span></button>
+                    <button type="button" onClick={() => { setFind(''); setFindAt(0) }}>{I.search}<span>Search</span></button>
+                    {!isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(true)}>{I.video}<span>Video call</span></button>}
+                    {!isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(false)}>{I.phone}<span>Voice call</span></button>}
+                  </div>
+                </>
+              )}
               <button type="button" className={`round head-more${headMenu ? ' on' : ''}`} onClick={() => { setHeadSub(''); setHeadMenu((v) => !v) }} aria-label="More" title="More">{I.more}</button>
               {headMenu && (
                 <>

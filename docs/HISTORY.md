@@ -1192,3 +1192,7 @@ read it (roar_roary_shots). Soft delete, so it goes live in every app, build 435
 icon: electron-builder, told no icon, looks for a folder named icons before build/icon.png, and desktop/icons (the icons one chooses from, #1259) has none of the names it wants, so it fell back
 with only a warning. appIcon.js drew ours over it while RoarMe was open; closed, the Dock showed Electron's. The icon is now named in desktop/package.json, and desktop.yml fails if the warning
 is ever in the log.
+
+**27 Dec 2026, errors of browser add-ons are not counted** (Alex, with a picture of "Cannot read properties of undefined (reading 'M_ID')" in Admin > Errors: "can we fix this?"). Its trail is
+only chrome-extension:// lines: an add-on in that person's Chrome, nothing of ours. errlog.js leaves out an error whose first trail line is an add-on's; one of ours still comes even if an
+add-on stands further down its trail.

@@ -7,6 +7,10 @@ import { inApp } from './push.js'
 
 // noise every browser makes and nothing of ours: a lost connection, a stopped fetch, the resize loop warning
 const NOISE = /ResizeObserver loop|Failed to fetch|Load failed|NetworkError|AbortError|The operation was aborted|cancelled|Script error\.?$|Non-Error promise rejection|The user aborted|NotAllowedError|play\(\) request was interrupted|Importing a module script failed|error loading dynamically imported module/i
+// an add-on of the person's own browser that breaks inside our page (Alex, 27 Dec 2026: 'M_ID', from a Chrome extension) is not
+// ours: the first line of its trail names the add-on. One of ours that merely passes through an add-on starts with our own file
+const ADDON = /(?:chrome|moz|safari-web|safari|ms-browser)-extension:\/\//
+const fromAddon = (stack) => ADDON.test(stack.split('\n').find((l) => /:\d+(?::\d+)?\)?\s*$/.test(l)) || '')
 const sent = new Set()
 let count = 0
 
@@ -31,6 +35,7 @@ export function reportError(err, extra = '') {
   try {
     const msg = String(err?.message || err || 'Unknown error').slice(0, 500)
     if (NOISE.test(msg) || NOISE.test(String(err?.name || ''))) return
+    if (fromAddon(String(err?.stack || ''))) return
     const stack = String(err?.stack || '') + (extra ? `\n--- component\n${extra}` : '')
     const key = msg + (stack.split('\n')[1] || '')
     if (sent.has(key) || count >= 12) return

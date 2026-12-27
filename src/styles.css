@@ -10522,3 +10522,18 @@ html:is([data-lite], [data-still]) .gfx-pop { animation: none; }
 .gfx-box .vid-play svg { width: 24px; height: 24px; margin-left: 3px; }
 /* the time on a GIF of another in a group reads white on its dark chip */
 html:root:root:root:root:root:root .bubble.gfx-b > .meta, html:root:root:root:root:root:root .bubble.gfx-b > .meta :is(small, .ticks, i) { color: #fff !important; }
+
+/* Reorder (Alex, 27 Dec 2026, reorder.jsx): my last five tremble, one is dragged as it is, a tap elsewhere settles them */
+@keyframes rdr-shake { from { rotate: -.7deg; } to { rotate: .7deg; } }
+@keyframes rdr-set { 0% { scale: 1; } 40% { scale: .965; } 100% { scale: 1; } }
+.rdr-can .bubble-col > * { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: rdr-shake .15s ease-in-out calc(var(--rdr-n, 0) * -.055s) infinite alternate !important; }
+.rdr-ride { position: relative; z-index: 5; }
+.rdr-mark { font-style: normal; opacity: .85; }
+.rdr-ride .bubble-col > * { cursor: grabbing; animation: none !important; scale: 1.04; transition: scale .15s; box-shadow: 0 12px 28px rgba(0, 0, 0, .34) !important; }
+.rdr-glide { transition: transform .3s cubic-bezier(.25, 1.3, .45, 1); }
+.rdr-set .bubble-col > * { animation: rdr-set .3s ease-out !important; }
+[data-rdr-calm] .rdr-can .bubble-col > * { animation: none !important; }
+[data-rdr-calm] > div:not(.rdr-can) { opacity: .35; }
+html:is([data-lite], [data-still]) .rdr-glide { transition: none; }
+html:is([data-lite], [data-still]) .rdr-set .bubble-col > * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .rdr-glide { transition: none; } .rdr-set .bubble-col > * { animation: none !important; } }

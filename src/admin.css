@@ -24,7 +24,6 @@ html:root:root .adq .adq-search { margin: 0; width: 100%; box-sizing: border-box
 .adq-box > * + * { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .adq-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 9px 16px; box-sizing: border-box; text-align: left; }
 button.adq-row { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-button.adq-row.on { background: var(--aq-soft); }
 @media (hover: hover) { button.adq-row:hover { background: var(--aq-soft); } }
 .adq-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .adq-main > b { font-size: 15.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -63,13 +62,6 @@ html:root:root .adq .adm-err-stack { flex: none; max-width: 100%; box-sizing: bo
 html:root:root .adq .adq-cap { margin: -4px 14px 0; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 html:root:root .adq .adq-h { margin: 6px 16px -4px; font-size: 14px; font-weight: 600; color: var(--muted); }
 html:root:root .adq :is(.adm-rep-top, .adm-walls-head) { justify-content: center; }
-.adq-chart { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 16px 18px 14px; }
-html:root:root .adq .adq-chart > * { border-top: 0; }
-.adq-bars { width: 100%; display: flex; align-items: flex-end; gap: 3px; height: 80px; }
-.adq-bars i { flex: 1; min-width: 0; border-radius: 4px; background: linear-gradient(180deg, var(--halo-2, var(--accent)), var(--halo-mine)); }
-.adq-bars i.none { opacity: .25; }
-.adq-chart > small { font-size: 12.5px; color: var(--muted); }
-.adq-chart .adm-chips { justify-content: center; }
 html:root:root .adq .adm-chips i { background: var(--aq-soft); }
 
 /* Wallpapers: the same soft boxes */

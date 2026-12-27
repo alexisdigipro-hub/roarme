@@ -1375,3 +1375,6 @@ and video-fill.png everywhere; their four thin pictures are gone. +, back, searc
 **27 Dec 2026, all ten packs of RoarMoji move** (the second way he took, now on the other nine). The same thirty motions, with each pack's parts in boxes.py; the end of that file says what a pack needs of its own. What was learnt: a sticker with a white edge
 (Graffiti, Tattoo) must not be cut in pieces, so its 100, glasses and blower are pushed inside the whole picture (wave, warp); an eye's pupil slides as an exact oval and what was behind it is the eyeball's other side (ell, mir); a star tied to its fuse is drawn anew
 (OWN in rig.py). About 1.6 MB a pack, fetched one by one as they are seen, but the iPhone app carries them all inside. Eight moments of every one were looked at on sheets, and the packs tried in a browser, not on a real iPhone or Mac.
+
+**27 Dec 2026, the RoarTransfer tab left Admin** (Alex: its statistics are not needed inside the chat). They are all in roartransfer.com/#admin, compared one by one; what it lacked was put there first (roartransfer #291: files still on RoarMe's own storage,
+"last sent", search by type). Only the screen went: roar_admin_transfer_stats() and roar_admin_transfers stay, for that page and for installed apps. A file sent as a transfer keeps its RoarTransfer mark in Admin > Files.

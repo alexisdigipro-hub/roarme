@@ -1,5 +1,5 @@
 /* Our own emoji in the words of a message (Alex, 27 Dec 2026: "the emojis, and the ones we have made"; sample
-   https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr). They are the thirty pictures of the reactions, Puffy or Chrome (rx.jsx).
+   https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr). They are the thirty pictures of the reactions, in every pack (rx.jsx).
    In the message each is the plain emoji with one sign after it that nobody sees, which says the pack: so drafts, edits,
    scheduled, forwarded and encrypted messages carry them with nothing more, and an app without them, a notification or
    another program shows the ordinary emoji. Unlike the reactions, everyone sees the pack the writer chose. */
@@ -7,10 +7,11 @@ import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { REACTIONS } from './prefs.js'
 import { rxOwn, rxPic } from './rx.jsx'
 
-const SIGN = { puffy: '\u2063', chrome: '\u2064' }
-const PACK = { '\u2063': 'puffy', '\u2064': 'chrome' }
-const ANY = /[\u2063\u2064]/
-const RX = new RegExp(`((?:${REACTIONS.join('|')})[\u2063\u2064])`, 'u')
+// a pack keeps its sign for ever, messages already sent stand on it; a new pack takes a free one (all of them unseen by Unicode)
+const SIGN = { puffy: '\u2063', chrome: '\u2064', graffiti: '\u2061', tattoo: '\u2062', punk: '\u206a', bling: '\u206b', lava: '\u206c', rag: '\u206d', scrap: '\u206e', slime: '\u206f' }
+const PACK = Object.fromEntries(Object.entries(SIGN).map(([k, c]) => [c, k]))
+const ANY = /[\u2061-\u2064\u206a-\u206f]/
+const RX = new RegExp(`((?:${REACTIONS.join('|')})[\u2061-\u2064\u206a-\u206f])`, 'u')
 export const ourWord = (e, pack) => e + SIGN[pack]
 export const hasOurs = (s) => ANY.test(s || '') && RX.test(s)
 export const oursCount = (s) => (ANY.test(s || '') ? Math.floor(String(s).split(RX).length / 2) : 0)

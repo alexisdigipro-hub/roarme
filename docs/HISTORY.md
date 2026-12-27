@@ -1301,3 +1301,7 @@ the same room left and right. RoarMe Pro's page has the same pill (PRO_PILL); it
 **27 Dec 2026, the writing box's icons without a frame** (Alex: "ours are old-fashioned; the ones in Claude are what I like: minimal, no frame needed, but let them have coherence, the height, everything right"; sample
 https://claude.ai/artifact/CSbDzRNB6jJURCoBmLsFxS, "2"; the others: a thin outline, solid shapes). composeTools.jsx: a bare smile, an A on its line (it was Aa), a round lock, and on a phone an arrow up in the place of the three dots. 22px, the line as thick as the +, the cloud and
 the microphone beside them, the same height and foot. The lock is green while Encrypted Chat is on, as before.
+
+**27 Dec 2026, eight more packs of reactions** (Alex, on eight dynamites, https://claude.ai/artifact/JsGeQyQMZgAMcj3gVm5w5H: "I like them all, make them all"). Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal, Slime: thirty each in
+assets/rx, drawn by Seedream 5.5 ten to a sheet with that pack's dynamite as reference, then cut apart (150 px webp; sheets kept in the project's files). Lava's stone is lifted a little so it shows on black. In Settings > Chats the packs stand five to a row on a computer and
+two on a phone. Our own emoji in the writing box (ours.jsx) have them too: each pack got its own unseen sign, which must never change; an app from before shows the ordinary emoji.

@@ -1,4 +1,4 @@
-/* The window's other two tabs (gifPick.jsx): the ordinary emoji, and our own, Puffy and Chrome.
+/* The window's other two tabs (gifPick.jsx): the ordinary emoji, and our own, in every pack.
    The list and its words are Unicode's own (CLDR 49, emojibase's order), up to Emoji 15.1, which every phone we run on
    draws: assets/emoji/all.json in nine groups, and one file of words for each language, fetched at the first search. */
 import { memo, useEffect, useMemo, useRef, useState } from 'react'

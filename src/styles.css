@@ -6965,7 +6965,6 @@ html:root:root:root:root:root:root .room-head .head-ws { display: none !importan
 @media (min-width: 761px) {
   html:root:root:root:root:root:root .room-head .head-ws { display: grid !important; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; }
   html:root:root:root:root:root:root .room-head .head-ws svg { width: 21px; height: 21px; }
-  .room-head .head-ws .ws-fill { fill: currentColor; stroke: none; opacity: .32; }
 }
 
 /* Hub Member on a contact's card (hub.jsx HubMemberBox, Alex, 22 Nov): a switch, then the category as three chips */

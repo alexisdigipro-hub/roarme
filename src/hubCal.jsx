@@ -11,6 +11,7 @@ import { Modal } from './ui.jsx'
 import { hubCall, hubState } from './hub.jsx'
 import { keepKv, keptKv, readKv } from './cache.js'
 import { addDays, fmtDate, holidayName, monthGrid, monthLabel, parseIcs, toISODate, weekdayShort } from './hubCalLib.js'
+import { FULL } from './fullIcons.jsx'
 
 const FEED_KEEP = 30 * 60e3 // the feeds are read at most every half hour, as the hub does (Google refuses calendars read too often)
 const FEED_COLOR = '#6C9BD1'
@@ -22,9 +23,9 @@ const mapsHref = (v) => {
   if (/^https?:\/\/\S*(google\.[a-z.]+\/maps|goo\.gl\/maps|maps\.app\.goo\.gl)/i.test(t)) return t
   return t ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(t)}` : 'https://www.google.com/maps'
 }
-const NO_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>
-const PLUS_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-const MAP_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z" /><path d="M9 4v14M15 6v14" /></svg>
+const NO_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{FULL.ban}</svg>
+const PLUS_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path strokeWidth="2.4" d="M12 5v14M5 12h14" /></svg>
+const MAP_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.map}</svg>
 const CHEV = (d) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 
 export function HubCalendar({ room }) {
@@ -198,7 +199,7 @@ function Cal({ room }) {
       {draft && (
         <Modal title={draft.isNew ? 'New event' : 'Event'} onClose={() => { setDraft(null); setErr('') }}
           foot={ro ? <button type="button" className="pill-btn" onClick={() => setDraft(null)}>Close</button> : <div className="hcal-foot">
-            {!draft.isNew && <button type="button" className="round hcal-del" aria-label="Delete" title="Delete" disabled={busy} onClick={remove}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>}
+            {!draft.isNew && <button type="button" className="round hcal-del" aria-label="Delete" title="Delete" disabled={busy} onClick={remove}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.bin}</svg></button>}
             <span className="hcal-sp" />
             <button type="button" className="pill-btn" onClick={() => setDraft(null)}>Cancel</button>
             <button type="button" className="btn btn-main" disabled={busy} onClick={save}>{busy ? 'Saving…' : draft.isNew ? 'Add event' : 'Save event'}</button>

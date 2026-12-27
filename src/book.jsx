@@ -12,6 +12,7 @@ import { ContactQr, QR_I } from './contactQr.jsx'
 import { SOUNDS, chime } from './prefs.js'
 import { choose } from './sure.jsx'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
    with another app whenever they want; a full contacts suite", from the sample https://claude.ai/artifact/DFB7sDjj3c7TyQhTTWmHnv,
@@ -280,22 +281,22 @@ export async function shareVcf(list, name = 'RoarMe contacts.vcf') {
 
 /* small line signs of our own, in the hand of ui.jsx I */
 const LK = {
-  brush: svg(<><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12.5 6.5l5 5" /></>),
-  photo: svg(<><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="m4 17 5-4 4 3 3-2 4 3" /></>),
-  auto: svg(<><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /><circle cx="12" cy="12" r="3.2" /></>),
-  none: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M6 18 18 6" /></>),
+  brush: svg(FULL.brush),
+  photo: svg(FULL.image),
+  auto: svg(FULL.sun),
+  none: svg(FULL.ban),
 }
 const B = {
-  mail: svg(<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>),
-  pin: svg(<><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></>),
-  cake: svg(<><path d="M4 20h16M5 20v-7h14v7M8 13V9M12 13V9M16 13V9" /><path d="M8 6.5c0-1 1-2 0-3M12 6.5c0-1 1-2 0-3M16 6.5c0-1 1-2 0-3" /></>),
-  globe: svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>),
-  tag: svg(<><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8" r="1.5" /></>),
-  note: svg(<><path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M8 17h5" /></>),
-  at: svg(<><circle cx="12" cy="12" r="4" /><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1" /></>),
-  star: svg(<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />),
-  share: svg(<><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v6h14v-6" /></>),
-  down: svg(<><path d="M12 4v12M7 11l5 5 5-5M5 20h14" /></>),
+  mail: svg(FULL.mail),
+  pin: svg(FULL.place),
+  cake: svg(FULL.cake),
+  globe: svg(FULL.globe),
+  tag: svg(FULL.tag),
+  note: svg(FULL.article),
+  at: svg(FULL.at),
+  star: svg(FULL.star),
+  share: svg(FULL.share),
+  down: svg(<><path strokeWidth="2.4" d="M12 4v12M7 11l5 5 5-5M5 20h14" /></>),
   add: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>),
   del: svg(<><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></>),
 }

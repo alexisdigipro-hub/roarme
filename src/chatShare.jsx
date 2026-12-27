@@ -10,14 +10,15 @@ import { klipyOf } from './gif.jsx'
 import { TOPIC_GENERAL, copyMessageTo, isSavedRoom } from './chatCommon.jsx'
 import { copySongMeta } from './songMeta.js'
 import { TRANSFER_DAYS } from './transfer.jsx'
+import { FULL } from './fullIcons.jsx'
 
 
 /* Share a song from the big player (Alex, 18 Nov, from Telegram's Share with): a sheet over the player with the chats
    as round pictures to tick (a search over them), Send puts a copy of the song in each ticked chat, and the round
    button at the top hands the file to the phone's own share sheet (Mail, Messages, AirDrop, Save to Files); on a
    computer it downloads it. */
-const RPS_OUT = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-.5" /></svg>
-const RPS_CHAT = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.4V16A2.5 2.5 0 0 1 5 13.5z" /></svg>
+const RPS_OUT = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.share}</svg>
+const RPS_CHAT = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.chatTail}</svg>
 const RPS_TICK = <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 /* Add Person in a call (Alex, 6 Dec 2026): the share list of chats, people only; ticked people are called into a group
    call (supabase/group-calls.sql roar_call_link_create), each gets it in our chat with Join and a notification, and the

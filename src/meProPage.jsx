@@ -6,13 +6,14 @@ import { I, svg } from './ui.jsx'
 import { locale } from './i18n.js'
 import { PRO_PILL } from './chatCommon.jsx'
 import { WORDS_OPEN, askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
+import { FULL } from './fullIcons.jsx'
 
 const S = 17
 const ROWS = [
-  ['#3aa7e8', svg(<path d="M7 3h7l5 5v13H7zM14 3v5h5" />, S), '2 GB in a chat', 'Any file, as it is. Free sends 150 MB.'],
-  ['#5e6ad2', svg(<path d="M4 7h16v11H4zM8 7V4h8v3M4 12h16" />, S), '50 GB of space', 'Your big files stay in the chat.'],
-  ['#e8743b', svg(<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
-  ['#34a56f', svg(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.8 3 5.5" /></>, S), '10 accounts', 'All on one device. Free keeps 2.'],
+  ['#3aa7e8', svg(FULL.file, S), '2 GB in a chat', 'Any file, as it is. Free sends 150 MB.'],
+  ['#5e6ad2', svg(FULL.case, S), '50 GB of space', 'Your big files stay in the chat.'],
+  ['#e8743b', svg(FULL.plane, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
+  ['#34a56f', svg(FULL.people, S), '10 accounts', 'All on one device. Free keeps 2.'],
   ...(WORDS_OPEN ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
     ['#b0588f', I.translate, 'Translation', 'In your own language. 1,000 messages a month.']] : []),
   ['#c9902a', svg(<path d="M5 20 12 4l7 16M7.6 14h8.8" />, S), 'A gold name', 'Everyone sees yours in gold.'],

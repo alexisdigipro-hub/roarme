@@ -8,6 +8,7 @@ import { transferAlive, transferIcon } from './transfer.jsx'
 import { WALL_BUCKET, loadWalls, useWalls, wallUrl } from './walls.js'
 import AUTH_DEFAULT from './assets/auth-bg.jpg'
 import { setAuthBg, useAuthBg } from './authBg.js'
+import { FULL } from './fullIcons.jsx'
 
 /* Admin (Alex, 17 Oct: "only I want to see every user in the database and what files they send"). Settings > Admin,
    shown only to Alex; the database answers only the accounts in roar_admins (supabase/admin.sql), so nobody else gets
@@ -26,7 +27,7 @@ const ago = (iso) => {
 }
 const PAGE = 100
 const many = (n, word) => `${n} ${word}${Number(n) === 1 ? '' : 's'}`
-const ERR_I = svg(<path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1" />, 19)
+const ERR_I = svg(FULL.warn, 19)
 const CHEV = <i className="adq-chev" aria-hidden="true">{I.right}</i>
 // the day without its year while it is this year's, for a small tile
 const dayShort = (iso) => { if (!iso) return '–'; const d = new Date(iso); return d.toLocaleDateString(locale(), d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' }) }
@@ -41,8 +42,8 @@ function Fold({ head, children, start = false }) {
     </div>
   )
 }
-const BLOCK_I = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></>, 17)
-const UNBLOCK_I = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>, 17)
+const BLOCK_I = svg(FULL.ban, 17)
+const UNBLOCK_I = svg(FULL.tick, 17)
 
 export function Admin() {
   const [tab, setTab] = useState('people')
@@ -583,7 +584,7 @@ function AdminTransfers({ q }) {
    its name, up and down, Hide (people no longer see it; a chat that has it keeps it), Replace the photo, and Delete for an
    uploaded one. supabase/wallpapers.sql lets only the accounts in roar_admins change any of it. */
 const BUILT_IN = ['soft', 'dots', 'grid', 'night', 'ocean', 'dusk', 'forest', 'ember']
-const HIDE_I = svg(<><path d="M3 3l18 18" /><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>, 17)
+const HIDE_I = svg(FULL.eyeOff, 17)
 const SWAP_I = svg(<><path d="M4 8h13l-3-3" /><path d="M20 16H7l3 3" /></>, 17)
 
 // the sign-in and sign-up page's background, for everyone (Alex, 26 Nov): a photo of one's own, or the built-in streaks

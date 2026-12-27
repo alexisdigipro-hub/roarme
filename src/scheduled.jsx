@@ -4,6 +4,7 @@ import { I, Modal } from './ui.jsx'
 import { errText, supabase } from './lib.js'
 import { lang, locale } from './i18n.js'
 import { formatText } from './format.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* Scheduled messages, as in Telegram (Alex, 18 Oct): hold Send (or right click it) and the message waits for a day
    and a time, once or again and again. The text sits in roar_scheduled until a job on the server sends it, in your
@@ -171,7 +172,7 @@ function Month({ value, onPick }) {
   )
 }
 
-const DEL = <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" /></svg>
+const DEL = <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.backspace}</svg>
 
 /* the window: day, time, repeat, and the button that says when it goes */
 export function ScheduleMessage({ item, body: firstBody = '', onSave, onClose }) {

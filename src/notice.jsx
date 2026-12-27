@@ -9,10 +9,11 @@ import { useEffect, useRef, useState } from 'react'
 import { I } from './ui.jsx'
 import { sure } from './sure.jsx'
 import { tr } from './i18n.js'
+import { FULL } from './fullIcons.jsx'
 
 const MAX_TEXT = 6000, MAX_BLOCKS = 240
 const line = (d) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-export const NOTICE_I = line(<><path d="M4 10v4h3l7 4V6l-7 4z" /><path d="M17.500 9.500a4 4 0 0 1 0 5" /></>)
+export const NOTICE_I = line(FULL.megaphone)
 const T = {
   rule: line(<path d="M4 12h16" />),
   ul: line(<><path d="M9 7h11M9 12h11M9 17h11" /><circle cx="4.500" cy="7" r=".8" /><circle cx="4.500" cy="12" r=".8" /><circle cx="4.500" cy="17" r=".8" /></>),

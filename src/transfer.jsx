@@ -10,6 +10,7 @@ import { inApp } from './push.js'
 import { proOn } from './mePro.js'
 import { MiniPlayer, MusicTile } from './extras.jsx'
 import { isAudioFile } from './player.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* RoarTransfer (Alex, 16 Oct): its own window, as on WeTransfer. Pick or drop files, see how big they are against
    the 3 GB, send. The window shows the upload; "Keep chatting" closes it and the upload goes on in the
@@ -22,7 +23,7 @@ export const TRANSFER_MAX = 3 * 1024 ** 3
 export const TRANSFER_DAYS = 3
 export const untilDate = (ms = Date.now() + TRANSFER_DAYS * 864e5) => new Date(ms).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })
 // the leaf on the recommended durations (Alex, 23 Oct)
-const LEAF = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z" /><path d="M5 19 13 11" /></svg>
+const LEAF = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.leaf}</svg>
 const untilTime = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 export function TransferMark({ big = false }) {

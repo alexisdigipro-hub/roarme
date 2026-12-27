@@ -18,6 +18,7 @@ import { AUDIO_EXT, isAudioFile, mmss, player, usePlayer } from './player.jsx'
 import { useSongMeta } from './songMeta.js'
 import { VoiceWave, useHeard } from './voiceWave.jsx'
 import { locale } from './i18n.js'
+import { FULL } from './fullIcons.jsx'
 // the photo editor and the map load only when they are opened (lighter start, 15 Nov)
 const PollEditor = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollEditor })))
 const PhotoEdit = lazy(() => import('./photoEdit.jsx').then((m) => ({ default: m.PhotoEdit })))
@@ -51,7 +52,7 @@ export function EmojiPicker({ onPick, onClose }) {
 /* ---------- a photo or video full screen (Alex, 12 Nov: "as the iPhone's Photos"): the whole screen, black; on top
    back, who sent it and when, ⋯ (Save, Share, Open); at the foot Share, the count, Save. Pinch or double tap to zoom,
    drag to move it when zoomed; slide sideways for the next, down to close; a tap hides and shows the bars. ---------- */
-const SHOW_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h-.5A2.5 2.5 0 0 1 4 13.5z" /><path d="M9 10h6M12.5 7.5 15 10l-2.5 2.5" /></svg>
+const SHOW_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.chatSend}</svg>
 export function MediaViewer({ items, index, onClose, onDelete, onShow, onReply, onEdit }) {
   const [i, setI] = useState(index)
   // a video opens with nothing over it; a tap brings the bars (Alex, 6 Dec 2026)
@@ -288,7 +289,7 @@ const AS_I = {
   location: asSolid('M12 2.2a7.6 7.6 0 0 1 7.6 7.6c0 5.3-6.1 11.2-6.9 11.9a1 1 0 0 1-1.4 0c-.8-.7-6.9-6.6-6.9-11.9A7.6 7.6 0 0 1 12 2.2zM12 6.9a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z'),
   audio: asSolid('M19.5 3.2v12.3a3.2 3.2 0 1 1-1.8-2.9V7.4l-8.4 1.9v8.3a3.2 3.2 0 1 1-1.8-2.9V6.3c0-.6.4-1.1 1-1.2l9.8-2.3c.6-.1 1.2.3 1.2.9z'),
   contact: asSolid('M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 21a9 9 0 0 1 18 0z'),
-  topic: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3" /><path d="M6 8V6.500A2.500 2.500 0 0 1 8.500 4h3A2.500 2.500 0 0 1 14 6.500V8" /><path d="M12 12v4M10 14h4" /></svg>,
+  topic: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.topic}</svg>,
   divider: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 12h5M16 12h5" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><path d="M7 6h10M7 18h10" opacity=".45" /></svg>,
   notice: asSolid('M14.500 4.300a1 1 0 0 1 1.500.900v13.600a1 1 0 0 1-1.500.900L8.200 16H5.500A2.500 2.500 0 0 1 3 13.500v-3A2.500 2.500 0 0 1 5.500 8h2.700zM18.300 8.600a1 1 0 0 1 1.400.200 5.300 5.300 0 0 1 0 6.400 1 1 0 0 1-1.600-1.200 3.300 3.300 0 0 0 0-4 1 1 0 0 1 .2-1.400z'),
   poll: asSolid('M6 3.5h12A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM7.6 11.2a1.1 1.1 0 0 0-1.1 1.1v4.2a1.1 1.1 0 0 0 2.2 0v-4.2a1.1 1.1 0 0 0-1.1-1.1zM12 6.8a1.1 1.1 0 0 0-1.1 1.1v8.6a1.1 1.1 0 0 0 2.2 0V7.9A1.1 1.1 0 0 0 12 6.8zM16.4 13.4a1.1 1.1 0 0 0-1.1 1.1v2a1.1 1.1 0 0 0 2.2 0v-2a1.1 1.1 0 0 0-1.1-1.1z'),
@@ -582,7 +583,7 @@ function RecentFile({ m, onPick, on }) {
 }
 // the File tab's three ways in, as Telegram's: line signs and words in the accent
 const FT_I = {
-  folder: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>,
+  folder: <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.folder}</svg>,
 }
 
 function ContactPick({ contacts, who, setWho, searching, onContact }) {
@@ -1257,7 +1258,7 @@ export function AudioNote({ file, mine = false, sentAt }) {
    lights off puts it alone on black over the whole screen. */
 const wideIco = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" /></svg>
 const narrowIco = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h7M21 12h-7M7 8l4 4-4 4M17 8l-4 4 4 4" /></svg>
-const lightsIco = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+const lightsIco = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.moon}</svg>
 /* RoarMe's own small video player (Alex, 21 Nov: "take all the icons off, leave only play / pause and the bar at the
    foot, and the right double tap"): a tap plays or pauses, the play sign shows in the middle while paused, a thin line
    at the foot with the time moves through it, a double tap opens it full screen (onDouble). No phone controls, so a
@@ -1302,7 +1303,7 @@ export function MiniPlayer({ src, poster, autoPlay = false, muted = false, loop 
   )
 }
 
-const PIP_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><rect x="12" y="12" width="7" height="5" rx="1.4" fill="currentColor" stroke="none" /></svg>
+const PIP_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.pip}</svg>
 const MUTED_I = <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z" /><path d="M15 9.5l5 5M20 9.5l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" /></svg>
 export function VideoTools({ wide, onWide, onCinema }) {
   return (
@@ -1458,7 +1459,7 @@ export function NoteTile({ file }) {
   return (
     <span ref={box} className={`note${big ? ' away' : ''}`} onClick={tap} role="button" aria-label="Video message">
       {url ? <video ref={ref} src={url} muted loop playsInline autoPlay preload="metadata" /> : <span className="pic-wait" />}
-      <small className="note-dur"><svg className="note-mute" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" /></svg>{Math.floor(d / 60)}:{String(d % 60).padStart(2, '0')}</small>
+      <small className="note-dur"><svg className="note-mute" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.soundOff}</svg>{Math.floor(d / 60)}:{String(d % 60).padStart(2, '0')}</small>
       {big && createPortal(
         <div className={`rvx${big.on === true ? ' on' : ''}${big.on === 'out' ? ' out' : ''}`} onClick={(e) => { e.stopPropagation(); close() }}>
           <span className="note rvx-note" style={{ left: big.l, top: big.t, width: big.w, '--rvx-from': big.from }} onClick={bigTap} role="button" aria-label="Video message">
@@ -1506,7 +1507,7 @@ const SKIP_I = (fwd) => (
   </svg>
 )
 const FULL_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
-const LINK_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+const LINK_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path strokeWidth="2.4" d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
 export function YtViewer({ item, onClose, onShow, onReply, onDelete }) {
   const fref = useRef(null)
   const wrap = useRef(null)

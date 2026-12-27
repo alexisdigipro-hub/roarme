@@ -14,6 +14,7 @@ import { Avatar, I, Modal } from './ui.jsx'
 import { entryName, keptBook } from './book.jsx'
 import { KEY, MAIL_I, MailWord, backs, mailSwitchNow, nextStep, s } from './mailCore.jsx'
 import { dropKv, keepKv, keptKv, lsGet, lsSet, readKv } from './cache.js'
+import { FULL } from './fullIcons.jsx'
 
 export const mailSwitchSet = (v) => {
   try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* private window */ }
@@ -1570,13 +1571,13 @@ const PROV = {
   other: { n: 'Other Mail', sub: 'Any address with IMAP, your own domain too', other: true },
 }
 const ADD_I = {
-  key: s(<><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2" /></>),
-  link: s(<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />),
-  laptop: s(<><rect x="4" y="5" width="16" height="11" rx="2" /><path d="M2 19h20" /></>),
-  eye: s(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>),
+  key: s(FULL.key),
+  link: s(FULL.popout),
+  laptop: s(FULL.laptopOpen),
+  eye: s(FULL.eye),
   check: s(<path d="M5 12.5l4.5 4.5L19 7.5" />),
-  copy: s(<><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>),
-  plus: s(<path d="M12 5v14M5 12h14" />),
+  copy: s(FULL.copy),
+  plus: s(<path strokeWidth="2.4" d="M12 5v14M5 12h14" />),
 }
 const MS_LOGO = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="8.5" height="8.5" fill="#f25022" /><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7fba00" /><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00a4ef" /><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#ffb900" /></svg>
 const hostPort = (v, def) => { const m = String(v || '').trim().toLowerCase().match(/^([a-z0-9.-]+)\s*(?::\s*(\d+))?$/); return m ? { host: m[1], port: Number(m[2]) || def } : null }

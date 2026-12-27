@@ -28,6 +28,7 @@ import { useNameMarks } from './fancy.jsx'
 import { PhoneField, showPhone, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { badgeSupported, inApp, isIOS, isStandalone, onPhone, pushIsOn, pushOff, pushOn, pushSupported, pushTest, syncPushSound } from './push.js'
 import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate } from './update.jsx'
+import { FULL } from './fullIcons.jsx'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
@@ -42,21 +43,21 @@ const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.Mail
 
 // id, title, colour, icon, the line under the icon at the top of the page, the group in the list
 export const PAGES = [
-  ['general', 'General', '#8e8e93', svg(<><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>, 16), 'The app, what is turned on, the language and the shortcuts.', 1],
-  ['calls', 'Calls', '#34c759', svg(<path d="M7 4h2.6l1.6 4-2.1 1.5a11 11 0 0 0 5.4 5.4L16 12.8l4 1.6V17a3 3 0 0 1-3 3A13 13 0 0 1 4 7a3 3 0 0 1 3-3z" />, 16), '', 1],
-  ['account', 'Account', '#0a84ff', svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.4 18.8c1-2.4 3-3.7 5.6-3.7s4.6 1.3 5.6 3.7" /></>, 16), '', 4],
-  ['wallpaper', 'Wallpaper', '#40c8e0', svg(<><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.6" /><path d="M4.5 17l4.5-4 3.5 3 3-2.5 4 3.5" /></>, 16), '', 1],
-  ['chats', 'Chats', '#5e5ce6', svg(<path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z" />, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
-  ['appearance', 'Appearance', '#40c8e0', svg(<><path d="M14.5 4.5l5 5L11 18l-5-5z" /><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5.5 5-1 1.5-3 0-4" /></>, 16), 'Theme, colours, text and wallpaper.', 1],
-  ['notify', 'Notifications and Sounds', '#ff453a', svg(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>, 16), 'What reaches you, and how it sounds.', 1],
-  ['language', 'Language', '#bf5af2', svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>, 16), 'The language of RoarMe and of translations.', 1],
+  ['general', 'General', '#8e8e93', svg(FULL.gear, 16), 'The app, what is turned on, the language and the shortcuts.', 1],
+  ['calls', 'Calls', '#34c759', svg(FULL.handset, 16), '', 1],
+  ['account', 'Account', '#0a84ff', svg(FULL.account, 16), '', 4],
+  ['wallpaper', 'Wallpaper', '#40c8e0', svg(FULL.image, 16), '', 1],
+  ['chats', 'Chats', '#5e5ce6', svg(FULL.chat, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
+  ['appearance', 'Appearance', '#40c8e0', svg(FULL.brush, 16), 'Theme, colours, text and wallpaper.', 1],
+  ['notify', 'Notifications and Sounds', '#ff453a', svg(FULL.bell, 16), 'What reaches you, and how it sounds.', 1],
+  ['language', 'Language', '#bf5af2', svg(FULL.globe, 16), 'The language of RoarMe and of translations.', 1],
   ['transfer', 'RoarTransfer', '#ff6b57', I.transfer, 'Everything you sent with RoarTransfer: where it went, how long it stays, who opened and downloaded it.', 3],
   ['folders', 'Chat Folders', '#a78bfa', I.folder, 'Create folders for different groups of chats and quickly switch between them.', 2],
-  ['autoreply', 'Auto-Reply', '#64d2ff', svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /><path d="M8.5 12.5h7M8.5 9.5h4" /></>, 16), 'An answer that goes out by itself while you are busy.', 2],
-  ['data', 'Data and Storage', '#30d158', svg(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>, 16), 'How photos are sent and what loads by itself.', 2],
-  ['privacy', 'Privacy and Security', '#0a84ff', svg(<><path d="M12 3.5l7 2.7v5.3c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.2z" /><path d="M9 12l2.2 2.2L15.2 10" /></>, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
-  ['contacts', 'Contacts', '#34c759', svg(<><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19.5c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5" /></>, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
-  ['sessions', 'Devices', '#ff9f0a', svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 16), 'Every device signed in to your account.', 4],
+  ['autoreply', 'Auto-Reply', '#64d2ff', svg(FULL.autoReply, 16), 'An answer that goes out by itself while you are busy.', 2],
+  ['data', 'Data and Storage', '#30d158', svg(FULL.data, 16), 'How photos are sent and what loads by itself.', 2],
+  ['privacy', 'Privacy and Security', '#0a84ff', svg(FULL.shieldTick, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
+  ['contacts', 'Contacts', '#34c759', svg(FULL.person, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
+  ['sessions', 'Devices', '#ff9f0a', svg(FULL.laptop, 16), 'Every device signed in to your account.', 4],
 ]
 // the menu, in the order of the iPhone's own Settings, with what belongs together behind one door (Alex, 27 Dec 2026: "the
 // iPhone has many menus, gather them a little", version 3 of https://claude.ai/artifact/LpGzfhSJzk54CHKUFvKMNr)
@@ -231,7 +232,7 @@ function useDesktop() {
   return { on: !!api, s, set: async (k, v) => { if (api) setS(await api.setSetting(k, v)) } }
 }
 
-const NEWS_I = svg(<><path d="M12 3l2.2 4.8L19 9l-3.6 3.3.9 5L12 15l-4.3 2.3.9-5L5 9l4.8-1.2z" /></>, 16)
+const NEWS_I = svg(FULL.star, 16)
 /* every door of Settings, for the menu and for the page it stands inside */
 function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCount = 0, onStatus }) {
   // the numbers beside a door: how many devices, how many folders of one's own (Alex, 30 Nov, the sample)
@@ -281,7 +282,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onRoarMe, onInbox, inbox
       <AccountsBox me={me} />
       {MENU.map((ids, g) => <DoorBox key={g} ids={ids} door={door} />)}
       <div className="set-box">
-        <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />, 16)}</span><span className="set-text">Sign Out</span></button>
+        <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(FULL.leave, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
       </>}
       <p className="set-version"><Wordmark by /><span>{`RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
@@ -303,8 +304,8 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
       <header className="room-head set-head">
         {/* back goes one step up: a page reached from inside another returns to that one, not to the menu (Alex, 12 Nov) */}
         {parentOf(page)
-          ? <button type="button" className="round" onClick={() => onPage(parentOf(page))} aria-label="Back" data-back="">{svg(<path d="M15 5l-7 7 7 7" />)}</button>
-          : <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path d="M15 5l-7 7 7 7" />)}</button>}
+          ? <button type="button" className="round" onClick={() => onPage(parentOf(page))} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>
+          : <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>}
         <strong>{page === 'projects' || page === 'hub' ? <span className="tab-gold"><b>PRO</b><i>JECTS</i></span> : page === 'mail' ? <MailWord /> : page === 'tasks' ? <TasksWord /> : title}</strong>
         {/* the folder is kept as it is typed; the tick takes you out (Alex, 21 Oct) */}
         {page.startsWith('folder:') && <button type="button" className="round set-done" onClick={() => (onFolderDone ? onFolderDone() : onPage('folders'))} aria-label="Done" title="Done">{svg(<path d="M5 12.5l4.5 4.5L19 7.5" />)}</button>}
@@ -994,10 +995,10 @@ function Data({ p, toast }) {
   )
 }
 
-const DEV_PHONE = svg(<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>, 18)
-const DEV_MAC = svg(<><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 20h8" /></>, 18)
-const DEV_WEB = svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>, 18)
-const DEV_QR = svg(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3M21 14v7h-4" /></>, 22)
+const DEV_PHONE = svg(FULL.mobile, 18)
+const DEV_MAC = svg(FULL.laptop, 18)
+const DEV_WEB = svg(FULL.globe, 18)
+const DEV_QR = svg(FULL.qr, 22)
 // a computer with RoarMe open on it, drawn in the app's own colours
 const DEV_LAPTOP = (
   <svg className="dev-laptop" viewBox="0 0 170 110" aria-hidden="true">
@@ -1565,7 +1566,7 @@ function Folders({ p, folders, onFolders, onFolderMenu }) {
 
 // the accounts on this device (Alex, 26 Nov, from Telegram's Settings): the one in use with a tick, the others a tap
 // away (accounts.js switchAccount), and Add Account while there is room
-const ADD_ACC_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="10" cy="8" r="3.6" /><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9M18 14v6M15 17h6" /></svg>
+const ADD_ACC_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{FULL.addPerson}</svg>
 function AccountsBox({ me }) {
   const [list, setList] = useState(accounts)
   useMePro()

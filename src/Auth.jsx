@@ -9,13 +9,14 @@ import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
 import { QrSignIn } from './qrLogin.jsx'
 import { inApp, onPhone } from './push.js'
+import { FULL } from './fullIcons.jsx'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 
 // the signs inside the fields (Alex, 21 Nov): an envelope, and the eye that shows or hides the password
-const MAIL_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
-const EYE_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
-const EYE_OFF_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18" /><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.7M6.6 7.6A16.8 16.8 0 0 0 2.5 12S6 18 12 18a9 9 0 0 0 4-.9" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+const MAIL_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.mail}</svg>
+const EYE_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.eye}</svg>
+const EYE_OFF_I = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.eyeOff}</svg>
 function PwField({ label, value, onChange, autoComplete, placeholder = 'Password' }) {
   const [shown, setShown] = useState(false)
   return (
@@ -44,7 +45,7 @@ const GOOGLE_I = <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="tr
 // in the apps too (Alex, 2 Dec: "both everywhere, the app too"): the iPhone app asks Apple natively and opens Google in
 // the system's browser sheet (mobile/ios-app/RoarAuth.swift); the computer apps open both in the computer's browser
 // (desktop/main.js roar:oauth); either way Supabase comes back to roarme://auth-callback with the session
-const QR_I = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5" /><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5" /><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5" /><path d="M14 14h2.5v2.5M20.5 14v.01M14 20.5h.01M17.5 20.5h3v-3" /></svg>
+const QR_I = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">{FULL.qr}</svg>
 const CALLBACK = 'roarme://auth-callback'
 const iosAuth = (m, args) => { const C = window.Capacitor; return C?.Plugins?.RoarAuth?.[m]?.(args) || C?.nativePromise?.('RoarAuth', m, args) }
 const iosAuthOn = () => !!window.Capacitor?.isPluginAvailable?.('RoarAuth')

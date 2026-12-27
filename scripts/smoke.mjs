@@ -101,6 +101,15 @@ async function road(label, { w, h, phone }) {
     await b.click(); await page.waitForTimeout(400)
     if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
   })
+  await step('the face opens emoji and ours, and one of ours is drawn in the writing box', async () => {
+    if (phone) { await page.locator('.cmt-one').click(); await page.waitForTimeout(400) }
+    await page.locator('.cmt-row button').first().click()
+    await page.locator('.emo-g button').first().waitFor()
+    await page.locator('.gfx-seg button').nth(1).click(); await page.locator('.emo-r button').first().click()
+    await page.locator('.compose-box .rme-in img').waitFor()
+    await page.locator('.compose-box textarea').click(); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(200)
+    if (await page.locator('.compose-box textarea').inputValue()) throw new Error('one Backspace does not take one of ours whole')
+  })
   if (phone) await step('a slide answers: another\'s message to the right, mine to the left; from the edge it goes back', async () => {
     const cdp = await ctx.newCDPSession(page)
     const slide = async (x0, x1, y) => {

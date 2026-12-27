@@ -51,7 +51,7 @@ Object.assign(OWN, {
   up: [t('none', 'translate(-2px, 3px)', 'translate(-3px, 4px) scale(.94)', 'translate(5px, -8px) scale(1.1)', 'none'), 900],
 })
 for (const [k, l] of Object.entries(LIKE)) for (const e of REACTIONS) if (l.includes(e)) OWN[e] = OWN[k]
-const own = (el, e, delay = 0) => { if (el && OWN[e] && !calm()) el.animate(OWN[e][0], { duration: OWN[e][1], delay, easing: 'ease-in-out' }) }
+export const rxOwn = (el, e, delay = 0) => { if (el && OWN[e] && !calm()) el.animate(OWN[e][0], { duration: OWN[e][1], delay, easing: 'ease-in-out' }) }
 
 // a layer over everything for what flies, gone when the last piece is
 const sky = () => { const d = document.createElement('div'); d.className = 'rx-sky'; document.body.appendChild(d); return d }
@@ -104,7 +104,7 @@ export function rxFly(e, x, y, id) {
       layer.remove(); hidden.cancel()
       if (!chip.isConnected) return
       chip.animate(t('scale(1.3, .7)', 'scale(.9, 1.16)', 'scale(1)'), { duration: 260, easing: 'ease-out' })
-      own(pic, e)
+      rxOwn(pic, e)
       setTimeout(() => {
         if (!chip.isConnected) return
         const [bx, by] = mid()
@@ -123,7 +123,7 @@ export function RxPick({ list, mine, onPick }) {
   const box = useRef(null)
   const [open, setOpen] = useState(false)
   const rest = REACTIONS.filter((e) => !list.includes(e))
-  useEffect(() => { warm(rest); box.current?.querySelectorAll('.rxp').forEach((el, i) => own(el, list[i], 380 + i * 60)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { warm(rest); box.current?.querySelectorAll('.rxp').forEach((el, i) => rxOwn(el, list[i], 380 + i * 60)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const flip = () => {
     const el = box.current, was = open, h = el.offsetHeight
     if (!was) {
@@ -142,7 +142,7 @@ export function RxPick({ list, mine, onPick }) {
   useEffect(() => {
     if (open && !calm()) box.current?.querySelectorAll('.rx-more .rxp').forEach((el, i) => el.animate(t('scale(0)', 'scale(1.18)', 'scale(1)'), { duration: 280, delay: 40 + i * 12, fill: 'backwards', easing: 'ease-out' }))
   }, [open])
-  const one = (e) => <button key={e} type="button" className={mine?.[e]?.mine ? 'on' : ''} onPointerEnter={(ev) => { if (ev.pointerType === 'mouse') own(ev.currentTarget.firstChild, e) }}
+  const one = (e) => <button key={e} type="button" className={mine?.[e]?.mine ? 'on' : ''} onPointerEnter={(ev) => { if (ev.pointerType === 'mouse') rxOwn(ev.currentTarget.firstChild, e) }}
     onClick={(ev) => { const b = ev.currentTarget.getBoundingClientRect(); onPick(e, b.left + b.width / 2, b.top + b.height / 2) }}><RxPic e={e} /></button>
   return (
     <div className={`rx-pick rx-six${open ? ' rx-all' : ''}`} ref={box}>

@@ -12,7 +12,6 @@ import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { I } from './ui.jsx'
 
 export const GIF_MAX = 6 // seconds, the most a GIF of one's own lasts
-export const GIF_I = <svg viewBox="0 0 26 24" width="24" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="22" height="16" rx="5" /><path d="M10.2 10.2a2.3 2.3 0 1 0 .3 2.3H9M13.6 9.5v5M20 9.5h-3.2v5M16.8 12.2h2.6" /></svg>
 
 // only KLIPY's own addresses: a message made by hand cannot make a chat fetch a picture from anywhere else
 const KLIPY = /^https:\/\/static\d*\.klipy\.com\/[\w./-]+$/

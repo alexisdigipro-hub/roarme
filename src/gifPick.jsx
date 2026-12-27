@@ -1,5 +1,6 @@
-/* The window GIFs are picked from (Alex, 27 Dec 2026, version 2 of https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig): search
-   on top, words of the usual feelings under it, the GIFs, and GIFs | My GIFs at the foot. On a phone it stands where the
+/* The window emoji and GIFs are picked from (Alex, 27 Dec 2026: https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig, version 2,
+   then https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr): search on top, a row of chips, and Emoji | RoarMe | GIFs at the
+   foot (the first two are emojiPick.jsx). My GIFs is the first chip of GIFs, a grid of its own. On a phone it stands where the
    keyboard does and stays open for another; on a computer it is a small window over its button and closes once one is sent.
 
    Every question goes straight from the device to KLIPY (their rule), with the key roar-gif hands to someone signed in;
@@ -7,13 +8,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic, supabase } from './lib.js'
-import { I, svg } from './ui.jsx'
+import { I, calm, svg } from './ui.jsx'
 import { sure } from './sure.jsx'
+import { EMO_CHIPS, EmojiTab, OursTab, PACK_CHIPS, packAt, packName, packSet } from './emojiPick.jsx'
 import { dropMyGif, myGifs, myGifsNow, quiet, useInView } from './gif.jsx'
 
 const API = 'https://api.klipy.com/api/v1'
 const KEPT = 'roarme-gifs' // the last ones sent, on the device
-const CHIPS = [['Recent'], ['Trending', ''], ['LOL', 'lol'], ['Love', 'love'], ['Yes', 'yes'], ['No', 'no'], ['Wow', 'wow'], ['Sad', 'sad'], ['Party', 'party'], ['Thanks', 'thank you']]
+const CHIPS = [['My GIFs'], ['Recent'], ['Trending', ''], ['LOL', 'lol'], ['Love', 'love'], ['Yes', 'yes'], ['No', 'no'], ['Wow', 'wow'], ['Sad', 'sad'], ['Party', 'party'], ['Thanks', 'thank you']]
 const PLUS = svg(<path d="M12 5v14M5 12h14" />, 22)
 
 /* ---------- asking KLIPY ---------- */
@@ -54,9 +56,16 @@ const keep = (g) => { try { localStorage.setItem(KEPT, JSON.stringify([g, ...rec
 
 const WIDE = () => window.innerWidth > 760
 
-export default function GifPick({ me, btn, onGif, onMine, onMake, onClose, onError }) {
+let lastTab = 'emoji' // it opens where it was left
+
+export default function GifPick({ me, btn, gifs = true, onEmoji, onGif, onMine, onMake, onClose, onError }) {
   const [desk] = useState(WIDE)
-  const [tab, setTab] = useState('gifs')
+  const [tabNow, setTab] = useState(lastTab)
+  const tab = tabNow === 'gifs' && !gifs ? 'emoji' : tabNow
+  useEffect(() => { lastTab = tab }, [tab])
+  const [emoAt, setEmoAt] = useState('Recent')
+  const [jump, setJump] = useState(null)
+  const [pack, setPack] = useState(packAt)
   const [chip, setChip] = useState('Trending')
   const [typed, setTyped] = useState('')
   const [q, setQ] = useState('')
@@ -66,10 +75,11 @@ export default function GifPick({ me, btn, onGif, onMine, onMake, onClose, onErr
   const box = useRef(null)
   const body = useRef(null)
   const asking = useRef('')
-  const want = q || (CHIPS.find(([k]) => k === chip)?.[1] ?? null) // null: the recent ones
+  const mine = tab === 'gifs' && !typed.trim() && chip === 'My GIFs'
+  const want = tab !== 'gifs' || mine ? null : q || (CHIPS.find(([k]) => k === chip)?.[1] ?? null) // null: the recent ones, or not asked
 
   // typed words wait for a pause: each question counts in KLIPY's limit
-  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), typed.trim() ? 400 : 0); return () => clearTimeout(t) }, [typed])
+  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), typed.trim() ? (tab === 'gifs' ? 400 : 120) : 0); return () => clearTimeout(t) }, [typed, tab])
   const load = useCallback(async (w, page) => {
     const id = `${w}|${page}`
     if (asking.current === id) return
@@ -94,7 +104,7 @@ export default function GifPick({ me, btn, onGif, onMine, onMake, onClose, onErr
     window.dispatchEvent(new Event('roarme-kb-move'))
     return () => { foot.classList.remove('gfx-on'); foot.style.removeProperty('--gfx-x'); window.dispatchEvent(new Event('roarme-kb-move')) }
   }, [desk])
-  const [spot] = useState(() => { const r = desk && btn.current?.getBoundingClientRect(); return r ? { right: Math.max(10, window.innerWidth - r.right - 30), bottom: window.innerHeight - r.top + 16, height: Math.min(460, r.top - 30) } : undefined })
+  const [spot] = useState(() => { const r = desk && btn.current?.getBoundingClientRect(); return r ? { right: Math.max(10, window.innerWidth - r.right - 100), bottom: window.innerHeight - r.top + 16, height: Math.min(460, r.top - 30) } : undefined })
   const shut = useRef(onClose)
   shut.current = onClose
   useEffect(() => {
@@ -102,29 +112,41 @@ export default function GifPick({ me, btn, onGif, onMine, onMake, onClose, onErr
     const wide = window.innerWidth
     const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.sure-back')) { e.stopPropagation(); shut.current() } }
     // a swipe through the chat behind it is not a wish to close it, a tap there is
-    document.addEventListener(desk ? 'pointerdown' : 'click', down)
+    document.addEventListener(desk ? 'pointerdown' : 'click', down, true) // before the button it was on may leave the page (Send)
     document.addEventListener('keydown', esc, true)
     window.addEventListener('resize', bye)
     function bye() { if (window.innerWidth !== wide) shut.current() }
-    return () => { document.removeEventListener(desk ? 'pointerdown' : 'click', down); document.removeEventListener('keydown', esc, true); window.removeEventListener('resize', bye) }
+    return () => { document.removeEventListener(desk ? 'pointerdown' : 'click', down, true); document.removeEventListener('keydown', esc, true); window.removeEventListener('resize', bye) }
   }, [desk, btn])
 
   const send = (g) => { haptic(8); keep(g); setRec(recents()); onGif(g); if (desk) onClose() }
+  // the row of chips: groups of emoji, packs of ours, feelings
+  const ask_ = tab === 'gifs' ? 'Search KLIPY' : 'Search'
+  const chips = tab === 'emoji' ? EMO_CHIPS : tab === 'roar' ? PACK_CHIPS : CHIPS.map(([k]) => k).filter((k) => k !== 'Recent' || rec.length > 0)
+  const lit = tab === 'roar' ? packName(pack) : typed.trim() ? '' : tab === 'emoji' ? emoAt : chip
+  const tapChip = (k) => {
+    haptic(6)
+    if (tab === 'roar') { setPack(packSet(k) || pack); return }
+    setTyped(''); setQ('')
+    if (tab === 'gifs') setChip(k); else { setEmoAt(k); setJump({ to: k }) }
+  }
+  const row = useRef(null)
+  useEffect(() => { const r = row.current, b = r?.querySelector('.on'); if (b) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' }) }, [lit, tab])
   const list = want === null ? rec : got.at === want ? got.list : null
   const panel = (
-    <div ref={box} className={`gfx ${desk ? 'gfx-pop' : 'gfx-kb'}`} style={spot} role="dialog" aria-label="GIFs">
-      {tab === 'gifs' && <>
-        <label className="search">{I.search}<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Search KLIPY" aria-label="Search KLIPY" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} autoFocus={desk} onKeyDown={(e) => { if (e.key === 'Enter') { setQ(typed.trim()); e.currentTarget.blur() } }} />{typed && <button type="button" className="gfx-x" onClick={() => setTyped('')} aria-label="Clear" title="Clear">{I.x}</button>}</label>
-        <div className="gfx-chips">{CHIPS.filter(([k]) => k !== 'Recent' || rec.length > 0).map(([k]) => <button key={k} type="button" className={!q && chip === k ? 'on' : ''} aria-pressed={!q && chip === k} onClick={() => { setTyped(''); setQ(''); setChip(k); haptic(6) }}>{k}</button>)}</div>
-      </>}
+    <div ref={box} className={`gfx ${desk ? 'gfx-pop' : 'gfx-kb'}`} style={spot} role="dialog" aria-label="Emoji and GIFs">
+        {tab !== 'roar' && <label className="search">{I.search}<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={ask_} aria-label={ask_} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} autoFocus={desk} onKeyDown={(e) => { if (e.key === 'Enter') { setQ(typed.trim()); e.currentTarget.blur() } }} />{typed && <button type="button" className="gfx-x" onClick={() => setTyped('')} aria-label="Clear" title="Clear">{I.x}</button>}</label>}
+        <div className="gfx-chips" ref={row}>{chips.map((k) => <button key={k} type="button" className={k === lit ? 'on' : ''} aria-pressed={k === lit} onClick={() => tapChip(k)}>{k}</button>)}</div>
       <div ref={body} className="gfx-body" onScroll={onScroll}>
-        {tab === 'mine' ? <Mine me={me} onPick={(x) => { haptic(8); onMine(x); if (desk) onClose() }} onMake={onMake} onError={onError} />
+        {tab === 'emoji' ? <EmojiTab q={q} body={body} jump={jump} onAt={setEmoAt} onPick={onEmoji} />
+          : tab === 'roar' ? <OursTab pack={pack} onPick={onEmoji} />
+          : mine ? <Mine me={me} onPick={(x) => { haptic(8); onMine(x); if (desk) onClose() }} onMake={onMake} onError={onError} />
           : bad && !list?.length ? <div className="gfx-none"><p>GIFs did not load.</p><button type="button" className="pill-btn" onClick={() => load(want, 1)}>Try Again</button></div>
             : !list ? <Grid cols={desk ? 3 : 2} list={GHOSTS} />
               : list.length ? <Grid cols={desk ? 3 : 2} list={list} onPick={send} />
                 : <div className="gfx-none"><p>No GIFs found</p></div>}
       </div>
-      <Seg tab={tab} setTab={(t) => { setTab(t); haptic(6); if (body.current) body.current.scrollTop = 0 }} />
+      <Seg tab={tab} gifs={gifs} setTab={(t) => { if (t === tab) return; setTab(t); setTyped(''); setQ(''); setEmoAt('Recent'); haptic(6); if (body.current) body.current.scrollTop = 0 }} />
     </div>
   )
   return desk ? createPortal(panel, document.body) : panel
@@ -147,14 +169,14 @@ function Grid({ cols, list, onPick }) {
   )
 }
 
-function Seg({ tab, setTab }) {
+function Seg({ tab, gifs, setTab }) {
   const ref = useRef(null)
   const [at, setAt] = useState(null)
-  useLayoutEffect(() => { const b = ref.current?.querySelector('.on'); if (b) setAt({ width: b.offsetWidth, transform: `translateX(${b.offsetLeft}px)` }) }, [tab])
+  useLayoutEffect(() => { const b = ref.current?.querySelector('.on'); if (b) setAt({ width: b.offsetWidth, transform: `translateX(${b.offsetLeft}px)` }) }, [tab, gifs])
   return (
     <nav className="gfx-seg" ref={ref}>
       {at && <i style={at} />}
-      {[['gifs', 'GIFs'], ['mine', 'My GIFs']].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+      {[['emoji', 'Emoji'], ['roar', 'RoarMe'], ...(gifs ? [['gifs', 'GIFs']] : [])].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
     </nav>
   )
 }

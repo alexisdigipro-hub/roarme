@@ -27,6 +27,7 @@ export const NEWS = [
         'Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.',
         'Eight new packs of reactions, thirty in each: Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal and Slime. Pick yours: Settings > Chats > Reactions.',
         'Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and drag your own six into place.',
+        'What you have chosen looks the same everywhere: a soft, flat tint, as on the open chat. No more shine or frame on the rows of Settings, the tabs and the choices.',
         'The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.',
         "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first. If they delete their account, it stays and everyone in it becomes an admin. A PROject is deleted.",
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',

@@ -26,7 +26,6 @@ html:root:root .adq .adq-search { margin: 0; width: 100%; box-sizing: border-box
 button.adq-row { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 button.adq-row.on { background: var(--aq-soft); }
 @media (hover: hover) { button.adq-row:hover { background: var(--aq-soft); } }
-.adq :is(.adq-row, .adq-btn):focus-visible, .adq-pc .adq-btn:focus-visible { outline: 2px solid var(--halo-2, var(--accent)); outline-offset: -2px; }
 .adq-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .adq-main > b { font-size: 15.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adq-main small { font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

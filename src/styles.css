@@ -288,7 +288,7 @@ html[data-mode='light'] .sel-bar button:not(.on) { color: #10203a; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px rgba(124, 196, 255, .7); } 100% { box-shadow: 0 0 0 0 rgba(124, 196, 255, 0); } }
 .scroll.picking .msg { cursor: pointer; padding: 2px 8px; border-radius: 14px; }
 .scroll.picking .msg:hover { background: rgba(255, 255, 255, .03); }
-.msg.picked { background: rgba(124, 196, 255, .1); }
+.msg.picked { background: var(--pick); }
 .msg > .tick { flex: none; align-self: center; }
 .msg.mine > .tick { order: 1; }
 .quote { cursor: pointer; }
@@ -315,7 +315,7 @@ html[data-mode='light'] .sel-bar button:not(.on) { color: #10203a; }
 /* ---------- from the THEMADLIONS chat (Alex, 16 Oct: "all its functions") ---------- */
 .pill-btn { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--edge); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .pill-btn:hover { background: var(--glass-2); }
-.room.picked { background: rgba(124, 196, 255, .1); }
+.room.picked { background: var(--pick); }
 .room > .tick { flex: none; }
 .room-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .room-tags span { padding: 1px 7px; border-radius: 999px; background: rgba(124, 196, 255, .14); color: var(--accent); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -689,8 +689,6 @@ button.set-row { width: 100%; border: 0; background: none; text-align: left; col
 .set-pick { cursor: pointer; transition: background .15s; }
 .set-pick:hover { background: rgba(255, 255, 255, .05); }
 .set-nav { min-height: 46px; }
-.set-nav.on { background: var(--accent); color: var(--accent-ink); }
-.set-nav.on .set-chev, .set-nav.on .set-val { color: inherit; }
 .set-nav.danger { color: var(--danger); }
 .nav-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--c, #8e8e93); color: #fff; }
 .nav-ico svg { width: 17px; height: 17px; }
@@ -779,7 +777,6 @@ button.set-row:disabled:hover { background: none; }
   .set-body { padding: 6px 12px 24px; }
 }
 html[data-mode='light'] .set-pick:hover { background: rgba(16, 32, 58, .04); }
-html[data-mode='light'] .set-nav.on { background: var(--accent); }
 html[data-mode='light'] .set-preview .pv:not(.mine) { background: #fff; }
 .folder-menu { width: 200px; }
 
@@ -1364,7 +1361,7 @@ html[data-theme='stone'] .link { color: var(--text); text-decoration: underline;
 /* the chosen option: raised frosted glass with a white edge and a soft shadow under it */
 html[data-theme='stone'] :is(.seg, .tabs) { border-radius: 999px; background: rgba(0, 0, 0, .06); border: 1px solid rgba(0, 0, 0, .06); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .07); }
 html[data-theme='stone'] :is(.seg, .tabs) button { font-size: 13px; font-weight: 500; color: var(--muted); }
-html[data-theme='stone'] :is(.seg, .tabs).lens::before { border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .3)); border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 8px 18px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8); }
+html[data-theme='stone'] :is(.seg, .tabs).lens::before { border-radius: 999px; background: var(--lg-chip, var(--glass-2)); border: 0; box-shadow: none; }
 html[data-theme='stone'] :is(.seg, .tabs).lens.lens-on > .on { color: var(--text); }
 
 /* the foot: the reference's charcoal bar of white line icons, the chosen one a lighter charcoal tile */
@@ -1384,7 +1381,6 @@ html[data-theme='stone'] .room:hover { background: rgba(255, 255, 255, .14); }
 html[data-theme='stone'] .rooms .room:is(.on, .menu-on) { background: rgba(255, 255, 255, .075); border-color: transparent; box-shadow: none; }
 html[data-theme='stone'][data-mode='light'] .rooms .room:is(.on, .menu-on) { background: rgba(16, 32, 58, .045); }
 html[data-theme='stone'] .rooms .room:is(.on, .menu-on, :hover) { border-radius: 20px !important; }
-html[data-theme='stone'] .set-nav.on { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .26)); border-color: rgba(255, 255, 255, .7); box-shadow: 0 10px 24px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8); }
 html[data-theme='stone'] .av { color: #fff; background: linear-gradient(160deg, #5a5a5d, #232325); box-shadow: 0 4px 10px rgba(0, 0, 0, .18); }
 /* counts as small round chips; unread ones charcoal */
 html[data-theme='stone'] .badge { background: var(--rail); color: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
@@ -1781,8 +1777,8 @@ html[data-mode='light'] .rt-tile.t-time i { color: #c27800; }
 .lib-empty { margin-top: 60px; }
 .lib-side { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .lib-chat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 16px; background: none; text-align: left; color: var(--text); cursor: pointer; }
-.lib-chat:hover { background: var(--glass-2); }
-.lib-chat.on { background: color-mix(in srgb, var(--accent) 16%, var(--glass)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lib-chat:hover { background: var(--pick-over); }
+.lib-chat.on { background: var(--pick); }
 .lib-chat b { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lib-chat small { flex: none; min-width: 22px; padding: 2px 8px; border-radius: 999px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .lib-all { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--accent-ink, #fff); background: var(--accent); }
@@ -2647,7 +2643,7 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
 .inbox-list { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .inbox-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid transparent; border-radius: 16px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .inbox-row:hover { background: var(--glass); }
-.inbox-row.on { background: color-mix(in srgb, var(--accent) 14%, var(--glass)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.inbox-row.on { background: var(--pick); }
 .inbox-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .inbox-top { display: flex; align-items: baseline; gap: 6px; }
 .inbox-top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
@@ -2789,7 +2785,6 @@ html[data-mode='light'] .rmd-card { background: rgba(255, 255, 255, .96); box-sh
 html[data-theme='stone'] .wordmark b.wm, html[data-theme='stone'] .wordmark b.wm span { color: var(--text); }
 html[data-bubbles='glass'][data-theme='stone'] { --gl-ink: var(--text); }
 html[data-theme='stone'] .ask-bar .btn { border-radius: 12px; }
-html[data-theme='stone'] .set-nav.on, html[data-theme='stone'] .set-nav.on :is(.set-chev, .set-val, .nav-ico) { color: var(--text); }
 
 /* A contact's card (Alex, 21 Oct, like the iPhone's Contacts): big picture and name, round glass buttons,
    soft glass tiles for what we know, Block Contact on its own in red. Compact, so the whole card shows on a phone
@@ -6131,7 +6126,7 @@ html:root:root:root:root .prd-head a.pill-btn, html:root:root:root:root .prd-hea
 .prw-sendlist { display: flex; flex-direction: column; gap: 2px; max-height: 50vh; overflow-y: auto; }
 html:root:root:root:root .prw-sendrow { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; padding: 8px 10px; border: 0; border-radius: 14px; background: none; box-shadow: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 html:root:root:root:root .prw-sendrow:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
-html:root:root:root:root .prw-sendrow.on { background: color-mix(in srgb, var(--halo-mine, var(--accent)) 10%, transparent); }
+html:root:root:root:root .prw-sendrow.on { background: var(--pick); }
 .prw-sendrow .prj-ftext { flex: 1; }
 .prw-check { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; border: 1.6px solid rgba(128, 128, 128, .5); color: #fff; }
 .prw-sendrow.on .prw-check { border-color: transparent; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); }
@@ -7921,7 +7916,7 @@ html:root:root:root:root .lib-top .lib-search { grid-column: 1 / -1; grid-row: 3
 html:root:root:root:root .wn-seg { align-self: center; margin-left: auto; margin-right: auto; }
 /* 7: by Night the red words read, and a chosen choice in Settings is light glass with white words */
 html[data-mode='dark']:root:root:root:root:root .set-page :is(.set-row.danger, .set-pick.danger) .set-text, html.dark:root:root:root:root:root .set-page :is(.set-row.danger, .set-pick.danger) .set-text { color: #ff6961; }
-html[data-mode='dark']:root:root:root:root:root .set-page .seg.lens::before, html.dark:root:root:root:root:root .set-page .seg.lens::before { background: rgba(255, 255, 255, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
+html[data-mode='dark']:root:root:root:root:root .set-page .seg.lens::before, html.dark:root:root:root:root:root .set-page .seg.lens::before { background: var(--lg-chip) !important; }
 html[data-mode='dark']:root:root:root:root:root .set-page .seg > button.on, html.dark:root:root:root:root:root .set-page .seg > button.on { color: #fff !important; }
 /* 8: the brand at the foot of Settings stands whole above the bar at the foot */
 @media (max-width: 760px) { html:root:root:root:root .set-version { margin-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } }
@@ -8018,7 +8013,7 @@ html:root:root:root:root:root:root:root .rooms-area .wheel-box.u-has:not(.u-all)
 .rmx-check { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-right: 2px; border: 1.8px solid color-mix(in srgb, currentColor 50%, transparent); color: var(--halo-ink, #fff); transition: background .15s, border-color .15s; }
 .rmx-check svg { width: 15px; height: 15px; stroke-width: 2.6; }
 .rmx-checked .rmx-check { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); border-color: transparent; }
-html:root:root:root:root:root .rmx .rmx-row.rmx-checked { background: color-mix(in srgb, var(--halo-mine, #3aa7e8) 10%, transparent) !important; }
+html:root:root:root:root:root .rmx .rmx-row.rmx-checked { background: var(--pick) !important; }
 html:root:root:root:root:root:root .rmx-selhead { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-right: 4px; }
 .rmx-selcount { text-align: center; font-size: 15px; font-weight: 600; }
 html:root:root:root:root:root:root .rmx-selall { height: 32px; min-height: 0; padding: 0 14px; font-size: 13.5px; }
@@ -10600,3 +10595,25 @@ html[data-desktop] { --sat: var(--bar); }
 @media (min-width: 761px) { html[data-desktop] .bpx { --sat: 0px; } }
 /* over a black screen the Mac's three are light, or by Day nobody would see them */
 html.h-black .mwb { color: #fff; }
+
+/* the chosen row, the same everywhere (Alex, 27 Dec 2026: "wherever there is a choice, as in the messages, that light; not the
+   old-looking one"): the open chat's quiet flat tint. --pick is what is chosen, --pick-over what the pointer or the keyboard is on.
+   A row in a box wears it as a pill inside the box, and the lines above and under it step aside. No row has a frame or a shine,
+   and neither has the chosen one of a .seg (it was silver with a white edge): --lg-chip, flat, as the bar at the foot. */
+html { --pick: rgba(255, 255, 255, .075); --pick-over: rgba(255, 255, 255, .14); }
+html[data-mode='light'] { --pick: rgba(16, 32, 58, .045); --pick-over: rgba(16, 32, 58, .06); }
+.set-pick { position: relative; isolation: isolate; }
+.set-pick::before { content: ''; position: absolute; inset: 3px 5px; z-index: -1; border-radius: 18px; background: transparent; pointer-events: none; transition: background .15s; }
+html .set-pick.set-pick:hover { background: none; }
+.set-nav.on::before { background: var(--pick); }
+.set-pick:focus-visible::before { background: var(--pick-over); }
+@media (hover: hover) { .set-pick:not(:disabled):hover::before { background: var(--pick-over); } }
+.set-box > .set-pick:focus-visible, .set-box > .set-pick:focus-visible + .set-row { border-top-color: transparent !important; }
+@media (min-width: 761px) { .set-box > .set-nav.on, .set-box > .set-nav.on + .set-row { border-top-color: transparent !important; } }
+@media (hover: hover) { .set-box > .set-pick:not(:disabled):hover, .set-box > .set-pick:not(:disabled):hover + .set-row { border-top-color: transparent !important; } }
+@media (max-width: 760px) { .set-menu .set-nav.on:not(:hover):not(:focus-visible)::before { background: none; } }
+html:root:root:root:root .rooms .room:focus-visible { border-radius: 20px !important; }
+/* the keyboard's place: a row takes the tint, never the browser's frame; anything else a thin quiet ring. The bold ring (data-focus) stays above it */
+:where(:focus-visible) { outline: 2px solid color-mix(in srgb, currentColor 32%, transparent); outline-offset: 2px; }
+html:root:root:root:root:root:root:root:root:not([data-focus='bold']) :is(.room, .person, .contact, .call-row, .call-log, .set-me, .set-row, .pf-row, .as-row, .lib-row, .lib-chat, .inbox-row, .prw-sendrow, .rpl-row, .rep-reason, .adq-row, .rmx-row, .menu > button, .menu-list > button, .sub-menu > button, .pf-menu > button, .mention-pick > button, .prj-atlist > button):focus-visible { outline: none; }
+html:root:root:root:root:root:root:root:root:not([data-focus='bold']) :is(.room, .person, .contact, .call-row, .call-log, .set-me, .pf-row, .as-row, .lib-row, .lib-chat, .inbox-row, .prw-sendrow, .rpl-row, .rep-reason, .adq-row, .rmx-row, .menu > button, .menu-list > button, .sub-menu > button, .pf-menu > button, .mention-pick > button, .prj-atlist > button):focus-visible { box-shadow: inset 0 0 0 99px var(--pick-over) !important; }

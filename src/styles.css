@@ -7584,7 +7584,7 @@ html:root:root:root .as-sheet .menu.asf-sortm { position: absolute; top: 36px !i
 .asf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 761px) { .asf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .asf-card { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; border: 0; border-radius: 16px; background: var(--float, var(--panel)); color: var(--text); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
-.asf-card.on { box-shadow: 0 0 0 2px var(--halo-mine, var(--accent)); }
+.asf-card.on { background: color-mix(in srgb, var(--text) 13%, transparent); box-shadow: none; }
 .asf-pic { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: 5px; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 75%, #fff), var(--tint)); color: #fff; }
 .asf-pic img { width: 100%; height: 100%; object-fit: cover; }
 .asf-pic b { font-size: 13px; font-weight: 800; letter-spacing: .03em; }
@@ -10302,9 +10302,11 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .rp-top b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 .rp-top small { font-size: 15px; color: var(--muted); line-height: 1.45; max-width: 32ch; }
 .rp-per { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; }
-[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .07); }
-.rp-per button.on { border-color: var(--halo, #3aa7e8); }
+.rp-per button { border-radius: 22px; padding: 16px 10px 15px; text-align: center; background: rgba(255, 255, 255, .55); border: 2px solid transparent; color: inherit; display: grid; gap: 3px; cursor: pointer; font: inherit; position: relative; transition: background .2s; }
+[data-mode='dark'] .rp-per button { background: rgba(255, 255, 255, .05); }
+/* the chosen plan: a flat tint and the tick, no frame (27 Dec 2026) */
+.rp-per button.on, [data-mode='dark'] .rp-per button.on { background: color-mix(in srgb, currentColor 13%, transparent); }
+.rp-per button.on::after { content: ''; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--halo-mine, var(--accent)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .rp-per span { font-size: 14px; color: var(--muted); }
 .rp-per b { font-size: 22px; font-weight: 700; }
 .rp-per small { font-size: 13px; color: var(--muted); }
@@ -10465,7 +10467,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-packs span { display: flex; justify-content: center; gap: 5px; }
 .rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
 @media (min-width: 761px) { .rx-packs { grid-template-columns: repeat(5, 1fr); } .rx-packs button { font-size: 14px; padding-inline: 2px; } .rx-packs span { gap: 3px; } .rx-packs .rxp { width: 28px; height: 28px; } }
-.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
+.rx-packs button.on, .rx-places button.on, .rx-pool button.on { background: color-mix(in srgb, currentColor 14%, transparent); }
 .rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
 .rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
 .rx-places button { height: 50px; border-radius: 16px; }
@@ -10477,7 +10479,7 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-dragging, .rx-dragging button { cursor: grabbing; }
 .rx-set .rx-lifted .rxp { opacity: .15; }
 .rx-dragging .rx-places button { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 20%, transparent); }
-.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 2.5px var(--rx-accent, var(--halo-mine)); }
+.rx-dragging .rx-places button.rx-over { background: color-mix(in srgb, currentColor 20%, transparent); box-shadow: none; }
 .rx-dragging .rx-places .rxp { transition: transform .15s; } .rx-dragging .rx-over .rxp { transform: scale(.7); opacity: .4; }
 .rx-ghost { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; }
 

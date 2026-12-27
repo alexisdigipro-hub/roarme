@@ -25,6 +25,7 @@ export const NEWS = [
         "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.",
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
+        'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
       ] },
       { title: 'On a computer', items: [
         'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',

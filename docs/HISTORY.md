@@ -1237,3 +1237,6 @@ Two groups he had left without an admin were deleted by hand after his answer. A
 **27 Dec 2026, reply by sliding: another's message goes to the right** (Alex: "mine I slide left; the other person's also goes left, it should go right"). Room.jsx's reply slide takes its side from .msg.mine: mine to the left as before, another's
 to the right with the arrow on its left (.swipe-reply.from-left); a slide left on another's message does nothing now. The slide to the right was the way back to the list, so it is shared out: on another's message ([data-answer] on
 its .bubble-col, in Chat.jsx's NO list) it answers; from the screen's left edge (30px), beside a message, on one's own message, on a deleted one or while selecting it goes back as before. The smoke test slides both ways.
+
+**27 Dec 2026, the only admin deletes their account** (Alex: "the group stays then, and whoever is in it can be admin, all of them, and they can delete it"). supabase/delete-account-admins.sql: roar_pass_admin(u), called by roar_delete_me()
+and roar_admin_delete() before the account goes, makes everyone else an admin where u was the group's only one. In a PROjects group that means they all see its admin side (budget, fees) too.

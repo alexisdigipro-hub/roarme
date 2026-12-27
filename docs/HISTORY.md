@@ -1311,6 +1311,20 @@ message, about the middle of the play button, in the canvas's own CSS colour (so
 Once started it is dragged: .voice-wave.seekable is left out of both the slide that answers (Room.jsx) and the slide back (Chat.jsx NO); before that a slide on it still answers. New: a dot by the time of another's message until it is played, kept on the device only
 (roarme-heard, the newest 600; what was sent before the device first kept it counts as heard), so one heard on the phone still has its dot on the Mac. Nothing of it is sent or stored in the database.
 
+**27 Dec 2026, the chosen row is the same everywhere** (Alex, two screenshots: Settings' open row, silver with the browser's gold frame, and the open chat: "wherever there is a choice, as in the messages, that light; not the old-looking one, everywhere"). Two variables at the end of styles.css:
+--pick (chosen: the open chat's own values, .075 by Night, .045 by Day) and --pick-over (under the pointer or the keyboard). Settings' rows wear it as a pill inside their box (.set-pick::before, the lines beside it step aside; on a phone no row is "the open one"); AllMedia's chats, the
+inbox, Send to in PROjects, picked chats, messages and mails take it too, in place of blue or accent tints with an edge. The chosen one of every .seg is flat --lg-chip, no silver, edge or shadow (Glass Travel still shows as it moves). The browser's focus frame is gone: a row takes
+the tint, the rest a thin quiet ring; data-focus='bold' still wins. Left as they were: ticks, colour rings, filled accent chips and folders.
+
+**27 Dec 2026, what a button is, in a frame of our own** (Alex, a screenshot of the writing row: "when I pass the mouse over, a nice frame, ours, not the computer's"; sample https://claude.ai/artifact/UsGHh96TisMSfKbarX4PmP: 1 a pill of one line, 2 a small card, 3 a blue bubble, 4 the
+cloud in RoarTransfer's red; he chose "1"). tips.js, started in main.jsx, works for every title in the app: while the mouse is over it the title is taken off (and those of what holds it), so the computer's own never shows, and put back as it leaves. A title that changes under the mouse changes the frame
+(the microphone, a transfer going up). Words a button already shows are not said again unless cut. By the mouse when the thing is big. Never with a finger. The + says Add Media, the cloud RoarTransfer with its mark (assets/roartransfer.svg), the microphone Hold to record, Tap for video. Smoke test: a step on the computer.
+
+- **27 Dec 2026, RoarMoji first.** Alex: «το roarme κάντο RoarMoji και βάλτο πρώτο μετά τα emoji και μετα τα Gif». In the
+  writing box's window the tab RoarMe is called RoarMoji, and the order is RoarMoji, Emoji, GIFs, phone and computer. Only the
+  name and the order: it still opens on Emoji the first time and then where it was left. The name is the one the first set had
+  (moji.jsx, MOJI_ON, still off); what the tab holds is the reactions' packs.
+
 **27 Dec 2026, who has RoarMe Pro has a gold name** (Alex on the gold PRO beside a name: "not symmetrical", "round, my friend", then "a wholly different approach, five of them"; sample https://claude.ai/artifact/Q7jeiirbks5tNdRK4p9kX9: 1 a lion's eye, 2 a mane round the
 photo, 3 the name itself in gold, 4 a crown on the photo, 5 a burning fuse round it; he chose "3"). goldName() in chatCommon.jsx, class gname: gold cut to the letters, dark by Day, light by Night and on the profile's dark top, and a light that crosses it every eight seconds. In the
 lists, a chat's head, a group's messages and the profile, as the mark was; an emoji in a name keeps its colours. The light moves a background, not a transform, since that is the only thing that can cross letters; it stops with Power Saving and reduced motion. PRO in its pill stays on

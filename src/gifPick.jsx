@@ -1,5 +1,5 @@
 /* The window emoji and GIFs are picked from (Alex, 27 Dec 2026: https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig, version 2,
-   then https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr): search on top, a row of chips, and Emoji | RoarMe | GIFs at the
+   then https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr): search on top, a row of chips, and RoarMoji | Emoji | GIFs at the
    foot (the first two are emojiPick.jsx). My GIFs is the first chip of GIFs, a grid of its own. On a phone it stands where the
    keyboard does and stays open for another; on a computer it is a small window over its button and closes once one is sent.
 
@@ -176,7 +176,7 @@ function Seg({ tab, gifs, setTab }) {
   return (
     <nav className="gfx-seg" ref={ref}>
       {at && <i style={at} />}
-      {[['emoji', 'Emoji'], ['roar', 'RoarMe'], ...(gifs ? [['gifs', 'GIFs']] : [])].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+      {[['roar', 'RoarMoji'], ['emoji', 'Emoji'], ...(gifs ? [['gifs', 'GIFs']] : [])].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
     </nav>
   )
 }

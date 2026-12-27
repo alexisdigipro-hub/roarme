@@ -1,5 +1,10 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Media": "Добавить медиа",
+  "Hold to record · Tap for video": "Удерживай для записи · Нажми для видео",
+  "Hold to record video · Tap for Roary": "Удерживай для записи видео · Нажми для Roary",
+  "Hold for a Roary · Tap for voice": "Удерживай для Roary · Нажми для голоса",
+  "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.": "Наведи мышь на кнопку, и маленькая рамка, наша, а не компьютера, скажет, что это. На микрофоне она говорит, что делает удержание, а что нажатие.",
   "Emoji and GIFs": "Эмодзи и GIF",
   "No emoji found": "Эмодзи не найдены",
   "Smileys": "Смайлики",
@@ -10,7 +15,7 @@ export const EL = {
   "Symbols": "Символы",
   "Flags": "Флаги",
   "Emoji, Formatting, Encrypted Chat": "Эмодзи, форматирование, шифрованный чат",
-  "Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "Эмодзи, RoarMe, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
+  "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, эмодзи, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Наши эмодзи встают прямо в текст, а отправленный один большой и двигается. Нажми, чтобы увидеть ещё раз.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Эмодзи, форматирование и замок шифрованного чата: три значка в одном стиле, на компьютере всегда на месте. На телефоне их поднимает одна кнопка.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIF: сделай свою из короткого видео, до 6 секунд. Она останется в «Мои GIF», чтобы отправить снова в любой чат.",
@@ -44,6 +49,7 @@ export const EL = {
   "Bling": "Блинг",
   "Rag Doll": "Тряпка",
   "Scrap Metal": "Металлолом",
+  "What you have chosen looks the same everywhere: a soft, flat tint, as on the open chat. No more shine or frame on the rows of Settings, the tabs and the choices.": "Выбранное выглядит одинаково везде: мягкий ровный тон, как у открытого чата. Больше никакого блеска и рамок в строках настроек, вкладках и вариантах.",
   "Eight new packs of reactions, thirty in each: Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal and Slime. Pick yours: Settings > Chats > Reactions.": "Восемь новых наборов реакций, по тридцать в каждом: Граффити, Тату, Панк, Блинг, Лава, Тряпка, Металлолом и Слизь. Выбери свой: Настройки > Чаты > Реакции.",
   "Puffy": "Надувной",
   "Reactions": "Реакции",

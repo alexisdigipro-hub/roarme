@@ -17,7 +17,7 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
-        'Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
+        'RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',
         'Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.',
         'Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.',
         'GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.',
@@ -27,6 +27,7 @@ export const NEWS = [
         'Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.',
         'Eight new packs of reactions, thirty in each: Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal and Slime. Pick yours: Settings > Chats > Reactions.',
         'Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and drag your own six into place.',
+        'What you have chosen looks the same everywhere: a soft, flat tint, as on the open chat. No more shine or frame on the rows of Settings, the tabs and the choices.',
         'The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.',
         "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first. If they delete their account, it stays and everyone in it becomes an admin. A PROject is deleted.",
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
@@ -48,6 +49,7 @@ export const NEWS = [
         'Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.',
         "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.",
         'Settings, AllMedia has its Back button on a computer too.',
+        "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.",
       ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',

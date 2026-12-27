@@ -1,5 +1,9 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Add Media": "Προσθήκη πολυμέσων",
+  "Hold to record · Tap for video": "Κράτα για εγγραφή · Πάτα για βίντεο",
+  "Hold to record video · Tap for Roary": "Κράτα για εγγραφή βίντεο · Πάτα για Roary",
+  "Hold for a Roary · Tap for voice": "Κράτα για Roary · Πάτα για φωνή",
   "Emoji and GIFs": "Emoji και GIF",
   "No emoji found": "Δεν βρέθηκε emoji",
   "Smileys": "Φατσούλες",

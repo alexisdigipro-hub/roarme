@@ -30,7 +30,7 @@ export function ComposeTools({ sealed, emo, fmt, bar, faceRef, onEmo, onFmt, onS
     <span className={`cmt${up ? ' cmt-up' : ''}${bar ? ' cmt-bar' : ''}`} ref={box} onMouseDown={hold}>
       <span className="cmt-row">
         <button type="button" ref={faceRef} className={emo ? 'on' : ''} disabled={sealed} onClick={go(onEmo)} aria-label="Emoji and GIFs" aria-expanded={emo} title="Emoji and GIFs">{FACE}</button>
-        <button type="button" className={fmt ? 'on' : ''} disabled={sealed} onClick={go(onFmt)} aria-label="Formatting" title="Bold, italic, underline…">{AA}</button>
+        <button type="button" className={fmt ? 'on' : ''} disabled={sealed} onClick={go(onFmt)} aria-label="Formatting" title="Formatting">{AA}</button>
         <button type="button" className={sealed ? 'cmt-lock' : ''} onClick={go(onSeal)} aria-label={sealed ? 'Turn off Encrypted Chat' : 'Turn on Encrypted Chat'} title={sealed ? 'Encrypted Chat is on' : 'Encrypted Chat'}>{sealed ? SHUT : OPEN}</button>
       </span>
       <button type="button" className={`cmt-one${sealed ? ' cmt-lock' : up || emo || fmt ? ' on' : ''}`} onClick={() => setUp((v) => !v)} aria-label="Emoji, Formatting, Encrypted Chat" aria-expanded={up} title="Emoji, Formatting, Encrypted Chat">{sealed ? SHUT : MORE}</button>

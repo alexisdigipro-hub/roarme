@@ -1,5 +1,10 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Add Media": "Medien hinzufügen",
+  "Hold to record · Tap for video": "Halten zum Aufnehmen · Tippen für Video",
+  "Hold to record video · Tap for Roary": "Halten für Videoaufnahme · Tippen für Roary",
+  "Hold for a Roary · Tap for voice": "Halten für Roary · Tippen für Sprache",
+  "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.": "Halte die Maus über eine Taste, und ein kleiner eigener Rahmen sagt, was sie ist, statt des Rahmens vom Computer. Beim Mikrofon sagt er, was Halten und was Tippen macht.",
   "Emoji and GIFs": "Emoji und GIFs",
   "No emoji found": "Kein Emoji gefunden",
   "Animals": "Tiere",
@@ -9,7 +14,7 @@ export const EL = {
   "Symbols": "Symbole",
   "Flags": "Flaggen",
   "Emoji, Formatting, Encrypted Chat": "Emoji, Formatierung, verschlüsselter Chat",
-  "Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "Emoji, RoarMe, GIFs: Das kleine Gesicht im Schreibfeld öffnet ein Fenster mit allem. Die üblichen Emoji, unsere in Puffy und Chrome und Tausende GIFs.",
+  "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, Emoji, GIFs: Das kleine Gesicht im Schreibfeld öffnet ein Fenster mit allem. Die üblichen Emoji, unsere in Puffy und Chrome und Tausende GIFs.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Unsere eigenen Emoji stehen mitten im Text, und ein allein gesendetes ist groß und bewegt sich. Tipp darauf, um es noch einmal zu sehen.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Emoji, Formatierung und das Schloss des verschlüsselten Chats sind drei Symbole in einer Linie, am Computer immer da. Auf dem Handy holt sie eine Taste hervor.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIFs: Mach dein eigenes aus einem kurzen Video, bis zu 6 Sekunden. Es bleibt in Meine GIFs, um es in jedem Chat wieder zu schicken.",
@@ -43,6 +48,7 @@ export const EL = {
   "Bling": "Bling",
   "Rag Doll": "Stoffpuppe",
   "Scrap Metal": "Schrott",
+  "What you have chosen looks the same everywhere: a soft, flat tint, as on the open chat. No more shine or frame on the rows of Settings, the tabs and the choices.": "Ausgewähltes sieht überall gleich aus: ein sanfter, flacher Ton wie beim offenen Chat. Kein Glanz und kein Rahmen mehr in den Einstellungen, Tabs und Auswahlen.",
   "Eight new packs of reactions, thirty in each: Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal and Slime. Pick yours: Settings > Chats > Reactions.": "Acht neue Reaktionspakete mit je dreißig: Graffiti, Tattoo, Punk, Bling, Lava, Stoffpuppe, Schrott und Schleim. Wähle deins: Einstellungen > Chats > Reaktionen.",
   "Puffy": "Prall",
   "Reactions": "Reaktionen",

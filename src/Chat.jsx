@@ -63,7 +63,7 @@ const SettingsMenu = part(() => import('./SettingsPages.jsx').then((m) => ({ def
 const SettingsPage = part(() => import('./SettingsPages.jsx').then((m) => ({ default: m.SettingsPage })))
 // fetched quietly a moment after RoarMe opens, so opening Settings never waits on it (Alex, 21 Oct: the foot bar
 // jumped to the top for a second while Settings loaded)
-if (typeof window !== 'undefined') setTimeout(() => { import('./SettingsPages.jsx'); import('./Profile.jsx') }, 2500)
+if (typeof window !== 'undefined') setTimeout(() => { import('./SettingsPages.jsx'); import('./Profile.jsx'); import('./meProPage.jsx') }, 2500)
 function showTab(btn) {
   const nav = btn?.parentElement
   if (!nav || nav.classList.contains('tabs-wheel') || nav.scrollWidth <= nav.clientWidth) return

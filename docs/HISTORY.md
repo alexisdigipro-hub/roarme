@@ -1339,5 +1339,9 @@ PROjects, RoarMail, Tasks / Feedback & Help / the team's. KIDS are the doors ins
 Renamed: Features is Calls. Moved: Phone Number, Change Password, Two-Step, Delete My Account to Account; Power Saving Mode, Reset Appearance, Privacy Policy, Terms to General; Use Less Data for Calls to Calls; Pause Music While Recording to Notifications and Sounds; Name Colour under Colour; Show Saved Messages into Chat list.
 No setting was taken out: every label of the old pages was compared with the new ones as phone app, phone web, computer web, Mac app and with the lab's rows. A new setting gets its line in FIND.
 
+**27 Dec 2026, RoarMe Pro in Settings no longer starts the app again** (Alex: "when I press RoarMe Pro the whole chat goes out and comes on"). Made to happen here: the page is a piece fetched when it is first opened; after a new version (a dozen that day) the piece the open app knew was
+gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
+(scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.
+
 **27 Dec 2026, the list's player is the folders' twin** (Alex, a screenshot from the Mac: "the player feels bigger than the bar above it", "make it like the one above"). .side .nowbar.in-side.under-tabs is 44px tall (was 46) and on a computer 5px in from each side,
 as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 370; 1280px, both 34 to 368; 8px between them as before. Its two lines, glass, rim and shadow were the same already and stay. The player inside a chat is untouched.

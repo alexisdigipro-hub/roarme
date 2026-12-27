@@ -50,6 +50,15 @@ jobs:
           cp -r landing/. dist/
           node scripts/legal-pages.mjs dist
           ls -la dist dist/app | head -40
+      # an app left open keeps finding its own pieces after a new version (scripts/keep-old.mjs)
+      - uses: actions/cache@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: .kept
+          key: kept-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kept-
+      - if: github.event_name != 'pull_request'
+        run: node scripts/keep-old.mjs dist/app/assets
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

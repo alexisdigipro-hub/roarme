@@ -44,7 +44,8 @@ const app = (await api('GET', `/v1/apps?filter[bundleId]=${L.bundleId}`)).data?.
 if (!app) { console.log(`::error::No app with bundle id ${L.bundleId} in App Store Connect`); process.exit(1) }
 console.log(`App: ${app.attributes.name} (${app.id})`)
 
-await step('Content rights', () => api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } }))
+// contentRights in a listing.json (27 Dec 2026): an app that shows other people's content with the right to, as Qubi
+await step('Content rights', () => api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: L.contentRights || 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } }))
 
 const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data || []
 const info = infos.find((i) => editable(i.attributes.state || i.attributes.appStoreState)) || infos[0]

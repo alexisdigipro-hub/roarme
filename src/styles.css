@@ -4988,21 +4988,50 @@ html[data-mode='dark'] .send-lvl-step.l0.on { background: #2c2c31; color: #f2f2f
 html:root:root:root:root .pill-btn.cap-go { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px;
   background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; border: 0 !important; }
 html:root:root:root:root .pill-btn.cap-go:disabled { opacity: .45; }
-.cap-card { min-width: min(240px, var(--media-w, 240px)); display: flex; flex-direction: column; gap: 8px; padding: 2px 0; }
-.cap-top { display: flex; align-items: center; gap: 10px; }
-.cap-top > span { display: flex; flex-direction: column; min-width: 0; }
-.cap-top b { font-size: var(--fs, 15px); font-weight: 500; }
-.cap-top small { font-size: calc(var(--fs, 15px) * .8); opacity: .65; }
-.cap-ico { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: color-mix(in srgb, currentColor 10%, transparent); }
-.cap-count { margin: 0; font-size: calc(var(--fs, 15px) * 1.5); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.cap-body { margin: 0; font-size: var(--fs, 15px); white-space: pre-wrap; word-break: break-word; }
-.cap-here { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
-.cap-far { font-size: calc(var(--fs, 15px) * .8); opacity: .7; }
-.cap-card.popped .cap-body { animation: cap-pop .5s cubic-bezier(.25, 1.45, .45, 1) both; }
-.cap-card.popped .cap-ico { animation: cap-turn .5s cubic-bezier(.25, 1.45, .45, 1) both; }
-@keyframes cap-pop { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes cap-turn { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(1.18) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .cap-card.popped .cap-body, .cap-card.popped .cap-ico { animation: none; } }
+/* the card: a chrome padlock with a watch in it, all centred (Alex, 27 Dec 2026, version 2 of the sample) */
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b { box-sizing: border-box; width: 236px; max-width: 100%; overflow: visible !important; padding: 20px 18px 12px !important; border-radius: 26px !important; text-align: center; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg:not(.mine) .bubble.cap-b { border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #f4f4f6 !important;
+  background: radial-gradient(120% 70% at 50% 0%, #3a3b41 0%, #212226 55%, #18191c 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 14px 34px rgba(0, 0, 0, .45) !important; }
+html[data-mode='light']:root:root:root:root:root:root:root:root:root:root:root .msg:not(.mine) .bubble.cap-b { color: #17181c !important;
+  background: radial-gradient(120% 70% at 50% 0%, #fff 0%, #f6f7f9 55%, #e9ecf1 100%) !important; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(20, 24, 40, .05), 0 14px 34px rgba(40, 60, 90, .16) !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b > .meta { position: static !important; display: flex !important; float: none !important; justify-content: center; align-items: center; margin: 10px 0 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b > .rx.rx-in { display: flex; justify-content: center; margin: 10px 0 0 !important; }
+.bubble.cap-b > .who { justify-content: center; margin-bottom: 8px; }
+.bubble.cap-b > .quote { text-align: left; margin-bottom: 12px; }
+.cap-card { --s: 158px; display: flex; flex-direction: column; align-items: center; }
+.cap-lock { position: relative; flex: none; display: block; width: var(--s); height: var(--s); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .32)); }
+.cap-lock img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.cap-lock img + img, .cap-lock.un img:first-child { opacity: 0; }
+.cap-lock.un img + img { opacity: 1; }
+.cap-lock svg { position: absolute; left: 26.2%; top: 44%; width: 47.4%; height: 47.4%; overflow: visible; }
+.cap-arc { fill: none; stroke: var(--halo-d, #7cc6f1); stroke-width: 2.6; stroke-linecap: round; }
+.cap-sec { transform-box: view-box; transform-origin: 50px 50px; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1); }
+.cap-sec path { stroke: var(--halo-d, #7cc6f1); stroke-width: 1.3; stroke-linecap: round; }
+.cap-pin { fill: var(--halo-d, #7cc6f1); }
+.cap-count { max-width: 100%; margin-top: 14px; font-size: calc(var(--fs, 15px) * 2); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cap-count.cap-at { font-size: calc(var(--fs, 15px) * 1.33); line-height: 1.2; letter-spacing: -.01em; }
+.cap-sub { margin-top: 3px; font-size: calc(var(--fs, 15px) * .87); opacity: .62; }
+.msg.mine .cap-sub { opacity: .85; }
+.cap-far { margin-top: 8px; font-size: calc(var(--fs, 15px) * .87); opacity: .75; }
+.cap-here { align-self: stretch; margin-top: 14px; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+/* opened: the padlock small on the top edge, the words in the middle; long ones wider and from the left */
+html:root:root:root:root:root:root:root:root .msg:has(.cap-card.open) { margin-top: 44px; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) { padding-top: 48px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.long) { width: 290px; }
+.cap-card.open { --s: 78px; }
+.cap-card.open .cap-lock { position: absolute; left: 50%; top: -47px; margin-left: -39px; }
+.cap-said { max-width: 100%; margin: 0; font-size: calc(var(--fs, 15px) * 1.13); line-height: 1.4; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; }
+.cap-card.long .cap-said { align-self: stretch; font-size: var(--fs, 15px); font-weight: 400; text-align: left; text-wrap: wrap; }
+.cap-rule { width: 28px; height: 1px; margin: 12px 0 5px; background: currentColor; opacity: .28; }
+.cap-card.turning > :not(.cap-lock) { opacity: 0; transition: opacity .25s .45s; }
+.cap-lock.hop { animation: cap-hop .7s cubic-bezier(.3, .1, .4, 1); }
+.cap-card.popped > :not(.cap-lock) { animation: cap-words-in .55s .16s cubic-bezier(.22, 1, .36, 1) backwards; }
+.cap-card.popped .cap-lock { animation: cap-up .6s cubic-bezier(.25, 1.2, .45, 1) backwards; }
+@keyframes cap-hop { 0% { transform: none; } 30% { transform: translateY(3px) scale(.97); } 60% { transform: translateY(-5px) scale(1.04); } 100% { transform: none; } }
+@keyframes cap-words-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cap-up { from { opacity: .2; transform: translateY(56px) scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { .cap-card *, .cap-sec { animation: none !important; transition: none !important; } }
+:is(html[data-lite], html[data-still]) .cap-card * { animation: none !important; transition: none !important; }
 
 /* Birthdays, version B (Alex, 20 Nov; Chat.jsx BirthdayBar): a slim capsule under the folders, as Now Playing */
 .bday-pill { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; height: 46px; padding: 0 8px 0 12px; border-radius: 23px; background: var(--lg, rgba(255, 255, 255, .75)); box-shadow: var(--lg-shadow, 0 6px 18px rgba(0, 0, 0, .06)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .6)); }

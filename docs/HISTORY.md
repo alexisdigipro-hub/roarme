@@ -1297,3 +1297,7 @@ The sentence's words are in SENTENCE, not in the translation lists, as each lang
 **27 Dec 2026, the gold PRO is a round pill at the height of the letters** (Alex, a screenshot from the Mac: "it is not symmetrical, make it round, at the height of the letters"). It was a plate of a fixed 15px moved by hand in each place, taller than the
 name and above it. Now .rp-badge is one svg whose height is 1cap, the capital's height in that very font and size, standing on the name's own line: measured within 0.05px in the list, a chat's head, a group, the profile, Greek and Latin. No shadow, thinner letters,
 the same room left and right. RoarMe Pro's page has the same pill (PRO_PILL); its rows and the Settings row have the word alone (PRO_WORD). Never give it a fixed size or a nudge again.
+
+**27 Dec 2026, the writing box's icons without a frame** (Alex: "ours are old-fashioned; the ones in Claude are what I like: minimal, no frame needed, but let them have coherence, the height, everything right"; sample
+https://claude.ai/artifact/CSbDzRNB6jJURCoBmLsFxS, "2"; the others: a thin outline, solid shapes). composeTools.jsx: a bare smile, an A on its line (it was Aa), a round lock, and on a phone an arrow up in the place of the three dots. 22px, the line as thick as the +, the cloud and
+the microphone beside them, the same height and foot. The lock is green while Encrypted Chat is on, as before.

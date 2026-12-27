@@ -1,0 +1,250 @@
+name: RoarMail for iPhone
+
+# Builds RoarMail for iPhone: RoarMe's own mail (npm run build:mail) inside the shell of mail-ios/. The Xcode project is made
+# fresh here each time, nothing of it is kept in the repository.
+#  - A pull request that touches the mail, mail-ios/ or this file, and Run workflow with "check": walks the built app in
+#    Chromium beside RoarMe's own ROARMAIL, then builds for the simulator with no signing. Needs nothing from Apple.
+#  - Run workflow with "testflight" (only when Alex asks): builds for a real iPhone, signs it and sends it to the app
+#    RoarMail in App Store Connect. Reads ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 and APPLE_TEAM_ID, as ios.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check (no signing) or testflight
+        default: check
+        type: choice
+        options: [check, testflight]
+  pull_request:
+    branches: [main]
+    paths: ['mail-ios/**', 'src/mail*', 'scripts/mail-app.mjs', 'scripts/smoke-mail.mjs', 'vite.config.js', '.github/workflows/mail-ios.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mail-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build && npm run build:mail
+      - run: npm install --no-save --no-audit --no-fund playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && SMOKE_LIKE=dist SMOKE_SHOTS=shots node scripts/smoke-mail.mjs dist-mail
+  check:
+    needs: walk
+    name: ${{ inputs.mode == 'testflight' && 'testflight' || 'check' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE 'beta|_RC|Release_Candidate' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          mkdir -p public/fonts
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource-variable/jost@5/files/jost-latin-wght-normal.woff2" -o public/fonts/jost.woff2 || echo "Jost not fetched"
+      - run: npm run build:mail
+      - name: Make the Xcode project
+        working-directory: mail-ios
+        run: |
+          rm -rf www && cp -R ../dist-mail www
+          npm ci --no-audit --no-fund
+          npx cap add ios
+          npx cap sync ios
+      - name: Permission texts, name and version
+        working-directory: mail-ios
+        run: |
+          P=ios/App/App/Info.plist
+          set_key() { /usr/libexec/PlistBuddy -c "Delete :$1" "$P" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$P"; }
+          set_key NSCameraUsageDescription "RoarMail uses the camera only when you take a photo to attach to a mail."
+          set_key NSMicrophoneUsageDescription "RoarMail uses the microphone only when you record a video to attach to a mail."
+          set_key NSPhotoLibraryUsageDescription "RoarMail opens your photos only to attach the ones you choose."
+          set_key NSPhotoLibraryAddUsageDescription "RoarMail saves the pictures you choose to keep."
+          set_key NSFaceIDUsageDescription "RoarMail uses Face ID to unlock the app when you turn on Unlock with Face ID."
+          V=$(node -p "require('./package.json').version")
+          # only the standard encryption of HTTPS and the system: no "Missing Compliance" question in TestFlight
+          /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" "$P" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$P"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $V" "$P"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$P"
+          # upright only, as RoarMe
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" "$P" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$P"
+          /usr/libexec/PlistBuddy -c "Print" "$P"
+      - name: iOS 15 and later
+        working-directory: mail-ios/ios/App
+        run: |
+          # Apple (ITMS-90068, 20 Nov 2026): from April 2027 apps must target iOS 15 or later
+          perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.\d+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' App.xcodeproj/project.pbxproj
+          grep -o "IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*" App.xcodeproj/project.pbxproj | sort | uniq -c
+      - name: Apple's notifications, the plugins and the sounds
+        working-directory: mail-ios/ios/App
+        run: |
+          # the push entitlement: automatic signing turns it into production for the App Store and adds Push to the App ID
+          cat > App/App.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>aps-environment</key><string>development</string></dict></plist>
+          EOF
+          P=App.xcodeproj/project.pbxproj
+          grep -q CODE_SIGN_ENTITLEMENTS "$P" || perl -0pi -e 's#(INFOPLIST_FILE = App/Info.plist;)#$1\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;#g' "$P"
+          grep -c "CODE_SIGN_ENTITLEMENTS = App/App.entitlements" "$P"
+          # the device's token handed to Capacitor's push plugin (its README's two AppDelegate methods)
+          A=App/AppDelegate.swift
+          grep -q capacitorDidRegisterForRemoteNotifications "$A" || perl -0pi -e 's#\}\s*\z#    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {\n        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)\n    }\n\n    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {\n        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)\n    }\n}\n#' "$A"
+          grep -c capacitorDidRegisterForRemoteNotifications "$A"
+          # RoarMe's own plugins the mail needs, the main screen that registers them, and RoarMe's message sounds
+          cp ../../../mobile/ios-app/RoarAuth.swift ../../../mobile/ios-app/RoarBadge.swift ../../ios-app/MailViewController.swift App/
+          cp ../../../mobile/sounds/*.wav App/ && rm -f App/ring.wav
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          ruby -e '
+            require "xcodeproj"
+            p = Xcodeproj::Project.open("App.xcodeproj")
+            t = p.targets.find { |x| x.name == "App" }
+            g = p.main_group["App"]
+            %w[RoarAuth.swift RoarBadge.swift MailViewController.swift].each { |n| t.source_build_phase.add_file_reference(g.new_reference(n)) }
+            Dir["App/*.wav"].sort.each { |f| t.resources_build_phase.add_file_reference(g.new_reference(File.basename(f))) }
+            p.save'
+          S=App/Base.lproj/Main.storyboard
+          perl -pi -e 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MailViewController" customModule="App" customModuleProvider="target"/' "$S"
+          grep -c 'customClass="MailViewController"' "$S"
+          grep -c "MailViewController.swift in Sources" "$P"
+      - name: Icon
+        working-directory: mail-ios
+        run: |
+          # the App Store wants one 1024px picture with no see-through parts
+          D=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp icons/AppIcon.png "$D/AppIcon-512@2x.png"
+          sips -g pixelWidth -g pixelHeight -g hasAlpha "$D/AppIcon-512@2x.png"
+      - name: Privacy manifest and iPhone only
+        working-directory: mail-ios/ios/App
+        run: |
+          # Apple asks every app for a privacy manifest: no tracking, and why the app touches the two "required reason"
+          # APIs a web view app uses (its own settings, its own files' dates). What RoarMail collects is in App Store Connect
+          # and in the Privacy Policy. iPhone only, so the App Store asks no iPad screenshots.
+          cat > App/PrivacyInfo.xcprivacy <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>NSPrivacyTracking</key><false/>
+            <key>NSPrivacyTrackingDomains</key><array/>
+            <key>NSPrivacyCollectedDataTypes</key><array/>
+            <key>NSPrivacyAccessedAPITypes</key><array>
+              <dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+                <key>NSPrivacyAccessedAPITypeReasons</key><array><string>CA92.1</string></array></dict>
+              <dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+                <key>NSPrivacyAccessedAPITypeReasons</key><array><string>C617.1</string></array></dict>
+            </array>
+          </dict></plist>
+          EOF
+          plutil -lint App/PrivacyInfo.xcprivacy
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          ruby -e '
+            require "xcodeproj"
+            p = Xcodeproj::Project.open("App.xcodeproj")
+            t = p.targets.find { |x| x.name == "App" }
+            g = p.main_group["App"]
+            n = "PrivacyInfo.xcprivacy"
+            t.resources_build_phase.add_file_reference(g.new_reference(n)) unless g.files.any? { |x| x.path == n }
+            t.build_configurations.each { |c| c.build_settings["TARGETED_DEVICE_FAMILY"] = "1" }
+            p.save'
+          grep -c "PrivacyInfo.xcprivacy in Resources" App.xcodeproj/project.pbxproj
+          grep -n "TARGETED_DEVICE_FAMILY" App.xcodeproj/project.pbxproj
+      - name: Build for the simulator, unsigned
+        if: inputs.mode != 'testflight'
+        working-directory: mail-ios/ios/App
+        run: |
+          xcodebuild -version
+          W=App.xcworkspace; [ -d "$W" ] && T="-workspace $W" || T="-project App.xcodeproj"
+          set -o pipefail
+          xcodebuild $T -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60
+      - name: Apple's side (bundle id, the app in App Store Connect, old development certificates)
+        if: inputs.mode == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!v}" ] || { echo "::error::The repository secret $v is missing"; exit 1; }
+          done
+          K="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"; export K
+          printf '%s\n' "$ASC_KEY_P8" > "$K"
+          trap 'rm -f "$K"' EXIT
+          ruby -ropenssl -rjson -rnet/http -rbase64 -e '
+            key = OpenSSL::PKey::EC.new(File.read(ENV["K"]))
+            b64 = ->(s) { Base64.urlsafe_encode64(s, padding: false) }
+            now = Time.now.to_i
+            data = b64.(JSON.dump({alg: "ES256", kid: ENV["ASC_KEY_ID"], typ: "JWT"})) + "." + b64.(JSON.dump({iss: ENV["ASC_ISSUER_ID"], iat: now, exp: now + 900, aud: "appstoreconnect-v1"}))
+            asn = OpenSSL::ASN1.decode(key.sign(OpenSSL::Digest::SHA256.new, data))
+            sig = asn.value.map { |i| i.value.to_s(2).rjust(32, "\x00")[-32, 32] }.join
+            jwt = data + "." + b64.(sig)
+            http = Net::HTTP.new("api.appstoreconnect.apple.com", 443); http.use_ssl = true
+            hd = {"Authorization" => "Bearer #{jwt}", "Content-Type" => "application/json"}
+            bid = "com.themadlions.roarmail"
+            res = http.get("/v1/bundleIds?filter[identifier]=#{bid}&limit=5", hd)
+            abort("bundleIds: #{res.code} #{res.body[0, 300]}") unless res.code == "200"
+            found = (JSON.parse(res.body)["data"] || []).find { |b| b["attributes"]["identifier"] == bid }
+            unless found
+              res = http.post("/v1/bundleIds", JSON.dump({data: {type: "bundleIds", attributes: {identifier: bid, name: "RoarMail", platform: "IOS"}}}), hd)
+              abort("register bundle id: #{res.code} #{res.body[0, 400]}") unless res.code == "201"
+              puts "Registered #{bid}"
+            end
+            res = http.get("/v1/apps?filter[bundleId]=#{bid}", hd)
+            apps = res.code == "200" ? (JSON.parse(res.body)["data"] || []) : []
+            if apps.empty?
+              puts "::error::RoarMail is not in App Store Connect yet. Make it once: Apps > + > New App, iOS, a name (e.g. RoarMail), bundle ID #{bid}, SKU roarmail. Then run this again."
+              exit 1
+            end
+            puts "App Store Connect app: #{apps[0]["id"]}"
+            # each fresh Mac makes a new development certificate and Apple allows only a few (as ios.yml, Alex 15 Nov)
+            res = http.get("/v1/certificates?filter[certificateType]=DEVELOPMENT,IOS_DEVELOPMENT&limit=200", hd)
+            (res.code == "200" ? (JSON.parse(res.body)["data"] || []) : []).each { |c| r = http.delete("/v1/certificates/#{c["id"]}", hd); puts "revoked #{c["attributes"]["name"]} (#{r.code})" }
+          '
+      - name: Sign and send to TestFlight
+        if: inputs.mode == 'testflight'
+        working-directory: mail-ios/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          K="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$K"
+          trap 'rm -f "$K"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          W=App.xcworkspace; [ -d "$W" ] && T=(-workspace "$W") || T=(-project App.xcodeproj)
+          set -o pipefail
+          xcodebuild "${T[@]}" -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/RoarMail.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            "${AUTH[@]}" archive 2>&1 | tail -80
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/RoarMail.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" 2>&1 | tail -60
+          echo "Sent. Build ${{ github.run_number }} shows in App Store Connect > RoarMail > TestFlight once Apple has processed it."

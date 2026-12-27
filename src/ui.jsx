@@ -1,3 +1,4 @@
+import { MAIL_APP } from './mailOnly.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic, initialsOf } from './lib.js'
@@ -467,7 +468,7 @@ export const Mark = ({ size = 28, className = '' }) => (
   </svg>
 )
 export const ByTML = () => <span className="by-tml" data-raw="1">by <b>THE<strong>MAD</strong>LIONS</b></span>
-export const Wordmark = ({ by = false, b = 'ME' }) => (
+export const Wordmark = ({ by = false, b = MAIL_APP ? 'MAIL' : 'ME' }) => (
   <span className={`wordmark${by ? ' with-by' : ''}`}>
     {by && <Mark size={72} />}
     <b className="wm"><span className="wm-a">ROAR</span><span className="wm-b">{b}</span></b>

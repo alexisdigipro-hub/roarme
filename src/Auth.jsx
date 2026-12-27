@@ -11,6 +11,7 @@ import { QrSignIn } from './qrLogin.jsx'
 import { inApp, onPhone } from './push.js'
 import { FULL } from './fullIcons.jsx'
 import { appConf, useAppConf } from './appConf.js'
+import { MAIL_APP } from './mailOnly.js'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 
@@ -65,7 +66,8 @@ async function takeCallback(url) {
 }
 // true when signed in, false when the person stopped it
 async function appSso(provider) {
-  if (inApp() && provider === 'apple') {
+  // (RoarMail's app asks Apple through the sheet as Google: its bundle id is not one of the Apple provider's Client IDs)
+  if (inApp() && provider === 'apple' && !MAIL_APP) {
     const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
     const r = await iosAuth('apple', { nonce: raw })
     if (!r || r.cancelled) return false
@@ -213,7 +215,7 @@ export function Auth() {
           <i className="lgx-ico" aria-hidden="true">{MAIL_I}</i>
         </label>
         {mode !== 'forgot' && <PwField label="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} placeholder={mode === 'up' ? 'Password, 8 or more' : 'Password'} />}
-        {mode === 'up' && (
+        {mode === 'up' && !MAIL_APP && (
           <div className="ax-phone">
             <span className="ax-ptitle">OPTIONAL</span>
             <div className="phone-field">
@@ -235,11 +237,11 @@ export function Auth() {
               <span className="auth-box" aria-hidden="true" />
               <span className="auth-check-t">I agree to the <a href={`${appUrl()}?legal=terms`} onClick={(e) => { e.preventDefault(); setLegal('terms') }}>Terms</a> and the <a href={`${appUrl()}?legal=privacy`} onClick={(e) => { e.preventDefault(); setLegal('privacy') }}>Privacy Policy</a>. No abuse tolerated.</span>
             </label>
-            <label className="auth-check">
+            {!MAIL_APP && <label className="auth-check">
               <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
               <span className="auth-box" aria-hidden="true" />
               <span className="auth-check-t">Send me RoarMe news by email.</span>
-            </label>
+            </label>}
           </div>
         )}
         <button className="btn btn-main" disabled={busy || shut}>{busy ? '…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Sign up' : 'Send the link'}</button>
@@ -304,7 +306,7 @@ export function Onboarding({ user, onDone }) {
   const [step, setStep] = useState('user') // user | name | phone | code
   // a third step, optional (Alex, 15 Nov, as WhatsApp's): the mobile number, so friends find you from their contacts;
   // shown while Supabase's phone sign-in is on (Twilio Verify), checked with an SMS code, skippable
-  const phoneOn = usePhoneAuth()
+  const phoneOn = usePhoneAuth() && !MAIL_APP // no friends to find in the RoarMail app
   const [made, setMade] = useState(null) // the profile, once written
   // the number given on sign-up waits here, ready for its SMS code (Alex, 26 Nov)
   const pending = user.user_metadata?.phone_pending
@@ -368,7 +370,7 @@ export function Onboarding({ user, onDone }) {
       {step === 'user' ? (
         <form className="ob-step" onSubmit={next}>
           <h1>Your username</h1>
-          <p className="ob-sub">Pick your username. It helps others find you on RoarMe and start a chat with you.</p>
+          <p className="ob-sub">{MAIL_APP ? 'The name of your Roar Account, the same in every Roar app.' : 'Pick your username. It helps others find you on RoarMe and start a chat with you.'}</p>
           <div className={`ob-field${free === false ? ' bad' : ''}`}>
             <i>@</i>
             <input value={username} onChange={(e) => setUsername(cleanUsername(e.target.value))} placeholder="username" autoFocus autoCapitalize="none" autoCorrect="off" spellCheck="false" aria-label="Username" />

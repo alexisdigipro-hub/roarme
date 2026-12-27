@@ -15,6 +15,7 @@ import { entryName, keptBook } from './book.jsx'
 import { KEY, MAIL_I, MailWord, backs, mailSwitchNow, nextStep, s } from './mailCore.jsx'
 import { dropKv, keepKv, keptKv, lsGet, lsSet, readKv } from './cache.js'
 import { FULL } from './fullIcons.jsx'
+import { MAIL_APP } from './mailOnly.js'
 
 export const mailSwitchSet = (v) => {
   try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* private window */ }
@@ -422,7 +423,9 @@ const sumShown = (c) => {
 export function watchUnread(setN) {
   let counts = lsGet('mail-counts'), t = 0
   const put = () => setN(mailPrefs().countUnread ? sumShown(counts) : 0)
-  const f = (e) => { counts = e.detail; put() }
+  // once more a moment later: on the very first start which accounts are here is not on the device yet (lsSet waits 600 ms)
+  let late = 0
+  const f = (e) => { counts = e.detail; put(); clearTimeout(late); late = setTimeout(put, 900) }
   const v = () => { if (document.visibilityState === 'visible') warmMail() }
   const again = () => { clearInterval(t); t = setInterval(v, (Number(mailPrefs().every) || 3) * 60e3); put() }
   window.addEventListener('roarme-mail-counts', f)
@@ -430,7 +433,7 @@ export function watchUnread(setN) {
   document.addEventListener('visibilitychange', v)
   again(); warmMail(); ensureWatch().catch(() => {})
   return () => {
-    clearInterval(t); document.removeEventListener('visibilitychange', v)
+    clearInterval(t); clearTimeout(late); document.removeEventListener('visibilitychange', v)
     window.removeEventListener('roarme-mail-counts', f)
     window.removeEventListener('roarme-mail-prefs', again); window.removeEventListener('roarme-mail-prefs-sync', again)
   }
@@ -522,6 +525,7 @@ export function MailView({ me, people, book }) {
   const [step, setStep] = useState(() => {
     const m = nextStep.open; nextStep.open = null
     const home = nextStep.home; nextStep.home = false
+    if (nextStep.contacts) { nextStep.contacts = false; return { s: 'contacts', from: { s: 'accs' } } } // the RoarMail app's own Contacts (mailApp.jsx)
     return m ? { s: 'list', acc: m.account, role: 'inbox', path: m.path, name: 'Inbox', open: m } : home ? { s: 'accs' } : stayGet('mail', { s: 'accs' })
   })
   // a pull to refresh comes back to the same step (an open mail comes back as its folder's list)
@@ -2084,10 +2088,10 @@ export function MailPage() {
   }
   return (
     <div className="hb-page rmx-set">
-      <label className="set-box hb-on hb-switch">
+      {!MAIL_APP && <label className="set-box hb-on hb-switch">
         <span className="hb-t"><b><MailWord /></b><small>{on ? 'The ROARMAIL folder is in your folder bar.' : 'Turn on to see your mail in a ROARMAIL folder.'}</small></span>
         <span className="switch"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); mailSwitchSet(e.target.checked) }} /><span /></span>
-      </label>
+      </label>}
       {on && <>
         <div className="set-title">Accounts</div>
         <div className="set-box rmx-accset">

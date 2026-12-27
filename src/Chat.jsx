@@ -16,7 +16,7 @@ import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, isSealed, myDevice, previewText } from './e2e.js'
-import { OFFICIAL, SubFly, arrowOpen, goldName, isSavedRoom, leaveWords } from './chatCommon.jsx'
+import { DOTS3, OFFICIAL, SubFly, arrowOpen, goldName, isSavedRoom, leaveWords } from './chatCommon.jsx'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
@@ -35,6 +35,7 @@ import { useDayCount } from './dayCount.js'
 import { NoticeBar } from './noticeBar.jsx'
 import { useFolderSync } from './folderSync.js'
 import { usePrefSync } from './prefSync.js'
+import { usePagePull } from './pagePull.jsx'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, entryText, keptBook, loadBook, maybeAskSync, offerPhone, saveEntry, shareVcf, sortKey, syncFromPhone } from './book.jsx'
 import { PhoneContactsTail, PhoneFriends } from './phone.jsx'
 import { resumeLive } from './live.js'
@@ -448,46 +449,7 @@ export default function Chat({ me, setMe }) {
       setCPull(0)
     },
   }
-  // a pull down to refresh on every other page too (Alex, 25 Nov: "wherever I am, a swipe down refreshes and stays on that
-  // page"): Settings and its pages, Calls, Media and the rest; the chat list, Contacts and the mail have their own, and a
-  // chat, a window, a sheet or a field are left alone. It reloads, and stay.js brings the same page back.
-  const [gPull, setGPull] = useState(0)
-  useEffect(() => {
-    if (!window.matchMedia('(pointer: coarse)').matches) return undefined
-    const SKIP = '.rooms-pager, .contacts, .modal-back, .as-sheet, .room-view, .prw-phone, .bw, .lock, .phx, .rpl, .menu, .ctx, input, textarea, select, [contenteditable], .tabs, .foot'
-    // inside ROARMAIL past its home (folders, a list, an open mail) the chat list's own pull does not run: this one does
-    const OWN = '.rmx:not(.rmx-accl)'
-    const scroller = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n } return document.scrollingElement }
-    let g = null
-    const start = (e) => {
-      g = null
-      if (e.touches.length !== 1 || !e.target.closest || !e.target.closest('.app')) return
-      if (e.target.closest(SKIP) && !(e.target.closest(OWN) && !e.target.closest('input, textarea, select, [contenteditable], .menu'))) return
-      const sc = scroller(e.target)
-      if (sc && sc.scrollTop > 0) return
-      g = { y: e.touches[0].clientY, x: e.touches[0].clientX, p: 0, felt: false, sure: false }
-    }
-    const move = (e) => {
-      if (!g) return
-      const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y
-      // the first moves of a finger wobble a little every way: decide only once it has gone 10 px (Alex, 25 Nov: the pull
-      // never caught on the iPhone, its first move was often a pixel sideways or up)
-      if (!g.sure) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; g.sure = true }
-      if (dy <= 0 || Math.abs(dx) > dy) { if (g.p) setGPull(0); g = null; return }
-      const p = Math.max(0, Math.min(1.15, (dy - 60) / 130))
-      if (p >= 1 && !g.felt) { g.felt = true; haptic(8) }
-      g.p = p
-      setGPull(Math.round(p * 20) / 20)
-    }
-    const end = () => { const x = g; g = null; if (!x) return; if (x.p >= 1) { setGPull(2); setTimeout(() => window.location.reload(), 150) } else setGPull(0) }
-    // in the capture phase: a page's own touch handlers (a row's slide, the mail's slide) may stop the touch from going up
-    const o = { passive: true, capture: true }
-    document.addEventListener('touchstart', start, o)
-    document.addEventListener('touchmove', move, o)
-    document.addEventListener('touchend', end, o)
-    document.addEventListener('touchcancel', end, o)
-    return () => { document.removeEventListener('touchstart', start, o); document.removeEventListener('touchmove', move, o); document.removeEventListener('touchend', end, o); document.removeEventListener('touchcancel', end, o) }
-  }, [])
+  const pagePull = usePagePull() // a pull down to refresh on every other page (pagePull.jsx)
   const [note, setNote] = useState('')
   const noteTimer = useRef(0)
   // a notice says something was done (Copied, Muted, Pinned, Saved…): a soft tap with it (Alex, 30 Nov: haptics in many places)
@@ -2348,7 +2310,7 @@ export default function Chat({ me, setMe }) {
           {roomForAccount() && <><hr /><button type="button" role="menuitem" onClick={() => { setAccMenu(null); addAccount() }}>{I.plus}<span>Add Account</span></button></>}
         </div>
       </>, document.body)}
-      {gPull > 0 && createPortal(<div className={`ptr ptr-fixed${gPull >= 1 ? ' ready' : ''}${gPull === 2 ? ' spin' : ''}`} style={{ '--p': Math.min(gPull, 1) }} aria-hidden="true">{svg(<><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></>, 20)}</div>, document.body)}
+      {pagePull}
       <main className="main">
         <NowPlaying onOpen={(id) => { setTab('chats'); setActiveId(id) }} />
         {tab === 'settings' ? (
@@ -2656,7 +2618,6 @@ function PeekList({ room, me, people, clearedAt }) {
 /* ---------- one conversation ---------- */
 // the official RoarMe account's mark beside its name (Alex, 19 Oct)
 const FAV_STAR = svg(FULL.star, 15)
-const DOTS3 = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.8" /><circle cx="12" cy="12" r="2.8" /><circle cx="19" cy="12" r="2.8" /></svg>
 const WHEEL_COPIES = 5, WHEEL_MID = 2 // the folder wheel at the foot: copies of the folders in a row, the middle one the real one
 // how far a chat slides open: two buttons on the left (Unread, Pin), three on the right (Mute, Delete, Archive)
 const rowW = (side) => (side === 'right' ? 198 : 136) // 50px round buttons, 12px between, 12px at each end (18 Dec 2026)

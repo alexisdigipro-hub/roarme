@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react'
 import { onPhone } from './push.js'
 import { FULL } from './fullIcons.jsx'
+import { MAIL_APP } from './mailOnly.js'
 
 export const KEY = 'roarme-mail-on'
 // only on a phone (Alex, 24 Nov: "the mail in our chat is only for the phone; on the desktop there is the app itself")
 export const mailHere = () => onPhone()
-export const mailSwitchNow = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
+export const mailSwitchNow = () => { if (MAIL_APP) return true; try { return localStorage.getItem(KEY) === '1' } catch { return false } }
 export const s = (d, f) => <svg viewBox="0 0 24 24" width="20" height="20" fill={f ? 'currentColor' : 'none'} stroke={f ? 'none' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 export const MAIL_I = {
   mail: s(FULL.mail),
@@ -60,7 +61,7 @@ export const mailBackNow = () => { const h = backs[backs.length - 1]; if (h) h()
 // a tap on Mail in the bar at the foot always opens the mail's home (Alex, 26 Nov: "when I tap Mail, always to the
 // mail's start"); a pull to refresh still comes back to the same step
 // what the mail does when it opens: at its start, or straight on a mail
-export const nextStep = { home: false, open: null }
+export const nextStep = { home: false, open: null, contacts: false }
 export const mailHomeNext = () => { nextStep.home = true; window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what: 'home' } })) }
 // a mail tapped in Unread opens in the ROARMAIL folder, at its own Inbox
 export const openMailFromUnread = (m) => { nextStep.open = m; window.dispatchEvent(new CustomEvent('roarme-mail-open', { detail: m })) }

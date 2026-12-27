@@ -1,11 +1,15 @@
 import { SUPABASE_URL, supabase, swAt } from './lib.js'
 import { getPrefs } from './prefs.js'
+import { MAIL_APP } from './mailOnly.js'
 
 /* Notifications with RoarMe closed (Alex, 18 Oct): Web Push on phones and browsers (supabase/push.sql, the Edge
    Function roar-push). Turning it on asks for permission, signs this browser up with the server's public key and
    keeps its address in roar_push_subs; off forgets it. The Mac and Windows app has its own notifications. On an
    iPhone it works once RoarMe is on the Home Screen (Share > Add to Home Screen) and opened from there. */
 
+// the RoarMail app's devices are kept apart (supabase/roarmail-push.sql): Apple sends to each app by its own name, and only
+// new mail goes there, never a chat
+const SUBS = MAIL_APP ? 'roarmail_push_subs' : 'roar_push_subs'
 const FN = `${SUPABASE_URL}/functions/v1/roar-push`
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0))
 
@@ -71,22 +75,22 @@ const keepNative = async (token, preview) => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return
   const row = { endpoint: APNS + token, user_id: user.id, p256dh: 'apns', auth: 'apns', preview: !!preview, ua: navigator.userAgent.slice(0, 290) }
-  let { error } = await supabase.from('roar_push_subs').upsert({ ...row, sound: pushSound() })
+  let { error } = await supabase.from(SUBS).upsert({ ...row, sound: pushSound() })
   // before supabase/push-sound.sql has been run there is no sound column: keep the device all the same
-  if (error && /sound/.test(error.message || '')) ({ error } = await supabase.from('roar_push_subs').upsert(row))
+  if (error && /sound/.test(error.message || '')) ({ error } = await supabase.from(SUBS).upsert(row))
   if (error) throw error
   // the icon's number on or off (supabase/badge.sql; a device kept before that column exists stays as it is)
-  try { await supabase.from('roar_push_subs').update({ badge: getPrefs().badge !== false }).eq('endpoint', APNS + token) } catch { /* fine */ }
+  try { await supabase.from(SUBS).update({ badge: getPrefs().badge !== false }).eq('endpoint', APNS + token) } catch { /* fine */ }
   saveToken(token)
 }
 // a new pick in Settings reaches this iPhone's notifications at once
 export async function syncPushSound() {
   const t = native() && savedToken()
   if (!t) return
-  try { await supabase.from('roar_push_subs').update({ sound: pushSound() }).eq('endpoint', APNS + t) } catch { /* next time */ }
+  try { await supabase.from(SUBS).update({ sound: pushSound() }).eq('endpoint', APNS + t) } catch { /* next time */ }
   // the sound for mentions and Urgent messages (supabase/sounds-more.sql, 30 Nov)
-  try { await supabase.from('roar_push_subs').update({ urgent: getPrefs().urgentSound || 'roar' }).eq('endpoint', APNS + t) } catch { /* next time */ }
-  try { await supabase.from('roar_push_subs').update({ badge: getPrefs().badge !== false }).eq('endpoint', APNS + t) } catch { /* next time */ }
+  try { await supabase.from(SUBS).update({ urgent: getPrefs().urgentSound || 'roar' }).eq('endpoint', APNS + t) } catch { /* next time */ }
+  try { await supabase.from(SUBS).update({ badge: getPrefs().badge !== false }).eq('endpoint', APNS + t) } catch { /* next time */ }
 }
 // a tapped notification opens its chat: inside the iPhone app the plugin says so (the service worker does it on the web)
 export function onNotificationTap(open) {
@@ -113,7 +117,7 @@ const keep = async (sub, preview) => {
   const j = sub.toJSON()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return
-  const { error } = await supabase.from('roar_push_subs').upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, preview: !!preview, ua: navigator.userAgent.slice(0, 290) })
+  const { error } = await supabase.from(SUBS).upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, preview: !!preview, ua: navigator.userAgent.slice(0, 290) })
   if (error) throw error
 }
 
@@ -155,9 +159,9 @@ export async function pushOn(preview) {
 // signed up for the other accounts on it
 export async function pushForget() {
   try {
-    if (native()) { const t = savedToken(); if (t) await supabase.from('roar_push_subs').delete().eq('endpoint', APNS + t); return }
+    if (native()) { const t = savedToken(); if (t) await supabase.from(SUBS).delete().eq('endpoint', APNS + t); return }
     const sub = await current()
-    if (sub) await supabase.from('roar_push_subs').delete().eq('endpoint', sub.endpoint)
+    if (sub) await supabase.from(SUBS).delete().eq('endpoint', sub.endpoint)
   } catch { /* offline */ }
 }
 
@@ -165,13 +169,13 @@ export async function pushOff() {
   markOff(true)
   if (native()) {
     const t = savedToken()
-    if (t) await supabase.from('roar_push_subs').delete().eq('endpoint', APNS + t)
+    if (t) await supabase.from(SUBS).delete().eq('endpoint', APNS + t)
     saveToken('')
     return
   }
   const sub = await current()
   if (!sub) return
-  await supabase.from('roar_push_subs').delete().eq('endpoint', sub.endpoint)
+  await supabase.from(SUBS).delete().eq('endpoint', sub.endpoint)
   try { await sub.unsubscribe() } catch { /* already gone */ }
 }
 
@@ -185,7 +189,7 @@ export async function pushSync(preview) {
       if (offByHand() || (await nativeAllowed(P)) !== 'granted') return
       const t = await nativeToken(P)
       const old = savedToken()
-      if (old && old !== t) await supabase.from('roar_push_subs').delete().eq('endpoint', APNS + old)
+      if (old && old !== t) await supabase.from(SUBS).delete().eq('endpoint', APNS + old)
       await keepNative(t, preview)
       return
     }
@@ -224,7 +228,7 @@ export function setBadge(n) {
 
 // Settings > Send Test: after 5 seconds a test notification to each of your devices; says what each push service answered
 export async function pushTest() {
-  const { data, error } = await supabase.functions.invoke('roar-push', { body: { test: true } })
+  const { data, error } = await supabase.functions.invoke('roar-push', { body: { test: true, ...(MAIL_APP ? { app: 'mail' } : {}) } })
   if (error) {
     let msg = error.message
     try { msg = (await error.context.json()).error || msg } catch { /* plain error */ }

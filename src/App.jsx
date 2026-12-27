@@ -7,7 +7,8 @@ import { applyLook, applyMode, haloish, setPrefs, themeFor, usePrefs, wearTheme,
 import { Auth, MfaGate, NewPassword, Onboarding } from './Auth.jsx'
 // the app itself comes in its own file, fetched at once beside the sign-in check (2 Dec: the sign-in page no longer
 // waits for the whole app's 1.3 MB of code before it can show)
-const chatFile = import('./Chat.jsx')
+// (in the RoarMail app the same frame round the mail alone: mailApp.jsx, mailOnly.js)
+const chatFile = import.meta.env.MODE === 'mail' ? import('./mailApp.jsx') : import('./Chat.jsx')
 const Chat = lazy(() => chatFile)
 import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'

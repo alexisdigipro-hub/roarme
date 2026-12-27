@@ -31,6 +31,7 @@ import { PhoneField, showPhone, smsErr, toE164, usePhoneAuth } from './phone.jsx
 import { badgeSupported, inApp, isIOS, isStandalone, onPhone, pushIsOn, pushOff, pushOn, pushSupported, pushTest, syncPushSound } from './push.js'
 import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate } from './update.jsx'
 import { FULL } from './fullIcons.jsx'
+import { MAIL_APP } from './mailOnly.js'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
@@ -63,9 +64,10 @@ export const PAGES = [
 ]
 // the menu, in the order of the iPhone's own Settings, with what belongs together behind one door (Alex, 27 Dec 2026: "the
 // iPhone has many menus, gather them a little", version 3 of https://claude.ai/artifact/LpGzfhSJzk54CHKUFvKMNr)
-const MENU = [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
+// the RoarMail app keeps the doors that have to do with mail (mailOnly.js)
+const MENU = MAIL_APP ? [['account'], ['mail', 'appearance', 'notify'], ['privacy', 'general']] : [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
 // the doors that stand inside another page, at its top
-const KIDS = { account: ['sessions'], general: ['language', 'news'], appearance: ['wallpaper'], privacy: ['contacts'], chats: ['folders', 'autoreply'], data: ['media'] }
+const KIDS = MAIL_APP ? { account: ['sessions'], general: ['language'], appearance: ['wallpaper'] } : { account: ['sessions'], general: ['language', 'news'], appearance: ['wallpaper'], privacy: ['contacts'], chats: ['folders', 'autoreply'], data: ['media'] }
 // the page a page is reached from, for Back, for the way it slides and for the door lit in the menu
 const PARENT = { keys: 'general', ...Object.fromEntries(Object.entries(KIDS).flatMap(([up, ids]) => ids.map((id) => [id, up]))) }
 const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : id?.startsWith('admin:') ? 'admin' : PARENT[id] || '')
@@ -113,6 +115,10 @@ const FIND = [
   ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
   ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
 ]
+// in the RoarMail app the search knows only what stands there
+const MAIL_PAGES = ['account', 'mail', 'appearance', 'notify', 'privacy', 'general', 'sessions', 'language', 'wallpaper']
+const MAIL_FIND = ['Font', 'Spacing', 'App Text Size', 'Day and Night', 'Colour', 'Menu Labels', 'One-Hand Mode', 'Wallpaper', 'Notifications With the App Closed', 'Unread Count on the App Icon', 'Passcode Lock', 'Two-Step Verification', 'Change Password', 'Delete My Account', 'Legal', 'Active devices', 'Language', 'Power Saving Mode', 'Reset Appearance']
+const inMenu = (id, label) => !MAIL_APP || (MAIL_PAGES.includes(id) && (!label || MAIL_FIND.includes(label)))
 const pageIco = (id) => PAGES.find(([k]) => k === id)
 // lights the row a search led to, once its page is drawn
 const lightRow = (label) => {
@@ -133,8 +139,8 @@ function SetSearch({ q, onPick }) {
   const hits = useMemo(() => {
     const t = q.trim()
     if (!t) return []
-    return FIND.filter(([, l, k]) => foldHas(l, t) || foldHas(tr(l), t) || foldHas(k, t))
-      .concat(PAGES.filter(([id, l]) => !TUCKED.includes(id) && (foldHas(l, t) || foldHas(tr(l), t)) && !FIND.some(([p2, l2]) => p2 === id && l2 === l)).map(([id, l]) => [id, l, '', true]))
+    return FIND.filter(([id, l]) => inMenu(id, l)).filter(([, l, k]) => foldHas(l, t) || foldHas(tr(l), t) || foldHas(k, t))
+      .concat(PAGES.filter(([id, l]) => inMenu(id) && !TUCKED.includes(id) && (foldHas(l, t) || foldHas(tr(l), t)) && !FIND.some(([p2, l2]) => p2 === id && l2 === l)).map(([id, l]) => [id, l, '', true]))
       .slice(0, 30)
   }, [q])
   if (!q.trim()) return null
@@ -255,7 +261,7 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
       case 'admin': return lab && nav(id, I.people, '#d40000', <>Admin<small>Only you see this</small></>)
       case 'pro': return proShown(me) && nav(id, PRO_A, '', <>RoarMe Pro<small>More room for what you send</small></>)
       case 'projects': return featOn('projects') && nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
-      case 'mail': return lab && nav(id, MAIL_I.mail, '', <><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
+      case 'mail': return (lab || MAIL_APP) && nav(id, MAIL_I.mail, '', <><MailWord /><small>{MAIL_APP ? 'Accounts, reading and writing' : mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
       case 'tasks': return lab && nav(id, FOOT_I.tasks, '', <><TasksWord /><small>To-dos, reminders and Remind Me</small></>, null, null, ' set-proj')
       case 'news': return nav(id, NEWS_I, '#3aa7e8', <>What's New<small>Every update, what it brought</small></>)
       case 'contacts': if (!phoneBookOn()) return null // falls through
@@ -289,7 +295,7 @@ export function SettingsMenu({ findAt, me, setMe, page, onPage, onRoarMe, onInbo
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(FULL.leave, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
       </>}
-      <p className="set-version"><Wordmark by /><span>{`RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
+      <p className="set-version"><Wordmark by /><span>{MAIL_APP ? 'RoarMail' : `RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
     </div>
   )
 }
@@ -331,11 +337,11 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
             <Switch on={p.tasksTab} set={(v) => setPrefs({ tasksTab: v })} hint="To-dos for you and others, reminders and a calendar, in the bar at the foot">Tasks</Switch>
           </Box>
         )}
-        {page === 'mail' && inThemeLab(me) && <Suspense fallback={null}>{mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
+        {page === 'mail' && (inThemeLab(me) || MAIL_APP) && <Suspense fallback={null}>{MAIL_APP || mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
         {page === 'pro' && proShown(me) && <Suspense fallback={null}><MeProPage me={me} toast={toast} /></Suspense>}
-        {page === 'notify' && <><Notify p={p} toast={toast} /><Sounds p={p} /></>}
+        {page === 'notify' && <><Notify p={p} toast={toast} />{!MAIL_APP && <Sounds p={p} />}</>}
         {page === 'autoreply' && <AutoReply toast={toast} />}
-        {page === 'privacy' && <><Privacy me={me} setMe={setMe} toast={toast} /><Passcode toast={toast} /></>}
+        {page === 'privacy' && <>{!MAIL_APP && <Privacy me={me} setMe={setMe} toast={toast} />}<Passcode toast={toast} /></>}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
         {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
@@ -400,7 +406,7 @@ function General({ p, onPage }) {
     <>
       {guide && <InstallGuide kind={guide} update={desk.on} onClose={() => setGuide('')} />}
       {/* on a phone the downloads for Mac and Windows have no place; it says how RoarMe becomes an app here (Alex, 18 Oct) */}
-      {inApp() ? null : !desk.on && onPhone() ? (
+      {inApp() || MAIL_APP ? null : !desk.on && onPhone() ? (
         <Box title="RoarMe app" note={isStandalone() ? '' : isIOS() ? 'In Safari: Share > Add to Home Screen, then open RoarMe from the Home Screen.' : 'In the browser menu: Add to Home Screen or Install app.'}>
           <div className="set-row"><span className="set-text">{isStandalone() ? 'On your Home Screen' : 'Add RoarMe to the Home Screen'}<small>{isStandalone() ? 'RoarMe opens as an app of its own' : 'An app of its own, with notifications when it is closed'}</small></span>{isStandalone() && <i className="set-tick">{I.check}</i>}</div>
         </Box>
@@ -524,7 +530,7 @@ function PushSwitch({ p, toast }) {
   }
   return (
     <>
-      <Switch on={!!on} set={set} hint={busy ? 'One moment…' : 'New messages reach this device even when RoarMe is closed'}>Notifications With the App Closed</Switch>
+      <Switch on={!!on} set={set} hint={busy ? 'One moment…' : MAIL_APP ? 'New mail reaches this phone even when RoarMail is closed' : 'New messages reach this device even when RoarMe is closed'}>Notifications With the App Closed</Switch>
       {on && (
         <div className="set-row">
           <span className="set-text">Test Notification<small>Comes 5 seconds after you press, so you can close RoarMe first</small></span>
@@ -570,13 +576,13 @@ function Notify({ p, toast }) {
   const ask = async () => { try { setPerm(await Notification.requestPermission()) } catch { /* not here */ } }
   return (
     <>
-      <Box title="Message notifications">
-        <div className="set-row">
+      <Box title={MAIL_APP ? '' : 'Message notifications'}>
+        {!MAIL_APP && <div className="set-row">
           <span className="set-text">{onPhone() ? 'Notifications' : 'Desktop Notifications'}<small>{perm === 'granted' ? 'On for this browser' : perm === 'denied' ? 'Blocked. Allow them in the browser settings for this site.' : perm === 'none' ? 'This browser has no notifications' : 'Allow RoarMe to show new messages'}</small></span>
           {perm === 'default' && <button type="button" className="btn btn-main btn-sm" onClick={ask}>Allow</button>}
           {perm === 'granted' && <i className="set-tick">{I.check}</i>}
-        </div>
-        <Switch on={p.notifyPreview} set={(v) => setPrefs({ notifyPreview: v })} hint="Off: only the name, never the text">Message Preview</Switch>
+        </div>}
+        {!MAIL_APP && <Switch on={p.notifyPreview} set={(v) => setPrefs({ notifyPreview: v })} hint="Off: only the name, never the text">Message Preview</Switch>}
         {desk.on
           ? <Switch on={desk.s.keepRunning} set={(v) => desk.set('keepRunning', v)} hint="Closing the window keeps RoarMe on, so messages and calls still reach you">Notifications With the App Closed</Switch>
           : <PushSwitch p={p} toast={toast} />}
@@ -920,7 +926,7 @@ function Account({ me, toast }) {
   }
   return (
     <>
-      <PhoneNumber toast={toast} />
+      {!MAIL_APP && <PhoneNumber toast={toast} />}
       <Box title="Password">
         {!pw.open
           ? <Nav onClick={() => setPw((s) => ({ ...s, open: true }))}>Change Password</Nav>
@@ -1105,12 +1111,12 @@ function Sessions({ me, setMe, toast }) {
   return (
     <>
       {/* as Telegram's Devices (Alex, 30 Nov): a computer, a line, and Link a Device that reads the computer's QR */}
-      <div className="dev-top">
+      {!MAIL_APP && <div className="dev-top">
         {DEV_LAPTOP}
         <p>Sign in to RoarMe on your computer or on roarme.app by scanning a QR code.</p>
         {onPhone() && <button type="button" className="btn btn-main dev-link" onClick={() => setScan(true)}>{DEV_QR}<span>Link a Device</span></button>}
         {!onPhone() && <small>On the computer choose Sign in with QR Code, then use Link a Device here on your phone.</small>}
-      </div>
+      </div>}
       {scan && <QrScan onClose={() => { setScan(false); load() }} toast={toast} />}
       <Box title="This device">
         {row(here || null, true)}
@@ -1173,7 +1179,7 @@ function LookPreview({ p }) {
 function WallpaperPage({ p, toast }) {
   return (
     <>
-      <LookPreview p={p} />
+      {!MAIL_APP && <LookPreview p={p} />}
       <div className="apx-one"><Box><div className="set-row set-col"><WallTiles value={p.background} toast={toast} onPick={(k) => setPrefs({ background: k })} /></div></Box></div>
     </>
   )
@@ -1213,7 +1219,7 @@ function Appearance({ p, toast, me, setMe }) {
   )
   return (
     <>
-      <LookPreview p={p} />
+      {!MAIL_APP && <LookPreview p={p} />}
       <div className="apx-one">
           <Box title="Colour">
             {modeRow}
@@ -1230,16 +1236,16 @@ function Appearance({ p, toast, me, setMe }) {
                 {accentPick && <ColorPick title="Colour" value={p.accent === 'h-custom' && p.accentHex ? p.accentHex.toUpperCase() : '#3AA7E8'} onSet={(h) => pickAccent({ accent: 'h-custom', accentHex: h })} onClose={() => setAccentPick(false)} />}
               </div>
             </div>
-            <div className="set-row set-col apx-name">
+            {!MAIL_APP && <div className="set-row set-col apx-name">
               <span className="set-text">Name Colour<small>How your name shows to others in groups</small></span>
               <div className="accents">
                 <button type="button" className={`acc acc-auto${!me.name_color ? ' on' : ''}`} title="Automatic" onClick={() => pickName('')}><small>Auto</small></button>
                 {/* the second, lighter green is not offered (Alex, 12 Nov); names still take it by themselves */}
                 {NAME_COLORS.filter((c) => c !== '#aed581').map((c) => <button key={c} type="button" className={`acc${me.name_color === c ? ' on' : ''}`} style={{ '--c': c }} onClick={() => pickName(c)}><small>{c}</small></button>)}
               </div>
-            </div>
+            </div>}
           </Box>
-          <Box title="Messages">
+          {!MAIL_APP && <Box title="Messages">
             <div className="set-row set-col">
               <span className="set-text">Message Text Size<small>{`${TEXT_SIZES[p.textSize] || 14.5} px`}</small></span>
               <div className="set-size">
@@ -1256,7 +1262,7 @@ function Appearance({ p, toast, me, setMe }) {
               <span className="range-labels"><small>Square</small><small>Round</small></span>
               {!!p.bubbleR && <button type="button" className="pill-btn corners-own" onClick={() => setPrefs({ bubbleR: 0 })}>Theme's Own</button>}
             </div>
-          </Box>
+          </Box>}
           <Box title="App">
             <AppTextSize p={p} />
             <div className="set-row apx-line">
@@ -1268,10 +1274,10 @@ function Appearance({ p, toast, me, setMe }) {
               <Lens className="seg" dep={p.density || 'standard'}>{[['relaxed', 'Relaxed'], ['standard', 'Standard'], ['tight', 'Tight']].map(([k, l]) => <button key={k} type="button" className={(p.density || 'standard') === k ? 'on' : ''} onClick={() => setPrefs({ density: k })}>{l}</button>)}</Lens>
             </div>
             {/* Contacts: Plain or Capsule only (Alex, 19 Nov) */}
-            <div className="set-row apx-line">
+            {!MAIL_APP && <div className="set-row apx-line">
               <span className="set-text">Contacts</span>
               <Lens className="seg" dep={p.contactShape === 'plain' || !p.contactShape ? 'plain' : 'pill'}>{[['plain', 'Plain'], ['pill', 'Capsule']].map(([k, l]) => <button key={k} type="button" className={((p.contactShape || 'plain') === 'plain' ? 'plain' : 'pill') === k ? 'on' : ''} onClick={() => setPrefs({ contactShape: k })}>{l}</button>)}</Lens>
-            </div>
+            </div>}
             <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>
             {narrow && (
               <div className="set-row set-col ohm-set">
@@ -1281,9 +1287,9 @@ function Appearance({ p, toast, me, setMe }) {
             )}
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
           </Box>
-          <Box title="Toys">
+          {!MAIL_APP && <Box title="Toys">
             <div className="set-row toy-pick"><Lens className="seg" dep={toyOn || 'off'}>{[TOYS[0], ['bw', 'B&W'], ...TOYS.slice(1)].map(([k, l]) => <button key={l} type="button" className={toyOn === k ? 'on' : ''} onClick={() => pickToy(k)}>{l}</button>)}</Lens></div>
-          </Box>
+          </Box>}
           {icon !== null && <Box title="App Icon"><AppIcons name={icon} setName={setIcon} toast={toast} /></Box>}
       </div>
     </>
@@ -1309,7 +1315,7 @@ function ResetAll({ p, toast }) {
     toast('All settings are back to how RoarMe starts')
   }
   return (
-    <Box note="The look, notifications and sounds, chats, Data and Storage, and calls go back to how RoarMe starts. The language, your folders, chats, contacts and accounts stay as they are.">
+    <Box note={MAIL_APP ? '' : "The look, notifications and sounds, chats, Data and Storage, and calls go back to how RoarMe starts. The language, your folders, chats, contacts and accounts stay as they are."}>
       {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
       <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(first[k])) && !hasChatWalls()} onClick={async () => {
         if (!(await sure('Reset the look of RoarMe on this device?'))) return
@@ -1317,7 +1323,7 @@ function ResetAll({ p, toast }) {
         try { localStorage.removeItem('roarme-walls') } catch { /* private window */ }
         toast('The look is back to how RoarMe starts')
       }}><span className="set-text">Reset Appearance</span></button>
-      <button type="button" className="set-row set-pick danger" onClick={go}><span className="set-text">Reset All Settings</span></button>
+      {!MAIL_APP && <button type="button" className="set-row set-pick danger" onClick={go}><span className="set-text">Reset All Settings</span></button>}
     </Box>
   )
 }

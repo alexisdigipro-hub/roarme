@@ -35,15 +35,16 @@ values ('roar-roaries', 'roar-roaries', false, 52428800, array['image/jpeg', 'vi
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 -- the file comes down only for someone who has just asked to open it and has not seen it yet (2 minutes, so a lost
--- connection can try again)
+-- connection can try again), and for its sender as often as they like until the first one has opened it (Alex, 27 Dec 2026)
 create or replace function public.roar_roary_read_ok(objname text) returns boolean
 language sql stable security definer set search_path to 'public' as $$
   select roar_aal_ok() and exists (
-    select 1 from roar_roaries r join roar_roary_opens o on o.message_id = r.message_id
-    join roar_messages m on m.id = r.message_id
-    where r.path = objname and r.done_at is null and m.deleted_at is null
-      and o.user_id = auth.uid() and o.seen_at is null and o.asked_at > now() - interval '2 minutes'
-      and roar_is_member(r.room_id))
+    select 1 from roar_roaries r join roar_messages m on m.id = r.message_id
+    where r.path = objname and r.done_at is null and m.deleted_at is null and roar_is_member(r.room_id)
+      and case when r.user_id = auth.uid()
+        then not exists (select 1 from roar_roary_opens o where o.message_id = r.message_id and o.seen_at is not null)
+        else exists (select 1 from roar_roary_opens o where o.message_id = r.message_id and o.user_id = auth.uid()
+          and o.seen_at is null and o.asked_at > now() - interval '2 minutes') end)
 $$;
 revoke all on function public.roar_roary_read_ok(text) from public, anon;
 grant execute on function public.roar_roary_read_ok(text) to authenticated;
@@ -68,7 +69,7 @@ begin
   values (msg, m.room_id, m.user_id, p, coalesce(is_video, false), coalesce(flipped, false)) on conflict (message_id) do nothing;
 end $$;
 
--- who may still open one: a member who sees the message, not its sender
+-- who may still open one: a member who sees the message, once; its sender, until the first of them has
 create or replace function public.roar_roary_open(msg uuid)
 returns table (path text, video boolean, flip boolean, why text) language plpgsql security definer set search_path to 'public' as $$
 declare r record; m record; o record; me uuid := auth.uid();
@@ -76,14 +77,19 @@ begin
   select id, room_id, user_id, channel, only_for, created_at, deleted_at, file into m from roar_messages where id = msg;
   if m.id is null or m.deleted_at is not null or me is null or not roar_aal_ok() or not roar_is_member(m.room_id)
      or not roar_sees(me, m.room_id, m.channel) or not roar_hist_ok(me, m.room_id, m.created_at)
-     or (m.only_for is not null and m.only_for <> me) or m.user_id = me then
+     or (m.only_for is not null and m.only_for <> me and m.user_id <> me) then
     return query select null::text, false, false, 'no'; return;
   end if;
   select * into r from roar_roaries where message_id = msg;
   if r.message_id is null then
     return query select null::text, false, false, case when m.created_at > now() - interval '1 minute' then 'wait' else 'gone' end; return;
   end if;
+  if r.done_at is not null and m.user_id = me then return query select null::text, false, false, 'seen'; return; end if;
   if r.done_at is not null or r.created_at < now() - interval '14 days' then return query select null::text, false, false, 'gone'; return; end if;
+  if m.user_id = me then
+    if exists (select 1 from roar_roary_opens where message_id = msg and seen_at is not null) then return query select null::text, false, false, 'seen'; return; end if;
+    return query select r.path, r.video, r.flip, 'ok'; return;
+  end if;
   insert into roar_roary_opens (message_id, user_id) values (msg, me) on conflict do nothing;
   select * into o from roar_roary_opens where message_id = msg and user_id = me;
   if o.seen_at is not null or o.asked_at < now() - interval '2 minutes' then

@@ -1176,3 +1176,10 @@ roar_app_look, 'puffy' or 'chrome', changes it for everyone with no build. src/r
 supabase/roaries.sql. The message never says photo or video; the file has its own bucket, comes down once for each person, and goes when all have opened it or after 14 days. Kept here: no forward,
 copy or edit. iPhone app: RoarShield.swift draws it inside a secure field's layer, so a screenshot or a recording comes out black (not a public way of Apple's: it may stop working, and then the
 Roary opens without it), and Apple's own notice of a screenshot puts one line in the chat for both. A browser can neither stop nor notice one.
+
+**27 Dec 2026, one's own Roary opens too** (Alex: "I who send the photo should see it as many times as I want until the other opens it; when they open it, it is deleted for me too"). A tap on
+one's own opens it in the same viewer, 15 seconds a time, writing nothing and telling nobody. The server gives it to the sender only while nobody has opened it (in a group: until the first one
+has), so the rule holds on every device: roar_roary_open answers 'seen' after that.
+
+**27 Dec 2026, the back camera of a Roary** (Alex: "the camera should turn to the back one too, not only the selfie"). The button was there, small, and asked for the back camera as a wish; it is
+bigger now and asks for it by name (exact), then for whichever there is. The microphone has a line of its own, so a turn never touches the sound.

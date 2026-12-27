@@ -54,9 +54,9 @@ export async function fetchRoary(id) {
 const PLAY = <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z" /></svg>
 const RING = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
 export const roaryOver = (m, me) => { const o = m.file?.roary?.opened || []; return m.user_id === me ? o.length > 0 : o.includes(me) }
+// one's own opens as often as one likes, until the first of the others has opened it (Alex, 27 Dec 2026)
 export function RoaryCard({ m, me, group, onOpen }) {
   const n = (m.file.roary.opened || []).length, mine = m.user_id === me
   if (roaryOver(m, me)) return <span className="ry-line over">{RING}<b>Opened</b>{mine && group && <i>{n}</i>}</span>
-  if (mine) return <span className="ry-line">{PLAY}<b translate="no">Roary</b></span>
   return <button type="button" className="ry-line" aria-label="Open Roary" onClick={(e) => { e.stopPropagation(); onOpen(m, e.currentTarget.closest('.bubble')?.getBoundingClientRect()) }}>{PLAY}<b translate="no">Roary</b></button>
 }

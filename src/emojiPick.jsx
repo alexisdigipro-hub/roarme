@@ -1,11 +1,11 @@
 /* The window's other two tabs (gifPick.jsx): the ordinary emoji, and our own, in every pack.
    The list and its words are Unicode's own (CLDR 49, emojibase's order), up to Emoji 15.1, which every phone we run on
    draws: assets/emoji/all.json in nine groups, and one file of words for each language, fetched at the first search. */
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { haptic } from './lib.js'
 import { REACTIONS, getPrefs, setPrefs } from './prefs.js'
 import { lang } from './i18n.js'
-import { PACKS, rxPic } from './rx.jsx'
+import { PACKS, rxLive, rxPic } from './rx.jsx'
 import { ourWord } from './ours.jsx'
 import ALL from './assets/emoji/all.json'
 
@@ -72,7 +72,12 @@ export const PACK_CHIPS = PACKS.map(([, l]) => l)
 export const packAt = () => { const p = getPrefs(); return PACKS.some(([k]) => k === p.emoPack) ? p.emoPack : PACKS.some(([k]) => k === p.rxPack) ? p.rxPack : PACKS[0][0] }
 export const packSet = (l) => { const k = PACKS.find(([, x]) => x === l)?.[0]; if (k) setPrefs({ emoPack: k }); return k }
 export const packName = (k) => PACKS.find(([x]) => x === k)?.[1]
+// each one moves as it will in a message (Alex, 27 Dec 2026), only while it is in sight
+function Ours({ e, pack }) {
+  const ref = useRef(null)
+  useEffect(() => rxLive(ref.current, e, pack), [e, pack])
+  return <img ref={ref} src={rxPic(e, pack)} alt="" draggable="false" />
+}
 export function OursTab({ pack, onPick }) {
-  const list = useMemo(() => REACTIONS.map((e) => [e, rxPic(e, pack)]), [pack])
-  return <div className="emo-r">{list.map(([e, src]) => <button key={e} type="button" aria-label={e} onClick={() => { haptic(6); onPick(ourWord(e, pack)) }}><img src={src} alt="" draggable="false" /></button>)}</div>
+  return <div className="emo-r">{REACTIONS.map((e) => <button key={pack + e} type="button" aria-label={e} onClick={() => { haptic(6); onPick(ourWord(e, pack)) }}><Ours e={e} pack={pack} /></button>)}</div>
 }

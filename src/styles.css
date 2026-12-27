@@ -10523,7 +10523,7 @@ html:is([data-lite], [data-still]) .cmt .cmt-row { transition: none; }
 
 /* our own emoji in the words (ours.jsx) */
 /* while its film plays: the film's canvas is 1.28 of the still picture (rx.jsx) */
-img:is(.rme, .rxp)[data-live] { scale: 1.28; }
+img:is(.rme, .rxp, .emo-r img)[data-live] { scale: 1.28; }
 .rme { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .06em; vertical-align: -.4em; object-fit: contain; -webkit-user-drag: none; }
 .bubble.big-emoji.rme-b .rme { width: 118px; height: 118px; margin: 0; vertical-align: bottom; cursor: pointer; }
 .bubble.big-emoji.rme-n .rme { width: 68px; height: 68px; }
@@ -10562,7 +10562,7 @@ html[data-mode='light'] .gfx-pop { background: #f7f8fb; box-shadow: inset 0 0 0 
 .gfx-chips::-webkit-scrollbar, .gfx-body::-webkit-scrollbar { display: none; }
 .gfx-chips button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: rgba(127, 127, 140, .16); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; }
 .gfx-chips button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
-.gfx-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 12px 12px 0 0; padding-bottom: 66px; }
+.gfx-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 12px 12px 0 0; padding-bottom: 66px; }
 .gfx-kb .gfx-body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 .gfx-grid { display: flex; gap: 6px; align-items: flex-start; }
 .gfx-grid > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }

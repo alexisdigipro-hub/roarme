@@ -1397,3 +1397,5 @@ and every tab of a PROject were opened with made-up people. Put right: in a grou
 mask, the ground belongs to the svg) and Leave was tiny; Smaller in every call drew two broken corners, now two arrows inward; in
 ROARMAIL the star of a mail not starred was in lines, now full, and a starred one is orange under an open mail (the theme had
 painted it over); Other Mail's envelope is full.
+
+**27 Dec 2026, RoarMoji move in their window too** (Alex, a picture of the Tattoo tab: "let the animations show in here too, so I preview how they will be"). emojiPick.jsx Ours uses the same rxLive as a message: the film plays on and on, only for the ones in sight; the still picture until it has come, and with Power Saving.

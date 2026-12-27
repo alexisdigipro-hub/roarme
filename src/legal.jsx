@@ -11,14 +11,19 @@ import { legalTitle } from './legalTitle.js'
    chat needs, has no ads, no trackers and no outside analytics (its own daily count is told), and sells nothing. Greek when the app is in Greek.
    Shown in Settings > General, and as public pages: ?legal=privacy and ?legal=terms. */
 
-const UPDATED = { en: '27 December 2026', el: '27 Δεκεμβρίου 2026' }
+const UPDATED = { en: '28 December 2026', el: '28 Δεκεμβρίου 2026' }
+// The company behind RoarMe, in the same words as every other text of ours (themadlions.com/legal, roarstars.com/terms)
+const FIRM = {
+  en: 'MAD LIONS LTD (МАД ЛАЙЪНС ЕООД), EIK 203955731, 22 Vasil Mechkuevski Street, 2700 Blagoevgrad, Bulgaria',
+  el: 'MAD LIONS LTD (МАД ЛАЙЪНС ЕООД), EIK 203955731, 22 Vasil Mechkuevski Street, 2700 Blagoevgrad, Βουλγαρία',
+}
 const CONTACT = 'info@themadlions.com'
 
 const DOCS = {
   privacy: {
     en: {
       title: 'Privacy Policy',
-      lead: 'RoarMe is a chat app by THE MAD LIONS, Athens, Greece, on the web and on iPhone. In short: we do not sell your data, we show no ads, we use no trackers and no outside analytics, we do not track you across other apps or websites, and we do not read or profile your messages. We keep only what the app needs to deliver your chats, and you can delete it at any time from inside the app.',
+      lead: 'RoarMe is a chat app by THE MAD LIONS, on the web and on iPhone. In short: we do not sell your data, we show no ads, we use no trackers and no outside analytics, we do not track you across other apps or websites, and we do not read or profile your messages. We keep only what the app needs to deliver your chats, and you can delete it at any time from inside the app.',
       sections: [
         ['What we keep, and why', [
           'Your account: email address, a password (stored only as a secure hash by our database provider), your @username and display name and, if you add them, a profile photo, an "about" line and a name colour. We need these so you can sign in and people can find you.',
@@ -33,7 +38,7 @@ const DOCS = {
           'Projects, if a group is made one: its stage, dates, brief and details (such as artist, title, category and budget), tasks, location scouting (places, addresses, contact names and numbers you enter, notes and photos), ordinos linked to it and a cover picture. Every member of the group can see and change these. The project\'s admin side (budget, expenses, who worked on it and their fees) is seen only by the group\'s admins and the members they choose, and so is how often each member opened the project and for how long. All of it is deleted when the group stops being a project or is deleted.',
           'PROjects (optional, off until you turn it on): a project group has three chats (Pre Production, Production, Post Production); the group\'s admins choose who sees which, and only those in Pre Production and the admins can change the project; everyone in the group can see its Overview (song, ordino, open tasks and the team). A background picture a member uploads for the project is seen by everyone who sees it. Notices about tasks (put on a task, a task done, a task due) are shown only to the person they concern. Someone who linked a Production Hub can mark contacts as Hub Members with a category; these people are added to that person\'s new project groups in that category.',
           'Production Hub: if a project is tied to a Production Hub (The Mad Lions\' production tool, a separate service you link with a key), its title, stage, shoot day, category, tasks and locations are kept the same on both sides, and the hub\'s cover, songs, location photos and published ordinos are shown in RoarMe. When you use the $ in a project\'s chat, what you enter (a payment: description, role, amount, status, notes; or an expense: amount, VAT, what for, category, shop, date, who paid, notes and the photo or PDF of the receipt) is sent to that hub, where you are found by your RoarMe email; it is kept there under the hub\'s own terms.',
-          'Roar for Claude (optional): if you add the Roar connector to Claude (Anthropic\'s assistant) and sign in on its page at connect.roarme.app, Claude can, only when you ask it, read and search your mail in the accounts you have in RoarMe, your chats and your PROjects, and see your RoarTransfer transfers; write mail drafts into the account\'s Drafts folder and replies into a chat\'s writing box, which are never sent for you; mark and move mail; and add or change a project\'s tasks. Your password is not given to Claude: it gets a key that works only as you and sees only what you see in RoarMe; the connector keeps none of your mail or messages. What Claude reads is handled by Anthropic under its own terms. Disconnect Roar in Claude\'s settings to stop it at any time; an unused key ends after 60 days.',
+          'Roar for Claude (optional): if you add the Roar connector to Claude (Anthropic\'s assistant) and sign in on its page at connect.roarme.app, Claude can, only when you ask it, read and search your mail in the accounts you have in RoarMe, your chats and your PROjects, and see your RoarTransfer transfers; read and change your RoarList shot lists, with their pictures, floor plans and script; write mail drafts into the account\'s Drafts folder and replies into a chat\'s writing box, which are never sent for you; mark and move mail; and add or change a project\'s tasks. Your password is not given to Claude: it gets a key that works only as you and sees only what you see in RoarMe; the connector keeps none of your mail or messages. What Claude reads is handled by Anthropic under its own terms. Disconnect Roar in Claude\'s settings to stop it at any time; an unused key ends after 60 days.',
           'Reports: if you report a message or a person, we keep the report, your note and a copy of the reported message so we can review it. Reports are seen only by RoarMe\'s administrator.',
           'Errors and backups: when RoarMe breaks on your device it sends us what went wrong (the error, the screen, the kind of device and system), never your messages or files. To keep RoarMe safe we copy its database once a day (the newest ten copies are kept, seen only by RoarMe\'s administrator), keep a second copy of it and of the files you send in private storage at Cloudflare in Europe (what you delete leaves that copy within 30 days, and the copies of the database within 60) and look over it for spam, fake accounts and attacks.',
         ]],
@@ -81,7 +86,7 @@ const DOCS = {
           'Accounts, messages and files are stored with Supabase, our database and storage provider, in London, United Kingdom; RoarTransfer files and the big files of RoarMe Pro with Cloudflare R2. The website is served from GitHub Pages. These providers, and Resend, Twilio, LiveKit, Apple and Google for the parts named above, act on our behalf and keep short technical logs (such as IP address and device type) for security and to keep the service running.',
           'To run RoarMe and keep it safe, its administrator at The Mad Lions can see the list of accounts (name, @username, email, when they joined and were last seen), the details of files sent (name, size, type, when, by whom, how often downloaded) and the reports people send. Never what other messages or files say.',
           'Data is encrypted in transit (HTTPS) and at rest by our providers. Messages are not end-to-end encrypted, except text written while Encrypted Chat is on in a chat: that is encrypted on the device and only the devices of the people in that chat can read it, not RoarMe. Photos, files and voice messages are never end-to-end encrypted.',
-          'Your RoarMe account also signs you in to RoarWriter, Roardino and RoarTransfer. Each of them has its own policy for what it keeps.',
+          'Your RoarMe account also is your Roar Account: it signs you in to every Roar app. Each of them has its own policy for what it keeps, at themadlions.com/legal.',
           'Mail (ROARMAIL): only if you add a mail account in RoarMe, or press Send to RoarMe in RoarMail on your computer, that mail account\'s password (or its Microsoft sign-in) is checked once against its mail server and kept encrypted in Supabase Vault, so RoarMe can read that account\'s mail from its mail server for you and send the mail you write there through it. Nobody can read the password back, not even you; the mail itself is fetched each time you look and is not stored by us; the newest mails and the ones you opened are kept on your phone so they open at once, until you clear them or sign out. Block Sender adds the sender to your block list (the one RoarMail keeps in your Roar Account, or one of its own in RoarMe if you do not use RoarMail). Removing the account in Settings > ROARMAIL, or Remove from RoarMe in RoarMail, deletes the password at once. With Notifications on (Settings > ROARMAIL), our mail server keeps your Inbox connected and, when a mail arrives, sends your devices a notification with its sender, subject and first line; only the number of the newest mail told about is kept.',
         ]],
         ['How long we keep it, and how to delete it', [
@@ -91,7 +96,7 @@ const DOCS = {
           'Devices that stay unused for a long time are signed out automatically. Server logs are kept by our providers for a short time only.',
         ]],
         ['Your rights', [
-          'Under the GDPR you can ask to see, correct, export or delete your data, and you can object to its use. Write to ' + CONTACT + ' and we will answer within one month. You can also complain to the Hellenic Data Protection Authority (www.dpa.gr).',
+          'Under the GDPR you can ask to see, correct, export or delete your data, and you can object to its use. Write to ' + CONTACT + ' and we will answer within one month. You can also complain to the Bulgarian Commission for Personal Data Protection (www.cpdp.bg) or to the authority of the EU country where you live (in Greece, www.dpa.gr).',
           'We process your data to provide the service you asked for (your account and chats), on your consent where the app asks for it (contacts, location, camera, microphone, notifications, which you can withdraw in your device\'s settings), and for our legitimate interest in keeping RoarMe safe (reports and security logs).',
         ]],
         ['Age', [
@@ -101,13 +106,13 @@ const DOCS = {
           'If we change this policy we will update the date above and, for important changes, tell you in the app.',
         ]],
         ['Contact', [
-          'THE MAD LIONS, Athens, Greece · ' + CONTACT,
+          'The controller of your personal data is ' + FIRM.en + ' (THE MAD LIONS) · ' + CONTACT,
         ]],
       ],
     },
     el: {
       title: 'Πολιτική Απορρήτου',
-      lead: 'Το RoarMe είναι μια εφαρμογή συνομιλίας της THE MAD LIONS, Αθήνα, στο web και στο iPhone. Με λίγα λόγια: δεν πουλάμε τα δεδομένα σου, δεν δείχνουμε διαφημίσεις, δεν χρησιμοποιούμε trackers ή ξένα εργαλεία analytics, δεν σε παρακολουθούμε σε άλλες εφαρμογές ή ιστοσελίδες και δεν διαβάζουμε ούτε αναλύουμε τα μηνύματά σου. Κρατάμε μόνο ό,τι χρειάζεται για να λειτουργούν οι συζητήσεις σου, και μπορείς να το σβήσεις όποτε θέλεις μέσα από την εφαρμογή.',
+      lead: 'Το RoarMe είναι μια εφαρμογή συνομιλίας της THE MAD LIONS, στο web και στο iPhone. Με λίγα λόγια: δεν πουλάμε τα δεδομένα σου, δεν δείχνουμε διαφημίσεις, δεν χρησιμοποιούμε trackers ή ξένα εργαλεία analytics, δεν σε παρακολουθούμε σε άλλες εφαρμογές ή ιστοσελίδες και δεν διαβάζουμε ούτε αναλύουμε τα μηνύματά σου. Κρατάμε μόνο ό,τι χρειάζεται για να λειτουργούν οι συζητήσεις σου, και μπορείς να το σβήσεις όποτε θέλεις μέσα από την εφαρμογή.',
       sections: [
         ['Τι κρατάμε και γιατί', [
           'Τον λογαριασμό σου: email, κωδικό (αποθηκεύεται μόνο κρυπτογραφημένος από τον πάροχο της βάσης), το @username και το όνομά σου και, αν τα προσθέσεις, φωτογραφία προφίλ, ένα «σχετικά» και ένα χρώμα ονόματος. Τα χρειαζόμαστε για να συνδέεσαι και να σε βρίσκουν.',
@@ -122,7 +127,7 @@ const DOCS = {
           'Τα projects, αν μια ομάδα γίνει project: η φάση, οι ημερομηνίες, η περιγραφή και τα στοιχεία του (όπως καλλιτέχνης, τίτλος, κατηγορία και budget), εργασίες, location scouting (χώροι, διευθύνσεις, ονόματα και τηλέφωνα επαφών που γράφεις, σημειώσεις και φωτογραφίες), ordinos που συνδέονται με αυτό και μια εικόνα εξωφύλλου. Τα βλέπουν και τα αλλάζουν όλα τα μέλη της ομάδας. Το διαχειριστικό κομμάτι (budget, έξοδα, ποιοι δούλεψαν και οι αμοιβές τους) το βλέπουν μόνο οι διαχειριστές της ομάδας και τα μέλη που επιλέγουν, όπως και πόσες φορές και για πόση ώρα άνοιξε το project κάθε μέλος. Όλα σβήνονται όταν η ομάδα πάψει να είναι project ή διαγραφεί.',
           'PROjects (προαιρετικό, κλειστό μέχρι να το ανοίξεις): μια ομάδα project έχει τρία chat (Pre Production, Production, Post Production)· οι διαχειριστές της ομάδας επιλέγουν ποιος βλέπει ποιο, και μόνο όσοι είναι στο Pre Production και οι διαχειριστές μπορούν να αλλάξουν το project· όλοι στην ομάδα βλέπουν το Overview του (τραγούδι, ordino, ανοιχτές εργασίες και την ομάδα). Μια εικόνα φόντου που ανεβάζει ένα μέλος για το project τη βλέπουν όλοι όσοι το βλέπουν. Οι ειδοποιήσεις για εργασίες (σε έβαλαν σε μια εργασία, μια εργασία έγινε, μια εργασία λήγει) εμφανίζονται μόνο σε αυτόν που αφορούν. Όποιος έχει συνδέσει ένα Production Hub μπορεί να ορίσει επαφές ως Hub Members με μια κατηγορία· αυτοί μπαίνουν στις νέες ομάδες project του σε αυτή την κατηγορία.',
           'Production Hub: αν ένα project είναι συνδεδεμένο με ένα Production Hub (το εργαλείο παραγωγής της The Mad Lions, ξεχωριστή υπηρεσία που συνδέεις με ένα κλειδί), ο τίτλος, η φάση, η μέρα γυρίσματος, η κατηγορία, οι εργασίες και οι τοποθεσίες μένουν ίδια και στις δύο πλευρές, και το εξώφυλλο, τα τραγούδια, οι φωτογραφίες τοποθεσιών και τα δημοσιευμένα ordinos του hub φαίνονται στο RoarMe. Όταν χρησιμοποιείς το $ στο chat ενός project, ό,τι γράφεις (μια πληρωμή: περιγραφή, ρόλος, ποσό, κατάσταση, σημειώσεις· ή ένα έξοδο: ποσό, ΦΠΑ, για τι, κατηγορία, κατάστημα, ημερομηνία, ποιος πλήρωσε, σημειώσεις και η φωτογραφία ή το PDF της απόδειξης) στέλνεται σε αυτό το hub, όπου σε βρίσκει από το email του RoarMe· φυλάσσεται εκεί με τους όρους του hub.',
-          'Roar για το Claude (προαιρετικό): αν προσθέσεις τον connector Roar στο Claude (τον βοηθό της Anthropic) και συνδεθείς στη σελίδα του, connect.roarme.app, το Claude μπορεί, μόνο όταν του το ζητήσεις, να διαβάζει και να ψάχνει τα mail των λογαριασμών που έχεις στο RoarMe, τα chat και τα PROjects σου, και να βλέπει τα transfers σου στο RoarTransfer· να γράφει πρόχειρα mail στον φάκελο Drafts του λογαριασμού και απαντήσεις στο κουτί γραφής ενός chat, που δεν στέλνονται ποτέ για σένα· να σημαδεύει και να μετακινεί mail· και να προσθέτει ή να αλλάζει τις εργασίες ενός project. Ο κωδικός σου δεν δίνεται στο Claude: παίρνει ένα κλειδί που δουλεύει μόνο ως εσύ και βλέπει μόνο ό,τι βλέπεις στο RoarMe· ο connector δεν κρατά κανένα mail ή μήνυμά σου. Ό,τι διαβάζει το Claude το χειρίζεται η Anthropic με τους δικούς της όρους. Αποσύνδεσε το Roar από τις ρυθμίσεις του Claude για να το σταματήσεις όποτε θες· ένα κλειδί που δεν χρησιμοποιείται λήγει σε 60 μέρες.',
+          'Roar για το Claude (προαιρετικό): αν προσθέσεις τον connector Roar στο Claude (τον βοηθό της Anthropic) και συνδεθείς στη σελίδα του, connect.roarme.app, το Claude μπορεί, μόνο όταν του το ζητήσεις, να διαβάζει και να ψάχνει τα mail των λογαριασμών που έχεις στο RoarMe, τα chat και τα PROjects σου, και να βλέπει τα transfers σου στο RoarTransfer· να διαβάζει και να αλλάζει τα shot lists σου στο RoarList, με τις εικόνες, τις κατόψεις και το σενάριό τους· να γράφει πρόχειρα mail στον φάκελο Drafts του λογαριασμού και απαντήσεις στο κουτί γραφής ενός chat, που δεν στέλνονται ποτέ για σένα· να σημαδεύει και να μετακινεί mail· και να προσθέτει ή να αλλάζει τις εργασίες ενός project. Ο κωδικός σου δεν δίνεται στο Claude: παίρνει ένα κλειδί που δουλεύει μόνο ως εσύ και βλέπει μόνο ό,τι βλέπεις στο RoarMe· ο connector δεν κρατά κανένα mail ή μήνυμά σου. Ό,τι διαβάζει το Claude το χειρίζεται η Anthropic με τους δικούς της όρους. Αποσύνδεσε το Roar από τις ρυθμίσεις του Claude για να το σταματήσεις όποτε θες· ένα κλειδί που δεν χρησιμοποιείται λήγει σε 60 μέρες.',
           'Αναφορές: αν αναφέρεις ένα μήνυμα ή ένα άτομο, κρατάμε την αναφορά, το σημείωμά σου και ένα αντίγραφο του μηνύματος για να την εξετάσουμε. Τις αναφορές τις βλέπει μόνο ο διαχειριστής του RoarMe.',
           'Σφάλματα και αντίγραφα ασφαλείας: όταν το RoarMe χαλάσει στη συσκευή σου, μας στέλνει τι πήγε στραβά (το σφάλμα, την οθόνη, το είδος της συσκευής και του συστήματος), ποτέ τα μηνύματα ή τα αρχεία σου. Για να μένει ασφαλές, αντιγράφουμε τη βάση του μία φορά τη μέρα (κρατάμε τα δέκα πιο πρόσφατα αντίγραφα, που τα βλέπει μόνο ο διαχειριστής του RoarMe), κρατάμε ένα δεύτερο αντίγραφό της και των αρχείων που στέλνεις σε ιδιωτικό χώρο της Cloudflare στην Ευρώπη (ό,τι διαγράφεις φεύγει και από εκεί μέσα σε 30 μέρες, και τα αντίγραφα της βάσης μέσα σε 60) και την ελέγχουμε για spam, ψεύτικους λογαριασμούς και επιθέσεις.',
         ]],
@@ -170,7 +175,7 @@ const DOCS = {
           'Οι λογαριασμοί, τα μηνύματα και τα αρχεία φυλάσσονται στη Supabase, τον πάροχο βάσης δεδομένων και αποθήκευσης, στο Λονδίνο, Ηνωμένο Βασίλειο· τα αρχεία του RoarTransfer και τα μεγάλα αρχεία του RoarMe Pro στο Cloudflare R2. Η ιστοσελίδα σερβίρεται από το GitHub Pages. Οι πάροχοι αυτοί, και οι Resend, Twilio, LiveKit, Apple και Google για όσα αναφέρονται πιο πάνω, λειτουργούν για λογαριασμό μας και κρατούν σύντομα τεχνικά αρχεία (όπως διεύθυνση IP και τύπο συσκευής) για ασφάλεια και για τη λειτουργία της υπηρεσίας.',
           'Για να λειτουργεί το RoarMe και να μένει ασφαλές, ο διαχειριστής του στη The Mad Lions βλέπει τη λίστα των λογαριασμών (όνομα, @username, email, πότε γράφτηκαν και πότε εμφανίστηκαν τελευταία), τα στοιχεία των αρχείων που στέλνονται (όνομα, μέγεθος, τύπος, πότε, από ποιον, πόσες φορές κατέβηκαν) και τις αναφορές που στέλνονται. Ποτέ τι λένε τα άλλα μηνύματα ή τα αρχεία.',
           'Τα δεδομένα κρυπτογραφούνται κατά τη μεταφορά (HTTPS) και κατά την αποθήκευση από τους παρόχους. Τα μηνύματα δεν έχουν κρυπτογράφηση από άκρο σε άκρο, εκτός από το κείμενο που γράφεται όσο είναι ανοιχτή η Κρυπτογραφημένη συνομιλία: αυτό κρυπτογραφείται στη συσκευή και μόνο οι συσκευές όσων είναι στη συζήτηση μπορούν να το διαβάσουν, όχι το RoarMe. Οι φωτογραφίες, τα αρχεία και τα φωνητικά δεν έχουν ποτέ κρυπτογράφηση από άκρο σε άκρο.',
-          'Ο λογαριασμός σου στο RoarMe σε συνδέει και στα RoarWriter, Roardino και RoarTransfer. Το καθένα έχει τη δική του πολιτική για το τι κρατάει.',
+          'Ο λογαριασμός σου στο RoarMe είναι ο Roar Account σου: σε συνδέει σε κάθε εφαρμογή Roar. Η καθεμία έχει τη δική της πολιτική για το τι κρατάει, στο themadlions.com/legal.',
           'Mail (ROARMAIL): μόνο αν προσθέσεις λογαριασμό email στο RoarMe, ή πατήσεις Send to RoarMe στο RoarMail του υπολογιστή σου, ο κωδικός εκείνου του λογαριασμού (ή η σύνδεσή του με τη Microsoft) ελέγχεται μία φορά στον mail server του και φυλάσσεται κρυπτογραφημένος στο Supabase Vault, ώστε το RoarMe να διαβάζει για σένα τα mail του από τον mail server του και να στέλνει από εκεί όσα γράφεις. Τον κωδικό δεν μπορεί να τον διαβάσει κανείς, ούτε εσύ· τα ίδια τα mail φέρνονται κάθε φορά που τα βλέπεις και δεν τα κρατάμε· τα πιο πρόσφατα και όσα άνοιξες φυλάσσονται στο κινητό σου για να ανοίγουν αμέσως, ώσπου να τα σβήσεις ή να αποσυνδεθείς. Το Block Sender βάζει τον αποστολέα στη λίστα αποκλεισμών σου (αυτή που κρατά το RoarMail στον Roar Account σου, ή μια δική του στο RoarMe αν δεν χρησιμοποιείς το RoarMail). Η αφαίρεση του λογαριασμού στο Settings > ROARMAIL, ή το Remove from RoarMe στο RoarMail, σβήνει αμέσως τον κωδικό. Με τις ειδοποιήσεις ανοιχτές (Settings > ROARMAIL), ο mail server μας κρατά το Inbox σου συνδεδεμένο και, όταν έρθει mail, στέλνει στις συσκευές σου ειδοποίηση με τον αποστολέα, το θέμα και την πρώτη γραμμή του· κρατάμε μόνο τον αριθμό του τελευταίου mail που ειπώθηκε.',
         ]],
         ['Πόσο τα κρατάμε και πώς τα σβήνεις', [
@@ -180,7 +185,7 @@ const DOCS = {
           'Συσκευές που μένουν πολύ καιρό αχρησιμοποίητες αποσυνδέονται αυτόματα. Τα τεχνικά αρχεία των παρόχων κρατιούνται για λίγο μόνο.',
         ]],
         ['Τα δικαιώματά σου', [
-          'Σύμφωνα με τον GDPR μπορείς να ζητήσεις να δεις, να διορθώσεις, να εξαγάγεις ή να σβήσεις τα δεδομένα σου, και να αντιταχθείς στη χρήση τους. Γράψε στο ' + CONTACT + ' και θα απαντήσουμε μέσα σε έναν μήνα. Μπορείς επίσης να απευθυνθείς στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (www.dpa.gr).',
+          'Σύμφωνα με τον GDPR μπορείς να ζητήσεις να δεις, να διορθώσεις, να εξαγάγεις ή να σβήσεις τα δεδομένα σου, και να αντιταχθείς στη χρήση τους. Γράψε στο ' + CONTACT + ' και θα απαντήσουμε μέσα σε έναν μήνα. Μπορείς επίσης να απευθυνθείς στη βουλγαρική Επιτροπή Προστασίας Προσωπικών Δεδομένων (www.cpdp.bg) ή στην αρχή της χώρας της ΕΕ όπου ζεις (στην Ελλάδα, www.dpa.gr).',
           'Επεξεργαζόμαστε τα δεδομένα σου για να σου δώσουμε την υπηρεσία που ζήτησες (λογαριασμός και συζητήσεις), με τη συγκατάθεσή σου όπου η εφαρμογή τη ζητά (επαφές, τοποθεσία, κάμερα, μικρόφωνο, ειδοποιήσεις, που μπορείς να ανακαλέσεις από τις ρυθμίσεις της συσκευής σου), και για το έννομο συμφέρον μας να κρατάμε το RoarMe ασφαλές (αναφορές και αρχεία ασφαλείας).',
         ]],
         ['Ηλικία', [
@@ -190,7 +195,7 @@ const DOCS = {
           'Αν αλλάξουμε αυτή την πολιτική θα ενημερώσουμε την ημερομηνία πιο πάνω και, για σημαντικές αλλαγές, θα σε ενημερώσουμε μέσα στην εφαρμογή.',
         ]],
         ['Επικοινωνία', [
-          'THE MAD LIONS, Αθήνα · ' + CONTACT,
+          'Υπεύθυνος επεξεργασίας των προσωπικών σου δεδομένων είναι η ' + FIRM.el + ' (THE MAD LIONS) · ' + CONTACT,
         ]],
       ],
     },
@@ -198,7 +203,7 @@ const DOCS = {
   terms: {
     en: {
       title: 'Terms of Service',
-      lead: 'These terms are the agreement between you and THE MAD LIONS, Athens, Greece, for using RoarMe. By creating an account you accept them.',
+      lead: 'These terms are the agreement between you and ' + FIRM.en + ' (THE MAD LIONS), for using RoarMe. By creating an account you accept them.',
       sections: [
         ['Your account', [
           'You must be 15 or older. Give a real email address, keep your password and devices safe, and tell us if you think someone else is using your account.',
@@ -227,13 +232,13 @@ const DOCS = {
           'We may change, add or remove features, and we may stop the service, telling you in advance where we can.',
         ]],
         ['Liability', [
-          'As far as the law allows, THE MAD LIONS is not liable for indirect losses or for loss of data or content. Nothing here limits rights you have as a consumer under Greek and EU law.',
+          'As far as the law allows, THE MAD LIONS is not liable for indirect losses or for loss of data or content. Nothing here limits rights you have as a consumer under EU law and the law of the country where you live.',
         ]],
         ['Ending', [
           'You can stop using RoarMe and delete your account at any time in Settings > Account.',
         ]],
         ['Law', [
-          'These terms are governed by Greek law; the courts of Athens have jurisdiction, without affecting your rights as a consumer.',
+          'These terms follow the law of Bulgaria, and the courts of Blagoevgrad decide any dispute, unless the law where you live as a consumer gives you the right to go to your own courts or to rely on its rules.',
         ]],
         ['Changes and contact', [
           'If we change these terms we will update the date above and tell you in the app for important changes. Questions: ' + CONTACT + '.',
@@ -242,7 +247,7 @@ const DOCS = {
     },
     el: {
       title: 'Όροι Χρήσης',
-      lead: 'Οι όροι αυτοί είναι η συμφωνία ανάμεσα σε εσένα και τη THE MAD LIONS, Αθήνα, για τη χρήση του RoarMe. Με τη δημιουργία λογαριασμού τους αποδέχεσαι.',
+      lead: 'Οι όροι αυτοί είναι η συμφωνία ανάμεσα σε εσένα και τη ' + FIRM.el + ' (THE MAD LIONS), για τη χρήση του RoarMe. Με τη δημιουργία λογαριασμού τους αποδέχεσαι.',
       sections: [
         ['Ο λογαριασμός σου', [
           'Πρέπει να είσαι 15 ετών και άνω. Δώσε πραγματικό email, φύλαγε τον κωδικό και τις συσκευές σου, και πες μας αν πιστεύεις ότι κάποιος άλλος χρησιμοποιεί τον λογαριασμό σου.',
@@ -271,13 +276,13 @@ const DOCS = {
           'Μπορούμε να αλλάξουμε, να προσθέσουμε ή να αφαιρέσουμε λειτουργίες, και να σταματήσουμε την υπηρεσία, ενημερώνοντάς σε από πριν όπου είναι δυνατό.',
         ]],
         ['Ευθύνη', [
-          'Στον βαθμό που το επιτρέπει ο νόμος, η THE MAD LIONS δεν ευθύνεται για έμμεσες ζημίες ή για απώλεια δεδομένων ή περιεχομένου. Τίποτα εδώ δεν περιορίζει τα δικαιώματα που έχεις ως καταναλωτής σύμφωνα με το ελληνικό και το ευρωπαϊκό δίκαιο.',
+          'Στον βαθμό που το επιτρέπει ο νόμος, η THE MAD LIONS δεν ευθύνεται για έμμεσες ζημίες ή για απώλεια δεδομένων ή περιεχομένου. Τίποτα εδώ δεν περιορίζει τα δικαιώματα που έχεις ως καταναλωτής σύμφωνα με το ευρωπαϊκό δίκαιο και το δίκαιο της χώρας όπου ζεις.',
         ]],
         ['Τερματισμός', [
           'Μπορείς να σταματήσεις να χρησιμοποιείς το RoarMe και να σβήσεις τον λογαριασμό σου όποτε θέλεις, από Ρυθμίσεις > Λογαριασμός.',
         ]],
         ['Δίκαιο', [
-          'Οι όροι διέπονται από το ελληνικό δίκαιο· αρμόδια είναι τα δικαστήρια της Αθήνας, με την επιφύλαξη των δικαιωμάτων σου ως καταναλωτή.',
+          'Οι όροι αυτοί διέπονται από το δίκαιο της Βουλγαρίας, και για κάθε διαφορά αρμόδια είναι τα δικαστήρια του Blagoevgrad, εκτός αν ο νόμος του τόπου όπου ζεις ως καταναλωτής σου δίνει το δικαίωμα να πας στα δικά σου δικαστήρια ή να βασιστείς στους δικούς του κανόνες.',
         ]],
         ['Αλλαγές και επικοινωνία', [
           'Αν αλλάξουμε τους όρους θα ενημερώσουμε την ημερομηνία πιο πάνω και θα σε ενημερώσουμε μέσα στην εφαρμογή για σημαντικές αλλαγές. Ερωτήσεις: ' + CONTACT + '.',

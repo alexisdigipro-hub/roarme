@@ -32,7 +32,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   its Russian and German in i18n-ru.js / i18n-de.js. Lab things in a `lab: true` section.
 - Every change: a dated note at the end of docs/HISTORY.md; if it changes something written here, change it here too.
 - Workflows: pages.yml (site + web app), ios.yml (testflight), desktop.yml (.dmg / Windows), appstore.yml (listing, submit,
-  screenshots, status), transfer-ios.yml, roardino-ios.yml, qubi-ios.yml. The last three live here only for the App Store key.
+  screenshots, status), mail-ios.yml (RoarMail), transfer-ios.yml, roardino-ios.yml, qubi-ios.yml. The last three live here only for the App Store key.
 - A deploy keeps the js and css of the week's versions before (scripts/keep-old.mjs), so an app left open never asks for a piece that is gone; part.js loads the page again only if one is.
 - Addresses: roarme.app is the public page (landing/), the web app is roarme.app/app/. A person's link is roarme.app/u/?n=name.
   lib.js appUrl() gives the site's address inside the apps, never location.
@@ -51,6 +51,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - RoarMe Pro: mePro.js (who has it, limits, whose name is gold (goldName in chatCommon.jsx, class gname), PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Given as a gift in Admin > Pro (adminPro.jsx, roarme-pro-gift.sql), and the card its person sees once is giftPro.jsx. Every size a chat or a transfer
   takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js), off until Alex says: wordsOpen(), Admin > Controls, Off or Me until the Privacy Policy and the Terms say it.
   Open to everyone since 26 Dec 2026; the sale's own switch is ME_OPEN in roartransfer-pay. store() copies (iPhone, Mac App Store) show nothing of it.
+- RoarMail for iPhone (27 Dec 2026): the same mail built alone, `npm run build:mail` into dist-mail. mailOnly.js MAIL_APP, mailApp.jsx (its frame), scripts/mail-app.mjs (its words and files), mail-ios/ (shell, icon), mail-ios.yml (check; testflight only when he asks), roarmail_push_subs. A change to the mail is a change to both: run `node scripts/smoke-mail.mjs` too (SMOKE_LIKE=dist SMOKE_SHOTS=<dir> compares them).
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
 - Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.
@@ -71,6 +72,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Reorder (reorder.jsx): a message's place in a chat is placeOf(m) (ord_at, else created_at); created_at stays when it was sent (time shown, read marks, pages).
 - Emoji, formatting (an A on its line), lock in the writing box: composeTools.jsx (classes cmt-, no frame, one line and height; always all three on a computer, one button on a phone). Its window is gifPick.jsx with emojiPick.jsx (RoarMoji | Emoji | GIFs, in that order; the list and words in assets/emoji, Unicode CLDR).
   Ours in a message (ours.jsx, classes rme-) are the reactions' pictures: the plain emoji and one unseen sign after it, U+2063 Puffy, U+2064 Chrome. What cuts, cleans or compares a message's words keeps those signs. A writing box draws them with OursOver.
+- Bold, italic, underline and strike are Unicode letters in the text (fancy.jsx). A new place that shows a message's or a chat's words draws them with tmlWord or drawMarks; the writing box has the font Roar Math (scripts/roar-math.py).
 - The first set of our own emoji (RoarMoji, Roary, Roar Emoji) is off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)

@@ -1,6 +1,6 @@
 // The Privacy Policy and the Terms as plain pages, roarme.app/privacy/ and roarme.app/terms/ (Alex, 18 Dec 2026, after
 // Meta restricted the roarme.app link: its crawler runs no JavaScript and saw only the app's sign-in, never the text).
-// The words come from src/legal.jsx itself (DOCS, UPDATED, CONTACT), so the pages never drift from what the app shows.
+// The words come from src/legal.jsx itself (DOCS, UPDATED, FIRM, CONTACT), so the pages never drift from what the app shows.
 //   node scripts/legal-pages.mjs <out dir>      (pages.yml runs it on dist after the landing page is laid at the root)
 import fs from 'fs'
 import path from 'path'
@@ -12,9 +12,10 @@ const grab = (name, end) => {
   if (a < 0 || b < 0) throw new Error(`legal.jsx: ${name} not found`)
   return src.slice(a + `const ${name} =`.length, b).trim().replace(/;$/, '')
 }
-const UPDATED = new Function(`return (${grab('UPDATED', '\nconst CONTACT')})`)()
+const UPDATED = new Function(`return (${grab('UPDATED', '\n// The company')})`)()
+const FIRM = new Function(`return (${grab('FIRM', '\nconst CONTACT')})`)()
 const CONTACT = new Function(`return (${grab('CONTACT', '\nconst DOCS')})`)()
-const DOCS = new Function('CONTACT', 'UPDATED', `return (${grab('DOCS', '\nconst lang')})`)(CONTACT, UPDATED)
+const DOCS = new Function('CONTACT', 'UPDATED', 'FIRM', `return (${grab('DOCS', '\nconst lang')})`)(CONTACT, UPDATED, FIRM)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const out = path.resolve(process.argv[2] || 'dist')

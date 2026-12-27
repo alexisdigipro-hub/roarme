@@ -25,7 +25,7 @@ const PEOPLE = [
   ['Tomas Rei', 'tomasrei', ['actor'], 'Lisbon', 'Actor, forty years on stage', '1961-11-08', 'documentaries'],
   ['Iris Lund', 'irislund', ['director', 'writer'], 'Copenhagen', 'Writer and director', '1985-01-17', 'feature-films'],
   ['Studio Nine', 'studionine', ['motion', 'vfx'], 'Athens', 'Stage visuals and motion', '1990-01-01', 'visuals'],
-].map(([name, handle, kinds, city, headline, birth, pic], i) => ({ id: id(100 + i), owner: i ? id(200 + i) : ME, name, handle, kinds, city, headline, birth, gender: null, avatar: `${pic}.jpg`, minor: false, visible: true, about: '', created_at: ago(9e4), updated_at: ago(60 * i), data: {} }))
+].map(([name, handle, kinds, city, headline, birth, pic], i) => ({ id: id(100 + i), owner: i ? id(200 + i) : ME, name, handle, kinds, city, headline, years: Math.floor((Date.now() - new Date(birth)) / 31557600000), gender: null, avatar: `${pic}.jpg`, minor: false, visible: true, about: '', created_at: ago(9e4), updated_at: ago(60 * i), data: {} }))
 const P = Object.fromEntries(PEOPLE.map((p) => [p.handle, p]))
 const post = (n, who, pics, body, min) => ({ id: id(300 + n), person_id: P[who].id, owner: P[who].owner, kind: 'work', body, media: pics.map((x) => ({ type: 'image', path: `${x}.jpg`, w: 900, h: x === 'front' ? 1466 : 1200 })), created_at: ago(min), views: 120 + n * 37, hide_likes: false, comments_off: false, ai: false, place: null, reply_to: null, pos: null, person: P[who] })
 const POSTS = [
@@ -67,6 +67,7 @@ const answer = async (route) => {
   else if (u.pathname.endsWith('/auth/v1/user')) d = user
   else if (last === 'roar_is_admin') d = false
   else if (last === 'roardino_people') d = only(PEOPLE, u, ['id', 'owner'])
+  else if (last === 'roardino_my_private') d = PEOPLE.filter((p) => p.owner === ME).map((p) => ({ id: p.id, birth: null, guardian: null }))
   else if (last === 'roardino_posts') d = only(POSTS, u, ['id', 'person_id'])
   else if (last === 'roardino_bravos') d = only(likes, u, ['post_id', 'user_id'])
   else if (last === 'roardino_comments') d = only(talk, u, ['post_id'])

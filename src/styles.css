@@ -10600,3 +10600,17 @@ html[data-desktop] { --sat: var(--bar); }
 @media (min-width: 761px) { html[data-desktop] .bpx { --sat: 0px; } }
 /* over a black screen the Mac's three are light, or by Day nobody would see them */
 html.h-black .mwb { color: #fff; }
+
+/* What a button is, in a frame of our own (tips.js; Alex, 27 Dec 2026): a pill of one line that travels from button to button */
+.rtip { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; opacity: 0; width: max-content; max-width: min(520px, calc(100vw - 20px)); color: var(--text); transition: opacity .16s ease; }
+.rtip.on { opacity: 1; }
+.rtip.go { transition: opacity .16s ease, transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+.rtip-in { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 8px 14px; border-radius: 17px; box-sizing: border-box; font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; overflow-wrap: anywhere; background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 8px 24px rgba(20, 24, 32, .18); transform: translateY(5px) scale(.96); transform-origin: var(--tx, 50%) 100%; transition: transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+.rtip.under .rtip-in { transform: translateY(-5px) scale(.96); transform-origin: var(--tx, 50%) 0; }
+.rtip.on .rtip-in { transform: none; }
+.rtip-logo { padding-left: 9px; }
+.rtip-in img { display: block; flex: none; width: 18px; height: 18px; }
+.rtip-in i { display: inline-block; width: 3px; height: 3px; margin: 0 8px; border-radius: 50%; vertical-align: middle; background: currentColor; opacity: .45; }
+html[data-mode='dark'] .rtip-in { background: rgba(48, 48, 54, .97); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 10px 28px rgba(0, 0, 0, .45); }
+html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rtip-in { transition: none; transform: none; } }

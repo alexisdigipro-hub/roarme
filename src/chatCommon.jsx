@@ -35,7 +35,7 @@ export const arrowOpen = { at: 0 }
 const PRO_LETTERS = <g fill="none" stroke="currentColor" strokeWidth="2.1"><path d="M8.05 15.2V5.85h3.3a2.75 2.75 0 0 1 0 5.5h-3.3M18.35 15.2V5.85h3.5a2.7 2.7 0 0 1 0 5.4h-3.5M21.7 11.2l3 4" /><ellipse cx="33" cy="10" rx="4.25" ry="4.25" /></g>
 export const PRO_WORD = <svg className="rp-word" viewBox="7 4.7 31.3 10.6" aria-hidden="true">{PRO_LETTERS}</svg>
 export const PRO_PILL = <svg className="rp-pill" viewBox="0 0 45 20" aria-hidden="true">{PRO_LETTERS}</svg>
-export const PRO_MARK = <svg className="rp-pill rp-badge" viewBox="0 0 45 20" role="img" aria-label="RoarMe Pro"><title>RoarMe Pro</title>{PRO_LETTERS}</svg>
+export const PRO_MARK = <svg className="rp-pill rp-badge" viewBox="0 0 45 20" role="img" aria-label="RoarMe Pro" title="RoarMe Pro">{PRO_LETTERS}</svg>
 export const OFFICIAL = <i className="official" title="Official RoarMe account" aria-label="Official">{svg(<><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8L3.3 15.2l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z" fill="currentColor" stroke="none" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2.2" /></>, 15)}</i>
 
 export async function copyMessageTo(m, roomId, meId) {

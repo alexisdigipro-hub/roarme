@@ -1341,3 +1341,7 @@ No setting was taken out: every label of the old pages was compared with the new
 
 **27 Dec 2026, Encrypted Chat's window in our own look** (Alex, a screenshot: "bring it to our own design"; sample https://claude.ai/artifact/WE6QoRgcKXAe26ZZsgBv7C: 1 a chrome padlock, 2 quiet with no picture, 3 a sentence; he chose "2"). sealAsk.jsx, classes sealw- (themes-halo.css), out of Room.jsx:
 the title in the middle, the same words as before on one soft tile with plain icons, one pill Turn on. Cancel went, the X closes it (he was told). The bar while it is on (.e2e-bar) has no edge and a plain green lock, red when this device has no key. What it does did not change.
+
+**27 Dec 2026, RoarMe Pro in Settings no longer starts the app again** (Alex: "when I press RoarMe Pro the whole chat goes out and comes on"). Made to happen here: the page is a piece fetched when it is first opened; after a new version (a dozen that day) the piece the open app knew was
+gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
+(scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.

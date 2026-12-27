@@ -497,7 +497,7 @@ export default function Chat({ me, setMe }) {
   // the official RoarMe account (Alex, 19 Oct; supabase/official.sql): a badge beside its name, and its chat from Settings
   const [officialIds, setOfficialIds] = useState([])
   useEffect(() => { supabase.from('roar_official').select('user_id').order('main', { ascending: false }).then(({ data }) => setOfficialIds((data || []).map((x) => x.user_id))) }, [])
-  // RoarMe Pro (mePro.js): mine, and who wears the PRO mark, a moment after the start
+  // RoarMe Pro (mePro.js): mine, and whose name is gold, a moment after the start
   const paws = usePaws()
   const mePro = useMePro()
   useEffect(() => { const t = setTimeout(() => loadMePro(me), 1200); return () => clearTimeout(t) }, [me.id]) // eslint-disable-line react-hooks/exhaustive-deps

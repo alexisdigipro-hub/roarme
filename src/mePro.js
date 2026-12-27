@@ -1,4 +1,4 @@
-// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and who wears the PRO mark. The server decides
+// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and whose name is gold. The server decides
 // everything again (supabase/roarme-pro.sql, roartransfer-r2); this only shows it. Bought on the web only, and nothing of it
 // is sold, or opened, inside the iPhone app (Apple 3.1.1 / 3.1.3b): there it stays as Free, and big files are received.
 import { useEffect, useState } from 'react'

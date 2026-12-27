@@ -1341,3 +1341,7 @@ No setting was taken out: every label of the old pages was compared with the new
 
 **27 Dec 2026, the chosen row, third look: no blue frame on a card either** ("everywhere" covers these too). RoarMe Pro's Yearly / Monthly, a pack of reactions (and the six places and the pool under it) and a picked file in the + as a card lost their 2px accent ring: a flat tint, a little stronger than --pick since a card stands alone,
 and the plan has the round tick. A ring stays only round what is itself a colour or a picture (accents, initials, backdrops, wallpapers, app icons) and on Status, whose ring is the status's own colour.
+
+**27 Dec 2026, RoarMe Pro in Settings no longer starts the app again** (Alex: "when I press RoarMe Pro the whole chat goes out and comes on"). Made to happen here: the page is a piece fetched when it is first opened; after a new version (a dozen that day) the piece the open app knew was
+gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
+(scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.

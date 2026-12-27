@@ -129,3 +129,27 @@ def bits(pack,T):
     if pack in _b: return _b[pack]
     r={'heart':Bit(load(pack,'heart')),'tear':Bit(cut(load(pack,'sad'),T['sad']['tear']))}; a=load(pack,'dynamite'); lo=T['dynamite'].get('lit',.42)
     s=cut(a,T['dynamite']['star'],lambda a:(a[...,:3].max(-1)>lo).astype(np.uint8)); r['star']=Bit(s); r['conf']=[Bit(q) for q,_ in comps(load(pack,'tada'))] or [r['star']]; _b[pack]=r; return r
+def starpic(fill,edge,rim=None,r=.46,n=5):
+    """a clean star of our own, where the pack's is tied to its fuse"""
+    z=600; a=np.zeros((z,z,4),np.float32); c=z/2
+    def poly(R,col):
+        q=[(c+math.cos(-math.pi/2+math.pi*i/n)*R*(1 if i%2==0 else r),c+z*.02+math.sin(-math.pi/2+math.pi*i/n)*R*(1 if i%2==0 else r)) for i in range(2*n)]; m=np.zeros((z,z),np.uint8); cv2.fillPoly(m,[np.int32(q)],1); return m
+    m=poly(170,0); e=lambda k:cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k))); Y=np.linspace(1.12,.82,z,dtype=np.float32)[:,None,None]
+    for k,col in ((101,rim),(61,edge),(9,fill)):
+        if col is None: continue
+        w=cv2.GaussianBlur(e(k).astype(np.float32),(0,0),1.2)[...,None]; v=np.clip(np.float32(col)[::-1]/255*(Y if col is fill else 1),0,1); a[...,:3]=a[...,:3]*(1-w)+v*w; a[...,3:]=a[...,3:]*(1-w)+w
+    return a
+def strip(fill,edge,rim):
+    a=np.zeros((420,420,4),np.float32)
+    for g,col in ((44,rim),(24,edge),(0,fill)):
+        m=np.zeros((420,420),np.uint8); cv2.fillPoly(m,[np.int32([(140,90),(250,70),(285,340),(175,350)])],1); m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*g+1,2*g+1))); w=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)[...,None]; a[...,:3]=a[...,:3]*(1-w)+np.float32(col)[::-1]/255*w; a[...,3:]=a[...,3:]*(1-w)+w
+    return a
+OWN={'graffiti':((255,205,20),(18,16,16),(245,243,240)),'tattoo':((214,150,40),(24,20,18),(240,226,200)),'chrome':((214,218,226),(120,124,136),None),'scrap':((255,176,60),(196,84,24),None),'rag':((240,184,52),(158,104,24),None)}
+CONF={'graffiti':((236,42,120),(255,205,20),(250,110,30)),'tattoo':((168,32,34),(214,150,40),(240,226,200))}
+_bits=bits
+def bits(pack,T):
+    r=_bits(pack,T)
+    if pack in OWN and not r.get('own'):
+        r['own']=1; f,e,m=OWN[pack]; r['star']=Bit(starpic(f,e,m))
+        if pack in CONF: r['conf']=[Bit(strip(q,e,m)) for q in CONF[pack]]
+    return r

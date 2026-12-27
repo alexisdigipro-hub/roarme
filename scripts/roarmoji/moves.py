@@ -29,18 +29,10 @@ def hearteyes(c):
         for i,e in enumerate(('eyeL','eyeR')): x,y=ctr(T[e]); rise(cv,c.bit['heart'],t,3,x-14,x+14,y-8,30,13,.5,k=i*5+1,t0=.12+.16*i)
     return d
 def love(c):
-    H=[cut(c.a,c.T[k]) for k in('hA','hB','hC')]; base=lift(c.a,H); dt=dist(base); T=c.T
+    H=[cut(c.a,c.T[k]) for k in('hA','hB','hC','hD') if k in c.T]; base=lift(c.a,H); dt=dist(base); T=c.T
     def d(cv,t):
         n=S(t); G=lambda:P().g(50,90,rot=5*n,dy=-1.5*abs(n)); p=G().turn(*T.get('ball',(50,51)),42,3.5*n,0).hold(); q=1-.22*hump(t,.4,.62); p.l(T['mouth'],6,sx=1+.12*abs(n),sy=1+.1*abs(n)).l(T['eyeL'],5,sy=q,sx=1.08).l(T['eyeR'],5,sy=q,sx=1.08); over(cv,p.keep(dt).draw(base))
-        for i,(k,h) in enumerate(zip(('hA','hB','hC'),H)): x,y=ctr(T[k]); u=(t-.16*i)%1; b=hump(u,0,.3)+.5*hump(u,.28,.5); f=S(t,1,i*.33); over(cv,G().g(x,y,rot=11*f,sx=(1+.2*b)*(1-.10*abs(C(t,1,i*.33))),sy=1+.2*b,dy=2*f,dx=1.2*C(t,1,i*.33)).draw(h)); rise(cv,c.bit['heart'],t,2,x-7,x+7,y-5,24,11,.5,k=i*3+2,t0=.2*i)
-    return d
-def _love(c):
-    T=c.T; H=[T[k] for k in('hA','hB','hC')]
-    def d(cv,t):
-        n=S(t); p=P().g(50,90,rot=5*n,dy=-1.5*abs(n)).turn(*T.get('ball',(50,51)),42,3.5*n,0)
-        for i,h in enumerate(H): b=hump((t-.16*i)%1,0,.3)+.5*hump((t-.16*i)%1,.28,.5); f=S(t,1,i*.33); p.l(h,6,sx=1+.2*b,sy=1+.2*b,rot=9*f,dy=1.6*f)
-        q=1-.22*hump(t,.4,.62); p.l(T['mouth'],6,sx=1+.12*abs(n),sy=1+.1*abs(n)).l(T['eyeL'],5,sy=q,sx=1.08).l(T['eyeR'],5,sy=q,sx=1.08); over(cv,p.draw(c.a))
-        for i,h in enumerate(H): x,y=ctr(h); rise(cv,c.bit['heart'],t,2,x-7,x+7,y-5,24,11,.5,k=i*3+2,t0=.2*i)
+        for i,(k,h) in enumerate(zip(('hA','hB','hC','hD'),H)): x,y=ctr(T[k]); u=(t-.16*i)%1; b=hump(u,0,.3)+.5*hump(u,.28,.5); f=S(t,1,i*.33); over(cv,G().g(x,y,rot=11*f,sx=(1+.2*b)*(1-.10*abs(C(t,1,i*.33))),sy=1+.2*b,dy=2*f,dx=1.2*C(t,1,i*.33)).draw(h)); rise(cv,c.bit['heart'],t,2,x-7,x+7,y-5,24,11,.5,k=i*3+2,t0=.2*i)
     return d
 def kiss(c):
     T=c.T; mx,my=ctr(T['mouth']); Hh=cut(c.a,T['heart']) if 'heart' in T else None; base=lift(c.a,[Hh]) if Hh is not None else c.a; dt=dist(base)
@@ -62,7 +54,7 @@ def wow(c):
         for k,s in(('browL',-1),('browR',1)):
             if k in T: p.l(T[k],4,dy=-2.6*o,rot=s*5*o)
         e=1+.11*max(0,o)-.1*max(0,-o)*2; ey=e*(1-.5*bl)*(1-.35*max(0,-o)*2)
-        p.l(T['eyeL'],6,sx=e,sy=ey).l(T['eyeR'],6,sx=e,sy=ey).l(T['mouth'],10,sx=1+.34*o,sy=1+.6*o,dy=2*o); over(cv,p.keep(c.dt).draw(c.a))
+        p.l(T['eyeL'],6,sx=e,sy=ey).l(T['eyeR'],6,sx=e,sy=ey).l(T['mouth'],10,sx=1+.34*o,sy=1+T.get('open',.6)*o,dy=T.get('low',2)*o); over(cv,p.keep(c.dt).draw(c.a))
     return d
 def sad(c):
     T=c.T; x,y=ctr(T['tear']); y1=T['tear'][3]
@@ -89,7 +81,7 @@ def cry(c):
             for j in range(4): u=((t-j/4-(.12 if s>0 else 0))%1)/.36; drop(cv,c.bit['tear'],u,X+s*2,Y-9,s*(14+7*R(j)),-10-7*R(j,2),12,-s*(25+60*min(u,1)),40)
     return d
 def joy(c):
-    T=c.T
+    T=c.T; tr=Bit(cut(c.a,T['tearL'])) if T.get('own') else c.bit['tear']
     def d(cv,t):
         w=S(t,6); n=S(t,2); e=1
         p=P().g(50,96,rot=9*n,sx=1+.03*w,sy=1-.04*w,dx=2*n,dy=-1.6*abs(S(t,3))).turn(50,50,49,4*n,-1.5*w).hold().l(T['mouth'],8,sx=1+.03*w,sy=1+.03+.13*w)
@@ -99,7 +91,7 @@ def joy(c):
         over(cv,p.keep(c.dt).draw(c.a))
         for k,s in(('tearL',-1),('tearR',1)):
             X,Y=ctr(T[k])
-            for j in range(4): u=((t-j/4-(.12 if s>0 else 0))%1)/.4; drop(cv,c.bit['tear'],u,X,Y,s*(14+8*R(j)),-26-8*R(j,2),11,-s*(20+90*min(u,1)),46)
+            for j in range(4): u=((t-j/4-(.12 if s>0 else 0))%1)/.4; drop(cv,tr,u,X,Y,s*(14+8*R(j)),-26-8*R(j,2),11,-s*(20+90*min(u,1)),46)
     return d
 def angry(c):
     T=c.T
@@ -108,13 +100,15 @@ def angry(c):
         p=P().g(50,96,rot=.9*q,dx=1.1*q,sx=1+.045*g,sy=1+.02*g-.0*q).turn(50,50,50,.8*q,3.5*g).hold()
         for k,s in(('browL',1),('browR',-1)): p.l(T[k],6,rot=s*9*g,dy=2.6*g,dx=s*1.6*g)
         p.l(T['eyeL'],4,sy=1-.14*g).l(T['eyeR'],4,sy=1-.14*g).l(T['mouth'],8,sx=1+.16*g,sy=1+.25*g+.05*q); 
-        im=p.keep(c.dt).draw(c.a); hot=np.array([.72,.72,1.12],np.float32); im[...,:3]*=1+(hot-1)*g*.55; im[...,:3]=np.minimum(im[...,:3],im[...,3:]); over(cv,im)
+        im=p.keep(c.dt).draw(c.a); hot=np.array([.72,.72,1.12],np.float32); M=im[...,:3].max(-1); ct=ss(.3,.6,(M-im[...,:3].min(-1))/np.maximum(M,1e-3))[...,None]; im[...,:3]*=1+(hot-1)*g*.55*ct; im[...,:3]=np.minimum(im[...,:3],im[...,3:]); over(cv,im)
     return d
 def cool(c):
-    T=c.T; b=T['glasses']; gl=cut(c.a,(max(b[0],0),b[1],min(b[2],100),b[3])); base=lift(c.a,[gl],True,17); dt=dist(base); box=((GX>b[0])&(GX<b[2])&(GY>b[1])&(GY<b[3])).astype(np.float32)
+    T=c.T; b=T['glasses']; gl=cut(c.a,(max(b[0],0),b[1],min(b[2],100),b[3])); base=lift(c.a,[gl],True,17); dt=dist(base); glm=P().draw(gl)[...,3]
     def d(cv,t):
         dn=keys(t,(0,0),(.22,1),(.4,1),(.52,-.16),(.62,0),(1,0)); nd=spr(t,.52,2.2,7)*(1-ss(.9,1,t)); n=S(t)
         p=P().g(50,96,rot=3*n-3*nd,sy=1-.035*nd,sx=1+.02*nd).turn(50,50,50,3*n,2.4*dn-5*nd)
+        if T.get('warp'):
+            b2=(b[0]-6,b[1]+3,b[2]+6,b[3]-3); p.l(b2,13,dy=5*dn-2*nd,rot=-2*dn).l(T['mouth'],7,sx=1+.14*hump(t,.5,1)); im=p.draw(c.a); g2=im.copy(); shine(g2,t,.56,.92,.85); m=np.roll(glm,int((5*dn-2*nd)/U),0)[...,None]; over(cv,im*(1-m)+g2*m); burst(cv,c.bit['star'],t,.62,1,b[2]-10,b[1]+7,0,20,.3,g=0,spin=90); return
         p.hold().l(T['mouth'],7,sx=1+.14*hump(t,.5,1),dx=1.5*hump(t,.5,1),rot=-7*hump(t,.5,1)); over(cv,p.keep(dt).draw(base))
         G=P().g(50,96,rot=3*n-3*nd,sy=1-.035*nd,sx=1+.02*nd).g((b[0]+b[2])/2,(b[1]+b[3])/2,dy=6*dn-2.5*nd,dx=2*n,rot=-3.5*dn).draw(gl); g2=G.copy(); shine(g2,t,.56,.92,.85); over(cv,g2)
         burst(cv,c.bit['star'],t,.62,1,b[2]-10,b[1]+7,0,20,.3,g=0,spin=90)
@@ -137,15 +131,37 @@ def party(c):
         G=lambda:P().g(50,96,rot=4*n-3*bl*s,sx=1+.05*sq,sy=1-.03*max(0,bl)); p=G().turn(45,58,42,3*n,0).l(T['hat'],4,rot=5*S(t,2)-2*bl,dy=-3*hump(t,.2,.45),piv=T.get('hatp',(hx,T['hat'][3])))
         for k in('eyeL','eyeR'): p.l(T[k],4,sy=1-.2*max(0,bl),dy=-1.2*max(0,bl))
         if 'mouth' in T: p.l(T['mouth'],4,sx=1-.1*max(0,bl))
-        over(cv,p.draw(base)); over(cv,G().g(X0,ym,sx=1+T.get('far',.22)*bl+q,sy=1+.10*bl,rot=-3*bl*s+3*S(t,3)*.4,dx=1.5*n).draw(bl_))
+        if T.get('warp'):
+            e0=abs(ed)-4*s; k=1+.42*bl+2*q; band=lambda y:1-ss((bx[3]-bx[1])/2+3,(bx[3]-bx[1])/2+12,np.abs(y-(bx[1]+bx[3])/2)); far=lambda x:np.maximum((x-e0)*s,0)
+            p.off(lambda x,y:s*far(x)*(1-1/k)*band(y),lambda x,y:-2.5*bl*band(y)*ss(0,12,far(x))); over(cv,p.draw(c.a))
+        else: over(cv,p.draw(base)); over(cv,G().g(X0,ym,sx=1+T.get('far',.22)*bl+q,sy=1+.10*bl,rot=-3*bl*s+3*S(t,3)*.4,dx=1.5*n).draw(bl_))
         X=bx[2] if s>0 else bx[0]; burst(cv,c.bit['conf']+[c.bit['star']],t,.22,12,X-6*s,bx[1]-4,40,11,.62,-165,-15,g=46,k=3); burst(cv,c.bit['conf'],t,.7,6,hx,hy-14,24,9,.4,-170,-10,g=26,k=5)
     return d
 def eyes(c):
+    if 'ell' in c.T: return eyes2(c)
     T=c.T; E_=[T['eyeL'],T['eyeR']]; pu=[cut(c.a,b,(lambda a:(a[...,:3].max(-1)<T.get('dark',.42)).astype(np.uint8)) if T.get('ink',1) else None) for b in E_]; base=lift(c.a,pu,False,T.get('grow',13)); lo,hi=T.get('look',(-.1,1)); go=T.get('go',(17,3))
     def d(cv,t):
         l=keys(t,(0,0),(.12,1),(.36,1),(.46,0),(.62,0),(.74,1),(.86,1),(.96,0),(1,0)); l=lo+(hi-lo)*l if l else 0; l=keys(t,(0,0),(.12,hi),(.36,hi),(.48,lo),(.64,lo),(.74,0),(1,0)); u=hump(t,.72,1); sq=hump(t,.36,.5)+hump(t,.02,.14)
-        G=lambda:P().g(50,75,sx=1+.045*sq-.05*u,sy=1-.08*sq+.12*u,dx=1.8*l,rot=2*l); over(cv,G().draw(base))
+        G=lambda:P().g(50,75,sx=1+.045*sq-.05*u,sy=1-.08*sq+.12*u,dx=1.8*l,rot=2*l)
+        over(cv,G().draw(base))
         for b,q in zip(E_,pu): x,y=ctr(b); over(cv,G().g(x,y,dx=go[0]*l,dy=go[1]*l-1.5*u,sx=1-.06*abs(l)+.12*u,sy=1+.12*u).draw(q))
+    return d
+def eyes2(c):
+    """the pupil as an exact oval that slides behind the rim"""
+    T=c.T; e=T['ell']; gx,gy=T['go']; lo,hi=T.get('look',(-.1,1)); g=((np.mgrid[0:Q,0:Q]+.5)*100/Q).astype(np.float32); Y,X=g
+    oval=lambda q,x,y,f=.5,d=0:1-ss(1-f/min(q[2:]),1+f/min(q[2:]),np.hypot((x-q[0])/(q[2]+d),(y-q[1])/(q[3]+d)))
+    ball=e[0::2]; pup=e[1::2]; pu=[(c.a*oval(q,X,Y)[...,None]).astype(np.float32) for q in pup]; hole=sum(oval(q,X,Y,.5,1.6 if T['mir'] else 3.2) for q in pup)>.02
+    f=fill(c.a,hole); w=np.clip(cv2.GaussianBlur(cv2.dilate(hole.astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2.5),0,1)[...,None]
+    inb=np.clip(sum(oval(b,X,Y,.8) for b in ball),0,1)[...,None]; w=w*inb; b0=(c.a*(1-w)+f*c.a[...,3:]*w).astype(np.float32); b1=b0
+    if T['mir']:
+        b1=b0.copy()
+        for b,q in zip(ball,pup):
+            s=1 if q[0]>b[0] else -1; m=cv2.remap(b0,((2*b[0]-X)*Q/100-.5).astype(np.float32),(Y*Q/100-.5).astype(np.float32),cv2.INTER_LINEAR); k=(oval(b,X,Y,.8,-.6)*ss(-1.5,3.5,(X-b[0])*s))[...,None]; b1=(b1*(1-k)+m*k).astype(np.float32)
+    def d(cv,t):
+        l=keys(t,(0,0),(.12,hi),(.36,hi),(.48,lo),(.64,lo),(.74,0),(1,0)); u=hump(t,.72,1); sq=hump(t,.36,.5)+hump(t,.02,.14); r=min(1,abs(l)*2.2); far=max(hi,-lo)
+        G=lambda:P().g(50,75,sx=1+.045*sq-.05*u,sy=1-.08*sq+.12*u,dx=1.8*l,rot=2*l); over(cv,G().draw(b0*(1-r)+b1*r if r else b0))
+        for b,q,a in zip(ball,pup,pu):
+            p=G(); lim=oval(b,p.x,p.y,.6,.6)[...,None]; z=p.g(q[0],q[1],dx=gx*l,dy=gy*l-1.2*u,sx=1-.07*abs(l)+.05*u,sy=1+.05*u).draw(a); k=ss(0,.15,abs(l))[()] if abs(l)>0 else 0; over(cv,z*(1-k+k*lim))
     return d
 def lion(c):
     T=c.T; mx,my=ctr(T['mouth'])
@@ -185,7 +201,7 @@ def skull(c):
 def check(c):
     T=c.T; b=T['tick']; tk=cut(c.a,b); base=lift(c.a,[tk],False,13); x,y=ctr(b)
     def d(cv,t):
-        s=keys(t,(0,1),(.10,.45),(.24,1.2),(.34,.94),(.44,1),(1,1)); q=keys(t,(0,0),(.12,1),(.24,-.8),(.38,.25),(.5,0),(1,0)); burst(cv,c.bit['star'],t,.16,9,50,50,62,15,.5,g=4,k=4)
+        s=keys(t,(0,1),(.10,T.get('small',.45)),(.24,1.2),(.34,.94),(.44,1),(1,1)); q=keys(t,(0,0),(.12,1),(.24,-.8),(.38,.25),(.5,0),(1,0)); burst(cv,c.bit['star'],t,.16,9,50,50,62,15,.5,g=4,k=4)
         G=lambda:P().g(50,55,sx=1-.06*q,sy=1-.06*q,rot=-7*q); w=G().draw(base); over(w,G().g(x,y,sx=s,sy=s,rot=-18*q).draw(tk)); shine(w,t,.34,.8,.6); over(cv,w)
     return d
 def rocket(c):
@@ -212,7 +228,7 @@ def ok(c):
     def d(cv,t):
         p=P().g(T.get('wx',50),98,rot=5*S(t),sx=1+.025*hump(t,.42,.62),sy=1-.04*hump(t,.42,.62)+.03*hump(t,.58,.8))
         for i,(bx,by,tx,ty) in enumerate(F_):
-            L=math.hypot(tx-bx,ty-by); ux,uy=(tx-bx)/L,(ty-by)/L; w=S(t,2,-.12*i)*9*(.55+.45*S(t,1,.2))
+            L=math.hypot(tx-bx,ty-by); ux,uy=(tx-bx)/L,(ty-by)/L; w=S(t,2,-.12*i)*T.get('amp',9)*(.55+.45*S(t,1,.2))
             p.bend(bx,by,w,lambda x,y,bx=bx,by=by,ux=ux,uy=uy,L=L:ss(.05,.8,((x-bx)*ux+(y-by)*uy)/L)*(1-ss(5.5,9.5,np.abs((x-bx)*uy-(y-by)*ux))))
         s=1+.13*hump(t,.4,.66)-.08*hump(t,.24,.42); p.l(rg,9,sx=s,sy=s); x,y=ctr(rg); burst(cv,c.bit['star'],t,.5,8,x,y,36,13,.45,g=4,k=5); over(cv,p.draw(c.a))
     return d
@@ -261,10 +277,15 @@ def hundred(c):
     n,lab,st,_=cv2.connectedComponentsWithStats((c.a[...,3]>.3).astype(np.uint8))      # what is whole of itself goes whole to one
     own2=own.copy(); 
     for i in range(1,n): m=lab==i; v=np.bincount(own[m],minlength=5); own2[m]=np.where(v[own[m]]<.06*v.sum(),v.argmax(),own[m])
-    L=[c.a*cv2.GaussianBlur(cv2.dilate((own2==i).astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.6)[...,None] for i in range(5)]
+    L=[c.a*cv2.GaussianBlur(((own2==i)|((cv2.dilate((own2==i).astype(np.uint8),np.ones((3,3),np.uint8))>0)&(lab==0))).astype(np.float32),(0,0),.6)[...,None] for i in range(5)]
     def d(cv,t):
         burst(cv,c.bit['star'],t,.44,10,50,42,62,14,.5,-195,15,g=10,k=2); w=np.zeros_like(cv); G=lambda:P().g(50,60,rot=2*S(t))
         k=keys(t,(0,0),(.3,0),(.42,1),(.56,.2),(.66,.8),(.9,0),(1,0))
+        if T.get('wave'):       # nothing cut: a wave goes through the three of them
+            H=[(ctr(B[i])[0],hop(t,.04+.11*i,.30+.11*i),spr(t,.30+.11*i,4,10)*(1-ss(.85,1,t))) for i in range(3)]; y0=T['lines'][0][1]; hw=17
+            f=lambda x,y:sum((9*h-3*l)*np.exp(-((x-cx)/hw)**2) for cx,h,l in H)*(1-ss(y0-26,y0+10,y)); p=G().off(lambda x,y:0*x,lambda x,y:-f(x,y))
+            for i,b in enumerate(T['lines']): p.l(b,3,sy=1+.12*k,dx=1.2*S(t,3)*k)
+            over(w,p.draw(c.a)); shine(w,t,.5,.92,.65); over(cv,w); return
         for i,b in enumerate(T['lines']): x,y=ctr(b); over(w,G().g(b[0],y,sx=1+.07*k*(1-i*.4),sy=1+.2*k,dx=1.5*S(t,3)*k).draw(L[3+i]))
         for i in range(3):
             b=B[i]; t0=.04+.11*i; h=hop(t,t0,t0+.24); l=spr(t,t0+.24,4,10)*(1-ss(.85,1,t)); over(w,G().g((b[0]+b[2])/2,b[3],dy=-11*h,rot=(i-1)*5*h,sy=1+.06*h-.12*l,sx=1-.04*h+.07*l).draw(L[i]))
@@ -303,24 +324,28 @@ def dynamite(c):
     T=c.T; st=T['star']; sx,sy=ctr(st); P0=T['fuse']; L=math.hypot(sx-P0[0],sy-P0[1])
     def d(cv,t):
         g=keys(t,(0,0),(.5,1),(.56,1),(.62,0),(1,0)); up=hop(t,.6,.8); ld=spr(t,.8,3.2,14)*(1-ss(.93,1,t)); j=g*S(t,17); j2=g*C(t,13); e=ss(0,.12,t)*(1-ss(.86,1,t)); an=(9*S(t,3)+4*S(t,7))*e-8*up+16*ld
-        p=P().g(43,93,rot=4.5*j+7*up,sx=1+.09*g+.1*ld-.05*up,sy=1+.055*g-.13*ld+.08*up,dx=.9*j2,dy=-9*up)
+        p=P().g(43,93,rot=4.5*j+7*up,sx=1+.09*g+.1*ld-.05*up,sy=1+.055*g-.13*ld+.05*up,dx=.9*j2,dy=-5*up)
         z=1+.12*S(t,9)*e+.12*g; p.bend(*P0,an,lambda x,y:ss(.1,.8,((x-P0[0])*(sx-P0[0])+(y-P0[1])*(sy-P0[1]))/L/L)).l(st,6,sx=z,sy=z,rot=9*S(t,5)*e); over(cv,p.draw(c.a))
         for q in range(12):
             u=((t*2-q/12)%1)/.42; a=q*2.4
-            if u<1: c.bit['star'].at(cv,sx+.9*j2+math.cos(a)*(6+20*u),sy-9*up+math.sin(a)*(6+20*u)+9*u*u,8.5*(1-u),200*u+q*40,(1-ss(.7,1,u))*e)
+            if u<1: c.bit['star'].at(cv,sx+.9*j2+math.cos(a)*(6+20*u),sy-7*up+math.sin(a)*(6+20*u)+9*u*u,8.5*(1-u),200*u+q*40,(1-ss(.7,1,u))*e)
     return d
 def clap(c):
     """two hands: each side follows its own wrist, so they part and meet"""
     if c.pack=='puffy': return oldclap(c)
-    T=c.T; wl,wr=T['wl'],T['wr']; tk=comps(c.a) ; o=T.get('o',(45,45)); body=c.a.copy(); 
+    T=c.T; tk=comps(c.a); o=T.get('o',(45,45)); body=c.a.copy(); 
     for a,_ in tk: body=body*(1-(a[...,3:]>0))
     tk=[(Bit(a),ce,max(np.ptp(np.where(a[...,3]>.3)[0]),np.ptp(np.where(a[...,3]>.3)[1]))*100/Q) for a,ce in tk]; X=T.get('mid',(50,50))
+    if 'split' in T:
+        g=((np.mgrid[0:Q,0:Q][1]+.5)*100/Q); w=(g<T['split']).astype(np.float32)[...,None]; HL,HR=body*w,body*(1-w)
     def d(cv,t):
         n=4; u=(t*n)%1; gap=math.sin(math.pi*u/.6) if u<.6 else 0; hit=math.exp(-7*(u-.6)/.4)*math.cos(10*(u-.6)/.4) if u>=.6 else 0
         nx,ny=T.get('ax',(1,0)); 
         side=lambda x,y:np.tanh(((x-X[0])*nx+(y-X[1])*ny)/16)
         p=P().g(50,95,sx=1-.05*gap+.05*hit,sy=1+.04*gap-.055*hit,dy=-1.5*gap,rot=2*S(t,2))
-        p.off(lambda x,y:side(x,y)*(-5*gap*-1)*(1-ss(35,105,y)),lambda x,y:0*x).turn(50,45,45,0,-2.5*gap+3*hit); over(cv,p.draw(body))
+        p.off(lambda x,y:side(x,y)*(-5*gap*-1)*(1-ss(35,105,y)),lambda x,y:0*x).turn(50,45,45,0,-2.5*gap+3*hit); 
+        if 'split' in T: over(cv,P().g(50,95,sy=1-.04*hit,rot=2*S(t,2)).g(14,92,rot=-9*gap,dx=-3.5*gap).draw(HL)); over(cv,P().g(50,95,sy=1-.04*hit,rot=2*S(t,2)).g(86,92,rot=9*gap,dx=3.5*gap).draw(HR))
+        else: over(cv,p.draw(body))
         q=(u-.58)/.42
         for B,ce,z in tk:
             dx,dy=ce[0]-o[0],ce[1]-o[1]; l=math.hypot(dx,dy); dx/=l; dy/=l

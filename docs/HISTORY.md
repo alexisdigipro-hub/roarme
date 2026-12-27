@@ -1372,6 +1372,10 @@ as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 37
 cut out, each written as one path in src/fullIcons.jsx, so no mask or line is worked out while the app runs (6 KB more at the start). They took the place of the drawings in lines in every file; class fi-full keeps them filled whatever the svg round them says. The handset and the camera are phone-fill.png
 and video-fill.png everywhere; their four thin pictures are gone. +, back, search, download, link, clip and reorder have a thicker line (2.4). Left in lines: composeTools.jsx, arrows, x, ticks, the editor's crop and turn arrows, lists and alignment, and Mail's star while a mail has none (full means starred).
 
+**27 Dec 2026, all ten packs of RoarMoji move** (the second way he took, now on the other nine). The same thirty motions, with each pack's parts in boxes.py; the end of that file says what a pack needs of its own. What was learnt: a sticker with a white edge
+(Graffiti, Tattoo) must not be cut in pieces, so its 100, glasses and blower are pushed inside the whole picture (wave, warp); an eye's pupil slides as an exact oval and what was behind it is the eyeball's other side (ell, mir); a star tied to its fuse is drawn anew
+(OWN in rig.py). About 1.6 MB a pack, fetched one by one as they are seen, but the iPhone app carries them all inside. Eight moments of every one were looked at on sheets, and the packs tried in a browser, not on a real iPhone or Mac.
+
 **27 Dec 2026, full icons, the screens not opened before.** Calls (coming in, talking, muted, small, with video, in a group), ROARMAIL
 and every tab of a PROject were opened with made-up people. Put right: in a group's video chat Camera had no round ground (I.video is a
 mask, the ground belongs to the svg) and Leave was tiny; Smaller in every call drew two broken corners, now two arrows inward; in

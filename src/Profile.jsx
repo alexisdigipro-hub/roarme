@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
-import { PAW_MARK } from './chatCommon.jsx'
+import { PAW_MARK, leaveWords } from './chatCommon.jsx'
 import { usePaws } from './mePro.js'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
@@ -306,7 +306,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
   }
   const leave = async () => {
     setMore(false)
-    if (!(await sure(`Leave ${title}?`))) return
+    if (!(await sure(await leaveWords(room, title, me.id, `Leave ${title}?`)))) return
     const { error } = await supabase.rpc('roar_leave', { r: room.room_id })
     if (error) setErr(errText(error)); else onLeft()
   }

@@ -15,11 +15,11 @@ import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, isSealed, myDevice, previewText } from './e2e.js'
-import { OFFICIAL, PAW_MARK, SubFly, arrowOpen, isSavedRoom } from './chatCommon.jsx'
+import { OFFICIAL, PAW_MARK, SubFly, arrowOpen, isSavedRoom, leaveWords } from './chatCommon.jsx'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
-import { addKept, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
+import { addKept, dropMsgs, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
 import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
@@ -651,6 +651,9 @@ export default function Chat({ me, setMe }) {
       list.forEach((r) => { r.pinned_message_id = pin[r.room_id]?.pinned_message_id || null; r.auto_delete_hours = pin[r.room_id]?.auto_delete_hours || null; r.mentions = at[r.room_id] || 0; r.seen = seenSet.has(r.room_id) })
       setRoles(data.roles || [])
     }
+    // a group no longer in the list was deleted, or I am out of it: its messages leave this device too
+    const still = new Set([...list.map((r) => r.room_id), ...pausedRooms.current])
+    ;(roomsRef.current || []).forEach((r) => { if (r.kind === 'group' && !still.has(r.room_id)) dropMsgs(r.room_id) })
     lsSet(`rooms-${me.id}`, list)
     // the newest chats' kept messages come into memory while nothing else runs, so each opens with them at once
     if (!freshRooms.current) setTimeout(() => warmMsgs(list.slice(0, 20).map((r) => r.room_id)).then(() => learnShapes(list.filter((r) => (r.kind === 'group' ? getPrefs().dlGroups !== false : getPrefs().dlPrivate !== false)).slice(0, 10).map((r) => r.room_id))), 1200)
@@ -1669,7 +1672,7 @@ export default function Chat({ me, setMe }) {
       // Saved Messages leaves the list by its switch (Settings > Chats), its notes stay
       if (isSavedRoom(r, me.id)) { setPrefs({ savedChat: false }); if (activeId === r.room_id) setActiveId(''); return }
       if (r.kind === 'group') {
-        if (!(await sure(`Delete ${titleOf(r)} and leave the group?`))) return
+        if (!(await sure(await leaveWords(r, titleOf(r), me.id, `Delete ${titleOf(r)} and leave the group?`)))) return
         const { error } = await supabase.rpc('roar_leave', { r: r.room_id })
         if (error) { toast(errText(error)); return }
       } else {

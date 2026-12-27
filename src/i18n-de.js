@@ -1,6 +1,7 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
   "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Der Bildschirm vor dem Senden eines Fotos oder Videos sieht neu aus: Schnitt, Bildunterschrift, Senden und Werkzeuge zusammen auf einer Glasfläche.",
+  "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.": "Gruppen: Verlässt der einzige Admin die Gruppe, werden sie und ihre Nachrichten für alle gelöscht. Die App fragt vorher.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Dreißig eigene Reaktionen in zwei Paketen, Prall und Chrom. Der Pfeil am Ende der Reihe zeigt sie alle, und unter Einstellungen > Chats wählst du das Paket und deine sechs.",
   "The pack is how you see them, in every chat.": "Das Paket ist, wie du sie siehst, in jedem Chat.",
   "Your six": "Deine sechs",
@@ -3313,6 +3314,7 @@ export const PAT = [
   ["^Delete this chat from your list\\? A new message brings it back\\.$", "Diesen Chat aus deiner Liste löschen? Eine neue Nachricht holt ihn zurück."],
   ["^Delete (\\d+) chats from your list\\? A new message brings it back\\.$", "$1 Chats aus deiner Liste löschen? Eine neue Nachricht holt sie zurück."],
   ["^Delete the folder (.+)\\? The chats in it stay\\.$", "Ordner $1 löschen? Die Chats darin bleiben."],
+  ["^Leave (.+)\\? You are its admin, so the group and all its messages are deleted for everyone\\.$", "$1 verlassen? Du bist Admin, daher werden die Gruppe und alle Nachrichten für alle gelöscht."],
   ["^Leave (.+)\\?$", "$1 verlassen?"],
   ["^No messages with (.+) yet\\. Say hi\\.$", "Noch keine Nachrichten mit $1. Sag Hallo."],
   ["^Remove (.+) from (.+)\\?$", "$1 aus $2 entfernen?"],

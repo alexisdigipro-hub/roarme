@@ -1,6 +1,7 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
   "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Экран перед отправкой фото или видео выглядит по-новому: обрезка, подпись, отправка и инструменты вместе на одной стеклянной панели.",
+  "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.": "Группы: когда выходит единственный админ, группа и её сообщения удаляются для всех. Приложение сначала спросит.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Тридцать наших реакций в двух наборах, Надувной и Хром. Стрелка в конце ряда открывает их все, а набор и свою шестёрку выбирают в Настройки > Чаты.",
   "The pack is how you see them, in every chat.": "Набор это то, как их видишь ты, во всех чатах.",
   "Your six": "Твоя шестёрка",
@@ -3313,6 +3314,7 @@ export const PAT = [
   ["^Delete this chat from your list\\? A new message brings it back\\.$", "Удалить этот чат из списка? Новое сообщение вернёт его."],
   ["^Delete (\\d+) chats from your list\\? A new message brings it back\\.$", "Удалить чаты ($1) из списка? Новое сообщение вернёт их."],
   ["^Delete the folder (.+)\\? The chats in it stay\\.$", "Удалить папку $1? Чаты в ней останутся."],
+  ["^Leave (.+)\\? You are its admin, so the group and all its messages are deleted for everyone\\.$", "Выйти из $1? Админ здесь ты, поэтому группа и все её сообщения удалятся для всех."],
   ["^Leave (.+)\\?$", "Выйти из $1?"],
   ["^No messages with (.+) yet\\. Say hi\\.$", "С $1 ещё нет сообщений. Скажи привет."],
   ["^Remove (.+) from (.+)\\?$", "Удалить $1 из $2?"],

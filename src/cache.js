@@ -61,6 +61,13 @@ export function keepMsgs(roomId, list) {
   msgTimers[roomId] = setTimeout(() => kv('readwrite', (os) => os.put(last, `m:${roomId}`)), 900)
 }
 
+// a group that is gone (deleted, or one is out of it) leaves nothing of its messages on the device (Alex, 27 Dec 2026)
+export function dropMsgs(roomId) {
+  clearTimeout(msgTimers[roomId])
+  msgMem.delete(roomId)
+  return kv('readwrite', (os) => os.delete(`m:${roomId}`))
+}
+
 // the newest chats' kept messages read into memory once, so each opens with them in its first frame (24 Dec 2026)
 export const warmMsgs = async (ids) => { for (const id of ids) if (!msgMem.has(id)) await readMsgs(id) }
 // a message that comes while its chat is closed goes into the kept copy at once: the chat opens with it, not a moment later

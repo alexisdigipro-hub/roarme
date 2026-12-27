@@ -1229,3 +1229,8 @@ https://claude.ai/artifact/64hdk3Vd7zfWe65WrJJ37u). Settings > Admin in the app 
 with their red count beside the word (it used to fall under Errors), every list in one soft box with hairlines. A person is one line, name and last seen; a tap opens their card in their picture's
 colours with the address, four numbers, Block and Delete, which no longer stand on every row. Service's parts fold, and what needs a look stands open. Nothing was taken away: each number, chip and
 button of before is still there. What only the old page used left styles.css and themes-glass.css; .adm-* that transfer.jsx shares stays.
+
+**27 Dec 2026, the last admin takes the group with them** (Alex: "when I am the admin and I leave, the group is deleted for the others too, they lose the messages"). supabase/leave-last-admin.sql: roar_leave() deletes the room when
+the one who leaves was its last admin; while another admin stays, or a plain member leaves, only that person goes. The question before it says so (chatCommon.jsx leaveWords), from the profile and from the chat list. A group gone from
+the list takes its kept messages off the device too (cache.js dropMsgs, Chat.jsx loadRooms). The rule is the server's, so installed iPhone apps follow it at once, with the old question until their next version.
+Two groups he had left without an admin were deleted by hand after his answer. An account deleted (roar_delete_me, roar_admin_delete) can still leave a group with no admin: not changed.

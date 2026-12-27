@@ -63,6 +63,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # Inter, the letters Roardino shows where the phone's own are missing
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
       - run: cd "$DIR" && npm install --no-save --no-audit --no-fund playwright@1.48.2 && npx playwright install --with-deps chromium && node shots.mjs
       - name: Keep them on a branch to look at
         run: |

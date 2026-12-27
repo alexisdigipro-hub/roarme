@@ -71,6 +71,7 @@ export const DEFAULTS = {
   listShape: 'panel', // the chat list: one sheet of glass ('panel'), or each chat a capsule ('pill') or a card ('card'); Alex, 13 Nov
   contactShape: 'plain', // Contacts: each person a capsule ('pill') or a card with soft corners ('card'; Alex, 13 Nov)
   listPanelGrain: false, // a fine grain over the panel
+  bwWas: null, // the colour worn before B&W, [accent, accentHex]: Off or Claws in Toys puts it back (27 Dec)
   bwBack: '', // the wallpaper worn before B&W was picked, put back when another colour is chosen (17 Dec)
   frost: false, // the Frost theme (Alex, 14 Nov): frosted glass capsules on a taupe wall, its own palette; only Day and Night is chosen
   uiText: 100, // 85 to 130 (%): the size of all of RoarMe's letters (Alex, 13 Nov); the messages' own size is textSize

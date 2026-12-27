@@ -1345,6 +1345,9 @@ PROjects, RoarMail, Tasks / Feedback & Help / the team's. KIDS are the doors ins
 Renamed: Features is Calls. Moved: Phone Number, Change Password, Two-Step, Delete My Account to Account; Power Saving Mode, Reset Appearance, Privacy Policy, Terms to General; Use Less Data for Calls to Calls; Pause Music While Recording to Notifications and Sounds; Name Colour under Colour; Show Saved Messages into Chat list.
 No setting was taken out: every label of the old pages was compared with the new ones as phone app, phone web, computer web, Mac app and with the lab's rows. A new setting gets its line in FIND.
 
+**27 Dec 2026, the chosen row, third look: no blue frame on a card either** ("everywhere" covers these too). RoarMe Pro's Yearly / Monthly, a pack of reactions (and the six places and the pool under it) and a picked file in the + as a card lost their 2px accent ring: a flat tint, a little stronger than --pick since a card stands alone,
+and the plan has the round tick. A ring stays only round what is itself a colour or a picture (accents, initials, backdrops, wallpapers, app icons) and on Status, whose ring is the status's own colour.
+
 **27 Dec 2026, Encrypted Chat's window in our own look** (Alex, a screenshot: "bring it to our own design"; sample https://claude.ai/artifact/WE6QoRgcKXAe26ZZsgBv7C: 1 a chrome padlock, 2 quiet with no picture, 3 a sentence; he chose "2"). sealAsk.jsx, classes sealw- (themes-halo.css), out of Room.jsx:
 the title in the middle, the same words as before on one soft tile with plain icons, one pill Turn on. Cancel went, the X closes it (he was told). The bar while it is on (.e2e-bar) has no edge and a plain green lock, red when this device has no key. What it does did not change.
 

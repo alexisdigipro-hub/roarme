@@ -54,8 +54,10 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
 - Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.
 - After a big removal: python3 scripts/css-tidy.py, then css-prune.py, and compare screens.
-- Roaries (roary.jsx, roaryOpen.jsx, supabase/roaries.sql, mobile/ios-app/RoarShield.swift): a photo or video opened once for 15 seconds. The message never says which it is. The
+- Roaries (roary.jsx, roaryOpen.jsx, supabase/roaries.sql, mobile/ios-app/RoarShield.swift): a photo or video opened once for 15 seconds. The message never says which it is;
+  in the chat it is the dynamite alone (class ry-big), with its own motion. The
   button's dynamite by season: roar_app_look 'roary' = puffy or chrome.
+- Reactions: rx.jsx has their pictures and motion (rxFly, rxBoom); what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with the puffy dynamite as reference.
 - Our own emoji (RoarMoji, Roary, Roar Emoji) are off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)

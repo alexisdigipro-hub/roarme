@@ -114,6 +114,8 @@ export function getPrefs() {
     }
     // the double click reacts with the red heart, no longer the camera (Alex, 16 Oct); a later pick of the camera stays
     if (!p.quickHeart) { if (p.quick === '🎥') p.quick = '❤️'; p.quickHeart = true }
+    // the cup left the reactions for the dynamite (Alex, 27 Dec 2026)
+    if (p.quick === '🏆') p.quick = '🧨'
     // the new Glass sound for everyone still on the old default, Chime (Alex, 3 Nov); a later pick of Chime stays
     if (!p.glassSound) { if (p.soundKind === 'chime') p.soundKind = 'glass'; p.glassSound = true }
     // the chat list shows the last message and its time, once, for everyone (Alex, 12 Nov); turning it off later stays
@@ -296,7 +298,7 @@ const SMILEY_RE = new RegExp(`(^|\\s)(${Object.keys(SMILEYS).map((k) => k.replac
 export const swapEmoji = (s) => String(s || '').replace(SMILEY_RE, (_, pre, k) => pre + SMILEYS[k])
 
 export const EMOJIS = ['😀', '😂', '🥹', '😍', '😘', '😎', '🤩', '🥳', '😉', '😊', '🙂', '🤔', '😮', '😢', '😭', '😡', '🙏', '👍', '👎', '👏', '🙌', '💪', '🤝', '✌️', '👌', '👀', '🔥', '❤️', '💙', '💯', '✨', '🎉', '🎬', '🎥', '📸', '🎧', '🎤', '🎶', '🏆', '⭐', '☕', '🍕', '🍻', '🚀', '✅', '❌', '⏰', '📍']
-export const REACTIONS = ['❤️', '🎥', '👍', '🔥', '🏆', '👏', '😂']
+export const REACTIONS = ['❤️', '🎥', '👍', '🔥', '🧨', '👏', '😂']
 
 /* dark or light on the page: 'auto' follows the computer's own setting */
 export function applyMode(mode) {

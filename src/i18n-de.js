@@ -2,6 +2,8 @@
 export const EL = {
   "Opened": "Geöffnet",
   "It was opened, so it is gone.": "Es wurde geöffnet und ist weg.",
+  "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: Im Chat ist ein Roary jetzt nur noch das Dynamit mit brennendem Stern. Tippe darauf, und es explodiert zu seinem Foto oder Video.",
+  "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "Reaktionen haben jetzt eigene Bilder, die sich bewegen, und das Dynamit ersetzt den Pokal. Welche ein Doppeltippen setzt: Einstellungen > Chats > Schnelle Reaktion.",
   "Open Roary": "Roary öffnen",
   "Roary: hold for the camera, tap for voice": "Roary: halten für Kamera, tippen für Sprache",
   "Hold for the camera · tap for voice": "Halten für Kamera · tippen für Sprache",

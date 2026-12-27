@@ -10131,44 +10131,79 @@ html:root:root:root .bubble.rt-b .rt-card-acts .btn { flex: 1 1 0; min-width: ma
 html:root:root:root .bubble.rt-b:not(.rt-over) > .meta { margin-top: 4px; margin-bottom: 0; line-height: 1.2; }
 /* a fainter rim on the card's two buttons (Alex, 24 Dec 2026) */
 html:root:root[data-skin][data-theme][data-bubbles] .bubble.rt-b .rt-card-acts .btn.btn-main { border-color: rgba(255, 255, 255, .13) !important; }
-/* The editor's bar, buttons and field are the app's own (Alex, 24 Dec 2026: "like image 2, as the whole app is"): the
-   foot menu's capsule, icon and word, the round buttons of the heads, in Day and Night, the app's letter. What is behind
-   a photo stays dark. --pe-*: ink, soft ink, bar, round button, their rim and fall, the chosen thing. */
-.phx { --pe-ink: #f2f2f3; --pe-soft: rgba(242,242,243,.72); --pe-bar: rgba(64,64,68,.62); --pe-btn: rgba(72,72,77,.62); --pe-on: rgba(255,255,255,.15);
-  --pe-rim: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.1), 0 10px 26px rgba(0,0,0,.4); font-family: inherit; }
-html[data-mode='light'] .phx { --pe-ink: #1d1d24; --pe-soft: #3d3d47; --pe-bar: rgba(238,237,236,.95); --pe-btn: linear-gradient(#fff, #ececec); --pe-on: rgba(20,20,40,.1);
-  --pe-rim: inset 0 0 0 1px rgba(255,255,255,.9), 0 10px 26px rgba(0,0,0,.35); }
+/* The editor's bar, buttons and field are the app's own, in Day and Night, in the app's letter; what is behind a photo
+   stays dark. --pe-*: ink, soft ink, bar, round button, the chosen thing, the rim, a hairline, the corner of a bar and of
+   what is chosen in it. Softer corners and thin glass, and the first screen's foot as one plate of glass, 26px as the
+   windows, with the cut, the caption with Send and the tools in it (Alex, 27 Dec 2026: "too much rounding, we do not have
+   so much, the textures, the transparencies", then version 2 of the sample, "all in one plate"). */
+.phx { --pe-ink: #f2f2f3; --pe-soft: rgba(242,242,243,.72); --pe-bar: rgba(255,255,255,.08); --pe-btn: rgba(255,255,255,.1); --pe-on: rgba(255,255,255,.14);
+  --pe-rim: inset 0 0 0 1px rgba(255,255,255,.14); --pe-line: rgba(255,255,255,.1); --pe-r: 14px; --pe-ri: 10px; font-family: inherit; }
+html[data-mode='light'] .phx { --pe-ink: #1d1d24; --pe-soft: #3d3d47; --pe-bar: rgba(248,249,252,.95); --pe-btn: linear-gradient(180deg, #fff, #f1f2f6); --pe-on: rgba(20,20,40,.09);
+  --pe-rim: inset 0 0 0 1px #fff; --pe-line: rgba(20,20,40,.1); }
 .phx .phx-g { color: var(--pe-ink); background: var(--pe-bar); box-shadow: var(--pe-rim); }
 .phx button.phx-g { background: var(--pe-btn); }
-.phx :is(.phx-g, .phx-g button, .phx-g b, .phx-g small, .phx-cap input, .phx-n, .phx-trim-times, .phx-trim-times b, .phx-note, .phx-adj-name, .phx-adj-name span, .phx-looks small, .phx-hd) { font-family: inherit; }
-.phx .phx-tools { height: 66px; padding: 6px; border-radius: 999px; }
-.phx .phx-tools button { height: 54px; min-width: 0; padding: 0 1px; border-radius: 999px; gap: 3px; color: var(--pe-soft); }
-.phx .phx-tools svg { width: 24px; height: 24px; }
-.phx .phx-tools small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 1.35; letter-spacing: 0; opacity: 1; }
-.phx .phx-hd { height: 24px; box-sizing: border-box; display: grid; place-items: center; padding: 0 5px; border-radius: 7px; opacity: 1; }
+.phx :is(.phx-g, .phx-g button, .phx-g b, .phx-g small, .phx-tools small, .phx-cap input, .phx-n, .phx-trim-times, .phx-trim-times b, .phx-note, .phx-adj-name, .phx-adj-name span, .phx-looks small, .phx-hd) { font-family: inherit; }
+.phx .phx-ic { width: 44px; height: 44px; }
+.phx .phx-foot { gap: 10px; }
+.phx .phx-row { min-width: 0; }
+/* the plate */
+.phx .phx-plate { padding: 14px; margin: 0 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 26px; color: var(--pe-ink); background: var(--pe-bar); box-shadow: var(--pe-rim); }
+html.kb-native .phx .phx-plate { padding-bottom: 14px; margin-bottom: calc(var(--kbh, 0px) + 10px); }
+@media (min-width: 761px) { .phx .phx-plate { width: min(560px, calc(100% - 28px)); margin: 0 auto 18px; } }
+.phx .phx-plate .phx-row { gap: 8px; }
+.phx .phx-cap { flex: 1; min-width: 0; }
+.phx .phx-cap input { height: 44px; border-radius: var(--pe-r); padding: 0 16px; color: var(--pe-ink); background: var(--pe-on); box-shadow: none; }
+.phx .phx-cap input:focus { background: var(--pe-on); box-shadow: inset 0 0 0 1.5px var(--acc); }
+.phx .phx-cap input::placeholder { color: var(--pe-soft); opacity: .8; }
+.phx .phx-note { color: var(--pe-soft); }
+.phx :is(.phx-send, .phx-done) { width: 44px; height: 44px; border-radius: var(--pe-r); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.phx :is(.phx-send, .phx-done) svg { width: 22px; height: 22px; }
+.phx .phx-n { background: var(--pe-ink); color: #111; }
+html[data-mode='light'] .phx .phx-n { color: #fff; }
+.phx .phx-tools { flex: none; height: 53px; padding: 7px 0 0; border-radius: 0; box-shadow: inset 0 1px 0 var(--pe-line); }
+.phx .phx-tools button { height: 46px; min-width: 0; padding: 0 1px; border-radius: 12px; gap: 3px; color: var(--pe-soft); cursor: pointer; transition: transform .16s var(--spring); }
+.phx .phx-tools button:active { transform: scale(.9); }
+.phx .phx-tools svg { width: 22px; height: 22px; }
+.phx .phx-tools small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 1.35; letter-spacing: 0; opacity: 1; }
+.phx .phx-hd { height: 22px; box-sizing: border-box; display: grid; place-items: center; padding: 0 5px; border-width: 1.5px; border-radius: 6px; font-size: 10px; opacity: 1; }
 .phx .phx-tools button.on-hd { background: var(--pe-on); color: var(--acc); }
 .phx .phx-tools .on-hd .phx-hd { background: transparent; border-color: currentColor; transform: none; }
 .phx .phx-tools .on-hd small { color: inherit; }
-.phx :is(.phx-send, .phx-done) { width: 66px; height: 66px; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px rgba(0,0,0,.35); }
-.phx .phx-cap input { color: var(--pe-ink); background: var(--pe-bar); box-shadow: var(--pe-rim); }
-.phx .phx-cap input:focus { box-shadow: var(--pe-rim), 0 0 0 2px var(--acc); }
-.phx .phx-cap input::placeholder { color: var(--pe-soft); opacity: .8; }
-.phx .phx-lens { background: var(--pe-on); box-shadow: none; }
-.phx .phx-seg button { color: var(--pe-soft); }
-.phx .phx-seg button.on { color: var(--pe-ink); }
-.phx .phx-mini button { color: var(--pe-ink); }
-.phx .phx-mini button.on { background: var(--pe-on); color: var(--acc); }
+.phx .phx-plate .phx-fq { padding: 2px 0 4px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .phx .phx-fq small, .phx .phx-export-card small { color: var(--pe-soft); }
+.phx .phx-fq-days button { border-radius: 12px; }
 .phx .phx-fq-days button:not(.on) { color: var(--pe-ink); background: var(--pe-on); box-shadow: none; }
+/* the cut, in the app's colour */
+.phx .phx-trim { padding: 0 14px; }
+.phx .phx-trim-strip { height: 44px; }
+.phx .phx-trim-frames { border-radius: 4px; }
+.phx .phx-trim-box { border-width: 2px 0; border-color: var(--acc); border-radius: 0; }
+.phx .phx-trim-h { width: 14px; top: -2px; bottom: -2px; background: var(--acc); }
+.phx .phx-trim-h::after { width: 2px; height: 14px; margin: -7px 0 0 -1px; background: var(--halo-ink, #fff); }
+.phx .phx-trim-h.l { left: -14px; border-radius: 10px 0 0 10px; }
+.phx .phx-trim-h.r { right: -14px; border-radius: 0 10px 10px 0; }
+.phx .phx-trim-at { width: 2px; margin-left: -1px; }
+.phx .phx-trim-times { margin: 0 -12px; }
+.phx .phx-trim-times, .phx .phx-trim-times b { color: var(--pe-ink); }
+/* the tools' own screens */
+.phx .phx-seg { padding: 4px; border-radius: var(--pe-r); }
+.phx .phx-seg button { height: 36px; border-radius: var(--pe-ri); color: var(--pe-soft); }
+.phx .phx-seg button.on { color: var(--pe-ink); }
+.phx .phx-seg-w button { min-width: 0; padding: 0 14px; font-size: 13px; }
+.phx .phx-row > .phx-seg { min-width: 0; }
+.phx .phx-lens { top: 4px; bottom: 4px; border-radius: var(--pe-ri); background: var(--pe-on); box-shadow: none; }
+.phx .phx-mini { padding: 4px; border-radius: var(--pe-r); }
+.phx .phx-mini button { width: 44px; height: 36px; border-radius: var(--pe-ri); color: var(--pe-ink); }
+.phx .phx-mini button.on { background: var(--pe-on); color: var(--acc); }
+.phx .phx-look-pic { border-radius: var(--pe-r); }
 .phx .phx-export-bar { background: var(--pe-on); }
+.phx .phx-playbig { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+.phx .phx-playbig svg { width: 26px; height: 26px; }
+html[data-mode='dark'] .phx .phx-playbig { background: rgba(20,20,24,.5); }
 .phx .phx-playbig .phx-spin { border-color: var(--pe-on); border-top-color: var(--pe-ink); }
 .phx .phx-dial { color: var(--pe-ink); background: var(--pe-btn); }
 .phx .phx-pick:not(.on) b { box-shadow: 0 0 0 2px var(--pe-soft); }
-@media (max-width: 760px) { .phx .phx-foot { padding-left: 20px; padding-right: 20px; } .phx .phx-top { left: 20px; right: 20px; } .phx :is(.phx-pens, .phx-dials, .phx-looks) { margin-left: -20px; margin-right: -20px; } }
-.phx .phx-row { min-width: 0; }
-.phx .phx-done { width: 58px; height: 58px; }
-.phx .phx-row > .phx-seg { min-width: 0; }
-.phx .phx-seg-w button { min-width: 0; padding: 0 14px; }
+@media (max-width: 760px) { .phx .phx-foot:not(.phx-plate) { padding-left: 20px; padding-right: 20px; } .phx .phx-top { left: 20px; right: 20px; } .phx :is(.phx-pens, .phx-dials, .phx-looks) { margin-left: -20px; margin-right: -20px; } }
 /* B&W: the bar's icons are full, the count lies on the second bubble in the same ink (Alex, 24 Dec 2026: "in B&W the
    icons full, like this"); every other colour keeps the fine lines */
 .fi-full { display: none; }

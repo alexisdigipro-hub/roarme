@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Экран перед отправкой фото или видео выглядит по-новому: обрезка, подпись, отправка и инструменты вместе на одной стеклянной панели.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Тридцать наших реакций в двух наборах, Надувной и Хром. Стрелка в конце ряда открывает их все, а набор и свою шестёрку выбирают в Настройки > Чаты.",
   "The pack is how you see them, in every chat.": "Набор это то, как их видишь ты, во всех чатах.",
   "Your six": "Твоя шестёрка",

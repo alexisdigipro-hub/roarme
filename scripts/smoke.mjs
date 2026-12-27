@@ -255,6 +255,20 @@ async function road(label, { w, h, phone }) {
     if (w < 761) { await page.locator('.set-page .set-head [data-back]').first().click(); await page.waitForTimeout(600) }
     await page.locator('.set-menu').waitFor({ timeout: 3000 })
   })
+  if (phone) await step('One-Hand Mode: the bars come down, the picture opens its menu, Off puts them back', async () => {
+    const hand = (v) => page.evaluate((x) => { localStorage.setItem('roarme-prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('roarme-prefs')), oneHand: x })); window.dispatchEvent(new Event('roarme-prefs')) }, v)
+    const at = async (l) => { const b = await l.first().boundingBox(); if (!b) throw new Error('a bar is not there'); return b }
+    await hand('right'); await foot('foot-main').click(); await page.waitForTimeout(700)
+    const tabs = await at(page.locator('.side .tabs')), find = await at(page.locator('.ohm-find')), bar = await at(page.locator('.side .foot'))
+    if (!(tabs.y > h / 2 && tabs.y < find.y && find.y < bar.y)) throw new Error('the lists\' bars are not in their order at the foot')
+    await page.locator('.rooms .room', { hasText: 'Camera Dept' }).first().click(); await page.waitForTimeout(900)
+    const head = await at(page.locator('.room-head')), box = await at(page.locator('.compose-wrap')), back = await at(page.locator('.room-head > .back'))
+    if (!(head.y > h / 2 && head.y < box.y && back.x > w / 2)) throw new Error('the chat\'s head is not over the writing box')
+    await page.locator('.head-ava').click(); await page.locator('.ohm-menu button').last().waitFor({ timeout: 3000 })
+    await page.locator('.room-head .scrim').click({ position: { x: 200, y: 100 } }); await page.locator('.room-head > .back').click(); await page.waitForTimeout(600)
+    await hand(''); await page.waitForTimeout(500)
+    if ((await at(page.locator('.side .tabs'))).y > h / 2 || await page.locator('.ohm-find').count()) throw new Error('Off does not put them back')
+  })
   await step('nothing is wider than the screen', async () => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 2) throw new Error(`the page is ${wide}px wider than the screen`)

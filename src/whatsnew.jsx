@@ -49,6 +49,7 @@ export const NEWS = [
         'RoarTransfer Pro, inside a chat: everything your plan gives. Up to 200 GB at a time, for 1, 3 or 7 days or what is left of your month, and 30 days or 3 months on a yearly plan.',
       ] },
       { title: 'On a phone', items: [
+        'One-Hand Mode: the buttons at the top come down to your thumb, in your chats and inside a chat, with Search always in sight. Tap the picture beside the name to call, search and more. Settings > Appearance > App, Right or Left.',
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",
       ] },
       { title: 'On a computer', items: [

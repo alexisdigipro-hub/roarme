@@ -9,6 +9,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
 import { errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
+import { Veil } from './blurMedia.jsx'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
 import { MojiPick } from './moji.jsx'
 import { ownColor, ownPhoto, photoValue, useWalls, wallUrl } from './walls.js'
@@ -273,6 +274,7 @@ function AsThumb({ m, busy, onPick }) {
   return (
     <button ref={ref} type="button" className={`as-thumb${busy ? ' busy' : ''}`} onClick={() => onPick(m)} aria-label={m.file?.name || 'Photo'}>
       {url && (vid && !m.file?.thumb ? <video src={url} muted playsInline preload="metadata" /> : <img src={url} alt="" loading="lazy" />)}
+      <Veil k={m.file?.path} />
       {vid && <i className="as-thumb-play">{I.play}</i>}
     </button>
   )
@@ -574,7 +576,7 @@ function RecentFile({ m, onPick, on }) {
   useEffect(() => { if (!seen || !f.thumb) return undefined; let alive = true; picLink(thumbOf(f)).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [seen, f.thumb])
   return (
     <button ref={ref} type="button" className={`as-row as-recent${on ? ' on' : ''}`} onClick={() => onPick(m)}>
-      {url ? <i className="as-ext as-rthumb"><img src={url} alt="" loading="lazy" /></i>
+      {url ? <i className="as-ext as-rthumb"><img src={url} alt="" loading="lazy" /><Veil k={f.path} still /></i>
         : <i className="as-ext" style={{ '--tint': EXT_TINT[ext] || '#8e8e93' }}>{ext ? <b>{ext.slice(0, 4)}</b> : I.file}</i>}
       <span className="as-text"><b>{f.name || 'File'}</b><small>{fmtBytes(f.size)} · {whenSent(m.created_at)}</small></span>
       {on !== undefined && <i className="asf-ring" aria-hidden="true">{on && I.check}</i>}
@@ -698,7 +700,7 @@ function FileCard({ m, on, onPick }) {
   useEffect(() => { if (!seen || !f.thumb) return undefined; let alive = true; picLink(thumbOf(f)).then((u) => { if (alive) setUrl(u) }); return () => { alive = false } }, [seen, f.thumb])
   return (
     <button ref={ref} type="button" className={`asf-card${on ? ' on' : ''}`} onClick={() => onPick(m)}>
-      <span className="asf-pic" style={{ '--tint': KIND_TINT[kindOf(f)] }}>{url ? <img src={url} alt="" loading="lazy" /> : <b>{ext ? ext.slice(0, 4).toUpperCase() : 'FILE'}</b>}</span>
+      <span className="asf-pic" style={{ '--tint': KIND_TINT[kindOf(f)] }}>{url ? <><img src={url} alt="" loading="lazy" /><Veil k={f.path} still /></> : <b>{ext ? ext.slice(0, 4).toUpperCase() : 'FILE'}</b>}</span>
       <span className="asf-name">{f.name || 'File'}</span>
       <small>{fmtBytes(f.size)} · {whenSent(m.created_at)}</small>
       <i className="asf-ring" aria-hidden="true">{on && I.check}</i>
@@ -1352,6 +1354,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
             onTimeUpdate={(e) => { const v = e.currentTarget; if (Number.isFinite(v.duration)) setLeft(Math.max(0, v.duration - v.currentTime)) }}
             onLoadedMetadata={(e) => { const v = e.currentTarget; if (!shape) keepShape(file?.path, v.videoWidth, v.videoHeight); if (Number.isFinite(v.duration)) setLeft(v.duration) }} />
           : poster ? <img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /> : wait}
+        <Veil k={file?.path} />
         <span className="vid-chip">{`${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`}<i>{MUTED_I}</i></span>
       </span>
     )
@@ -1361,6 +1364,7 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
       <span className="vid-box vid-poster" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setGo(true); setTapped(true) }}>
         {url ? <video className="pic-img ready vid-still" style={box} src={url} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { if (!shape) keepShape(file?.path, e.currentTarget.videoWidth, e.currentTarget.videoHeight); try { const d = e.currentTarget.duration || 1; e.currentTarget.currentTime = stillAt ? d * stillAt : Math.min(0.5, d / 2) } catch { /* none */ } }} /> : wait}
         <i className="vid-play">{I.play}</i>
+        <Veil k={file?.path} />
         <small className="vid-size">{fmtBytes(file?.size)}</small>
       </span>
     )
@@ -1370,17 +1374,19 @@ export function VideoTile({ file, auto = true, play = false, wide, onWide, onCin
       <span className="vid-box vid-poster" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); if (onOpen) onOpen(); else { setGo(true); setTapped(true) } }}>
         {poster ? <img className="pic-img ready" src={poster} style={box} alt="" loading="lazy" decoding="async" draggable={false} /> : wait}
         <i className="vid-play">{I.play}</i>
+        <Veil k={file?.path} />
         <small className="vid-size">{fmtBytes(file?.size)}</small>
       </span>
     )
   }
   if (!go) return <button type="button" className="load-tap" onClick={(e) => { e.stopPropagation(); setGo(true) }}>{I.play}<span>Video · {fmtBytes(file?.size)}</span><small>Tap to load</small></button>
   // videos can play by themselves, silent and on a loop (Settings > Data and Storage)
-  if (!url) return poster ? <span className="vid-box vid-poster"><img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /><i className="vid-play spin" /></span> : wait
+  if (!url) return poster ? <span className="vid-box vid-poster"><img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /><i className="vid-play spin" /><Veil k={file?.path} /></span> : wait
   return (
     <span className="vid-box">
       <MiniPlayer vref={ref} src={poster || play || url.startsWith('blob:') ? url : `${url}#t=0.1`} poster={poster} autoPlay={tapped || play} muted={play} loop={play}
         onDouble={onCinema && ((at) => { document.querySelectorAll('.vid-box video').forEach((v) => v.pause()); onCinema({ kind: 'file', src: url, at }) })} />
+      <Veil k={file?.path} />
     </span>
   )
 }
@@ -1459,6 +1465,7 @@ export function NoteTile({ file }) {
   return (
     <span ref={box} className={`note${big ? ' away' : ''}`} onClick={tap} role="button" aria-label="Video message">
       {url ? <video ref={ref} src={url} muted loop playsInline autoPlay preload="metadata" /> : <span className="pic-wait" />}
+      <Veil k={file?.path} />
       <small className="note-dur"><svg className="note-mute" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.soundOff}</svg>{Math.floor(d / 60)}:{String(d % 60).padStart(2, '0')}</small>
       {big && createPortal(
         <div className={`rvx${big.on === true ? ' on' : ''}${big.on === 'out' ? ' out' : ''}`} onClick={(e) => { e.stopPropagation(); close() }}>
@@ -1735,6 +1742,7 @@ function MediaThumb({ m, onClick }) {
   return (
     <button ref={ref} type="button" className="media-thumb" onClick={onClick}>
       {url && (/^video\//.test(m.file?.type || '') ? <video src={url} muted preload="metadata" /> : <img src={url} alt="" loading="lazy" decoding="async" />)}
+      <Veil k={m.file?.path} />
       {/^video\//.test(m.file?.type || '') && <i className="attach-play">{I.play}</i>}
     </button>
   )

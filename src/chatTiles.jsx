@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { fileLink, fmtBytes, nameOf, picLink, picNow, thumbOf, vidLink, vidNow } from './lib.js'
+import { Veil, useBlur } from './blurMedia.jsx'
 import { Avatar, I } from './ui.jsx'
 import { inApp } from './push.js'
 import { getLink } from './saveFile.js'
@@ -61,6 +62,7 @@ function CgCell({ m, span, more, onOpen, onShape }) {
       {url && <img src={url} alt="" draggable={false} decoding="async" onLoad={onShape ? (e) => onShape(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.15) : undefined} />}
       {bare && vurl && <video src={/^blob:/.test(vurl) ? vurl : `${vurl}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1} onLoadedMetadata={(e) => { const v = e.currentTarget; try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2) } catch { /* none */ } if (onShape && v.videoWidth) onShape(v.videoHeight > v.videoWidth * 1.15) }} />}
       {vid && !more && <em className="cgx-play">{I.play}</em>}
+      <Veil k={f?.path} />
       {more > 0 && <b>+{more}</b>}
     </i>
   )
@@ -79,6 +81,7 @@ export function Collage({ items, onOpen }) {
 
 export function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
   const [go, setGo] = useState(auto && !still)
+  const blur = useBlur()
   const [url, setUrl] = useState(() => (auto && !still ? picNow(file) || picNow(thumbOf(file)) : ''))
   const [ready, setReady] = useState(() => !!url0(auto && !still, file))
   const shape = shapeOf(file)
@@ -94,7 +97,8 @@ export function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
     return () => { alive = false }
   }, [sharp, file?.path])
   if (!go) return <button type="button" className="load-tap" onClick={(e) => { e.stopPropagation(); setGo(true) }}>{gif ? I.play : I.image}<span>{gif ? 'GIF' : 'Photo'} · {fmtBytes(file?.size)}</span><small>Tap to {gif ? 'play' : 'load'}</small></button>
-  return url ? <img className={`pic-img${ready ? ' ready' : ''}${tall ? ' tall' : ''}`} src={url} style={boxOf(shape)} alt={file?.name || ''} loading="lazy" decoding="async" onLoad={(e) => { const t = e.currentTarget; if (!shape) keepShape(file?.path, t.naturalWidth, t.naturalHeight); setTall(t.naturalHeight > t.naturalWidth * 1.25); setReady(true); setSharp(true) }} draggable={false} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(url) }} /> : <span className="pic-wait" style={shape ? { ...boxOf(shape), ...(tall ? { maxHeight: 'none' } : {}) } : undefined} />
+  const pic = url ? <img className={`pic-img${ready ? ' ready' : ''}${tall ? ' tall' : ''}`} src={url} style={boxOf(shape)} alt={file?.name || ''} loading="lazy" decoding="async" onLoad={(e) => { const t = e.currentTarget; if (!shape) keepShape(file?.path, t.naturalWidth, t.naturalHeight); setTall(t.naturalHeight > t.naturalWidth * 1.25); setReady(true); setSharp(true) }} draggable={false} onClick={(e) => { e.stopPropagation(); if (Date.now() - (window.roarHeldAt || 0) < 800) return; onOpen(url) }} /> : <span className="pic-wait" style={shape ? { ...boxOf(shape), ...(tall ? { maxHeight: 'none' } : {}) } : undefined} />
+  return blur ? <span className="bmv-w">{pic}<Veil k={file?.path} /></span> : pic
 }
 
 /* a file in a message, as Telegram's (Alex, 15 Nov): a square with its picture (or its kind) and a round download
@@ -164,6 +168,7 @@ export function FileTile({ file, onView, onPdf }) {
     <button type="button" className={`file ft${p === 1 ? ' here' : ''}`} onClick={tap} title={p === 1 ? 'Open' : 'Download'}>
       <span className="ft-box" style={{ '--tint': FT_EXT[ext] || '#8e8e93' }}>
         {thumb ? <img src={thumb} alt="" loading="lazy" draggable={false} /> : <b className="ft-ext">{ext ? ext.slice(0, 4) : I.file}</b>}
+        {thumb && <Veil k={file.path} still />}
         {thumb && ext && <small className="ft-kind">{ext.slice(0, 4)}</small>}
       </span>
       <span className="file-text"><b>{file?.name}</b><small>{p >= 0 && p < 1 ? `${fmtBytes(got)} of ${fmtBytes(file?.size)}` : fmtBytes(file?.size)}</small></span>

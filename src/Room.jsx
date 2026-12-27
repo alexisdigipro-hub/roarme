@@ -55,6 +55,7 @@ import { shrinkNative } from './camera.js'
 import { withShape } from './shapes.js'
 import { attachLight, cardStill, dropLight, needsLight, readyLight, sameLight } from './light.js'
 import { AttachSheet, AudioNote, Cinema, LinkVideo, MediaViewer, MusicTile, NoteTile, SharedMedia, VideoTile, WallTiles, YtViewer, isAudioFile, peaksOf, videoLinkOf } from './extras.jsx'
+import { copyDrawn } from './blurMedia.jsx'
 import { Collage, DayLine, FileTile, LiveWave, Pic, RecClock, SharedContact, TransferTile, VideoRec } from './chatTiles.jsx'
 import { Forward } from './chatShare.jsx'
 import { BigWriter, FMT_MARKS, markSel } from './chatWriter.jsx'
@@ -1645,6 +1646,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const r = row.getBoundingClientRect()
       const cs = getComputedStyle(row)
       const c = row.cloneNode(true)
+      copyDrawn(row, c)
       c.classList.remove('fresh', 'flash', 'hit', 'hit-now')
       c.querySelectorAll('.held, .pressing').forEach((n) => n.classList.remove('held', 'pressing'))
       c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))

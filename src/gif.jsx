@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { picNow, supabase, thumbOf, vidLink, vidNow } from './lib.js'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
+import { Veil } from './blurMedia.jsx'
 import { I } from './ui.jsx'
 
 export const GIF_MAX = 6 // seconds, the most a GIF of one's own lasts
@@ -30,6 +31,7 @@ export function GifTile({ m, still }) {
   return (
     <span className="vid-box gfx-box" onClick={tap} role={still ? 'button' : 'img'} tabIndex={still ? 0 : undefined} aria-label={g?.t ? `GIF: ${g.t}` : 'GIF'}>
       {g ? <KlipyPic g={g} go={go} /> : <OwnGif file={m.file} go={go} />}
+      <Veil k={m.id} />
       <i className="gfx-tag">GIF</i>
       {!go && <i className="vid-play">{I.play}</i>}
     </span>

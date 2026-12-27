@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { sure } from './sure.jsx'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, fileLink, fmtBytes, picLink, picNow, supabase, withName } from './lib.js'
+import { Veil } from './blurMedia.jsx'
 import { dropLight, lightPath, readyLight } from './light.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
@@ -334,6 +335,7 @@ function CardStill({ f, t, first, onView, onCinema }) {
   return (
     <li className="rtp"><span className="rtp-media rtp-still" style={box} role={can ? 'button' : undefined} tabIndex={can ? 0 : undefined} aria-label={can ? (vid ? 'Play' : f.name) : undefined} onClick={tap}>
       {still && <img className="pic-img ready" src={still} alt="" decoding="async" draggable={false} onError={() => setStill('')} />}
+      {still && <Veil k={f.thumb || t.token} />}
       {vid && can && <i className={`vid-play${busy ? ' spin' : ''}`}>{I.play}</i>}
     </span></li>
   )
@@ -344,6 +346,7 @@ function CardMedia({ f, url, from, onView, onBad }) {
   return (
     <span className="rtp-media" onErrorCapture={onBad}>
       <img className="pic-img ready" src={url} alt={f.name} loading="lazy" decoding="async" draggable={false} onClick={(e) => { e.stopPropagation(); onView?.(file) }} />
+      <Veil k={url} />
     </span>
   )
 }

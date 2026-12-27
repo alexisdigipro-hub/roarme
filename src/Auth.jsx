@@ -409,7 +409,7 @@ export function Onboarding({ user, onDone }) {
   )
 }
 
-/* the second step: the 6-digit code from the authenticator app (Settings > Privacy and Security) */
+/* the second step: the 6-digit code from the authenticator app (Settings > Account) */
 export function MfaGate({ onDone }) {
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')

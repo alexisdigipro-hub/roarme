@@ -212,6 +212,21 @@ async function road(label, { w, h, phone }) {
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')
   })
+  // the doors of the menu open their pages, and the ones that stand inside a page lead back to it (27 Dec 2026)
+  await step('The doors of Settings', async () => {
+    const back = async () => { await page.locator('.set-page .set-head [data-back]').first().click(); await page.waitForTimeout(600) }
+    const open = async (where, name, has) => {
+      await page.locator(`${where} .set-nav`).filter({ hasText: name }).first().click(); await page.waitForTimeout(700)
+      if (!(await page.locator('.set-body').getByText(has).count())) throw new Error(`${name} did not open with ${has}`)
+    }
+    for (const [name, has, kid, kidHas] of [['Account', 'Delete My Account', 'Devices', 'Active devices'], ['General', 'Reset All Settings', 'Language', 'Interface language'], ['Notifications and Sounds', 'Message Sound'], ['Privacy and Security', 'Passcode Lock'],
+      ['Chats', 'Large Emoji', 'Chat Folders', 'Add a Custom Folder'], ['Calls', 'Microphone'], ['Data and Storage', 'Compress Photos', 'AllMedia'], ['Appearance', 'Message Text Size', 'Wallpaper', 'Wallpaper Strength']]) {
+      if (w < 761) await back()
+      await open('.set-menu', name, has)
+      if (kidHas) { await open('.set-body', kid, kidHas); await back(); if (!(await page.locator('.set-body').getByText(has).count())) throw new Error(`Back from ${kid} did not return to ${name}`) }
+      else if (kid && !(await page.locator('.set-body .set-nav').filter({ hasText: kid }).count())) throw new Error(`${kid} is not in ${name}`)
+    }
+  })
   await step('Toys: B&W goes on, Off brings the colour back', async () => {
     const toy = (n) => page.locator('.toy-pick button').nth(n), look = () => page.evaluate(() => { const p = JSON.parse(localStorage.getItem('roarme-prefs')); return [document.documentElement.dataset.bw || '', p.accent, p.background, p.toy].join('|') })
     await toy(1).click(); await page.waitForTimeout(600)
@@ -224,10 +239,13 @@ async function road(label, { w, h, phone }) {
   })
   await step('Media from Settings, and Back out of it', async () => {
     if (w < 761) { await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600) }
-    await page.locator('.set-menu').getByText('AllMedia', { exact: true }).first().click()
+    await page.locator('.set-menu').getByText('Data and Storage', { exact: true }).first().click(); await page.waitForTimeout(700)
+    await page.locator('.set-body').getByText('AllMedia', { exact: true }).first().click()
     await page.locator('.lib-top').waitFor({ timeout: 5000 }); await page.waitForTimeout(400)
     if (process.env.SMOKE_SHOTS) await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-media.png` })
     await page.locator('.lib-top .lib-back').click({ timeout: 3000 })
+    await page.locator('.set-body').getByText('Compress Photos').waitFor({ timeout: 3000 }) // back on Data and Storage
+    if (w < 761) { await page.locator('.set-page .set-head [data-back]').first().click(); await page.waitForTimeout(600) }
     await page.locator('.set-menu').waitFor({ timeout: 3000 })
   })
   await step('nothing is wider than the screen', async () => {

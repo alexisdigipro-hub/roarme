@@ -1294,3 +1294,7 @@ The sentence's words are in SENTENCE, not in the translation lists, as each lang
 **27 Dec 2026, the gold PRO is a round pill at the height of the letters** (Alex, a screenshot from the Mac: "it is not symmetrical, make it round, at the height of the letters"). It was a plate of a fixed 15px moved by hand in each place, taller than the
 name and above it. Now .rp-badge is one svg whose height is 1cap, the capital's height in that very font and size, standing on the name's own line: measured within 0.05px in the list, a chat's head, a group, the profile, Greek and Latin. No shadow, thinner letters,
 the same room left and right. RoarMe Pro's page has the same pill (PRO_PILL); its rows and the Settings row have the word alone (PRO_WORD). Never give it a fixed size or a nudge again.
+
+**27 Dec 2026, eight more packs of reactions** (Alex, on eight dynamites, https://claude.ai/artifact/JsGeQyQMZgAMcj3gVm5w5H: "I like them all, make them all"). Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal, Slime: thirty each in
+assets/rx, drawn by Seedream 5.5 ten to a sheet with that pack's dynamite as reference, then cut apart (150 px webp; sheets kept in the project's files). Lava's stone is lifted a little so it shows on black. In Settings > Chats the packs stand five to a row on a computer and
+two on a phone. Our own emoji in the writing box (ours.jsx) have them too: each pack got its own unseen sign, which must never change; an app from before shows the ordinary emoji.

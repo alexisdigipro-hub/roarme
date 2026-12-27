@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { hasMark } from './format.jsx'
 import { nameHas } from './fancy.jsx'
 import { klipyOf } from './gif.jsx'
+import { tmlWord } from './tml.jsx'
 
 // Settings and a profile load only when opened (Alex, 21 Oct: RoarMe lighter at start)
 // a part that comes only when opened (Settings, the profile, Tasks) is a file of the version the app started with; once a
@@ -30,12 +31,17 @@ export async function leaveWords(room, title, meId, plain) {
 // Archived, which is held over the bar's right end, so a tab chosen by a tap or a slide is never half hidden
 // a chat opened by the keyboard's arrows keeps the focus off its writing box, so the next arrow moves on (26 Nov)
 export const arrowOpen = { at: 0 }
-// RoarMe Pro's mark: PRO in letters of our own, in a round gold pill beside the name of who has it (Alex, 27 Dec 2026: in the
-// place of the paw, then "round, at the height of the letters"). The pill is one picture whose foot stands on the name's own line
+// PRO in letters of our own, for Settings and Pro's own page
 const PRO_LETTERS = <g fill="none" stroke="currentColor" strokeWidth="2.1"><path d="M8.05 15.2V5.85h3.3a2.75 2.75 0 0 1 0 5.5h-3.3M18.35 15.2V5.85h3.5a2.7 2.7 0 0 1 0 5.4h-3.5M21.7 11.2l3 4" /><ellipse cx="33" cy="10" rx="4.25" ry="4.25" /></g>
 export const PRO_WORD = <svg className="rp-word" viewBox="7 4.7 31.3 10.6" aria-hidden="true">{PRO_LETTERS}</svg>
 export const PRO_PILL = <svg className="rp-pill" viewBox="0 0 45 20" aria-hidden="true">{PRO_LETTERS}</svg>
-export const PRO_MARK = <svg className="rp-pill rp-badge" viewBox="0 0 45 20" role="img" aria-label="RoarMe Pro"><title>RoarMe Pro</title>{PRO_LETTERS}</svg>
+// Who has RoarMe Pro wears no mark: the name itself is gold and a light passes over it (Alex, 27 Dec 2026, "3" of five ideas; before
+// it a paw, then a gold PRO). An emoji in a name keeps its own colours: gold is cut to the letters, so it gets a span that is painted
+const EMO = /((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|[\u200d\ufe0f\u20e3])+)/u
+export function goldName(on, text) {
+  if (!on) return tmlWord(text)
+  return <span className="gname" title="RoarMe Pro">{tmlWord(text, false, (t) => (typeof t !== 'string' || !EMO.test(t) ? t : t.split(EMO).map((x, i) => (i % 2 ? <span key={i} className="gname-emo">{x}</span> : x))))}</span>
+}
 export const OFFICIAL = <i className="official" title="Official RoarMe account" aria-label="Official">{svg(<><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8L3.3 15.2l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z" fill="currentColor" stroke="none" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="2.2" /></>, 15)}</i>
 
 export async function copyMessageTo(m, roomId, meId) {

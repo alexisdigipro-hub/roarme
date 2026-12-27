@@ -10297,7 +10297,7 @@ html:root:root:root:root:root:root .apx-one .apic-grid { display: flex; flex-flo
 .toy-pick > .seg { flex: 1; max-width: 420px; }
 .toy-pick > .seg > button { flex: 1; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
 
-/* RoarMe Pro (Alex, 26 Dec 2026): its page in Settings and the gold PRO beside a name */
+/* RoarMe Pro (Alex, 26 Dec 2026): its page in Settings and the gold name */
 .rp-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
 .rp-wrap .set-box { margin: 0 0 14px; }
 .rp-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 20px 22px; gap: 6px; }
@@ -10327,11 +10327,19 @@ html:root:root:root .rp-ico { color: #fff !important; background: var(--k) !impo
 .rp-key span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--k); margin-right: 6px; }
 .rp-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .set-chev.rp-open { transform: rotate(90deg); }
-/* PRO, a round gold pill as tall as the capitals beside it (cap = the height of a capital in that very font), on their line */
+/* PRO in a gold pill, on the lion of Pro's own page */
 .rp-pill { display: block; width: auto; border-radius: 99px; color: #3b2703; background: linear-gradient(#f7d571, #e2ab38); }
-.rp-badge { display: inline-block; flex: none; height: .727em; margin-left: .4em; vertical-align: baseline; overflow: hidden; }
-@supports (height: 1cap) { .rp-badge { height: 1cap; } }
 .rp-nav .rp-word, html:root:root:root .rp-ico .rp-word { width: 20px; height: auto; }
+/* the name of who has RoarMe Pro: gold, cut to its letters, and a light that crosses it once every eight seconds. Dark gold by Day, light by
+   Night and on the profile's dark top. color stays a real gold, for what takes currentColor; only the letters' own paint is let through */
+.gname { --gn1: #7d5106; --gn2: #ab7310; --gn3: #e6b03c; color: var(--gn2); -webkit-text-fill-color: transparent; background: linear-gradient(105deg, transparent 42%, var(--gn3) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat, linear-gradient(100deg, var(--gn1), var(--gn2) 50%, var(--gn1)); -webkit-background-clip: text; background-clip: text; animation: gname 8s linear infinite; }
+html[data-mode='dark'] .gname, .pf-head .gname { --gn1: #d79b2b; --gn2: #f3cd68; --gn3: #fff8dd; }
+/* on a computer the profile's top wears the accent: the gold leans to the ink that reads on it */
+@media (min-width: 761px) { .as-page .pf-head .gname { --gn1: color-mix(in srgb, #ffcf4a 55%, var(--halo-ink, #fff)); --gn2: color-mix(in srgb, #ffe08a 40%, var(--halo-ink, #fff)); --gn3: var(--halo-ink, #fff); } }
+.gname-emo { -webkit-text-fill-color: currentColor; }
+@keyframes gname { 0%, 70% { background-position: 100% 0, 0 0; } 92%, 100% { background-position: 0 0, 0 0; } }
+:is(html[data-lite], html[data-still]) .gname { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gname { animation: none; } }
 /* a voice message in writing, a message translated (words.jsx): under the message, a hair line over it */
 .wd-box { display: block; margin-top: 7px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); max-width: 34em; }
 .wd-voice { display: block; flex: 1; min-width: 0; }

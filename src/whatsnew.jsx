@@ -39,7 +39,7 @@ export const NEWS = [
         'Voice messages have a new wave: soft, as tall as the message, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
-        'A small gold PRO beside the name of who has RoarMe Pro, in the place of the paw.',
+        'The name of who has RoarMe Pro is gold, and a light passes over it. It takes the place of the paw.',
       ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",

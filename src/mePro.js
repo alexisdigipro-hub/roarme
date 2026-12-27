@@ -51,7 +51,7 @@ export const chatMax = (song) => (PRO_OPEN ? 150 * MB : song ? 500 * 1024 * 1024
 export const proFile = (file, song) => proOn() && file.size > chatMax(song) && file.size <= PRO_CHAT
 export const accountsMax = (ids) => ((proOn() || (proShown() && ids.some((id) => read(id)?.pro))) ? 10 : PRO_OPEN ? 2 : 3)
 
-/* the PRO mark (a paw until 27 Dec 2026, so the names here say paws): who of the people on this device wears it, asked for the ones not asked yet and once more every six hours */
+/* the gold name (a paw until 27 Dec 2026, so the names here say paws): who of the people on this device has it, asked for the ones not asked yet and once more every six hours */
 const PAWS = 'roarme-paws'
 let paws = (() => { try { const p = JSON.parse(localStorage.getItem(PAWS) || 'null'); return p?.ids ? p : { at: 0, ids: [] } } catch { return { at: 0, ids: [] } } })()
 const asked = new Set()

@@ -1310,3 +1310,8 @@ two on a phone. Our own emoji in the writing box (ours.jsx) have them too: each 
 message, about the middle of the play button, in the canvas's own CSS colour (source-in), so accents, B&W, Claws and bubble colours need nothing more. It runs only while it plays. The message still keeps 40 levels; the swell reads the sound itself on the first play (up to 5 minutes).
 Once started it is dragged: .voice-wave.seekable is left out of both the slide that answers (Room.jsx) and the slide back (Chat.jsx NO); before that a slide on it still answers. New: a dot by the time of another's message until it is played, kept on the device only
 (roarme-heard, the newest 600; what was sent before the device first kept it counts as heard), so one heard on the phone still has its dot on the Mac. Nothing of it is sent or stored in the database.
+
+**27 Dec 2026, who has RoarMe Pro has a gold name** (Alex on the gold PRO beside a name: "not symmetrical", "round, my friend", then "a wholly different approach, five of them"; sample https://claude.ai/artifact/Q7jeiirbks5tNdRK4p9kX9: 1 a lion's eye, 2 a mane round the
+photo, 3 the name itself in gold, 4 a crown on the photo, 5 a burning fuse round it; he chose "3"). goldName() in chatCommon.jsx, class gname: gold cut to the letters, dark by Day, light by Night and on the profile's dark top, and a light that crosses it every eight seconds. In the
+lists, a chat's head, a group's messages and the profile, as the mark was; an emoji in a name keeps its colours. The light moves a background, not a transform, since that is the only thing that can cross letters; it stops with Power Saving and reduced motion. PRO in its pill stays on
+Pro's own page and its Settings row. The switch is My Gold Name.

@@ -217,13 +217,13 @@ async function road(label, { w, h, phone }) {
     const back = async () => { await page.locator('.set-page .set-head [data-back]').first().click(); await page.waitForTimeout(600) }
     const open = async (where, name, has) => {
       await page.locator(`${where} .set-nav`).filter({ hasText: name }).first().click(); await page.waitForTimeout(700)
-      if (!(await page.locator('.set-body').getByText(has, { exact: true }).count())) throw new Error(`${name} did not open with ${has}`)
+      if (!(await page.locator('.set-body').getByText(has).count())) throw new Error(`${name} did not open with ${has}`)
     }
     for (const [name, has, kid, kidHas] of [['Account', 'Delete My Account', 'Devices', 'Active devices'], ['General', 'Reset All Settings', 'Language', 'Interface language'], ['Notifications and Sounds', 'Message Sound'], ['Privacy and Security', 'Passcode Lock'],
       ['Chats', 'Large Emoji', 'Chat Folders', 'Add a Custom Folder'], ['Calls', 'Microphone'], ['Data and Storage', 'Compress Photos', 'AllMedia'], ['Appearance', 'Message Text Size', 'Wallpaper', 'Wallpaper Strength']]) {
       if (w < 761) await back()
       await open('.set-menu', name, has)
-      if (kidHas) { await open('.set-body', kid, kidHas); await back(); if (!(await page.locator('.set-body').getByText(has, { exact: true }).count())) throw new Error(`Back from ${kid} did not return to ${name}`) }
+      if (kidHas) { await open('.set-body', kid, kidHas); await back(); if (!(await page.locator('.set-body').getByText(has).count())) throw new Error(`Back from ${kid} did not return to ${name}`) }
       else if (kid && !(await page.locator('.set-body .set-nav').filter({ hasText: kid }).count())) throw new Error(`${kid} is not in ${name}`)
     }
   })

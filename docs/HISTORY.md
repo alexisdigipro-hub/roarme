@@ -1354,3 +1354,7 @@ gone from the site (404), and part.js then loads the whole page again. The same 
 
 **27 Dec 2026, the bar's icons are full everywhere** (Alex, two pictures, B&W's bar beside the blue one: "I like the full one more than the empty one we have now", then "all over the app, in every theme, let the full one be the standard"). The full drawings of 24 Dec were B&W's alone;
 they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; the drawings in lines and phone-bold.png are gone. The colour of the chosen one and the count's bead stay each theme's own; in B&W the count still lies on the second bubble. The rest of the app's icons: a sample first.
+
+**27 Dec 2026, all ten packs of RoarMoji move** (the second way he took, now on the other nine). The same thirty motions, with each pack's parts in boxes.py; the end of that file says what a pack needs of its own. What was learnt: a sticker with a white edge
+(Graffiti, Tattoo) must not be cut in pieces, so its 100, glasses and blower are pushed inside the whole picture (wave, warp); an eye's pupil slides as an exact oval and what was behind it is the eyeball's other side (ell, mir); a star tied to its fuse is drawn anew
+(OWN in rig.py). About 1.6 MB a pack, fetched one by one as they are seen, but the iPhone app carries them all inside. Eight moments of every one were looked at on sheets, and the packs tried in a browser, not on a real iPhone or Mac.

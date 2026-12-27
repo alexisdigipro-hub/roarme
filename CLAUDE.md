@@ -60,7 +60,9 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Reactions: rx.jsx has their packs (assets/rx/<pack>, thirty each, PACKS), motion (rxFly, rxBoom), the row of six with its arrow and the settings; what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with that pack's dynamite as reference.
 - GIFs: gif.jsx (what a chat needs: the tile, My GIFs, the message's shape), gifPick.jsx (the window, classes gfx-). KLIPY is asked straight from the device, never through us, with the key roar-gif hands out (secret KLIPY_KEY); nothing of the person is sent. A message with file.gif is never shown as words, link or video: ask isGifMsg(). One's own: the editor's GIF button, 6 s at most (GIF_MAX), copies in the bucket roar-gifs (supabase/gifs.sql).
 - Reorder (reorder.jsx): a message's place in a chat is placeOf(m) (ord_at, else created_at); created_at stays when it was sent (time shown, read marks, pages).
-- Our own emoji (RoarMoji, Roary, Roar Emoji) are off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
+- Emoji, Aa, lock in the writing box: composeTools.jsx (classes cmt-, always all three on a computer, one button on a phone). Its window is gifPick.jsx with emojiPick.jsx (Emoji | RoarMe | GIFs; the list and words in assets/emoji, Unicode CLDR).
+  Ours in a message (ours.jsx, classes rme-) are the reactions' pictures: the plain emoji and one unseen sign after it, U+2063 Puffy, U+2064 Chrome. What cuts, cleans or compares a message's words keeps those signs. A writing box draws them with OursOver.
+- The first set of our own emoji (RoarMoji, Roary, Roar Emoji) is off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)
 - Shared with the other Roar apps: only roar_* here. Every change is a file in supabase/*.sql, safe to run again.
@@ -122,4 +124,4 @@ ROARMAIL, Tasks, Remind Me. Claws (the torn paper look, Settings > Appearance > 
 
 ## Taken out: never bring back unless he asks
 Articles, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the
-older themes, the Gummy and Balloon looks (their app icons stay), our own emoji, Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.
+older themes, the Gummy and Balloon looks (their app icons stay), the first set of our own emoji (RoarMoji), Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.

@@ -1282,6 +1282,18 @@ switch is now Show My PRO. Names inside (roarme-paws, loadPaws, usePaws) stay. T
 - B&W among the Toys (Alex, 27 Dec 2026, a screenshot of Settings > Appearance > Toys: "put the black and white theme here"): Toys is now Off, B&W, Claws 1, Claws 2, one choice of four. It is the very look of 17 Dec (accent 'h-bw'), whose
   dot stays in Colour; the two follow each other. SettingsPages.jsx pickToy; prefs.bwWas keeps the colour worn before, bwBack the wallpaper, and Off or Claws put both back (Roar Blue for who had B&W on before this). Smoke test: a step.
 
+**27 Dec 2026, emoji, ours and GIFs behind one icon** (Alex: "the lock, the GIF and the a in the same aesthetic, all three open side by side", "it need not say GIF: an icon, and in it, as in Telegram, tabs: the GIFs, the emojis, and the ones we have made";
+sample https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr, for the phone "1"). composeTools.jsx: a face, Aa and the lock on one plate, always there on a computer, before and while writing; on a phone one button brings the three up over the box and is the
+green lock itself while Encrypted Chat is on. While it is on the face and Aa are faint, as before. Aa opens its bar with nothing written too, and with Settings > Formatting Bar on it puts the bar away and back. The window (gifPick.jsx) has Emoji |
+RoarMe | GIFs at its foot and opens where it was left; My GIFs is the first chip of GIFs, its own grid (KLIPY's rule: never mixed). It stays open while emoji are picked, and an edited message gets no GIFs. emojiPick.jsx: 1898 emoji up to 15.1,
+searched in English, Greek and the app's language (CLDR 49, assets/emoji). Ours are the reactions' thirty, Puffy or Chrome, inside the words or big and moving when alone (up to three). In the message each is the plain emoji plus an unseen sign
+(U+2063 Puffy, U+2064 Chrome; ours.jsx), so nothing changed in the database and drafts, edits, scheduled, forwarded and encrypted messages carry them. An app without them, the chat list, quotes and notifications show the ordinary emoji. The writing
+box draws them over its own clear letters (OursOver); one Backspace takes a whole one (cleanOurs). A tap on Send took its own button off the page and shut the phone's window: it listens in the capture phase now.
+
 **27 Dec 2026, Schedule Message is a sentence** (Alex: "this is 1983, we have almost 2027"; sample https://claude.ai/artifact/Qxec8Qp6213RegNeCXie8M: 1 a chrome watch, 2 a sky, 3 a sentence; he chose "3"). scheduled.jsx, classes sayw-: Send it [Tomorrow] at [09:00]
 [just once], each piece a pill that opens its panel under it (a month up to a year ahead, a number pad, the eight repeats); the panel keeps one height. Four digits make the time, typed on a computer too; +30 min passes midnight. The quick moments are one row that slides.
 The sentence's words are in SENTENCE, not in the translation lists, as each language has its own order and endings. Remind Me keeps the day tiles and the wheels (DayStrip, Wheel). Smoke test: a step on phone and computer.
+
+**27 Dec 2026, the gold PRO is a round pill at the height of the letters** (Alex, a screenshot from the Mac: "it is not symmetrical, make it round, at the height of the letters"). It was a plate of a fixed 15px moved by hand in each place, taller than the
+name and above it. Now .rp-badge is one svg whose height is 1cap, the capital's height in that very font and size, standing on the name's own line: measured within 0.05px in the list, a chat's head, a group, the profile, Greek and Latin. No shadow, thinner letters,
+the same room left and right. RoarMe Pro's page has the same pill (PRO_PILL); its rows and the Settings row have the word alone (PRO_WORD). Never give it a fixed size or a nudge again.

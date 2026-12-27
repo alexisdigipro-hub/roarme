@@ -289,7 +289,7 @@ function playChime(kind) {
 
 /* 1 to 3 emoji alone: shown large, without a bubble */
 export const isEmojiOnly = (s) => {
-  const t = String(s || '').trim()
+  const t = String(s || '').replace(/[\u2063\u2064]/g, '').trim() // the unseen signs of our own (ours.jsx)
   if (!t || t.length > 24) return false
   const re = /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u
   return re.test(t)

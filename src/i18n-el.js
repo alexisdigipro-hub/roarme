@@ -1,5 +1,15 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Emoji and GIFs": "Emoji και GIF",
+  "No emoji found": "Δεν βρέθηκε emoji",
+  "Smileys": "Φατσούλες",
+  "Animals": "Ζώα",
+  "Travel": "Ταξίδια",
+  "Activities": "Δραστηριότητες",
+  "Objects": "Αντικείμενα",
+  "Symbols": "Σύμβολα",
+  "Flags": "Σημαίες",
+  "Emoji, Formatting, Encrypted Chat": "Emoji, Μορφοποίηση, Κρυπτογράφηση",
   "My GIFs": "Δικά μου",
   "Trending": "Δημοφιλή",
   "Recent": "Πρόσφατα",

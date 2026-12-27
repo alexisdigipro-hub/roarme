@@ -6,7 +6,8 @@ import { Veil } from './blurMedia.jsx'
 import { dropLight, lightPath, readyLight } from './light.js'
 import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
-import { PRICING, daysText, gbText, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
+import { DayBar } from './linkDays.jsx'
+import { PRICING, gbText, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
 import { proOn } from './mePro.js'
 import { MiniPlayer, MusicTile } from './extras.jsx'
@@ -176,13 +177,7 @@ export function TransferWindow({ title, hidden = false, onHide, onClose, onSent,
             )}
             {/* how long it stays, in one low row, with one line for the day picked (Alex, 24 Dec 2026: "the Transfer button is out of
                 sight, the days much lower, title and the rest much smaller, no message") */}
-            <div className="rtc-days" role="radiogroup" aria-label="How long the link lasts">
-              {plans.map((x) => (
-                <button key={x.days} type="button" role="radio" aria-checked={days === x.days} className={days === x.days ? 'on' : ''} onClick={() => setDays(x.days)}>
-                  {daysText(x.days)}{x.eco && <span className="rt-leaf" title="Recommended">{LEAF}</span>}
-                </button>
-              ))}
-            </div>
+            <DayBar plans={plans} days={days} onPick={setDays} />
             <p className="rtc-line"><span>{`until ${untilDate(Date.now() + days * 864e5)}`}</span><span>{`up to ${gbText(max)}`}</span><span>{!free ? 'No download limit' : 'Up to 5 downloads'}</span></p>
             {!files.length && <p className="rt-eco">{LEAF}<span>{plans[0].max === plans[1].max ? 'The greener choice: most files are picked up the same day, so a 1-day link spends less time on our servers.' : 'The greener choice is also the bigger one: most files are picked up the same day, so a 1-day link spends less time on our servers and carries up to 5 GB.'}</span></p>}
             {sell && !files.length && (

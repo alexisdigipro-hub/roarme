@@ -8,8 +8,9 @@ import { libFrames, shrinkNative, startJob } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { fmtBytes, haptic } from './lib.js'
 import { GIF_MAX } from './gif.jsx'
-import { daysText, gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
+import { gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
+import { DayBar } from './linkDays.jsx'
 import { FULL } from './fullIcons.jsx'
 
 const NO_REC = { steps: [], trim: null }
@@ -807,9 +808,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
           {full && (
             <div className="phx-g phx-fq mo-rise">
               <div className="phx-fq-top"><b>Full Quality</b><small>{`Sent as a RoarTransfer link${fullSize ? ` · ${fmtBytes(fullSize)}` : ''}`}</small></div>
-              <div className="phx-fq-days" role="radiogroup" aria-label="How long the link lasts">
-                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{daysText(x.days)}</button>)}
-              </div>
+              <DayBar plans={plans} days={days} over={(x) => fullSize > x.max} onPick={(d) => { setDays(d); tick() }} />
               <small>{fullOver ? `This is over ${gbText(fullPlan.max)}, the most you can send at once.` : `until ${untilDate(Date.now() + days * 864e5)}`}</small>
             </div>
           )}

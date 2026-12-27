@@ -10659,3 +10659,19 @@ html:root:root:root:root:root:root:root:root:not([data-focus='bold']) :is(.room,
 html[data-mode='dark'] .rtip-in { background: rgba(48, 48, 54, .97); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 10px 28px rgba(0, 0, 0, .45); }
 html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rtip-in { transition: none; transform: none; } }
+
+/* Blur Media (blurMedia.jsx; Alex, 27 Dec 2026): what covers a photo, a video or a GIF until it is tapped. The picture under it is
+   not painted at all (data-bmv on its box); the cover is a still canvas of 48 dots, so nothing is blurred as a chat scrolls */
+[data-bmv] :is(img, video) { visibility: hidden !important; }
+[data-bmv] > :is(.vid-play, .lib-play, .attach-play, .as-thumb-play) { display: none !important; }
+.bmv-w { position: relative; display: block; overflow: hidden; border-radius: inherit; }
+.bmv-pin { width: fit-content; border-radius: 10px; }
+.bmv { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; cursor: pointer; background: #6b6e75; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.bmv canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.bmv-eye { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: min(48px, 34%); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); color: #fff; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); font-style: normal; }
+.bmv-eye svg { display: block; width: 52%; height: 52%; }
+.bmv-still, .bmv-go { pointer-events: none; }
+.bmv-go { opacity: 0; animation: bmv-go .38s ease; }
+@keyframes bmv-go { from { opacity: 1; } to { opacity: 0; } }
+.bmv:focus-visible { outline-offset: -3px; }
+.rtp-media { position: relative; }

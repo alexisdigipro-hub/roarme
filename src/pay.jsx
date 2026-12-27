@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { errText, shrinkImage, supabase } from './lib.js'
 import { Lens, Modal } from './ui.jsx'
 import { hubCall } from './hub.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* The $ in a project's chat (Alex, 22 Nov, https://claude.ai/artifact/RyFKrxkCHjLmEHfz7hQmhb): only in PROjects. It
    opens two choices, My Payment and Expenses, each a window; what is saved goes straight to the project's Production Hub
@@ -13,10 +14,10 @@ import { hubCall } from './hub.jsx'
 
 const svg = (d, w = 20) => <svg viewBox="0 0 24 24" width={w} height={w} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const DOLLAR = svg(<path d="M12 3.5v17M16.5 7.5c-.6-1.6-2.4-2.5-4.5-2.5-2.6 0-4.5 1.4-4.5 3.4 0 4.6 9.3 2.5 9.3 7.2 0 2-2 3.5-4.8 3.5-2.4 0-4.3-1-4.9-2.8" />)
-const PAY_I = svg(<><rect x="3" y="6" width="18" height="12" rx="3" /><circle cx="12" cy="12" r="2.5" /></>, 18)
-const REC_I = svg(<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>, 18)
-const CAM_I = svg(<><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>, 22)
-const FILE_I = svg(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></>, 18)
+const PAY_I = svg(FULL.money, 18)
+const REC_I = svg(FULL.receipt, 18)
+const CAM_I = svg(FULL.camera, 22)
+const FILE_I = svg(FULL.file, 18)
 const today = () => new Date().toISOString().slice(0, 10)
 
 let metaCache = {}

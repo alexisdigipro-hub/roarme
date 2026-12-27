@@ -52,6 +52,7 @@ import { Room } from './Room.jsx'
 import { AddToCall, ShareSong } from './chatShare.jsx'
 import { NewCall, NewChat, NewGroup } from './newChat.jsx'
 import { Settings } from './myProfile.jsx'
+import { FULL } from './fullIcons.jsx'
 
 const Profile = part(() => import('./Profile.jsx'))
 // not in the start (24 Dec 2026): each is fetched only where it is used
@@ -76,7 +77,7 @@ function showTab(btn) {
   if (Math.abs(to - nav.scrollLeft) > 1) nav.scrollTo({ left: to, behavior: 'smooth' })
 }
 
-const REQ_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" /><path d="M3 19.5c0-3.4 2.9-6 6.5-6 1.2 0 2.3.3 3.3.8M18 12.5v6M15 15.5h6" /></svg>
+const REQ_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.addPerson}</svg>
 export default function Chat({ me, setMe }) {
   const prefs = usePrefs()
   // RoarMe Pro (Alex, 22 Nov): only on the website on a computer for now; the button in the bar at the foot turns it on and off
@@ -2260,10 +2261,10 @@ export default function Chat({ me, setMe }) {
                   return (
                     <div className={`call-cap hold${cHold.out ? ' out' : ''}`} onClick={(e) => e.stopPropagation()}>
                       {x.p ? <>
-                        <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={go(() => startCall(x.p, directWith(x.p), false))}>{I.phoneHeavy}</button>
-                        <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={go(() => startCall(x.p, directWith(x.p), true))}>{I.videoHeavy}</button>
+                        <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={go(() => startCall(x.p, directWith(x.p), false))}>{I.phone}</button>
+                        <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={go(() => startCall(x.p, directWith(x.p), true))}>{I.video}</button>
                         <button type="button" className="round" aria-label="Message" title="Message" onClick={go(() => chatWith(x.p))}>{I.chats}</button>
-                      </> : tel ? <button type="button" className="round" aria-label="Phone Call" title="Phone Call" onClick={go(() => { location.href = `tel:${tel.replace(/[^\d+]/g, '')}` })}>{I.phoneHeavy}</button> : null}
+                      </> : tel ? <button type="button" className="round" aria-label="Phone Call" title="Phone Call" onClick={go(() => { location.href = `tel:${tel.replace(/[^\d+]/g, '')}` })}>{I.phone}</button> : null}
                     </div>
                   )
                 })()}
@@ -2630,7 +2631,7 @@ function PeekList({ room, me, people, clearedAt }) {
 
 /* ---------- one conversation ---------- */
 // the official RoarMe account's mark beside its name (Alex, 19 Oct)
-const FAV_STAR = svg(<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />, 15)
+const FAV_STAR = svg(FULL.star, 15)
 const DOTS3 = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.8" /><circle cx="12" cy="12" r="2.8" /><circle cx="19" cy="12" r="2.8" /></svg>
 const WHEEL_COPIES = 5, WHEEL_MID = 2 // the folder wheel at the foot: copies of the folders in a row, the middle one the real one
 // how far a chat slides open: two buttons on the left (Unread, Pin), three on the right (Mute, Delete, Archive)
@@ -2638,7 +2639,7 @@ const rowW = (side) => (side === 'right' ? 198 : 136) // 50px round buttons, 12p
 const ROW_EDGE = 0.175 // of the screen's width, at least 64px, at each side: where a slide opens a chat's buttons
 const edgeOf = (x) => { const w = window.innerWidth, e = Math.max(64, w * ROW_EDGE); return x > w - e ? 'r' : x < e ? 'l' : '' }
 const ROW_FAR = 0.52 // of the list's width: a slide on a chat longer than this turns the folder instead of opening the buttons
-const REORDER = svg(<><rect x="3" y="4" width="18" height="6" rx="2" /><path d="M5 15v4M12 15v4M19 15v4M3.5 15h17" /></>, 16)
+const REORDER = svg(FULL.reorderRows, 16)
 
 /* Forward: pick a chat, the messages go there as copies (a photo or file is copied into that chat) */
 // a sent message copied into another chat (or the same one): its file is copied in storage under that chat, a transfer

@@ -6,7 +6,7 @@ import { calm } from './ui.jsx'
    is, up or down among themselves, and a tap anywhere else settles them. Another's messages never move. What is kept:
    roar_messages.ord_at (the place) and reordered (dragged, told to everyone beside the time); created_at is never touched
    (supabase/reorder.sql). Classes rdr-*, at the end of styles.css. */
-export const RDR_I = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 20V4M4.500 7.500 8 4l3.500 3.500M16 4v16M12.500 16.500 16 20l3.500-3.500" /></svg>
+export const RDR_I = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M8 20V4M4.500 7.500 8 4l3.500 3.500M16 4v16M12.500 16.500 16 20l3.500-3.500" /></svg>
 export const placeOf = (m) => m.ord_at || m.created_at
 const rowOf = (id) => document.getElementById(`m-${id}`)
 const byPlace = (a, b) => { const x = placeOf(a), y = placeOf(b); return x < y ? -1 : x > y ? 1 : a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0 }

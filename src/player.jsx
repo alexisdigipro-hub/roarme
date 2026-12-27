@@ -5,6 +5,7 @@ import { useTint } from './look.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { loadSongMeta, onSongMeta, saveSongMeta, songMeta, uploadSongCover, useSongMeta } from './songMeta.js'
 import { fileLink, fmtBytes, haptic, supabase } from './lib.js'
+import { FULL } from './fullIcons.jsx'
 
 /* One music player for the whole app (Alex, 17 Oct): a song started in a chat keeps playing when you move to another
    chat, and a bar on top (Now playing) pauses it, moves through it, takes you back to its chat, or stops it.
@@ -315,7 +316,7 @@ export function MiniNow() {
   )
 }
 /* the bar put away (Alex, 16 Dec 2026, as the pinned bar): a hold, a slide up or a right click on it hands it to onFold */
-const NOTE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></svg>
+const NOTE_I = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.note}</svg>
 export function NowPlaying({ onOpen, className = '', onFold }) {
   const p = usePlayer()
   const st = useRef({ t: 0, x: 0, y: 0, at: 0 }).current
@@ -380,16 +381,16 @@ const RPL_I = {
   down: ln(<path d="M6 9.5l6 6 6-6" />),
   back15: ln(<path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4 3.5v4h4" />, 30),
   fwd15: ln(<path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M20 3.5v4h-4" />, 30),
-  share: ln(<path d="M12 15V4M8 7.5 12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-.5" />, 20),
-  chat: ln(<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.4V16A2.5 2.5 0 0 1 5 13.5z" />, 20),
+  share: ln(FULL.share, 20),
+  chat: ln(FULL.chatTail, 20),
   prev: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M6 5.5h2.2v13H6zM19 6.2v11.6a.8.8 0 0 1-1.25.66L9.6 12.66a.8.8 0 0 1 0-1.32l8.15-5.8A.8.8 0 0 1 19 6.2z" /></svg>,
   next: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M15.8 5.5H18v13h-2.2zM5 6.2v11.6a.8.8 0 0 0 1.25.66l8.15-5.8a.8.8 0 0 0 0-1.32l-8.15-5.8A.8.8 0 0 0 5 6.2z" /></svg>,
   play: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.9-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2z" /></svg>,
   pause: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.2" y="5" width="4" height="14" rx="1.2" /><rect x="13.8" y="5" width="4" height="14" rx="1.2" /></svg>,
   shuffle: ln(<path d="M4 7h3.2c2 0 3.2 1 4.3 2.6l1 1.6c1.1 1.7 2.3 2.8 4.3 2.8H20M17.5 4.5 20 7l-2.5 2.5M4 17h3.2c1.3 0 2.3-.5 3.1-1.3M17.5 14.5 20 17l-2.5 2.5M20 17h-3.2M13.6 8.4C14.4 7.5 15.4 7 16.8 7H20" />),
   repeat: ln(<path d="M17 3.5 20 6.5 17 9.5M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H20M7 20.5 4 17.5l3-3M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H4" />),
-  moon: ln(<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />, 24),
-  note: ln(<><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 5 14.5z" /><path d="M9 8.5h6M9 12h4" /></>, 24),
+  moon: ln(FULL.moon, 24),
+  note: ln(FULL.chatLines, 24),
   send: ln(<path d="M12 19V5M6 11l6-6 6 6" />, 20),
 }
 const SLEEP = [[15, '15 Minutes'], [30, '30 Minutes'], [60, '1 Hour'], ['end', 'End of Song']]
@@ -402,7 +403,7 @@ const FLAT = Array.from({ length: WAVE }, () => 0.3)
    the page takes a soft colour from the song's cover (else the accent), the cover large in the middle with a pen at its
    corner (Edit Song), the name and artist, a thin line to move through it, the five buttons with play in round glass,
    and a glass capsule with the sleep timer, 15 s back, speed, 15 s on and a note. ⋯ holds Edit Song, Share, Show in Chat and Close Player (stops the music and takes it away). */
-const PEN_I = ln(<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />, 18)
+const PEN_I = ln(FULL.pencil, 18)
 const DOTS_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
 const tintCss = (t) => {
   if (!t) return {}

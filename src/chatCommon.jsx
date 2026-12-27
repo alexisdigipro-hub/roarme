@@ -10,6 +10,7 @@ import { hasMark } from './format.jsx'
 import { nameHas } from './fancy.jsx'
 import { klipyOf } from './gif.jsx'
 import { tmlWord } from './tml.jsx'
+import { FULL } from './fullIcons.jsx'
 
 // Settings and a profile load only when opened (Alex, 21 Oct: RoarMe lighter at start)
 // a part that comes only when opened (Settings, the profile, Tasks) is a file of the version the app started with; once a
@@ -114,9 +115,9 @@ export function SubFly({ at: at0, children }) {
   )
 }
 /* recording by holding (Alex, 12 Nov, from Telegram): the signs, the clock to the hundredth and the round video's window */
-export const CHEV_L = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+export const CHEV_L = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg>
 export const CHEV_U = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
-export const VNOTE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /></svg>
+export const VNOTE_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.videoNote}</svg>
 export const BW_UNDO = svg(<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />, 22)
 export const BW_NUM = svg(<><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 5h1.5v4M4 9h3" strokeWidth="1.4" /><path d="M4 14.5c.4-.6 2.6-.7 2.6.6 0 1-2.6 1.7-2.6 3h2.8" strokeWidth="1.4" /></>, 22)
 export const BW_REDO = svg(<path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />, 22)

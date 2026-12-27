@@ -8,6 +8,7 @@ import { callAudio, callKitAnswered, callKitEnd, callKitLog, callKitOn, callSpea
 import { useTint } from './look.jsx'
 import { addReminder, remindQuick } from './reminders.jsx'
 import { locale, tr } from './i18n.js'
+import { FULL } from './fullIcons.jsx'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
    (WebRTC). The ringing, the answer and the network details travel through each person's private
@@ -503,15 +504,15 @@ function Video({ stream, muted, className }) {
 const CX = {
   phone: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>,
   video: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3" /><path d="M17 10.2 21.5 7.5v9L17 13.8z" /></svg>,
-  mic: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>,
-  micOff: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M15 10V6a3 3 0 0 0-5.6-1.5M9 9v2a3 3 0 0 0 4.6 2.5M5.5 11a6.5 6.5 0 0 0 10.6 5M18.4 12.5c.1-.5.1-1 .1-1.5M12 17.5V21M4 4l16 16" /></svg>,
+  mic: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">{FULL.mic}</svg>,
+  micOff: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">{FULL.micOff}</svg>,
   speaker: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
   msg: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4c5 0 9 3.2 9 7.3s-4 7.2-9 7.2c-1 0-2-.1-2.9-.4L5 20l1-3.6C4.2 15.1 3 13.3 3 11.3 3 7.2 7 4 12 4z" /></svg>,
   smaller: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M4 10l6-6M20 14l-6 6" /></svg>,
   bigger: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></svg>,
-  alarm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9.5V13l2.5 1.8M4.5 5.5 7 3.5M19.5 5.5 17 3.5" /></svg>,
-  add: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>,
-  flip: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><path d="M9.5 13.5a2.8 2.8 0 0 1 5-1.6M14.5 13.5a2.8 2.8 0 0 1-5 1.6M14.6 10.5v1.6H13M9.4 16.5v-1.6H11" /></svg>,
+  alarm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.alarm}</svg>,
+  add: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path strokeWidth="2.4" d="M12 5v14M5 12h14" /></svg>,
+  flip: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.cameraFlip}</svg>,
 }
 function CxBtn({ icon, label, cls = '', onClick, hang }) {
   return (
@@ -809,12 +810,12 @@ export function RecentCalls({ me, people, loadPeople, onCall, onInfo, empty = nu
             <span className={`call-st${missed ? ' missed' : ''}`} title={label}><i className={`call-dir${out ? ' out' : ''}`}>{r.video ? I.video : I.phone}</i></span>
           </button>
           {/* the person's page (Alex, 19 Nov, from the iPhone's Phone app: an (i) at the right of each call) */}
-          {!editing && onInfo && <button type="button" className="call-info" onClick={(e) => { e.stopPropagation(); setArmed(null); setInfo((v) => (v === r.id ? null : r.id)) }} aria-label={`About ${nameOf(other)}`} title="Info"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25" /><path d="M12 10.8v6M12 7.6v.1" strokeWidth="1.9" /></svg></button>}
+          {!editing && onInfo && <button type="button" className="call-info" onClick={(e) => { e.stopPropagation(); setArmed(null); setInfo((v) => (v === r.id ? null : r.id)) }} aria-label={`About ${nameOf(other)}`} title="Info"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">{FULL.info}</svg></button>}
           {/* the long press: a glass capsule grows out of the (i) to the picture with Voice, Video, Message and the contact (Alex, 27 Nov, B) */}
           {hold?.id === r.id && (
             <div className={`call-cap hold${holdOut ? ' out' : ''}`} onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); onCall(hold.other, hold.room, false) }}>{I.phoneHeavy}</button>
-              <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); onCall(hold.other, hold.room, true) }}>{I.videoHeavy}</button>
+              <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); onCall(hold.other, hold.room, false) }}>{I.phone}</button>
+              <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); onCall(hold.other, hold.room, true) }}>{I.video}</button>
               <button type="button" className="round" aria-label="Message" title="Message" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: hold.other.id } })) }}>{I.chats}</button>
               <button type="button" className="round" aria-label="Contact" title="Contact" onClick={() => { if (Date.now() - hold.at < 450) return; setHold(null); window.dispatchEvent(new CustomEvent('roarme-card', { detail: { id: hold.other.id } })) }}>{I.person}</button>
             </div>
@@ -823,7 +824,7 @@ export function RecentCalls({ me, people, loadPeople, onCall, onInfo, empty = nu
             <div className={`call-cap info${infoOut === r.id ? ' out' : ''}`} onClick={(e) => e.stopPropagation()}>
               {/* what it was, plainly (Alex, 27 Nov: "nicer, not so mixed up"): its sign in a soft round, then
                   the kind and what happened, and under them the day, the time and how long */}
-              <span className={`cs-ico${missed ? ' missed' : ''}`}>{r.video ? I.videoHeavy : I.phoneHeavy}</span>
+              <span className={`cs-ico${missed ? ' missed' : ''}`}>{r.video ? I.video : I.phone}</span>
               <span className="cs-text">
                 <span className="cs-l1">{r.video ? 'Video call' : 'Voice call'}<em className={missed ? 'missed' : ''}>{label}</em></span>
                 <span className="cs-l2">{new Date(r.started_at).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })}{' · '}{new Date(r.started_at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}{dur ? ` · ${dur}` : ''}</span>

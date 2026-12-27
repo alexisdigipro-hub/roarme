@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { I, Slide } from './ui.jsx'
+import { FULL } from './fullIcons.jsx'
 
 /* A photo is touched up before it is sent (Alex, 12 Nov, after Telegram's): turn it, crop it to a shape, draw on it, set
    its light, contrast and colour. All of it happens on this device: the picture is drawn on a canvas and what is sent is
@@ -11,8 +12,8 @@ const INKS = ['#ffffff', '#111111', '#f47318', '#ff3b30', '#34c759', '#2f7cf6']
 const ico = (d) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 const TURN = ico(<><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v4.5h-4.5" /></>)
 const CROP = ico(<><path d="M7 3v14h14" /><path d="M3 7h14v14" /></>)
-const PEN = ico(<><path d="M4 20l4-1L19 8l-3-3L5 16z" /><path d="M14 7l3 3" /></>)
-const TUNE = ico(<><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></>)
+const PEN = ico(FULL.pencil)
+const TUNE = ico(FULL.sliders)
 const UNDO = ico(<><path d="M9 7 4 12l5 5" /><path d="M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -6)" /></>)
 
 export function PhotoEdit({ file, onDone, onClose }) {

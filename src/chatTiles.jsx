@@ -10,6 +10,7 @@ import { lightPath } from './light.js'
 import { createPortal } from 'react-dom'
 import { CHEV_L, CHEV_U, VNOTE_I } from './chatCommon.jsx'
 import { CopyLink, TRANSFER_DAYS, TransferMark } from './transfer.jsx'
+import { FULL } from './fullIcons.jsx'
 
 export function DayLine({ label, onCal }) {
   const [on, setOn] = useState(false)
@@ -173,9 +174,9 @@ export function FileTile({ file, onView, onPdf }) {
     </button>
   )
 }
-const FLIP_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7" /></svg>
-const FLASH_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" /></svg>
-const FLASH_OFF_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" /><path d="M4 4l16 16" /></svg>
+const FLIP_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.cameraFlip}</svg>
+const FLASH_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.bolt}</svg>
+const FLASH_OFF_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.boltOff}</svg>
 export function RecClock({ started }) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 50); return () => clearInterval(id) }, [])

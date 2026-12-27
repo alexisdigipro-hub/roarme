@@ -10,6 +10,7 @@ import { fmtBytes, haptic } from './lib.js'
 import { GIF_MAX } from './gif.jsx'
 import { daysText, gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
+import { FULL } from './fullIcons.jsx'
 
 const NO_REC = { steps: [], trim: null }
 // one still of a library video at a moment, straight from the phone, as a canvas
@@ -69,17 +70,17 @@ const IC = {
   ok: S(<path d="M5 12.5l4.5 4.5L19 7" />, 26),
   send: S(<path d="M5 12h12M12 6l6 6-6 6" />, 26),
   crop: S(<path d="M6 2.5v13.5a2 2 0 0 0 2 2h13.5M2.5 6H16a2 2 0 0 1 2 2v13.5" />, 21),
-  draw: S(<><path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 0l.4.4a2.1 2.1 0 0 1 0 3L8.6 18.8z" /><path d="M13.5 7l3.5 3.5" /></>, 21),
-  adjust: S(<><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17M12 7.5a4.5 4.5 0 0 1 0 9" fill="currentColor" /></>, 21),
-  looks: S(<><circle cx="9" cy="9.5" r="5" /><circle cx="15" cy="9.5" r="5" /><circle cx="12" cy="15" r="5" /></>, 21),
-  turn: S(<><rect x="3.5" y="10" width="10" height="10" rx="2" /><path d="M10 4.5h4a5 5 0 0 1 5 5v1.5M16.5 9l2.5 2.5L21.5 9" /></>),
-  flip: S(<><path d="M12 3v18" strokeDasharray="2 2.5" /><path d="M9 6.5L3.5 17.5H9zM15 6.5l5.5 11H15z" /></>),
-  bars: S(<><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 8.5h18M3 15.5h18" /></>),
+  draw: S(FULL.pencil, 21),
+  adjust: S(FULL.half, 21),
+  looks: S(FULL.looks, 21),
+  turn: S(FULL.turn),
+  flip: S(FULL.mirror),
+  bars: S(FULL.bars),
   reset: S(<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5" />),
   undo: S(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></>),
-  auto: S(<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />),
+  auto: S(FULL.magic),
   play: <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.9-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2z" /></svg>,
-  eye: S(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>),
+  eye: S(FULL.eye),
   tstyle: { fill: S(<><rect x="3.5" y="5" width="17" height="14" rx="3.5" fill="currentColor" opacity=".35" /><path d="M8.5 15.5L12 8l3.5 7.5M9.8 13h4.4" /></>), outline: S(<path d="M7 18.5L12 5.5l5 13M8.8 14h6.4" strokeWidth="2.6" />), plain: S(<path d="M7.5 17.5L12 6.5l4.5 11M9 14h6" />) },
 }
 const isPhoto = (f) => /^image\//.test(f?.type || '') && !/gif/.test(f.type)

@@ -18,6 +18,7 @@ import { startGroupCall } from './groupcall.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { GroupEndBox } from './groupEnd.jsx'
 import { ContactQr, QR_I } from './contactQr.jsx'
+import { FULL } from './fullIcons.jsx'
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/gi
 const monthOf = (iso) => new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }).toUpperCase()
@@ -29,15 +30,15 @@ const isAudio = (m) => m.kind === 'file' && isAudioFile(m.file)
    Video · More, what we know about the person, and everything shared in the chat by kind. */
 // a group member's admin button (Alex, 15 Nov: "round icons"): a shield with a star; lit while they are an admin
 // earlier messages: a clock with the hands turned back
-const CLOCK_I = svg(<><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3 4.5V8h3.5" /><path d="M12 7.5V12l3 2" /></>, 18)
-const ADMIN_I = svg(<><path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.6 7.5 9.8 4.4-1.2 7.5-5.2 7.5-9.8V6z" /><path d="m12 8.3 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></>, 18)
+const CLOCK_I = svg(FULL.clock, 18)
+const ADMIN_I = svg(FULL.shieldStar, 18)
 // the Mute menu's signs (Alex, 15 Nov, from Telegram's): a bell with a z, a speaker crossed or sounding, two sliders
-const MUTE_FOR_I = svg(<><path d="M6 16V11a6 6 0 0 1 9-5.2M18 11v5l1.5 2h-15" /><path d="M10 20a2 2 0 0 0 4 0M15.5 3h4l-4 4.5h4" /></>, 22)
-const SOUND_OFF_I = svg(<><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" /><path d="M3 3l18 18" /></>, 22)
-const SOUND_ON_I = svg(<><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></>, 22)
-const CUSTOM_I = svg(<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>, 22)
+const MUTE_FOR_I = svg(FULL.bellFor, 22)
+const SOUND_OFF_I = svg(FULL.soundOff, 22)
+const SOUND_ON_I = svg(FULL.soundOn, 22)
+const CUSTOM_I = svg(FULL.sliders, 22)
 
-const BAN_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M6 6l12 12" /></svg>
+const BAN_I = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{FULL.ban}</svg>
 export default function Profile({ room, me, people, title, other, rooms, titleOf, toast, onClose, onChanged, onLeft, onMessage, onOpenRoom, loadPeople, blocked, onBlocks, onCall, onShareContact, inline = false }) {
   const group = room.kind === 'group'
   const admin = room.role === 'admin'
@@ -364,7 +365,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
     <Modal title="" onClose={onClose} wide page inline={inline}>
       <div className={`pf${docked ? ' pf-docked' : ''}`} ref={pfRef}>
         <div className="pf-dock" aria-hidden={!docked}>
-          <button type="button" className="round" onClick={onClose} aria-label="Back" tabIndex={docked ? 0 : -1}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button type="button" className="round" onClick={onClose} aria-label="Back" tabIndex={docked ? 0 : -1}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg></button>
           <span className="pf-dock-title"><b>{title}</b><small>{dockSub}</small></span>
           <button type="button" className="round" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('roarme-find', { detail: { fromProfile: true } })) }} aria-label="Search" tabIndex={docked ? 0 : -1}>{I.search}</button>
         </div>
@@ -372,7 +373,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
             elsewhere pf-head is display: contents and the hero, back and Edit are hidden */}
         <div className={`pf-head${(group ? room.avatar_url : other?.avatar_url) ? ' has-photo' : ''}`}>
         {(group ? room.avatar_url : other?.avatar_url) && <i className="pf-hero" aria-hidden="true" style={{ backgroundImage: `url("${(group ? room.avatar_url : other?.avatar_url)}")` }} />}
-        <button type="button" className="pf-back" onClick={onClose} aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button type="button" className="pf-back" onClick={onClose} aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg></button>
         {(!group ? !!other : canPic) && <button type="button" className="pf-edit" onClick={() => (!group ? setEditing(true) : pickPhoto(picRef))}>Edit</button>}
         <div className="pf-top">
           {canPic

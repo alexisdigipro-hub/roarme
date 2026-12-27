@@ -35,6 +35,7 @@ export const EL = {
   "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Видео сжимаются на компьютере намного быстрее: больше не нужно ждать столько, сколько длится видео. Обрезанные и отредактированные тоже.",
   "Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.": "«Сохранить фото» и «Сохранить видео» в меню сообщения сохраняют сразу. Фото больше не открывается.",
   "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.": "В приложении для Mac и Windows фото, видео или звонок во всё окно начинаются под кнопками окна, поэтому «Назад» всегда свободна.",
+  "Settings, AllMedia has its Back button on a computer too.": "Настройки, раздел со всеми медиа: кнопка «Назад» теперь есть и на компьютере.",
   "It is ready to save.": "Готово к сохранению.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "У реакций теперь свои живые картинки, а динамит занял место кубка. Какую ставит двойное касание: Настройки > Чаты > Быстрая реакция.",
   "Open Roary": "Открыть Roary",

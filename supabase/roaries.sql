@@ -121,24 +121,10 @@ create or replace function public.roar_roary_seen(msg uuid) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin perform roar_roary_mark(msg, auth.uid()); end $$;
 
--- a screenshot (or a screen recording) while it was open: one line in the chat, for both to see
-create or replace function public.roar_roary_shot(msg uuid, rec boolean default false) returns void
-language plpgsql security definer set search_path to 'public' as $$
-declare m record;
-begin
-  update roar_roary_opens set shot_at = now() where message_id = msg and user_id = auth.uid() and shot_at is null
-    and seen_at > now() - interval '1 minute';
-  if not found then return; end if;
-  select room_id, channel into m from roar_messages where id = msg and deleted_at is null;
-  if m.room_id is null or not roar_is_member(m.room_id) then return; end if;
-  insert into roar_messages (room_id, user_id, kind, body, channel)
-  values (m.room_id, auth.uid(), 'system', case when rec then 'recorded the screen on a Roary' else 'took a screenshot of a Roary' end, m.channel);
-end $$;
-
 revoke all on function public.roar_roary_put(uuid, text, boolean, boolean), public.roar_roary_open(uuid), public.roar_roary_mark(uuid, uuid),
-  public.roar_roary_seen(uuid), public.roar_roary_shot(uuid, boolean) from public, anon, authenticated;
+  public.roar_roary_seen(uuid) from public, anon, authenticated;
 grant execute on function public.roar_roary_put(uuid, text, boolean, boolean), public.roar_roary_open(uuid),
-  public.roar_roary_seen(uuid), public.roar_roary_shot(uuid, boolean) to authenticated;
+  public.roar_roary_seen(uuid) to authenticated;
 
 -- the cleanup every 15 minutes (light-copy.sql's own words, with the Roaries added): one that everyone has opened, one
 -- whose message is gone, one 14 days old; a file with no message at all after an hour, as with every other
@@ -170,3 +156,59 @@ grant execute on function public.roar_orphan_files() to service_role;
 
 -- the button's dynamite, for everyone at once and with no new build: 'puffy' (red vinyl) or 'chrome'
 insert into public.roar_app_look (key, path) values ('roary', 'puffy') on conflict (key) do nothing;
+
+-- Opened ones, and the line that tells of a screenshot, leave the chat by themselves (Alex, 27 Dec 2026: "these too should
+-- be deleted on their own after 2 minutes, if someone has seen them"). A Roary goes 2 minutes after the last person who can
+-- open it has; the line goes 2 minutes after the Roary's sender has read it. Deleted as any message is, so every open
+-- RoarMe hears it, and roar-cleanup takes the rows after
+create table if not exists public.roar_roary_shots (
+  message_id uuid primary key references public.roar_messages(id) on delete cascade,
+  room_id uuid not null references public.roar_rooms(id) on delete cascade,
+  by_user uuid,
+  owner uuid,
+  created_at timestamptz not null default now(),
+  seen_at timestamptz
+);
+create index if not exists roar_roary_shots_room on public.roar_roary_shots (room_id);
+alter table public.roar_roary_shots enable row level security;
+revoke all on public.roar_roary_shots from anon, authenticated;
+
+-- a screenshot (or a screen recording) while it was open: one line in the chat, for both to see
+create or replace function public.roar_roary_shot(msg uuid, rec boolean default false) returns void
+language plpgsql security definer set search_path to 'public' as $$
+declare m record; line record;
+begin
+  update roar_roary_opens set shot_at = now() where message_id = msg and user_id = auth.uid() and shot_at is null
+    and seen_at > now() - interval '1 minute';
+  if not found then return; end if;
+  select room_id, channel, user_id into m from roar_messages where id = msg and deleted_at is null;
+  if m.room_id is null or not roar_is_member(m.room_id) then return; end if;
+  insert into roar_messages (room_id, user_id, kind, body, channel)
+  values (m.room_id, auth.uid(), 'system', case when rec then 'recorded the screen on a Roary' else 'took a screenshot of a Roary' end, m.channel)
+  returning id, created_at into line;
+  insert into roar_roary_shots (message_id, room_id, by_user, owner, created_at) values (line.id, m.room_id, auth.uid(), m.user_id, line.created_at);
+end $$;
+revoke all on function public.roar_roary_shot(uuid, boolean) from public, anon;
+grant execute on function public.roar_roary_shot(uuid, boolean) to authenticated;
+-- the lines written before this table was
+insert into public.roar_roary_shots (message_id, room_id, by_user, created_at)
+select id, room_id, user_id, created_at from public.roar_messages
+where kind = 'system' and body in ('took a screenshot of a Roary', 'recorded the screen on a Roary') and deleted_at is null
+on conflict (message_id) do nothing;
+
+create or replace function public.roar_roary_sweep() returns integer
+language plpgsql security definer set search_path to 'public' as $$
+declare n int;
+begin
+  update roar_roary_shots s set seen_at = (select min(mm.last_read_at) from roar_members mm where mm.room_id = s.room_id
+      and mm.user_id is distinct from s.by_user and mm.last_read_at >= s.created_at
+      and (mm.user_id = s.owner or not exists (select 1 from roar_members o where o.room_id = s.room_id and o.user_id = s.owner)))
+    where s.seen_at is null;
+  update roar_messages m set deleted_at = now(), body = '' where m.deleted_at is null and m.id in (
+    select r.message_id from roar_roaries r where r.done_at < now() - interval '2 minutes'
+    union all select s.message_id from roar_roary_shots s where s.seen_at < now() - interval '2 minutes');
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.roar_roary_sweep() from public, anon, authenticated;
+select cron.schedule('roar-roaries', '* * * * *', $c$select public.roar_roary_sweep()$c$);

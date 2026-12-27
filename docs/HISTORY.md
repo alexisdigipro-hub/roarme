@@ -1183,3 +1183,7 @@ has), so the rule holds on every device: roar_roary_open answers 'seen' after th
 
 **27 Dec 2026, the back camera of a Roary** (Alex: "the camera should turn to the back one too, not only the selfie"). The button was there, small, and asked for the back camera as a wish; it is
 bigger now and asks for it by name (exact), then for whichever there is. The microphone has a line of its own, so a turn never touches the sound.
+
+**27 Dec 2026, opened Roaries leave by themselves** (Alex, with a picture of two "Opened" and a screenshot line: "these too should be deleted on their own after 2 minutes, if someone has seen
+them"). roar_roary_sweep, every minute: an opened Roary 2 minutes after the last who can open it has (in a group nobody loses theirs), a screenshot line 2 minutes after the Roary's sender has
+read it (roar_roary_shots). Soft delete, so it goes live in every app, build 435 too, and leaves no "Message deleted".

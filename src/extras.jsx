@@ -16,6 +16,7 @@ import { ColorPick } from './themeEditor.jsx'
 import { Avatar, I, calm, Modal, Slide, useLens, useSeen, useTabSwipe } from './ui.jsx'
 import { AUDIO_EXT, isAudioFile, mmss, player, usePlayer } from './player.jsx'
 import { useSongMeta } from './songMeta.js'
+import { VoiceWave, useHeard } from './voiceWave.jsx'
 import { locale } from './i18n.js'
 // the photo editor and the map load only when they are opened (lighter start, 15 Nov)
 const PollEditor = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollEditor })))
@@ -1212,7 +1213,8 @@ function usePeaks(file, url) {
    voice's own pitch kept. The pill shows while one plays or has been started, and always once it is not 1x. */
 const VOICE_RATES = [1, 1.5, 2]
 const voiceRate = () => { try { const r = Number(localStorage.getItem('roarme-voice-rate')); return VOICE_RATES.includes(r) ? r : 1 } catch { return 1 } }
-export function AudioNote({ file }) {
+export function AudioNote({ file, mine = false, sentAt }) {
+  const [fresh, hear] = useHeard(file?.path, sentAt, mine) // a dot by its time until it is played (voiceWave.jsx)
   const [url, setUrl] = useState(() => vidNow(file)) // a voice message kept on the device (lib.js vidLink), at once
   const [playing, setPlaying] = useState(false)
   const [rate, setRate] = useState(voiceRate)
@@ -1240,14 +1242,12 @@ export function AudioNote({ file }) {
   const dur = file?.dur || a.current?.duration || 0
   const peaks = usePeaks(file, url)
   return (
-    <span className="voice">
+    <span className={`voice${fresh ? ' voice-new' : ''}`}>
       <button type="button" className="voice-btn" disabled={!url} onClick={(e) => { e.stopPropagation(); const el = a.current; if (!el) return; if (el.paused) { window.dispatchEvent(new CustomEvent('roarme-play', { detail: el })); el.play() } else el.pause() }}>{playing ? I.pause : I.play}</button>
-      <span className="voice-wave" role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(at)} onClick={(e) => { e.stopPropagation(); const el = a.current; if (!el || !dur) return; const r = e.currentTarget.getBoundingClientRect(); el.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur }}>
-        {peaks.map((v, i) => <i key={i} className={dur && (i + 0.5) / peaks.length <= at / dur ? 'on' : ''} style={{ height: `${Math.round(v * 100)}%` }} />)}
-      </span>
+      <VoiceWave audio={a} url={url} peaks={peaks} dur={dur} now={at} playing={playing} fresh={fresh} mine={mine} far={file?.store === 'pro'} />
       <small>{mmss(playing || at ? at : dur)}</small>
       {(playing || at > 0 || rate !== 1) && <button type="button" className={`voice-rate${rate !== 1 ? ' on' : ''}`} onClick={nextRate} title="Playback speed" aria-label={`Playback speed ${rate}x`}>{rate}x</button>}
-      {url && <audio ref={a} src={url} preload="metadata" onPlay={(e) => { e.currentTarget.playbackRate = rate; setPlaying(true) }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setAt(0) }} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
+      {url && <audio ref={a} src={url} preload="metadata" onPlay={(e) => { e.currentTarget.playbackRate = rate; setPlaying(true); hear() }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setAt(0) }} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
     </span>
   )
 }

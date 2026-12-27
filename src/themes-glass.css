@@ -1209,7 +1209,7 @@ html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-ski
   background: linear-gradient(135deg, var(--pair-a), transparent 110px, transparent calc(100% - 80px), var(--pair-b)), var(--pair) !important; border-radius: 30px !important;
 }
 html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo'][data-mode='dark']:not([data-frost]) .msg-menu > :is(.rx-pick, .menu-list) { --pair: rgba(44, 44, 49, .94); --pair-a: rgba(255, 255, 255, .13); --pair-b: rgba(255, 255, 255, .05); }
-html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > .rx-pick { box-sizing: border-box; height: 60px; padding: 0 9px !important; gap: 0 !important; align-items: center; }
+html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > .rx-pick { box-sizing: border-box; height: 60px; padding: 0 9px !important; gap: 0 !important; align-items: center; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 60px auto; justify-items: center; overflow: hidden; position: relative; z-index: 2; }
 html:root:root:root:root:root:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .msg-menu > .rx-pick > button { width: 33px !important; height: 33px !important; flex: none; }
 
 /* A chat comes in without a shudder (Alex, 18 Dec 2026: "when I go into a chat it gives a small jolt, like a flicker of

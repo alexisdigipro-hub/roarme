@@ -70,6 +70,7 @@ export function RoaryCard({ m, me, group, onOpen }) {
   if (roaryOver(m, me)) return <span className="ry-tnt over" role="img" aria-label="Opened">{stick}{mine && group && <i>{n}</i>}</span>
   const go = (e) => {
     e.stopPropagation()
+    if (document.querySelector('.msg-menu') || Date.now() - (window.roarHeldAt || 0) < 700) return // held for its menu, not tapped: it must not burn
     const el = e.currentTarget, r = el.getBoundingClientRect()
     if (calm()) { onOpen(m, r); return }
     if (lit.current) return

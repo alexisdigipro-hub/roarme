@@ -1214,3 +1214,10 @@ recorded, so it took as long as it lasts. Now videoFast.js (fetched only when a 
 same 720p, same 2.5 Mbit/s, every frame at its own time, H.264 and AAC, the index first, nothing of the file's tags (place, camera). videoCompress.js (chat, light copies) and videoEdit.js (trim, edits, HD) try it first and fall back to
 playing and recording when it cannot: no H.264 or AAC encoder, HDR outside Chromium, a kind of file it does not read, 20 s with no picture. The encoder is told the clip's frames a second, or a clip of 60 came out twice the weight.
 Measured in the Mac app's own Electron 43 on a Linux container of 4 cores with no video hardware: 30 s of 1080p at 30 Mbit/s took 6.7 s, 30.1 s before. Not tried on a real Mac, Windows or iPhone. The iPhone app's own way (RoarShrink.swift) did not change.
+
+**27 Dec 2026, reaction packs, one's own six, and the arrow** (Alex: "six, and the arrow that brings the rest down; let me choose the six I want", "make a glossy pack too, 20 to 30 of the most used, whose
+design we change ourselves"; sample https://claude.ai/artifact/TqJabtVKsDEtUpzRpJNHCy, he took "1"). Thirty emoji drawn twice (assets/rx/puffy and assets/rx/chrome; full size in the project's files, roaries/pack), Seedream 5.5 with
+each pack's dynamite as reference. A new pack is a folder with the same thirty names and a line in PACKS (rx.jsx). The row over a message's menu has six and an arrow: the same frame opens down over the menu, which fades
+meanwhile. Settings > Chats: Reactions (the pack) and Your six. prefs rxPack, rxSix; they follow the account. One sees one's own pack on everyone's reactions; roar_reactions keeps the plain emoji, so nothing changed in the
+database and an installed app shows the new ones as the phone's emoji. The camera left the starting six and stands under the arrow.
+Found on the way: since the Roary became the dynamite alone, all of it was a button, so on a phone holding it gave no menu and the lift opened it. It is held like a photo again, and the lift never opens it.

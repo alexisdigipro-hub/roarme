@@ -29,6 +29,8 @@ export const DEFAULTS = {
   largePhotos: false,
   compress: true,
   quick: '❤️',
+  rxPack: 'puffy', // the look of the reactions: puffy | chrome (rx.jsx)
+  rxSix: ['❤️', '👍', '😂', '🔥', '👏', '🧨'], // the row over a message's menu
   doubleTap: 'react', // react | reply | edit | forward
   autoEmoji: true,
   copyFormat: true, // Copy Text keeps **bold** and the other marks
@@ -298,7 +300,10 @@ const SMILEY_RE = new RegExp(`(^|\\s)(${Object.keys(SMILEYS).map((k) => k.replac
 export const swapEmoji = (s) => String(s || '').replace(SMILEY_RE, (_, pre, k) => pre + SMILEYS[k])
 
 export const EMOJIS = ['😀', '😂', '🥹', '😍', '😘', '😎', '🤩', '🥳', '😉', '😊', '🙂', '🤔', '😮', '😢', '😭', '😡', '🙏', '👍', '👎', '👏', '🙌', '💪', '🤝', '✌️', '👌', '👀', '🔥', '❤️', '💙', '💯', '✨', '🎉', '🎬', '🎥', '📸', '🎧', '🎤', '🎶', '🏆', '⭐', '☕', '🍕', '🍻', '🚀', '✅', '❌', '⏰', '📍']
-export const REACTIONS = ['❤️', '🎥', '👍', '🔥', '🧨', '👏', '😂']
+/* the reactions that have pictures of our own, thirty, in packs (rx.jsx; Alex, 27 Dec 2026), and the six that stand in the
+   row over a message's menu: one's own choice, always six, in one's own order */
+export const REACTIONS = ['❤️', '👍', '😂', '🔥', '👏', '🧨', '😍', '🥰', '😘', '😮', '😢', '😭', '🙏', '👌', '💪', '👎', '🎉', '💯', '😎', '🤔', '😡', '🥳', '👀', '🎥', '🤯', '💀', '✅', '🚀', '👑', '🦁']
+export const rxSix = (p) => [...new Set([...(Array.isArray(p?.rxSix) ? p.rxSix : []), ...REACTIONS])].filter((e) => REACTIONS.includes(e)).slice(0, 6)
 
 /* dark or light on the page: 'auto' follows the computer's own setting */
 export function applyMode(mode) {

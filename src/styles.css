@@ -10660,6 +10660,57 @@ html[data-mode='dark'] .rtip-in { background: rgba(48, 48, 54, .97); box-shadow:
 html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rtip-in { transition: none; transform: none; } }
 
+/* One-Hand Mode (Alex, 27 Dec 2026: Settings > Appearance > App, a phone only; prefs.js oneHand, html[data-ohm]). What stands at the
+   top comes down to the thumb in the shape it has: the list's head and folders over the bar at the foot, a chat's head over
+   the writing box. What is pressed most is on the side of the hand: + in the lists, Back in a chat. The places are given by order
+   alone; --under in a chat leaves out what has one (Room.jsx). */
+@media (max-width: 760px) {
+  html:root[data-ohm] .app > .side.ohm { --barroom: 0px; }
+  .ohm-top { flex: none; display: grid; place-items: center; height: 30px; margin-bottom: -4px; pointer-events: none; }
+  .ohm-top .wordmark { font-size: 18px; }
+  html:root:root:root:root .side.ohm > .side-col > .ohm-top { order: -1; }
+  html:root:root:root:root .side.ohm .rooms-pager, html:root:root:root:root .side.ohm .side-scroll { order: 1; }
+  html:root:root:root:root .side.ohm .side-scroll.set-menu { margin-bottom: 0 !important; }
+  html:root:root:root:root .side.ohm .set-version { margin-bottom: 14px !important; }
+  html:root:root:root:root .side.ohm :is(.rooms-pager, .side-scroll) { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%); }
+  html:root:root:root:root .side.ohm .side-scroll { padding-top: 8px; margin-top: -8px !important; }
+  html:root:root:root:root .side.ohm .contacts-top.ohm-pull { justify-content: center; min-height: 0; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root .side.ohm .nowbar.in-side { order: 2; margin-top: 0 !important; margin-bottom: 0 !important; }
+  html:root:root:root:root .side.ohm .rooms-area .tabs { order: 3; margin-bottom: 0 !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side.ohm .side-head { order: 4; display: flex; gap: 8px; margin-bottom: 0 !important; position: relative; z-index: 5; }
+  html:root:root:root:root:root:root:root .side.ohm .foot { order: 5; }
+  html.kb:root:root:root:root .side.ohm .foot { display: none; }
+  html.kb:root:root:root:root:root:root:root:root:root:root:root:root .side.ohm .side-head { margin-bottom: 8px !important; }
+  .side.ohm .side-head > * { flex: none; }
+  html:root:root:root .side.ohm .side-head > .side-brand { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; }
+  html:root:root:root .side.ohm :is(.ohm-find, .ohm-slot, .ohm-slot > .search) { width: 100%; min-width: 0; box-sizing: border-box; height: 44px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .side.ohm :is(.ohm-find, .ohm-slot) input { flex: 1; min-width: 0; width: 100%; text-align: left; }
+  html[data-ohm='left'] .side.ohm .side-head > :first-child { order: 3; }
+  html[data-ohm='left'] .side.ohm .side-head > .side-brand { order: 2; }
+  html[data-ohm='left'] .side.ohm .side-head > :last-child { order: 1; }
+  /* their menus open upwards, from the side they stand on; the first choice is the lowest */
+  html:root:root .side.ohm .side-head .menu { top: auto; bottom: 52px; transform-origin: 100% 100%; flex-direction: column-reverse; }
+  html:root:root .side.ohm .side-head .menu.menu-left { left: 0; right: auto; transform-origin: 0 100%; flex-direction: column; }
+  html:root:root[data-ohm='left'] .side.ohm .side-head .menu { left: 0; right: auto; transform-origin: 0 100%; }
+  html:root:root[data-ohm='left'] .side.ohm .side-head .menu.menu-left { left: auto; right: 0; transform-origin: 100% 100%; }
+
+  /* a chat */
+  html[data-ohm] .main .room-view { padding-top: env(safe-area-inset-top, 0px); }
+  html[data-ohm] .room-view > .scroll { order: 1; }
+  html[data-ohm] .room-view > .scroll ~ * { order: 5; }
+  html:root:root:root:root[data-ohm] .room-view > .ch-tabs { order: 2; padding-top: 4px !important; padding-bottom: 4px !important; }
+  html:root:root:root:root:root:root:root:root:root[data-ohm] .room-view > .ch-tabs.ht-tabs.tp-none { display: none; }
+  html[data-ohm] .main .room-view > .room-head { order: 3; padding: 6px 10px 0; }
+  html[data-ohm] .main .room-view > .findtop { order: 3; padding: 6px 10px; }
+  html:root:root:root:root:root:root:root[data-ohm='right'] .room-head > .back { order: 9; }
+  html:root:root:root:root:root:root:root[data-ohm='right'] .room-head > .plus-wrap { order: -4; justify-content: flex-start; }
+  html:root:root:root:root:root:root:root[data-ohm='left'] .room-head > .plus-wrap { order: 9; }
+  html[data-ohm] .room-view > .room-head ~ .compose-wrap > .to-latest { bottom: calc(100% + 60px); }
+  html[data-ohm] .room-view > .ch-tabs:not(.tp-none) ~ .compose-wrap > .to-latest { bottom: calc(100% + 102px); }
+  html:root:root[data-ohm] .room-head .ohm-menu { top: auto; bottom: 52px; left: auto; right: 0; width: max-content; min-width: 220px; transform-origin: 100% 100%; }
+  html:root:root[data-ohm='right'] .room-head .ohm-menu { left: 0; right: auto; transform-origin: 0 100%; }
+}
+
 /* Blur Media (blurMedia.jsx; Alex, 27 Dec 2026): what covers a photo, a video or a GIF until it is tapped. The picture under it is
    not painted at all (data-bmv on its box); the cover is a still canvas of 48 dots, so nothing is blurred as a chat scrolls */
 [data-bmv] :is(img, video) { visibility: hidden !important; }

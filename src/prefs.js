@@ -41,6 +41,7 @@ export const DEFAULTS = {
   autoplayVideos: false,
   autoplayGifs: true,
   callsTab: true,
+  oneHand: '', // One-Hand Mode on a phone: '' off, 'right' or 'left' (Alex, 27 Dec 2026)
   pro: false,
   proBanner: false, // the project's cover banner on its Overview (Alex, 22 Nov: off to start, turned on in Project Settings)
   proNotes: false, // Pro: the small line in a project's chat for what went to the side (Alex, 22 Nov: off unless turned on) // RoarMe Pro, the website on a computer only (Alex, 22 Nov): the button in the bar at the foot
@@ -147,6 +148,18 @@ export function setPrefs(patch) {
   try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* private window */ }
   window.dispatchEvent(new Event('roarme-prefs'))
   return next
+}
+// One-Hand Mode as it stands now: 'right', 'left', or '' (off, and always off on a wide screen). The stylesheet's half is html[data-ohm]
+const NARROW = '(max-width: 760px)'
+export function useOneHand() {
+  const hand = usePrefs().oneHand
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW), on = () => setNarrow(mq.matches)
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  return narrow && (hand === 'right' || hand === 'left') ? hand : ''
 }
 export function usePrefs() {
   const [p, setP] = useState(getPrefs)
@@ -426,6 +439,7 @@ export function applyLook(p0) {
   if (!frost && p.accent === 'h-bw') r.dataset.bw = '1'; else delete r.dataset.bw
   delete r.dataset.frostShape
   if (p0.footWords === false) r.dataset.nowords = '1'; else delete r.dataset.nowords
+  if (p0.oneHand === 'right' || p0.oneHand === 'left') r.dataset.ohm = p0.oneHand; else delete r.dataset.ohm
   const hex = (/^#[0-9a-f]{6}$/i.test(p.accentHex || '') && p.accentHex) || ACCENTS.find(([k]) => k === p.accent)?.[2]
   if (hex) { r.style.setProperty('--accent', hex); r.style.setProperty('--accent-2', hex); r.style.setProperty('--accent-ink', inkOn(hex)) } else { ['--accent', '--accent-2', '--accent-ink'].forEach((v) => r.style.removeProperty(v)) }
   // in Halo one of its own colours stands in for the orange: on your messages, Send, the chosen things

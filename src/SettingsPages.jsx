@@ -18,6 +18,7 @@ import { useWalls, wallLook } from './walls.js'
 import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
+import { createPortal } from 'react-dom'
 import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
 import { Admin } from './admin.jsx'
 import { phoneBookOn, removeUploaded, setSync, syncFromPhone, syncState } from './book.jsx'
@@ -98,7 +99,7 @@ const FIND = [
   ['chats', 'Show Last Message', 'preview list'], ['chats', 'Preview Chats', 'preview'], ['chats', 'Typing', 'enter send keyboard'],
   ['folders', 'Chat Folders', 'folder tabs'], ['folders', 'Each Chat in One Folder', 'folder'], ['folders', 'Show Folder Tags', 'folder tags'],
   ['appearance', 'Day and Night', 'dark light mode theme'], ['appearance', 'Colour', 'accent color theme'],
-  ['appearance', 'Message Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'],
+  ['appearance', 'Message Text Size', 'font size letters'], ['appearance', 'Compact Messages', 'compact'], ['appearance', 'Menu Labels', 'words text icons bar menu'], ['appearance', 'One-Hand Mode', 'one hand thumb right left reach bottom'],
   ['appearance', 'Message Corners', 'bubble round square'], ['wallpaper', 'Wallpaper', 'background'], ['appearance', 'Toys', 'b&w black and white claws theme'],
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
@@ -264,10 +265,11 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
 }
 const DoorBox = ({ ids, door }) => { const rows = ids.map(door).filter(Boolean); return rows.length ? <div className="set-box">{rows}</div> : null }
 /* the list in the side panel */
-export function SettingsMenu({ me, setMe, page, onPage, onRoarMe, onInbox, inboxCount = 0 }) {
+export function SettingsMenu({ findAt, me, setMe, page, onPage, onRoarMe, onInbox, inboxCount = 0 }) {
   const [statusOpen, setStatusOpen] = useState(false)
   const [sq, setSq] = useState('')
   const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
+  const inHead = (x) => (findAt ? createPortal(x, findAt) : x) // One-Hand Mode: the search stands down, by the thumb
   const door = useDoors({ me, setMe, at: topOf(page), onPage, onRoarMe, onInbox, inboxCount, onStatus: () => setStatusOpen(true) })
   return (
     <div className="side-scroll set-menu stagger">
@@ -276,7 +278,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onRoarMe, onInbox, inbox
         <span className="set-me-text"><b>{nameOf(me)}</b><small>@{me.username}</small>{me.bio && <small>{me.bio}</small>}</span>
         <i className="set-chev">{I.right}</i>
       </button>
-      <label className="search set-search">{I.search}<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search Settings" autoCorrect="off" autoComplete="off" spellCheck={false} />{sq && <button type="button" className="set-search-x" onClick={() => setSq('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
+      {inHead(<label className="search set-search">{I.search}<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search Settings" autoCorrect="off" autoComplete="off" spellCheck={false} />{sq && <button type="button" className="set-search-x" onClick={() => setSq('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>)}
       <SetSearch q={sq} onPick={pick} />
       {!sq.trim() && <>
       {statusOpen && <StatusSheet me={me} setMe={setMe} onClose={() => setStatusOpen(false)} />}
@@ -1189,6 +1191,8 @@ function Appearance({ p, toast, me, setMe }) {
   }
   // B&W stands among the Toys too (Alex, 27 Dec: "put the black and white theme here"): the same look as the colour's dot, one
   // choice of four, so Off and Claws bring back the colour and the wallpaper worn before it
+  const narrow = window.matchMedia('(max-width: 760px)').matches
+  const handWord = (k, en) => { const t = tr(k); return t === k ? en : t } // 'Left' alone means what remains, in our dictionaries
   const toyOn = toyNow || (p.accent === 'h-bw' ? 'bw' : '')
   const pickToy = (k) => {
     if (k === toyOn) return
@@ -1268,6 +1272,12 @@ function Appearance({ p, toast, me, setMe }) {
               <Lens className="seg" dep={p.contactShape === 'plain' || !p.contactShape ? 'plain' : 'pill'}>{[['plain', 'Plain'], ['pill', 'Capsule']].map(([k, l]) => <button key={k} type="button" className={((p.contactShape || 'plain') === 'plain' ? 'plain' : 'pill') === k ? 'on' : ''} onClick={() => setPrefs({ contactShape: k })}>{l}</button>)}</Lens>
             </div>
             <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>
+            {narrow && (
+              <div className="set-row set-col ohm-set">
+                <span className="set-text">One-Hand Mode<small>Brings the buttons at the top down, by your thumb</small></span>
+                <Lens className="seg" dep={p.oneHand || 'off'}>{[['', 'Off'], ['right', handWord('Right Hand', 'Right')], ['left', handWord('Left Hand', 'Left')]].map(([k, l]) => <button key={k || 'off'} type="button" className={(p.oneHand || '') === k ? 'on' : ''} onClick={() => setPrefs({ oneHand: k })}>{l}</button>)}</Lens>
+              </div>
+            )}
             {/* Smooth Animations is always on, no switch (Alex, 22 Nov: "let it be smooth, give no choice") */}
           </Box>
           <Box title="Toys">

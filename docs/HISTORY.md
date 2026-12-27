@@ -1280,3 +1280,7 @@ switch is now Show My PRO. Names inside (roarme-paws, loadPaws, usePaws) stay. T
 
 - B&W among the Toys (Alex, 27 Dec 2026, a screenshot of Settings > Appearance > Toys: "put the black and white theme here"): Toys is now Off, B&W, Claws 1, Claws 2, one choice of four. It is the very look of 17 Dec (accent 'h-bw'), whose
   dot stays in Colour; the two follow each other. SettingsPages.jsx pickToy; prefs.bwWas keeps the colour worn before, bwBack the wallpaper, and Off or Claws put both back (Roar Blue for who had B&W on before this). Smoke test: a step.
+
+**27 Dec 2026, Schedule Message is a sentence** (Alex: "this is 1983, we have almost 2027"; sample https://claude.ai/artifact/Qxec8Qp6213RegNeCXie8M: 1 a chrome watch, 2 a sky, 3 a sentence; he chose "3"). scheduled.jsx, classes sayw-: Send it [Tomorrow] at [09:00]
+[just once], each piece a pill that opens its panel under it (a month up to a year ahead, a number pad, the eight repeats); the panel keeps one height. Four digits make the time, typed on a computer too; +30 min passes midnight. The quick moments are one row that slides.
+The sentence's words are in SENTENCE, not in the translation lists, as each language has its own order and endings. Remind Me keeps the day tiles and the wheels (DayStrip, Wheel). Smoke test: a step on phone and computer.

@@ -1,0 +1,99 @@
+/* Settings > Admin (Alex, 27 Dec 2026, "the quiet one" of three samples): soft boxes, hairlines, a card for each person.
+   Comes with admin.jsx. What transfer.jsx shares (.adm-list, .adm-row, .adm-chips ...) stays in styles.css. */
+html:root:root :is(.adq, .adq-pc) { --aq-t: rgba(255, 255, 255, .72); --aq-sh: 0 6px 18px rgba(30, 45, 80, .08), inset 0 0 0 1px rgba(255, 255, 255, .9); --aq-soft: color-mix(in srgb, var(--text) 6%, transparent); --aq-red: #d93c34; }
+html[data-mode='dark']:root:root :is(.adq, .adq-pc) { --aq-t: rgba(255, 255, 255, .07); --aq-sh: 0 6px 18px rgba(0, 0, 0, .2), inset 0 0 0 1px rgba(255, 255, 255, .07); --aq-soft: color-mix(in srgb, var(--text) 8%, transparent); --aq-red: #ff7b73; }
+html:root:root .adq { gap: 14px; padding-bottom: 20px; }
+html:root:root .adq .adm-list { gap: 14px; }
+html:root:root .adq > *, html:root:root .adq .adm-list > * { flex-shrink: 0; min-width: 0; }
+.adq p { margin: 0; }
+.adq-box { background: var(--aq-t); box-shadow: var(--aq-sh); border-radius: 26px; overflow: hidden; }
+
+.adq-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adq-nums > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 14px 4px; text-align: center; min-width: 0; }
+.adq-nums > span:not(:nth-child(3n + 1)) { border-left: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.adq-nums > span:nth-child(n + 4) { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.adq-nums b { font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adq-nums small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+
+html:root:root:root:root .adq .adq-tabs { width: 100%; box-sizing: border-box; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+.adq-tabs::-webkit-scrollbar { display: none; }
+html:root:root:root:root .adq .adq-tabs > button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 13px; white-space: nowrap; }
+html:root:root:root:root .adq .adq-tabs .adm-count { margin: 0; flex: none; line-height: 1; }
+html:root:root .adq .adq-search { margin: 0; width: 100%; box-sizing: border-box; }
+
+.adq-box > * + * { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.adq-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 9px 16px; box-sizing: border-box; text-align: left; }
+button.adq-row { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button.adq-row.on { background: var(--aq-soft); }
+@media (hover: hover) { button.adq-row:hover { background: var(--aq-soft); } }
+.adq :is(.adq-row, .adq-btn):focus-visible, .adq-pc .adq-btn:focus-visible { outline: 2px solid var(--halo-2, var(--accent)); outline-offset: -2px; }
+.adq-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.adq-main > b { font-size: 15.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adq-main small { font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adq-main > .wrap { white-space: normal; overflow-wrap: anywhere; }
+.adq-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 13px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.adq-chev { flex: none; display: grid; opacity: .7; color: var(--muted); transition: transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+.adq-chev svg { width: 15px; height: 15px; }
+.adq-it.open > .adq-row > .adq-chev { transform: rotate(90deg); }
+.off > .adq-row > :is(.av, .adq-main, .adq-ico), .adq-row.off > :is(.adq-main, .adq-ico), .adq-err.off .adq-row { opacity: .55; }
+:is(.adq, .adq-pc) .adm-tag { flex: none; margin-left: 0; }
+.adq-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--aq-soft); }
+.adq-ico svg { width: 19px; height: 19px; }
+.adq-ico.red { color: var(--aq-red); }
+.adq-dot { flex: none; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: #34c759; }
+.adq-dot.warn { background: #ff9f0a; }
+.adq-dot.bad { background: #ff3b30; }
+.adq-more { display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 16px; animation: adq-in .28s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes adq-in { from { opacity: 0; transform: translateY(-6px); } }
+html:is([data-lite], [data-still]) :is(.adq-more, .adq-chev) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .adq-more, .adq-chev { animation: none; transition: none; } }
+.adq-line { font-size: 13.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+html:root:root .adq .adm-err-stack { flex: none; max-width: 100%; box-sizing: border-box; scrollbar-width: none; }
+
+.adq-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.adq-btn { flex: 1 1 0; min-width: max-content; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 22px; background: var(--aq-soft); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .15s; }
+.adq > .adm-list > .adq-acts > .adq-btn:not(.go) { background: var(--aq-t); box-shadow: var(--aq-sh); }
+.adq-btn svg { width: 19px; height: 19px; }
+.adq-btn:active { transform: scale(.97); }
+.adq-btn:disabled { opacity: .5; cursor: default; }
+.adq-btn.red { color: var(--aq-red); }
+.adq-btn.go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); }
+.adq-btn.slim { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; }
+
+.adq-empty { padding: 32px 20px; text-align: center; text-wrap: balance; color: var(--muted); font-size: 14.5px; }
+html:root:root .adq .adq-cap { margin: -4px 14px 0; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+html:root:root .adq .adq-h { margin: 6px 16px -4px; font-size: 14px; font-weight: 600; color: var(--muted); }
+html:root:root .adq :is(.adm-rep-top, .adm-walls-head) { justify-content: center; }
+.adq-chart { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 16px 18px 14px; }
+html:root:root .adq .adq-chart > * { border-top: 0; }
+.adq-bars { width: 100%; display: flex; align-items: flex-end; gap: 3px; height: 80px; }
+.adq-bars i { flex: 1; min-width: 0; border-radius: 4px; background: linear-gradient(180deg, var(--halo-2, var(--accent)), var(--halo-mine)); }
+.adq-bars i.none { opacity: .25; }
+.adq-chart > small { font-size: 12.5px; color: var(--muted); }
+.adq-chart .adm-chips { justify-content: center; }
+html:root:root .adq .adm-chips i { background: var(--aq-soft); }
+
+/* Wallpapers: the same soft boxes */
+html:root:root .adq .adm-abg { margin: 0; padding: 18px 16px; border-radius: 26px; background: var(--aq-t); box-shadow: var(--aq-sh); }
+html:root:root .adq .adm-wall { padding: 8px 8px 12px; border: 0; border-radius: 26px; background: var(--aq-t); box-shadow: var(--aq-sh); }
+html:root:root .adq .adm-wall-pic { border-radius: 19px; }
+
+/* a person's card */
+.modal:has(.adq-pc) { position: relative; max-width: 420px; }
+html:root:root:root .modal:has(.adq-pc) .modal-head { position: absolute; z-index: 2; top: 0; right: 0; left: auto; width: auto; min-height: 0; padding: 22px 22px 0 0; border: 0; background: none; }
+html:root:root:root .modal:has(.adq-pc) .modal-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:root:root:root .modal:has(.adq-pc) .modal-head .round { position: static; width: 42px; height: 42px; min-height: 42px; border: 0; color: #fff; background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+html:root:root:root .modal:has(.adq-pc) .modal-body { padding: 10px 10px 14px; }
+.adq-pc { display: flex; flex-direction: column; gap: 12px; color: var(--text); }
+.adq-hero { position: relative; isolation: isolate; overflow: hidden; flex: none; min-height: 216px; padding: 18px 20px; box-sizing: border-box; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #fff; text-align: center; background: linear-gradient(160deg, var(--ia, #4a4f5a), var(--ib, #33363d)); }
+.adq-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .42)); }
+.adq-hbg { position: absolute; z-index: -2; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(26px) saturate(1.6) brightness(.78); pointer-events: none; }
+.adq-hero > .av { flex: none; margin-bottom: 9px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 10px 26px rgba(0, 0, 0, .3); }
+.adq-hero > b { max-width: 100%; font-size: 21px; font-weight: 650; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adq-hero > :is(span:not(.av), small) { max-width: 100%; font-size: 14px; line-height: 1.35; color: rgba(255, 255, 255, .92); overflow: hidden; text-overflow: ellipsis; }
+.adq-mail { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.adq-mail > small { flex: 1 0 100%; margin-top: -5px; text-align: center; font-size: 13px; }
+.adq-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.adq-facts > span { min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 18px; background: var(--aq-soft); text-align: center; }
+.adq-facts b { font-size: 15.5px; letter-spacing: -.01em; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.adq-facts small { font-size: 12px; line-height: 1.25; color: var(--muted); }

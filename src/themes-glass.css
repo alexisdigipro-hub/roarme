@@ -574,8 +574,6 @@ html:root:root[data-glass] .adm-count { display: inline-grid; place-items: cente
 html:root:root[data-glass] .adm-rep-top { display: flex; }
 html:root:root[data-glass] .adm-rep-words, html:root:root[data-glass] .adm-rep-note { flex: 1 1 100%; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--lg-chip); font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
 html:root:root[data-glass] .adm-rep-note { background: none; padding: 0 4px; color: var(--muted); font-style: italic; }
-html:root:root[data-glass] .adm-rep-acts { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
-html:root:root[data-glass] .adm-rep-acts .pill-btn.danger { color: var(--danger); }
 /* Calls' All | Missed in the head: white glass, a soft grey chip, quiet words (Alex, 14 Nov: "not too strong") */
 html:root:root[data-glass][data-skin='halo'][data-theme='stone'][data-mode] .side-brand .calls-seg { padding: 3px; border-radius: 999px; background: var(--lg); border: 1px solid var(--lg-rim); box-shadow: 0 4px 14px rgba(60, 60, 100, .08); }
 html:root:root[data-glass][data-skin='halo'][data-theme='stone'][data-mode] .side-brand .calls-seg button { color: var(--lg-ink); opacity: .75; }

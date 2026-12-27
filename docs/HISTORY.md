@@ -1216,3 +1216,9 @@ each pack's dynamite as reference. A new pack is a folder with the same thirty n
 meanwhile. Settings > Chats: Reactions (the pack) and Your six. prefs rxPack, rxSix; they follow the account. One sees one's own pack on everyone's reactions; roar_reactions keeps the plain emoji, so nothing changed in the
 database and an installed app shows the new ones as the phone's emoji. The camera left the starting six and stands under the arrow.
 Found on the way: since the Roary became the dynamite alone, all of it was a button, so on a phone holding it gave no menu and the lift opened it. It is held like a photo again, and the lift never opens it.
+
+**27 Dec 2026, Admin, the quiet one** (Alex: "tidy this page too, more beautiful, more 2026, as we did the others", then "for the admin put the quiet one", version 2 of three samples,
+https://claude.ai/artifact/64hdk3Vd7zfWe65WrJJ37u). Settings > Admin in the app (admin.jsx, its own admin.css, classes adq-): the numbers in one soft box, the seven sections as words on the lens bar
+with their red count beside the word (it used to fall under Errors), every list in one soft box with hairlines. A person is one line, name and last seen; a tap opens their card in their picture's
+colours with the address, four numbers, Block and Delete, which no longer stand on every row. Service's parts fold, and what needs a look stands open. Nothing was taken away: each number, chip and
+button of before is still there. What only the old page used left styles.css and themes-glass.css; .adm-* that transfer.jsx shares stays.

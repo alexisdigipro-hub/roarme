@@ -1365,3 +1365,5 @@ they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; t
 
 **27 Dec 2026, the list's player is the folders' twin** (Alex, a screenshot from the Mac: "the player feels bigger than the bar above it", "make it like the one above"). .side .nowbar.in-side.under-tabs is 44px tall (was 46) and on a computer 5px in from each side,
 as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 370; 1280px, both 34 to 368; 8px between them as before. Its two lines, glass, rim and shadow were the same already and stay. The player inside a chat is untouched.
+
+**27 Dec 2026, the voice wave is lower, with room round it** (Alex, on the first Silk: "a little lower, so it does not touch the limits, up, down, left or right; it reaches the play icon and the far right"). voiceWave.jsx: 30px high at most (TALL), whatever the message's height, and 5px clear at each end (ROOM) beside the row's own 10px gap; it no longer starts from under the play button.

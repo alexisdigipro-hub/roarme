@@ -1245,3 +1245,6 @@ its .bubble-col, in Chat.jsx's NO list) it answers; from the screen's left edge 
 
 **27 Dec 2026, the only admin deletes their account** (Alex: "the group stays then, and whoever is in it can be admin, all of them, and they can delete it"). supabase/delete-account-admins.sql: roar_pass_admin(u), called by roar_delete_me()
 and roar_admin_delete() before the account goes, makes everyone else an admin where u was the group's only one. A PROject (a row in roar_pro_projects) whose only admin goes is deleted whole, for everyone (Alex, asked about its budget and fees: "in a project the group is deleted entirely").
+
+**27 Dec 2026, Schedule Message: nothing spills over** (Alex, on a screenshot of the window: "they spill over"). themes-halo.css: the day tiles (.dpick, Remind Me's too) are 70px, so TOMORROW stays inside; the chosen one's glow is small enough for the row, which
+cut it square; under 375px the button's words go on two lines, they lost the time. whenText is always in 24 hours, as the wheels: with "07:37 μ.μ." the Greek button stayed in English. A new look for the window is a sample, not in the app.

@@ -20,7 +20,7 @@ const pad = (n) => String(n).padStart(2, '0')
 const dateIn = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const timeIn = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 const dayText = (d) => d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
-const hourText = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+const hourText = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) // as the wheels, and as the translations expect
 export const whenText = (iso) => { const d = new Date(iso); return `${dayText(d)} at ${hourText(d)}` }
 
 /* the chat's scheduled messages: what waits, and adding, moving, sending now, deleting */

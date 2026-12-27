@@ -69,7 +69,7 @@ const DOCS = {
         ]],
         ['RoarMe Pro', [
           'If you have RoarMe Pro, files over 150 MB that you send in a chat are stored with Cloudflare R2, and only the people in that chat can open them. They stay for as long as you have Pro and their message is there. When Pro ends they stay for 14 more days, we email you before they go, and then they are deleted.',
-          'Payment is taken by Paddle.com, the reseller and Merchant of Record, under its own privacy policy. We never see your card. Paddle tells us which account the subscription belongs to, its plan, its dates and whether it is active, and we keep that so your account has Pro. Your name in gold shows others that you have Pro; you can hide it.',
+          'Payment is taken by Paddle.com, the reseller and Merchant of Record, under its own privacy policy. We never see your card. Paddle tells us which account the subscription belongs to, its plan, its dates and whether it is active, and we keep that so your account has Pro. If we give you Pro as a gift, we keep until when, and that you have seen the card that says so. Your name in gold shows others that you have Pro; you can hide it.',
         ]],
         ['When you use other services', [
           'The map in Location is OpenStreetMap\'s, and place names and search come from OpenStreetMap\'s Nominatim service. It receives the area of the map being shown (and what you search for) with your IP address, never your name or account.',
@@ -157,7 +157,7 @@ const DOCS = {
         ]],
         ['RoarMe Pro', [
           'Αν έχεις RoarMe Pro, τα αρχεία πάνω από 150 MB που στέλνεις σε μια συζήτηση φυλάσσονται στο Cloudflare R2, και τα ανοίγουν μόνο όσοι είναι στη συζήτηση. Μένουν όσο έχεις Pro και υπάρχει το μήνυμά τους. Όταν λήξει το Pro μένουν 14 μέρες ακόμα, σου στέλνουμε email πριν φύγουν, και μετά σβήνονται.',
-          'Την πληρωμή την παίρνει το Paddle.com, ο μεταπωλητής και Merchant of Record, με τη δική του πολιτική απορρήτου. Την κάρτα σου δεν τη βλέπουμε ποτέ. Το Paddle μάς λέει σε ποιον λογαριασμό ανήκει η συνδρομή, το πλάνο, τις ημερομηνίες της και αν είναι ενεργή, και τα κρατάμε για να έχει ο λογαριασμός σου Pro. Το χρυσό σου όνομα δείχνει στους άλλους ότι έχεις Pro· μπορείς να την κρύψεις.',
+          'Την πληρωμή την παίρνει το Paddle.com, ο μεταπωλητής και Merchant of Record, με τη δική του πολιτική απορρήτου. Την κάρτα σου δεν τη βλέπουμε ποτέ. Το Paddle μάς λέει σε ποιον λογαριασμό ανήκει η συνδρομή, το πλάνο, τις ημερομηνίες της και αν είναι ενεργή, και τα κρατάμε για να έχει ο λογαριασμός σου Pro. Αν σου δώσουμε Pro ως δώρο, κρατάμε ως πότε ισχύει και ότι είδες την κάρτα που το λέει. Το χρυσό σου όνομα δείχνει στους άλλους ότι έχεις Pro· μπορείς να το κρύψεις.',
         ]],
         ['Όταν χρησιμοποιείς άλλες υπηρεσίες', [
           'Ο χάρτης στην Τοποθεσία είναι του OpenStreetMap, και τα ονόματα και η αναζήτηση τόπων έρχονται από την υπηρεσία Nominatim του OpenStreetMap. Λαμβάνει την περιοχή του χάρτη που βλέπεις (και ό,τι ψάχνεις) μαζί με τη διεύθυνση IP σου, ποτέ το όνομα ή τον λογαριασμό σου.',

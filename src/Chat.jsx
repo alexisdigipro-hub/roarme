@@ -24,7 +24,7 @@ import { addKept, dropMsgs, fixKept, lsGet, lsSet, warmMsgs } from './cache.js'
 import { learnShapes, picShaped } from './shapes.js'
 import { warmChats } from './prefetch.js'
 import { onTyping, watchTyping } from './typing.js'
-import { loadMePro, loadPaws, proShown, useMePro, usePaws } from './mePro.js'
+import { askPawsAgain, loadMePro, loadPaws, proShown, useMePro, usePaws } from './mePro.js'
 import { roomForAccount, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { looking, onLook } from './here.js'
 import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
@@ -60,6 +60,7 @@ const Profile = part(() => import('./Profile.jsx'))
 const MailView = part(() => import('./mail.jsx').then((m) => ({ default: m.MailView })))
 const ProPanel = part(() => import('./pro.jsx').then((m) => ({ default: m.ProPanel })))
 const WhatsNewHost = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewHost })))
+const GiftPro = part(() => import('./giftPro.jsx').then((m) => ({ default: m.GiftPro })))
 const TasksPanel = part(() => import('./tasks.jsx').then((m) => ({ default: m.TasksPanel })))
 const SettingsMenu = part(() => import('./SettingsPages.jsx').then((m) => ({ default: m.SettingsMenu })))
 const SettingsPage = part(() => import('./SettingsPages.jsx').then((m) => ({ default: m.SettingsPage })))
@@ -492,7 +493,7 @@ export default function Chat({ me, setMe }) {
   useEffect(() => { supabase.from('roar_official').select('user_id').order('main', { ascending: false }).then(({ data }) => setOfficialIds((data || []).map((x) => x.user_id))) }, [])
   // RoarMe Pro (mePro.js): mine, and who wears the PRO mark, a moment after the start
   const paws = usePaws()
-  useMePro()
+  const mePro = useMePro()
   useEffect(() => { const t = setTimeout(() => loadMePro(me), 1200); return () => clearTimeout(t) }, [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const known = Object.keys(people).length
   useEffect(() => { const t = setTimeout(() => loadPaws([me.id, ...Object.keys(people)]), 2500); return () => clearTimeout(t) }, [me.id, known]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -942,6 +943,8 @@ export default function Chat({ me, setMe }) {
         if (ev.table === 'roar_members' || ev.table === 'roar_rooms' || ev.table === 'roar_roles') { reloadSoon(); return }
         // a new name, photo or status: read again a moment later, not by everyone in the same instant
         if (ev.table === 'roar_people') { const id = ev.new?.id; if (id && peopleRef.current[id]) setTimeout(() => { if (!gone) loadPeople([id]) }, 300 + Math.random() * 2700); return }
+        // my own RoarMe Pro was given or taken back (roarme-pro-gift.sql)
+        if (ev.table === 'roar_me_pro') { loadMePro(me); askPawsAgain([me.id]); return }
         // someone read up to here: the ticks, in the list and in the open chat
         if (ev.table === 'roar_reads' && ev.new?.user_id !== me.id) setRooms((list) => (list.some((x) => x.room_id === ev.new.room_id && !x.seen && new Date(ev.new.last_read_at) >= new Date(x.last_message_at)) ? list.map((x) => (x.room_id === ev.new.room_id ? { ...x, seen: true } : x)) : list))
         if (ev.table !== 'roar_messages') { listeners.current.forEach((fn) => fn(ev)); return }
@@ -2358,6 +2361,7 @@ export default function Chat({ me, setMe }) {
 
       <ReportHost me={me} people={people} blocks={[...blocks]} onBlocks={loadBlocks} toast={toast} />
       {!POP_ROOM && newsDue && <Suspense fallback={null}><WhatsNewHost /></Suspense>}
+      {!POP_ROOM && mePro?.gift && proShown(me) && <Suspense fallback={null}><GiftPro me={me} until={mePro.until} /></Suspense>}
       <GroupCallHost me={me} people={people} rooms={rooms} toast={toast} />
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
       {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}

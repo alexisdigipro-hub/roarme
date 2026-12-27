@@ -57,6 +57,11 @@ html:root:root .adq .adm-err-stack { flex: none; max-width: 100%; box-sizing: bo
 .adq-btn.red { color: var(--aq-red); }
 .adq-btn.go { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); }
 .adq-btn.slim { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; }
+.adq-give { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+html:root:root:root:root .adq .adq-give .seg { width: 100%; box-sizing: border-box; }
+html:root:root:root:root .adq .adq-give .seg button { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 2px; white-space: nowrap; }
+.adq-give .adq-btn { flex: none; width: 100%; }
+.adq-btn.gold { background: linear-gradient(#f7d571, #e2ab38); color: #3b2703; }
 
 .adq-empty { padding: 32px 20px; text-align: center; text-wrap: balance; color: var(--muted); font-size: 14.5px; }
 html:root:root .adq .adq-cap { margin: -4px 14px 0; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.4; color: var(--muted); }

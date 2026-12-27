@@ -88,7 +88,9 @@ function preview(m: { kind: string; body: string; file: Record<string, unknown> 
   if (typeof m.body === 'string' && m.body.startsWith('e2e1.')) return 'Encrypted message'
   if (m.kind === 'image') return m.body ? `📷 ${clean(m.body)}` : '📷 Photo'
   if (m.kind === 'voice') return '🎤 Voice message'
+  if (m.kind === 'file' && f.gif) return m.body ? `GIF · ${clean(m.body)}` : 'GIF'
   if (m.kind === 'file') return `📎 ${(f.name as string) || 'File'}`
+  if (f.gif) return 'GIF'
   if (f.groupcall) return (f.groupcall as { link?: string }).link ? '📹 invites you to a call' : '📹 started a video chat'
   if (f.contact) return `👤 ${(f.contact as { name?: string }).name || 'Contact'}`
   if (f.event) return `📅 ${clean(m.body)}`

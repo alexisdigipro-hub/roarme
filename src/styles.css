@@ -4988,21 +4988,50 @@ html[data-mode='dark'] .send-lvl-step.l0.on { background: #2c2c31; color: #f2f2f
 html:root:root:root:root .pill-btn.cap-go { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px;
   background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink) !important; border: 0 !important; }
 html:root:root:root:root .pill-btn.cap-go:disabled { opacity: .45; }
-.cap-card { min-width: min(240px, var(--media-w, 240px)); display: flex; flex-direction: column; gap: 8px; padding: 2px 0; }
-.cap-top { display: flex; align-items: center; gap: 10px; }
-.cap-top > span { display: flex; flex-direction: column; min-width: 0; }
-.cap-top b { font-size: var(--fs, 15px); font-weight: 500; }
-.cap-top small { font-size: calc(var(--fs, 15px) * .8); opacity: .65; }
-.cap-ico { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: color-mix(in srgb, currentColor 10%, transparent); }
-.cap-count { margin: 0; font-size: calc(var(--fs, 15px) * 1.5); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.cap-body { margin: 0; font-size: var(--fs, 15px); white-space: pre-wrap; word-break: break-word; }
-.cap-here { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
-.cap-far { font-size: calc(var(--fs, 15px) * .8); opacity: .7; }
-.cap-card.popped .cap-body { animation: cap-pop .5s cubic-bezier(.25, 1.45, .45, 1) both; }
-.cap-card.popped .cap-ico { animation: cap-turn .5s cubic-bezier(.25, 1.45, .45, 1) both; }
-@keyframes cap-pop { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes cap-turn { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(1.18) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .cap-card.popped .cap-body, .cap-card.popped .cap-ico { animation: none; } }
+/* the card: a chrome padlock with a watch in it, all centred (Alex, 27 Dec 2026, version 2 of the sample) */
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b { box-sizing: border-box; width: 236px; max-width: 100%; overflow: visible !important; padding: 20px 18px 12px !important; border-radius: 26px !important; text-align: center; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg:not(.mine) .bubble.cap-b { border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #f4f4f6 !important;
+  background: radial-gradient(120% 70% at 50% 0%, #3a3b41 0%, #212226 55%, #18191c 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 14px 34px rgba(0, 0, 0, .45) !important; }
+html[data-mode='light']:root:root:root:root:root:root:root:root:root:root:root .msg:not(.mine) .bubble.cap-b { color: #17181c !important;
+  background: radial-gradient(120% 70% at 50% 0%, #fff 0%, #f6f7f9 55%, #e9ecf1 100%) !important; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(20, 24, 40, .05), 0 14px 34px rgba(40, 60, 90, .16) !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b > .meta { position: static !important; display: flex !important; float: none !important; justify-content: center; align-items: center; margin: 10px 0 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b > .rx.rx-in { display: flex; justify-content: center; margin: 10px 0 0 !important; }
+.bubble.cap-b > .who { justify-content: center; margin-bottom: 8px; }
+.bubble.cap-b > .quote { text-align: left; margin-bottom: 12px; }
+.cap-card { --s: 158px; display: flex; flex-direction: column; align-items: center; }
+.cap-lock { position: relative; flex: none; display: block; width: var(--s); height: var(--s); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .32)); }
+.cap-lock img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.cap-lock img + img, .cap-lock.un img:first-child { opacity: 0; }
+.cap-lock.un img + img { opacity: 1; }
+.cap-lock svg { position: absolute; left: 26.2%; top: 44%; width: 47.4%; height: 47.4%; overflow: visible; }
+.cap-arc { fill: none; stroke: var(--halo-d, #7cc6f1); stroke-width: 2.6; stroke-linecap: round; }
+.cap-sec { transform-box: view-box; transform-origin: 50px 50px; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1); }
+.cap-sec path { stroke: var(--halo-d, #7cc6f1); stroke-width: 1.3; stroke-linecap: round; }
+.cap-pin { fill: var(--halo-d, #7cc6f1); }
+.cap-count { max-width: 100%; margin-top: 14px; font-size: calc(var(--fs, 15px) * 2); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cap-count.cap-at { font-size: calc(var(--fs, 15px) * 1.33); line-height: 1.2; letter-spacing: -.01em; }
+.cap-sub { margin-top: 3px; font-size: calc(var(--fs, 15px) * .87); opacity: .62; }
+.msg.mine .cap-sub { opacity: .85; }
+.cap-far { margin-top: 8px; font-size: calc(var(--fs, 15px) * .87); opacity: .75; }
+.cap-here { align-self: stretch; margin-top: 14px; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+/* opened: the padlock small on the top edge, the words in the middle; long ones wider and from the left */
+html:root:root:root:root:root:root:root:root .msg:has(.cap-card.open) { margin-top: 44px; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) { padding-top: 48px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.long) { width: 290px; }
+.cap-card.open { --s: 78px; }
+.cap-card.open .cap-lock { position: absolute; left: 50%; top: -47px; margin-left: -39px; }
+.cap-said { max-width: 100%; margin: 0; font-size: calc(var(--fs, 15px) * 1.13); line-height: 1.4; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; }
+.cap-card.long .cap-said { align-self: stretch; font-size: var(--fs, 15px); font-weight: 400; text-align: left; text-wrap: wrap; }
+.cap-rule { width: 28px; height: 1px; margin: 12px 0 5px; background: currentColor; opacity: .28; }
+.cap-card.turning > :not(.cap-lock) { opacity: 0; transition: opacity .25s .45s; }
+.cap-lock.hop { animation: cap-hop .7s cubic-bezier(.3, .1, .4, 1); }
+.cap-card.popped > :not(.cap-lock) { animation: cap-words-in .55s .16s cubic-bezier(.22, 1, .36, 1) backwards; }
+.cap-card.popped .cap-lock { animation: cap-up .6s cubic-bezier(.25, 1.2, .45, 1) backwards; }
+@keyframes cap-hop { 0% { transform: none; } 30% { transform: translateY(3px) scale(.97); } 60% { transform: translateY(-5px) scale(1.04); } 100% { transform: none; } }
+@keyframes cap-words-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes cap-up { from { opacity: .2; transform: translateY(56px) scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { .cap-card *, .cap-sec { animation: none !important; transition: none !important; } }
+:is(html[data-lite], html[data-still]) .cap-card * { animation: none !important; transition: none !important; }
 
 /* Birthdays, version B (Alex, 20 Nov; Chat.jsx BirthdayBar): a slim capsule under the folders, as Now Playing */
 .bday-pill { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; height: 46px; padding: 0 8px 0 12px; border-radius: 23px; background: var(--lg, rgba(255, 255, 255, .75)); box-shadow: var(--lg-shadow, 0 6px 18px rgba(0, 0, 0, .06)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .6)); }
@@ -10437,3 +10466,59 @@ html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-im
 .rx-pool button { height: 48px; border-radius: 14px; }
 .rx-places .rxp { width: 36px; height: 36px; } .rx-pool .rxp { width: 33px; height: 33px; }
 .rx-pool .in .rxp { opacity: .3; }
+
+/* ---------- GIFs (Alex, 27 Dec 2026, "2 πιο RoarMe"; gif.jsx, gifPick.jsx) ---------- */
+.compose-box .emoji-btn.gfx-btn { right: 40px; color: var(--muted); }
+.compose-box.gfx-far .emoji-btn.gfx-btn { right: 76px; }
+.compose-box .emoji-btn.gfx-btn.on { color: var(--halo, var(--accent)); }
+.compose-box.gfx-has textarea { padding-right: 78px !important; }
+.compose-box.gfx-far textarea { padding-right: 114px !important; }
+
+.gfx { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 12px 12px 0; overflow: hidden; color: var(--text); }
+.gfx-kb { position: relative; flex: none; height: calc(336px + env(safe-area-inset-bottom, 0px)); margin: 2px calc(-1 * var(--gfx-x, 10px)) 0; border-radius: 26px 26px 0 0; background: #1c1d21; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+html[data-mode='light'] .gfx-kb { background: #eef0f5; box-shadow: inset 0 1px 0 #fff, 0 -1px 0 rgba(20, 20, 40, .06); }
+html:root:root .main .room-view .compose-wrap.gfx-on { padding-bottom: 0; }
+/* its own search has the keyboard: a shorter window over it, so the chat keeps some room */
+html.kb .gfx-kb { height: 252px; }
+.gfx-pop { position: fixed; z-index: 60; width: 400px; height: 460px; border-radius: 24px; background: #222328; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 20px 50px rgba(0, 0, 0, .4); transform-origin: 90% 100%; animation: gfx-in .22s cubic-bezier(.2, 1.1, .4, 1); }
+html[data-mode='light'] .gfx-pop { background: #f7f8fb; box-shadow: inset 0 0 0 1px #fff, 0 20px 50px rgba(30, 40, 70, .24); }
+@keyframes gfx-in { from { opacity: 0; transform: scale(.94) translateY(8px); } }
+.gfx > .search { flex: none; width: 100%; margin: 0; box-sizing: border-box; }
+.gfx-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(127, 127, 140, .2); color: inherit; cursor: pointer; }
+.gfx-x svg { width: 13px; height: 13px; }
+.gfx-chips { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+.gfx-chips::-webkit-scrollbar, .gfx-body::-webkit-scrollbar { display: none; }
+.gfx-chips button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: rgba(127, 127, 140, .16); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; }
+.gfx-chips button.on { background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
+.gfx-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 12px 12px 0 0; padding-bottom: 66px; }
+.gfx-kb .gfx-body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+.gfx-grid { display: flex; gap: 6px; align-items: flex-start; }
+.gfx-grid > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gfx-t { position: relative; display: block; flex: none; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 140, .16); cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.gfx-t :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.gfx-mine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gfx-mine .gfx-t { aspect-ratio: 1.15; }
+.gfx-new { display: grid; place-items: center; color: var(--text); }
+.gfx-new i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
+.gfx-none { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 10px; font-size: 14px; text-align: center; }
+.gfx-kb .gfx-none { gap: 10px; padding: 10px; }
+.gfx-none p, .gfx-hint { margin: 0; color: var(--muted); }
+.gfx-hint { padding: 22px 10px; font-size: 14px; text-align: center; }
+.gfx-seg { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; display: flex; padding: 4px; border-radius: 22px; background: #2d2e34; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 22px rgba(0, 0, 0, .3); }
+.gfx-kb .gfx-seg { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+html.kb .gfx-kb .gfx-seg { bottom: 12px; }
+html[data-mode='light'] .gfx-seg { background: #fafbfd; box-shadow: inset 0 0 0 1px #fff, 0 8px 22px rgba(30, 40, 70, .2); }
+.gfx-seg button { position: relative; min-width: 92px; height: 36px; padding: 0 12px; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+.gfx-seg i { position: absolute; left: 0; top: 4px; height: 36px; border-radius: 18px; background: rgba(127, 127, 140, .26); transition: transform .3s cubic-bezier(.25, 1.45, .45, 1); }
+html:is([data-lite], [data-still]) .gfx-seg i { transition: none; }
+html:is([data-lite], [data-still]) .gfx-pop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gfx-seg i { transition: none; } .gfx-pop { animation: none; } }
+/* in the chat */
+.gfx-box { position: relative; display: block; overflow: hidden; background: rgba(127, 127, 140, .16); }
+.gfx-box > * { pointer-events: none; }
+.gfx-tag { position: absolute; z-index: 2; left: 8px; top: 8px; height: 20px; padding: 0 7px; border-radius: 10px; background: rgba(20, 20, 26, .55); color: #fff; font-size: 11px; font-weight: 600; font-style: normal; line-height: 20px; }
+.gfx-none-box { display: block; width: 100%; }
+.gfx-box .vid-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; }
+.gfx-box .vid-play svg { width: 24px; height: 24px; margin-left: 3px; }
+/* the time on a GIF of another in a group reads white on its dark chip */
+html:root:root:root:root:root:root .bubble.gfx-b > .meta, html:root:root:root:root:root:root .bubble.gfx-b > .meta :is(small, .ticks, i) { color: #fff !important; }

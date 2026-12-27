@@ -17,15 +17,18 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        'GIFs: the GIF button in the writing box opens a window with thousands of them. Search, or pick a feeling, and one tap sends it.',
+        'GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.',
         'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
         'Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.',
         'Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.',
         'Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.',
         'The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.',
-        "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first.",
+        "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first. If they delete their account, it stays and everyone in it becomes an admin. A PROject is deleted.",
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
+        'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
       ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",

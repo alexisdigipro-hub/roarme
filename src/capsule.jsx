@@ -1,6 +1,9 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
-import { Modal, I } from './ui.jsx'
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
+import { Modal, I, calm } from './ui.jsx'
+import lockShut from './assets/cap/lock.webp'
+import lockOpen from './assets/cap/lock-open.webp'
 import { supabase, errText } from './lib.js'
+import { locale } from './i18n.js'
 
 const LocationPicker = lazy(() => import('./share.jsx').then((m) => ({ default: m.LocationPicker })))
 
@@ -12,7 +15,7 @@ export const CAPSULE_BODY = '🔒 Locked message'
 const RADII = [[100, '100 m'], [300, '300 m'], [1000, '1 km'], [5000, '5 km']]
 const pad = (n) => String(n).padStart(2, '0')
 const localValue = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-const whenOf = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const whenOf = (iso) => new Date(iso).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const left = (ms) => {
   const s = Math.max(0, Math.round(ms / 1000))
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60)
@@ -61,43 +64,105 @@ export function CapsuleWindow({ text, onClose, onSend }) {
   )
 }
 
-/* the card in the chat: locked (with the time left, or the place and an I'm Here), then the words, opened with a small pop */
+/* The card in the chat (Alex, 27 Dec 2026: "no symmetry, no graphics; it should look more expensive", version 2 of the sample
+   https://claude.ai/artifact/2Fk8Nvr9PpATBCfHEYDFno): a chrome padlock with a watch in it, everything centred. The hands stand at
+   the hour it opens, the thin arc is what is left (of the last minute, or of twelve hours) and the second hand reaches twelve as
+   it opens. Then the shackle comes up, the padlock goes small on the card's top edge and the words stand under it. */
+const arc = (f) => { const a = Math.min(.9999, f) * 2 * Math.PI; return f > 0 ? `M50 4A46 46 0 ${f > .5 ? 1 : 0} 1 ${50 + 46 * Math.sin(a)} ${50 - 46 * Math.cos(a)}` : '' }
+const hand = (len, w) => `M${50 - w / 2} 55L${50 - w / 2 + .5} ${50 - len}L50 ${50 - len - 2.5}L${50 + w / 2 - .5} ${50 - len}L${50 + w / 2} 55Z`
+function CapLock({ at, sec, open, hop }) {
+  const steel = `cap${useId().replace(/:/g, '')}`
+  const d = at && new Date(at), m = d ? d.getMinutes() : 0, h = d ? (d.getHours() % 12) + m / 60 : 0
+  return (
+    <span className={`cap-lock${open ? ' un' : ''}${hop ? ' hop' : ''}`} aria-hidden="true">
+      <img src={lockShut} alt="" draggable="false" /><img src={lockOpen} alt="" draggable="false" />
+      <svg viewBox="0 0 100 100">
+        {d ? <>
+          <defs><linearGradient id={steel} x1="0" x2="1"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#eceef2" /><stop offset=".52" stopColor="#a7abb4" /><stop offset="1" stopColor="#d9dce2" /></linearGradient></defs>
+          <path className="cap-arc" d={arc(sec < 60 ? sec / 60 : sec / 43200)} />
+          <path d={hand(23, 5.5)} fill={`url(#${steel})`} transform={`rotate(${h * 30} 50 50)`} />
+          <path d={hand(36, 4)} fill={`url(#${steel})`} transform={`rotate(${m * 6} 50 50)`} />
+          <g className="cap-sec" style={{ transform: `rotate(${-sec * 6}deg)` }}><path d="M50 61V11" /></g>
+          <circle cx="50" cy="50" r="3.2" fill="#e9ebef" /><circle cx="50" cy="50" r="1.3" fill="#1a1b1f" />
+        </> : <>
+          <circle cx="50" cy="50" r="27" fill="#141417" />
+          <path className="cap-pin" d="M50 74S68 57 68 43.5a18 18 0 0 0-36 0C32 57 50 74 50 74z" /><circle cx="50" cy="43.5" r="6.5" fill="#141417" />
+        </>}
+      </svg>
+    </span>
+  )
+}
+const When = ({ at }) => {
+  const d = new Date(at)
+  return d.toDateString() === new Date().toDateString() ? <><span>today</span>{`, ${pad(d.getHours())}:${pad(d.getMinutes())}`}</> : whenOf(at)
+}
+// words already opened here, so a chat that is opened again shows them at once (never the sender's own before their time)
+const read = new Map()
+
 export function CapsuleCard({ id, cap, mine }) {
-  const [body, setBody] = useState(null)
+  const due = cap?.at ? new Date(cap.at).getTime() : null
+  const [body, setBody] = useState(() => read.get(id) ?? null)
   const [why, setWhy] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
+  const [turning, setTurning] = useState(false) // the shackle is coming up, the words are here
   const [popped, setPopped] = useState(false)
-  const due = cap?.at ? new Date(cap.at).getTime() : null
-  const ask = async (la = null, lo = null) => {
+  const [late] = useState(() => !!due && due <= Date.now())
+  const wait = useRef(0)
+  useEffect(() => () => clearTimeout(wait.current), [])
+  const ask = async (la = null, lo = null, live = false) => {
     const { data, error } = await supabase.rpc('roar_capsule_open', { msg: id, la, lo })
     if (error) { setWhy(errText(error)); return }
     const row = Array.isArray(data) ? data[0] : data
-    if (row?.body) { setBody(row.body); setPopped(row.why !== 'mine') } else setWhy(row?.why || '')
+    if (!row?.body) { setWhy(row?.why || ''); return }
+    setWhy('')
+    if (row.why !== 'mine') read.set(id, row.body)
+    if (!live || row.why === 'mine' || calm()) { setBody(row.body); return }
+    setTurning(true)
+    wait.current = setTimeout(() => { setTurning(false); setPopped(true); setBody(row.body) }, 800)
   }
-  useEffect(() => { if (mine || (due && due <= Date.now())) ask() }, [id])
+  useEffect(() => { if (body === null && (mine || (due && due <= Date.now()))) ask() }, [id])
+  const past = !due || due <= now
   useEffect(() => {
-    if (body !== null || !due) return
-    const t = setInterval(() => { const n = Date.now(); setNow(n); if (n >= due) { clearInterval(t); ask() } }, 1000)
-    return () => clearInterval(t)
-  }, [due, body])
+    if (past) return
+    let again = 0
+    const t = setInterval(() => {
+      const n = Date.now(); setNow(n)
+      if (n < due) return
+      clearInterval(t)
+      // the server's clock may be a moment behind this one: ask once more if it still says locked
+      if (!mine) { ask(null, null, true); again = setTimeout(() => { if (!read.has(id)) ask(null, null, true) }, 4000) }
+    }, 1000)
+    return () => { clearInterval(t); if (Date.now() < due) clearTimeout(again) }
+  }, [due, past])
   const here = () => {
     if (!navigator.geolocation) { setWhy('Your location is not available here.'); return }
     setBusy(true); setWhy('')
-    navigator.geolocation.getCurrentPosition(async (p) => { await ask(p.coords.latitude, p.coords.longitude); setBusy(false) },
+    navigator.geolocation.getCurrentPosition(async (p) => { await ask(p.coords.latitude, p.coords.longitude, true); setBusy(false) },
       () => { setBusy(false); setWhy('Allow RoarMe to use your location to open it.') }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 })
   }
   const far = /^far:(\d+)/.exec(why)
-  const sub = cap?.at ? (body !== null ? `Opened · ${whenOf(cap.at)}` : `Opens ${whenOf(cap.at)}`) : cap?.place ? `${body !== null ? 'Opened at' : 'Opens at'} ${cap.place.name || 'a place'} · within ${cap.place.r >= 1000 ? `${cap.place.r / 1000} km` : `${cap.place.r} m`}` : ''
+  const sec = due ? Math.max(0, Math.round((due - now) / 1000)) : 0
+  const lit = body !== null || mine || (late && !why) // the sender's own always shows its words; one already due is drawn open while they come
+  const place = cap?.place?.name || ''
+  const r = cap?.place ? (cap.place.r >= 1000 ? `${cap.place.r / 1000} km` : `${cap.place.r} m`) : ''
+  const note = why && why !== 'locked' && (far ? <small className="cap-far">You are {Number(far[1]) >= 1000 ? `${(Number(far[1]) / 1000).toFixed(1)} km` : `${far[1]} m`} away.</small> : <small className="cap-far">{why}</small>)
+  if (lit) return (
+    <div className={`cap-card open${popped ? ' popped' : ''}${body?.length > 140 || /\n/.test(body || '') ? ' long' : ''}`}>
+      <CapLock at={cap?.at} sec={sec} open={mine ? !!due && past : true} />
+      <p className="cap-said" data-raw="">{body ?? '\u00a0'}</p>
+      <i className="cap-rule" />
+      <small className="cap-sub">{due ? <>{past ? 'Opened' : 'Opens'} <When at={cap.at} /></> : mine ? <>Opens within {r}{place && ` · ${place}`}</> : <>Opened{place && ` · ${place}`}</>}</small>
+      {note}
+    </div>
+  )
   return (
-    <div className={`cap-card${body !== null ? ' open' : ''}${popped ? ' popped' : ''}`}>
-      <div className="cap-top"><i className="cap-ico">{body !== null ? CAP_OPEN : I.lock}</i><span><b>{body !== null ? (mine && !popped ? 'Locked Message' : 'Unlocked') : 'Locked Message'}</b><small>{sub}</small></span></div>
-      {body !== null ? <p className="cap-body">{body}</p>
-        : due ? <p className="cap-count">{left(due - now)}</p>
-          : <button type="button" className="pill-btn cap-here" disabled={busy} onClick={here}>{I.place}<span>{busy ? 'Checking…' : "I'm Here"}</span></button>}
-      {far && <small className="cap-far">You are {Number(far[1]) >= 1000 ? `${(Number(far[1]) / 1000).toFixed(1)} km` : `${far[1]} m`} away.</small>}
-      {why && !far && why !== 'locked' && <small className="cap-far">{why}</small>}
+    <div className={`cap-card${turning ? ' turning' : ''}`}>
+      <CapLock at={cap?.at} sec={sec} open={turning} hop={turning} />
+      {due ? <b className="cap-count">{sec ? left(sec * 1000) : 'Now'}</b> : <b className="cap-count cap-at" data-raw={place ? '' : undefined}>{place || 'Chosen place'}</b>}
+      <small className="cap-sub">{due ? <>Opens <When at={cap.at} /></> : <>Opens within {r}</>}</small>
+      {!due && <button type="button" className="pill-btn cap-here" disabled={busy || turning} onClick={here}>{I.place}<span>{busy ? 'Checking…' : "I'm Here"}</span></button>}
+      {note}
     </div>
   )
 }
-const CAP_OPEN = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2" /></svg>

@@ -6,6 +6,7 @@ import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, fo
 import { Avatar, I, Lens, Modal, OnTop, calm, colorOf, svg } from './ui.jsx'
 import { createPortal } from 'react-dom'
 import { choose, sure } from './sure.jsx'
+import { saveMedia } from './saveFile.js'
 import { dropMsg, queueMsg, retryMsg, useQueue } from './sendQueue.js'
 import { PinSheet } from './pinSheet.jsx'
 import { NoticeView, NoticeWriter } from './notice.jsx'
@@ -3159,7 +3160,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 const { error } = await supabase.from('roar_messages').update({ no_preview: off }).eq('id', m.id)
                 if (error) { setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, no_preview: !off } : x))); setErr(errText(error)) }
               }}>{I.image}<span>{menu.m.no_preview ? 'Show Preview' : 'Remove Preview'}</span></button>}
-              {(menu.m.kind === 'image' || /^video\//.test(menu.m.file?.type || '')) && <button type="button" onClick={async () => { const m = menu.m; setMenu(null); if (m.kind === 'image') openPhoto(m); else { const u = await fileLink(m.file); if (u) setViewer({ items: [{ url: u, type: m.file?.type, name: m.file?.name }], index: 0 }) } }}>{I.download}<span>Save {menu.m.kind === 'image' ? 'Image' : 'Video'}</span></button>}
+              {(menu.m.kind === 'image' || /^video\//.test(menu.m.file?.type || '')) && <button type="button" onClick={async () => { const m = menu.m; setMenu(null); if (m.file?.size > 8e6) toast('Preparing the file…'); try { await saveMedia({ file: m.file }) } catch (e) { setErr(e.message) } }}>{I.download}<span>Save {menu.m.kind === 'image' ? 'Image' : 'Video'}</span></button>}
               {replyCount[menu.m.id] > 0 && <button type="button" onClick={() => { setReplies(menu.m); setMenu(null) }}>{I.reply}<span>View {replyCount[menu.m.id]} {replyCount[menu.m.id] === 1 ? 'Reply' : 'Replies'}</span></button>}
               <hr />
               {menu.m.user_id !== me.id && mediaMsg(menu.m) && !menu.m.deleted_at && !sealOn && <button type="button" onClick={async () => {
@@ -3266,7 +3267,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             if (wasHidden) { setTransferOpen(false); setTransferHidden(false); setTransferPct(0) }
           }} />
       )}
-      {media && <SharedMedia roomId={room.room_id} onClose={() => setMedia(false)} onOpen={async (list, index) => { setMedia(false); const items = await Promise.all(list.map(async (x) => ({ url: await fileLink(x.file), type: x.file?.type, name: x.file?.name }))); setViewer({ items, index }) }} />}
+      {media && <SharedMedia roomId={room.room_id} onClose={() => setMedia(false)} onOpen={async (list, index) => { setMedia(false); const items = await Promise.all(list.map(async (x) => ({ url: await fileLink(x.file), type: x.file?.type, name: x.file?.name, file: x.file }))); setViewer({ items, index }) }} />}
       {wallPick && (
         <Modal title="Chat wallpaper" onClose={() => setWallPick(false)} foot={<><button type="button" className="btn" onClick={() => { setPrefs({ background: wall }); setWalls({}); setWallPick(false); toast('Wallpaper set for all chats') }}>Use for all chats</button><button type="button" className="btn btn-main" onClick={() => setWallPick(false)}>Done</button></>}>
           <p className="muted">For this chat only, on this computer.</p>

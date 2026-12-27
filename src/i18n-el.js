@@ -2973,4 +2973,5 @@ export const EL = {
   "That is all for this month. It starts again on the 1st.": "Αυτά ήταν για τον μήνα. Ξαναρχίζει την 1η.",
   "This one is too long.": "Αυτό είναι πολύ μεγάλο.",
   "Hide": "Απόκρυψη",
+  "It is ready to save.": "Είναι έτοιμο για αποθήκευση.",
 }

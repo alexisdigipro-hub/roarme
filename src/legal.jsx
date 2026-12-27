@@ -69,7 +69,7 @@ const DOCS = {
         ]],
         ['RoarMe Pro', [
           'If you have RoarMe Pro, files over 150 MB that you send in a chat are stored with Cloudflare R2, and only the people in that chat can open them. They stay for as long as you have Pro and their message is there. When Pro ends they stay for 14 more days, we email you before they go, and then they are deleted.',
-          'Payment is taken by Paddle.com, the reseller and Merchant of Record, under its own privacy policy. We never see your card. Paddle tells us which account the subscription belongs to, its plan, its dates and whether it is active, and we keep that so your account has Pro. The gold paw beside your name shows others that you have Pro; you can hide it.',
+          'Payment is taken by Paddle.com, the reseller and Merchant of Record, under its own privacy policy. We never see your card. Paddle tells us which account the subscription belongs to, its plan, its dates and whether it is active, and we keep that so your account has Pro. The gold PRO beside your name shows others that you have Pro; you can hide it.',
         ]],
         ['When you use other services', [
           'The map in Location is OpenStreetMap\'s, and place names and search come from OpenStreetMap\'s Nominatim service. It receives the area of the map being shown (and what you search for) with your IP address, never your name or account.',
@@ -157,7 +157,7 @@ const DOCS = {
         ]],
         ['RoarMe Pro', [
           'Αν έχεις RoarMe Pro, τα αρχεία πάνω από 150 MB που στέλνεις σε μια συζήτηση φυλάσσονται στο Cloudflare R2, και τα ανοίγουν μόνο όσοι είναι στη συζήτηση. Μένουν όσο έχεις Pro και υπάρχει το μήνυμά τους. Όταν λήξει το Pro μένουν 14 μέρες ακόμα, σου στέλνουμε email πριν φύγουν, και μετά σβήνονται.',
-          'Την πληρωμή την παίρνει το Paddle.com, ο μεταπωλητής και Merchant of Record, με τη δική του πολιτική απορρήτου. Την κάρτα σου δεν τη βλέπουμε ποτέ. Το Paddle μάς λέει σε ποιον λογαριασμό ανήκει η συνδρομή, το πλάνο, τις ημερομηνίες της και αν είναι ενεργή, και τα κρατάμε για να έχει ο λογαριασμός σου Pro. Η χρυσή πατούσα δίπλα στο όνομά σου δείχνει στους άλλους ότι έχεις Pro· μπορείς να την κρύψεις.',
+          'Την πληρωμή την παίρνει το Paddle.com, ο μεταπωλητής και Merchant of Record, με τη δική του πολιτική απορρήτου. Την κάρτα σου δεν τη βλέπουμε ποτέ. Το Paddle μάς λέει σε ποιον λογαριασμό ανήκει η συνδρομή, το πλάνο, τις ημερομηνίες της και αν είναι ενεργή, και τα κρατάμε για να έχει ο λογαριασμός σου Pro. Το χρυσό PRO δίπλα στο όνομά σου δείχνει στους άλλους ότι έχεις Pro· μπορείς να την κρύψεις.',
         ]],
         ['Όταν χρησιμοποιείς άλλες υπηρεσίες', [
           'Ο χάρτης στην Τοποθεσία είναι του OpenStreetMap, και τα ονόματα και η αναζήτηση τόπων έρχονται από την υπηρεσία Nominatim του OpenStreetMap. Λαμβάνει την περιοχή του χάρτη που βλέπεις (και ό,τι ψάχνεις) μαζί με τη διεύθυνση IP σου, ποτέ το όνομα ή τον λογαριασμό σου.',
@@ -210,7 +210,7 @@ const DOCS = {
           'PROjects is a tool for working together on a project in a group. A payment or expense you send to a Production Hub with the $ is a record for the production, not a payment: RoarMe does not move money. You are responsible for what you enter being correct; the hub\'s owner decides what to do with it under their own terms.',
         ]],
         ['Free and paid', [
-          'RoarMe is free. RoarMe Pro is a subscription with more room and a few extras: files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for up to 7 days, ten accounts on a device and a gold paw. It works on the web, on Mac and on Windows, not in the iPhone app. The price is shown before you pay, and nothing is ever charged without your clear order.',
+          'RoarMe is free. RoarMe Pro is a subscription with more room and a few extras: files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for up to 7 days, ten accounts on a device and a gold PRO beside your name. It works on the web, on Mac and on Windows, not in the iPhone app. The price is shown before you pay, and nothing is ever charged without your clear order.',
           'Orders are processed by Paddle.com, the reseller and Merchant of Record. The subscription renews every month or every year until you cancel it; Pro then stays until the end of what you paid. You can ask for a full refund within 14 days of the order; Pro ends with the refund. Cancel it before you delete your account: deleting the account does not cancel the subscription.',
           'When Pro ends, the files over 150 MB that you sent in chats stay for 14 days, and then they are deleted for everyone in those chats.',
         ]],
@@ -254,7 +254,7 @@ const DOCS = {
           'Τα PROjects είναι ένα εργαλείο για να δουλεύει μια ομάδα μαζί σε ένα project. Μια πληρωμή ή ένα έξοδο που στέλνεις σε ένα Production Hub με το $ είναι καταγραφή για την παραγωγή, όχι πληρωμή: το RoarMe δεν μεταφέρει χρήματα. Είσαι υπεύθυνος να είναι σωστά όσα γράφεις· ο κάτοχος του hub αποφασίζει τι θα κάνει με αυτά με τους δικούς του όρους.',
         ]],
         ['Δωρεάν και επί πληρωμή', [
-          'Το RoarMe είναι δωρεάν. Το RoarMe Pro είναι συνδρομή με περισσότερο χώρο και μερικά έξτρα: αρχεία ως 2 GB σε συζήτηση, 50 GB χώρος, σύνδεσμοι RoarTransfer ως 20 GB για ως 7 μέρες, δέκα λογαριασμοί σε μια συσκευή και μια χρυσή πατούσα. Δουλεύει στο web, στο Mac και στα Windows, όχι στην εφαρμογή του iPhone. Η τιμή εμφανίζεται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
+          'Το RoarMe είναι δωρεάν. Το RoarMe Pro είναι συνδρομή με περισσότερο χώρο και μερικά έξτρα: αρχεία ως 2 GB σε συζήτηση, 50 GB χώρος, σύνδεσμοι RoarTransfer ως 20 GB για ως 7 μέρες, δέκα λογαριασμοί σε μια συσκευή και ένα χρυσό PRO δίπλα στο όνομά σου. Δουλεύει στο web, στο Mac και στα Windows, όχι στην εφαρμογή του iPhone. Η τιμή εμφανίζεται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
           'Οι παραγγελίες περνούν από το Paddle.com, τον μεταπωλητή και Merchant of Record. Η συνδρομή ανανεώνεται κάθε μήνα ή κάθε χρόνο μέχρι να την ακυρώσεις· το Pro μένει τότε ως το τέλος όσων πλήρωσες. Μπορείς να ζητήσεις όλα τα χρήματά σου πίσω μέσα σε 14 μέρες από την παραγγελία· με την επιστροφή τελειώνει και το Pro. Ακύρωσέ τη πριν σβήσεις τον λογαριασμό σου: η διαγραφή του λογαριασμού δεν ακυρώνει τη συνδρομή.',
           'Όταν λήξει το Pro, τα αρχεία πάνω από 150 MB που έστειλες σε συζητήσεις μένουν 14 μέρες, και μετά σβήνονται για όλους σε αυτές.',
         ]],

@@ -1,4 +1,4 @@
-// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and who wears the paw. The server decides
+// RoarMe Pro (Alex, 26 Dec 2026): who has it on this device, what each may send, and who wears the PRO mark. The server decides
 // everything again (supabase/roarme-pro.sql, roartransfer-r2); this only shows it. Bought on the web only, and nothing of it
 // is sold, or opened, inside the iPhone app (Apple 3.1.1 / 3.1.3b): there it stays as Free, and big files are received.
 import { useEffect, useState } from 'react'
@@ -51,7 +51,7 @@ export const chatMax = (song) => (PRO_OPEN ? 150 * MB : song ? 500 * 1024 * 1024
 export const proFile = (file, song) => proOn() && file.size > chatMax(song) && file.size <= PRO_CHAT
 export const accountsMax = (ids) => ((proOn() || (proShown() && ids.some((id) => read(id)?.pro))) ? 10 : PRO_OPEN ? 2 : 3)
 
-/* the paw: who of the people on this device wears it, asked for the ones not asked yet and once more every six hours */
+/* the PRO mark (a paw until 27 Dec 2026, so the names here say paws): who of the people on this device wears it, asked for the ones not asked yet and once more every six hours */
 const PAWS = 'roarme-paws'
 let paws = (() => { try { const p = JSON.parse(localStorage.getItem(PAWS) || 'null'); return p?.ids ? p : { at: 0, ids: [] } } catch { return { at: 0, ids: [] } } })()
 const asked = new Set()

@@ -48,6 +48,7 @@ export const EL = {
   "Bling": "Bling",
   "Rag Doll": "Stoffpuppe",
   "Scrap Metal": "Schrott",
+  "What you have chosen looks the same everywhere: a soft, flat tint, as on the open chat. No more shine or frame on the rows of Settings, the tabs and the choices.": "Ausgewähltes sieht überall gleich aus: ein sanfter, flacher Ton wie beim offenen Chat. Kein Glanz und kein Rahmen mehr in den Einstellungen, Tabs und Auswahlen.",
   "Eight new packs of reactions, thirty in each: Graffiti, Tattoo, Punk, Bling, Lava, Rag Doll, Scrap Metal and Slime. Pick yours: Settings > Chats > Reactions.": "Acht neue Reaktionspakete mit je dreißig: Graffiti, Tattoo, Punk, Bling, Lava, Stoffpuppe, Schrott und Schleim. Wähle deins: Einstellungen > Chats > Reaktionen.",
   "Puffy": "Prall",
   "Reactions": "Reaktionen",

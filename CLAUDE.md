@@ -85,6 +85,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 ## Look
 - Glass in Day and Night: round glass buttons, pills, soft tiles. **Never a word (underlined or bare) as a button.** Accent fills use
   --halo-mine-top / --halo-mine with --halo-ink, never --halo alone.
+- A chosen row is a flat tint, never a shine, an edge or an accent: --pick, and --pick-over under the pointer or the keyboard (end of styles.css). The chosen one of a .seg is --lg-chip.
 - Alone on a page, choices, chips and captions are centred; a list keeps its left edge. Things in a row are equal in size and gap.
 - A bar over messages is solid. Bars under a chat's head: 34px capsules, 10px from the sides, 8px apart. On a phone the lists'
   side gap is 20px.

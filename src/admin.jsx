@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { errText, fmtBytes, nameOf, shrinkImage, supabase } from './lib.js'
-import { Avatar, I, Lens, Modal, calm, inkOf, svg, useTabSwipe } from './ui.jsx'
+import { Avatar, I, Lens, Modal, inkOf, svg } from './ui.jsx'
+import { goldName } from './chatCommon.jsx'
+import { loadPaws, usePaws } from './mePro.js'
 import { AdminPro } from './adminPro.jsx'
-import './admin.css'
+import { AdminLook } from './adminLook.jsx'
+import { AdminControls } from './adminControls.jsx'
+import { MoreNumbers, Numbers, useNumbers } from './adminNumbers.jsx'
+import { CHEV, Fold, ago, day, many, size } from './adminBits.jsx'
 import { locale } from './i18n.js'
+import './admin.css'
 import { WALL_BUCKET, loadWalls, useWalls, wallUrl } from './walls.js'
 import AUTH_DEFAULT from './assets/auth-bg.jpg'
 import { setAuthBg, useAuthBg } from './authBg.js'
@@ -17,62 +23,95 @@ import { FULL } from './fullIcons.jsx'
    Unblock lets it back; Delete removes it for good with its one-to-one chats and everything it sent.
    The look (Alex, 27 Dec 2026, "2, the quiet one" of three samples): the numbers in one soft box, the sections as words on the
    usual lens bar, lists in soft boxes with a hairline between rows. A person's row is a name and when they were seen; a tap
-   opens their card in their picture's colours, and Block and Delete are there. src/admin.css, classes adq-. */
+   opens their card in their picture's colours, and Block and Delete are there. src/admin.css, classes adq-.
+   In more detail (Alex, 27 Dec 2026, layout 2 of three): the numbers first, then the sections as rows, each a page of Settings
+   of its own ('admin:people'). A new section is one line in PAGES and its drawing in Admin. Classes adn-. */
 
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '–')
-const ago = (iso) => {
-  if (!iso) return 'never'
-  const s = (Date.now() - new Date(iso).getTime()) / 1000
-  return s < 120 ? 'now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`
-}
 const PAGE = 100
-const many = (n, word) => `${n} ${word}${Number(n) === 1 ? '' : 's'}`
 const ERR_I = svg(FULL.warn, 19)
-const CHEV = <i className="adq-chev" aria-hidden="true">{I.right}</i>
 const Nums = ({ of }) => <div className="adq-box adq-nums">{of.map(([b, l, more]) => <span key={l}><b>{b}</b><small>{l}</small>{more && <small>{more}</small>}</span>)}</div>
-// a row that opens under itself
-function Fold({ head, children, start = false }) {
-  const [open, setOpen] = useState(start)
-  return (
-    <div className={`adq-it${open ? ' open' : ''}`}>
-      <button type="button" className="adq-row" aria-expanded={open} onClick={() => setOpen(!open)}>{head}{CHEV}</button>
-      {open && <div className="adq-more">{children}</div>}
-    </div>
-  )
-}
 const BLOCK_I = svg(FULL.ban, 17)
 const UNBLOCK_I = svg(FULL.tick, 17)
 
-export function Admin() {
-  const [tab, setTab] = useState('people')
-  // a slide left or right goes to the next tab (Alex, 19 Nov)
-  const admRef = useRef(null)
-  useTabSwipe(admRef, ['people', 'pro', 'reports', 'errors', 'service', 'files', 'walls'], tab, setTab)
-  const [users, setUsers] = useState(null)
-  const [files, setFiles] = useState(null)
-  const [more, setMore] = useState(false)
+// key, title, icon, the line under it, the box it stands in
+const PAGES = [
+  ['stats', 'Statistics', FULL.stats, 'What they send, devices, space', 0],
+  ['people', 'People', FULL.people, 'Everyone, and what each one uses', 0],
+  ['pro', 'Pro', FULL.star, 'Who has it, and Pro as a gift', 0],
+  ['reports', 'Reports', FULL.flag, 'What people reported', 0],
+  ['look', "New People's Look", FULL.brush, 'How RoarMe starts for them', 1],
+  ['controls', 'Controls', FULL.sliders, 'Sign-ups, features, limits', 1],
+  ['walls', 'Wallpapers', FULL.image, 'And the sign-in background', 1],
+  ['errors', 'Errors', FULL.warn, 'What broke on a device', 2],
+  ['service', 'Service', FULL.shieldTick, 'Security, health and backups', 2],
+  ['files', 'Files', FULL.file, 'Name, size and when, never what is inside', 2],
+]
+export const adminTitle = (id) => PAGES.find(([k]) => `admin:${k}` === id)?.[1] || 'Admin'
+// what a page of Admin read stays while RoarMe is open, so going in and out of them shows it at once
+const kept = {}
+function useKept(k, first) {
+  const [v, set] = useState(() => (k in kept ? kept[k] : first))
+  return [v, (x) => set((o) => (kept[k] = typeof x === 'function' ? x(o) : x))]
+}
+
+function Home({ onPage, count }) {
+  const n = useNumbers()
+  return (
+    <>
+      <Numbers {...n} />
+      {[0, 1, 2].map((g) => (
+        <div key={g} className="adq-box">
+          {PAGES.filter((x) => x[4] === g).map(([k, t, i, s]) => (
+            <div key={k} className="adq-it"><button type="button" className="adq-row" onClick={() => onPage(`admin:${k}`)}>
+              <span className="adq-ico">{svg(i, 19)}</span><span className="adq-main"><b>{t}</b><small className="wrap">{s}</small></span>
+              {count[k] > 0 && <i className="adm-count">{count[k]}</i>}{CHEV}
+            </button></div>
+          ))}
+        </div>
+      ))}
+      <p className="adq-cap">Only you see this page. It counts, and shows who is on RoarMe and what files they sent (name, size, type, when), never what the messages or the files say.</p>
+    </>
+  )
+}
+function Stats() {
+  const n = useNumbers()
+  return <><Numbers {...n} /><MoreNumbers data={n.data} /></>
+}
+
+export function Admin({ page, onPage, toast }) {
+  const tab = page.slice(6) // '' is Admin itself
+  const [users, setUsers] = useKept('users', null)
+  const [files, setFiles] = useKept('files', null)
+  const [more, setMore] = useKept('more', false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [q, setQ] = useState('')
-  const [blocked, setBlocked] = useState(() => new Set())
+  const [blocked, setBlocked] = useKept('blocked', new Set())
   const [working, setWorking] = useState('') // the account a Block or Delete is running on
-  const [meId, setMeId] = useState('')
-  const [official, setOfficial] = useState([]) // the RoarMe account: never blocked or deleted
+  const [meId, setMeId] = useKept('me', '')
+  const [official, setOfficial] = useKept('official', []) // the RoarMe account: never blocked or deleted
   const [person, setPerson] = useState('') // whose card is open
-  const [openReports, setOpenReports] = useState(0)
-  const [newErrors, setNewErrors] = useState(0)
+  const [openReports, setOpenReports] = useKept('reports', 0)
+  const [newErrors, setNewErrors] = useKept('errors', 0)
+  const paws = usePaws()
+  useEffect(() => { if (tab === 'people' && users) loadPaws(users.map((u) => u.id)) }, [tab, users])
 
+  // each page asks for its own
   useEffect(() => {
-    supabase.rpc('roar_admin_users').then(({ data, error }) => { if (error) setErr(errText(error)); else setUsers(data || []) })
-    supabase.rpc('roar_admin_blocked').then(({ data }) => setBlocked(new Set(data || [])))
-    supabase.rpc('roar_admin_reports', { open_only: true }).then(({ data }) => setOpenReports((data || []).length))
-    supabase.rpc('roar_admin_errors').then(({ data }) => setNewErrors((data || []).filter((e) => !e.seen).length))
-    supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id || ''))
-    supabase.from('roar_official').select('user_id').then(({ data }) => setOfficial((data || []).map((x) => x.user_id)))
-    supabase.rpc('roar_admin_files', { before: null, lim: PAGE }).then(({ data, error }) => {
+    if (['people', 'pro', 'files'].includes(tab)) supabase.rpc('roar_admin_users').then(({ data, error }) => { if (error) setErr(errText(error)); else setUsers(data || []) })
+    if (['people', 'reports', 'service'].includes(tab)) supabase.rpc('roar_admin_blocked').then(({ data }) => setBlocked(new Set(data || [])))
+    if (!tab) {
+      supabase.rpc('roar_admin_reports', { open_only: true }).then(({ data }) => setOpenReports((data || []).length))
+      supabase.rpc('roar_admin_errors').then(({ data }) => setNewErrors((data || []).filter((e) => !e.seen).length))
+    }
+    if (tab === 'people') {
+      supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id || ''))
+      supabase.from('roar_official').select('user_id').then(({ data }) => setOfficial((data || []).map((x) => x.user_id)))
+    }
+    if (tab === 'files') supabase.rpc('roar_admin_files', { before: null, lim: PAGE }).then(({ data, error }) => {
       if (error) setErr(errText(error)); else { setFiles(data || []); setMore((data || []).length === PAGE) }
     })
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const loadMore = async () => {
     if (!files?.length) return
     setBusy(true)
@@ -100,12 +139,6 @@ export function Admin() {
     setPerson('')
     setUsers((l) => l.filter((x) => x.id !== u.id))
   }
-  // on a phone the bar slides: the chosen section comes to its middle
-  useEffect(() => {
-    const on = admRef.current?.querySelector('.adq-tabs > .on'), bar = on?.parentElement
-    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' })
-  }, [tab])
-
   const s = q.trim().toLowerCase()
   const shownUsers = useMemo(() => (users || []).filter((u) => !s || [u.username, u.display_name, u.email].some((x) => (x || '').toLowerCase().includes(s))), [users, s])
   const shownFiles = useMemo(() => (files || []).filter((f) => !s || [f.name, f.username, f.display_name, f.room_title, f.type].some((x) => (x || '').toLowerCase().includes(s))), [files, s])
@@ -114,13 +147,12 @@ export function Admin() {
   const totalFiles = (users || []).reduce((a, u) => a + Number(u.files || 0), 0)
 
   return (
-    <div className="adm adq" ref={admRef} data-tabs-swipe={tab === 'people' ? 'first' : 'mid'}>
-      <Nums of={[[users ? users.length : '…', 'Accounts'], [users ? totalFiles : '…', 'Files sent'], [users ? fmtBytes(totalBytes) : '…', 'In chats now']]} />
-      <Lens className="seg adq-tabs" dep={tab}>
-        {[['people', 'People'], ['pro', 'Pro'], ['reports', 'Reports', openReports], ['errors', 'Errors', newErrors], ['service', 'Service'], ['files', 'Files'], ['walls', 'Wallpapers']].map(([k, l, n]) => (
-          <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span>{l}</span>{n > 0 && <i className="adm-count">{n}</i>}</button>
-        ))}
-      </Lens>
+    <div className="adm adq">
+      {!tab && <Home onPage={onPage} count={{ reports: openReports, errors: newErrors }} />}
+      {tab === 'stats' && <Stats />}
+      {tab === 'look' && <AdminLook />}
+      {tab === 'controls' && <AdminControls toast={toast} />}
+      {['people', 'files'].includes(tab) && <Nums of={[[users ? users.length : '…', 'Accounts'], [users ? totalFiles : '…', 'Files sent'], [users ? size(totalBytes) : '…', 'In chats now']]} />}
       {['people', 'files'].includes(tab) && <label className="search adq-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'people' ? 'Name, @username or email' : 'File, person or group'} /></label>}
       {err && <p className="adm-err">{err}</p>}
 
@@ -131,7 +163,7 @@ export function Admin() {
               <button type="button" className="adq-row" onClick={() => setPerson(u.id)}>
                 <Avatar src={u.avatar_url} name={u.username ? nameOf(u) : (u.email || '?')} size={42} />
                 <span className="adq-main">
-                  {u.username ? <b data-raw="">{nameOf(u)}</b> : <b>No username yet</b>}
+                  {u.username ? <b data-raw="">{goldName(paws.includes(u.id), nameOf(u))}</b> : <b>No username yet</b>}
                   <small data-raw="">{u.username ? `@${u.username}` : u.email || '–'}</small>
                 </span>
                 {blocked.has(u.id) ? <em className="adm-tag">Blocked</em> : <span className="adq-side">{ago(u.last_seen || u.last_sign_in)}</span>}
@@ -171,7 +203,6 @@ export function Admin() {
       {tab === 'errors' && <AdminErrors onCount={setNewErrors} />}
       {tab === 'service' && <AdminService blockedSet={blocked} onBlock={block} />}
       {tab === 'walls' && <AdminWalls />}
-      <p className="adq-cap">Only you see this page. It shows who is on RoarMe and what files they sent (name, size, type, when), never what the messages or the files say.</p>
     </div>
   )
 }
@@ -179,23 +210,34 @@ export function Admin() {
 /* one account's card: the picture with its own colours behind it (as My Profile), the address, four numbers, Block and Delete */
 function PersonCard({ u, blocked, mine, busy, err, onBlock, onDelete, onClose }) {
   const name = u.username ? nameOf(u) : u.email || '?'
+  const paws = usePaws()
+  const [x, setX] = useState(null) // what roar_admin_person counts of them
+  useEffect(() => { let on = true; supabase.rpc('roar_admin_person', { u: u.id }).then(({ data }) => { if (on) setX(data || null) }); return () => { on = false } }, [u.id])
+  const times = (n) => (!Number(n) ? 'never' : Number(n) === 1 ? 'once' : `${n} times`)
+  const facts = [
+    ['Joined', day(u.joined)], ['Signs in with', x && ({ email: 'Email', phone: 'Phone', apple: 'Apple', google: 'Google' }[x.via] || x.via)],
+    ['Devices', x && ([...new Set(x.devices.map((k) => (k === 'ios' ? 'iPhone' : k === 'desktop' ? 'Mac or Windows' : 'Web')))].join(', ') || 'Not seen in 30 days')], ...(x?.version ? [['App version', x.version]] : []),
+    ['This week', x && `${many(x.messages, 'message')}, ${many(x.calls, 'call')}`], ['Groups', x && Number(x.groups)], ['Contacts', x && Number(x.contacts)],
+    ['Reported', x && times(x.reported)], ['Blocked by', x && (Number(x.blocked_by) ? many(x.blocked_by, 'person').replace('persons', 'people') : 'nobody')],
+  ]
   return (
     <Modal title={u.username ? nameOf(u) : 'No username yet'} onClose={onClose}>
       <div className="adq-pc">
         <div className="adq-hero" style={u.avatar_url ? undefined : inkOf(name)}>
           {u.avatar_url && <img className="adq-hbg" src={u.avatar_url} alt="" aria-hidden="true" decoding="async" />}
           <Avatar src={u.avatar_url} name={name} size={88} />
-          {u.username ? <b data-raw="">{nameOf(u)}</b> : <b>No username yet</b>}
+          {u.username ? <b data-raw="">{goldName(paws.includes(u.id), nameOf(u))}</b> : <b>No username yet</b>}
           {u.username && <span data-raw="">@{u.username}</span>}
           <small>Seen {ago(u.last_seen || u.last_sign_in)}</small>
         </div>
-        <p className="adq-mail">{u.email ? <span data-raw="">{u.email}</span> : <span>no email</span>}{blocked && <em className="adm-tag">Blocked</em>}<small>Joined {day(u.joined)}</small></p>
+        <p className="adq-mail">{u.email ? <span data-raw="">{u.email}</span> : <span>no email</span>}{blocked && <em className="adm-tag">Blocked</em>}</p>
         <div className="adq-facts">
           <span><b>{Number(u.messages || 0)}</b><small>Messages</small></span>
           <span><b>{Number(u.files || 0)}</b><small>Files</small></span>
-          <span><b>{fmtBytes(Number(u.bytes || 0))}</b><small>Size</small></span>
+          <span><b>{size(u.bytes)}</b><small>Size</small></span>
           <span><b>{Number(u.chats || 0)}</b><small>Chats</small></span>
         </div>
+        <dl className="adn-list">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v ?? '…'}</dd></div>)}</dl>
         {err && <p className="adm-err">{err}</p>}
         {!mine && (
           <div className="adq-acts">

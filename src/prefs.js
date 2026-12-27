@@ -400,7 +400,7 @@ const FONT_FILES = {
   plex: 'IBM+Plex+Sans:wght@400;500;600;700', ubuntu: 'Ubuntu:wght@400;500;700', commissioner: 'Commissioner:wght@400;500;600;700',
   comfortaa: 'Comfortaa:wght@400;500;600;700', notoserif: 'Noto+Serif:wght@400;500;600;700',
 }
-function loadFont(key) {
+export function loadFont(key) {
   const f = FONT_FILES[key]
   if (!f || typeof document === 'undefined' || document.getElementById(`font-${key}`)) return
   const l = document.createElement('link')

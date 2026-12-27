@@ -3,25 +3,25 @@
    the bars of the one chosen. MoreNumbers is what Admin > Statistics adds under them. One request, roar_admin_numbers
    (supabase/admin-more.sql): counts only, never a word of a message, a file, or who talks with whom. Classes adn-. */
 import { useEffect, useState } from 'react'
-import { errText, fmtBytes, supabase } from './lib.js'
+import { errText, supabase } from './lib.js'
 import { Lens, svg } from './ui.jsx'
 import { locale } from './i18n.js'
 import { HALO_ACCENTS } from './prefs.js'
 import { LANGS } from './i18n.js'
 import { FULL } from './fullIcons.jsx'
-import { Fold } from './adminBits.jsx'
+import { Fold, size } from './adminBits.jsx'
 
 const PERIODS = [['today', 'Today', 1, 0], ['yest', 'Yesterday', 1, 1], ['d3', '3 Days', 3, 0], ['d7', '7 Days', 7, 0], ['d30', '30 Days', 30, 0]]
 const METERS = [['new', 'New people'], ['act', 'Active'], ['msg', 'Messages'], ['call', 'Calls'], ['file', 'Files'], ['space', 'Space added']]
-export const DEVICE = { ios: 'iPhone', 'web-phone': 'Web, phone', web: 'Web, computer', desktop: 'Mac and Windows' }
+const DEVICE = { ios: 'iPhone', 'web-phone': 'Web, phone', web: 'Web, computer', desktop: 'Mac and Windows' }
 
 const num = (n) => Number(n || 0).toLocaleString(locale())
-const show = (k, v) => (k === 'space' ? fmtBytes(Number(v || 0)) : num(v))
+const show = (k, v) => (k === 'space' ? size(v) : num(v))
 const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–')
 const change = (now, was) => {
   if (!was) return '–'
   const c = Math.round((now / was - 1) * 100)
-  return `${c >= 0 ? '+' : '−'}${Math.abs(c) > 999 ? '999' : Math.abs(c)}%`
+  return c > 999 ? `×${Math.round(now / was)}` : `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}%`
 }
 
 // kept while RoarMe is open, so a page of Admin opens with what the one before it had read
@@ -119,8 +119,8 @@ export function MoreNumbers({ data }) {
         <Fold head={<Head i={FULL.chat} t="What They Send" s="Text, photos, voice, GIFs" />}><Lines of={d.kinds || []} /></Fold>
         <Fold head={<Head i={FULL.devices} t="Devices" s="iPhone, web, Mac, Windows, in 30 days" />}><Lines of={(d.devices || []).map(([k, n]) => [DEVICE[k] || k, n])} none={none} /></Fold>
         <Fold head={<Head i={FULL.data} t="Space" s="What fills the server, and who" />}>
-          <Lines of={d.space || []} say={(n) => fmtBytes(Number(n))} />
-          {(d.space_top || []).length > 0 && <><p className="adq-line adn-sub">Who uses the most</p><Lines of={d.space_top} say={(n) => fmtBytes(Number(n))} /></>}
+          <Lines of={d.space || []} say={size} />
+          {(d.space_top || []).length > 0 && <><p className="adq-line adn-sub">Who uses the most</p><Lines of={d.space_top} say={size} /></>}
         </Fold>
         <Fold head={<Head i={FULL.star} t="Most Active People" s="By messages sent, in this time" />}><Lines of={d.top || []} /></Fold>
       </div>
@@ -134,7 +134,7 @@ export function MoreNumbers({ data }) {
           <div className="adn-kv two"><span>Each person</span><em>{o.each || '–'}</em><em>a day</em></div>
           <div className="adn-kv two"><span>All together</span><em>{num(o.all)}</em><em>{Number(o.who) === 1 ? '1 person' : `${num(o.who)} people`}</em></div>
         </Fold>
-        <Fold head={<Head i={FULL.mobile} t="Versions" s="Which version each device has" />}><Lines of={(d.versions || []).map(([k, v, n]) => [`${k === 'ios' ? 'iPhone' : 'Mac, Windows'} ${v || '?'}`, n])} none={none} /></Fold>
+        <Fold head={<Head i={FULL.mobile} t="Versions" s="Which version each device has" />}><Lines of={(d.versions || []).map(([k, v, n]) => [`${k === 'ios' ? 'iPhone' : 'Computer'} ${v || '?'}`, n])} none={none} /></Fold>
         <Fold head={<Head i={FULL.brush} t="Language and Look" s="Language, Day or Night, colour" />}>
           <Lines of={(d.langs || []).map(([k, n]) => [LANGS.find(([x]) => x === k)?.[1] || k, n])} none={none} />
           {(d.modes || []).length > 0 && <><p className="adq-line adn-sub">Day or Night</p><Lines of={d.modes.map(([k, n]) => [MODE[k] || k, n])} /></>}

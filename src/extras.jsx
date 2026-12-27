@@ -1759,7 +1759,7 @@ const HALO_WALLS = { night: 'Navy', ocean: 'Blue', dusk: 'Lilac', forest: 'Pink'
 const HALO_HIDE = ['dots', 'grid', 'ocean', 'dusk', 'ember', 'halo-twilight', 'halo-candy']
 // Halo's own orange as a wallpaper too (Alex, 12 Nov), before the other colours; drawn by themes-halo.css, plain elsewhere
 // three more blends of the palette (Alex, 12 Nov) go after its colours
-const HALO_MORE = [{ key: 'halo-sunset', name: 'Sunset', path: null }, { key: 'halo-twilight', name: 'Twilight', path: null }, { key: 'halo-candy', name: 'Candy', path: null }, { key: 'halo-sky', name: 'Sky', path: null }]
+export const HALO_MORE = [{ key: 'halo-sunset', name: 'Sunset', path: null }, { key: 'halo-twilight', name: 'Twilight', path: null }, { key: 'halo-candy', name: 'Candy', path: null }, { key: 'halo-sky', name: 'Sky', path: null }]
 // plain white, right after Plain (Alex, 18 Nov); black by Night, where white would blind
 const WHITE = { key: 'white', name: 'White', path: null }
 const withOrange = (walls) => {

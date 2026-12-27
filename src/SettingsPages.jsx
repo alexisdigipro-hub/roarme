@@ -21,7 +21,7 @@ import { part } from './part.js'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
 import { createPortal } from 'react-dom'
 import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
-import { Admin } from './admin.jsx'
+import { Admin, adminTitle } from './admin.jsx'
 import { phoneBookOn, removeUploaded, setSync, syncFromPhone, syncState } from './book.jsx'
 import { ProjectsPage } from './hub.jsx'
 import { MAIL_I, MailWord, mailHere } from './mailCore.jsx'
@@ -68,11 +68,11 @@ const MENU = [['status', 'account', 'pro'], ['general', 'appearance', 'notify'],
 const KIDS = { account: ['sessions'], general: ['language', 'news'], appearance: ['wallpaper'], privacy: ['contacts'], chats: ['folders', 'autoreply'], data: ['media'] }
 // the page a page is reached from, for Back, for the way it slides and for the door lit in the menu
 const PARENT = { keys: 'general', ...Object.fromEntries(Object.entries(KIDS).flatMap(([up, ids]) => ids.map((id) => [id, up]))) }
-const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : PARENT[id] || '')
+const parentOf = (id) => (id?.startsWith('folder:') ? 'folders' : id?.startsWith('admin:') ? 'admin' : PARENT[id] || '')
 const topOf = (id) => (parentOf(id) ? topOf(parentOf(id)) : id)
 // not a door in the menu: RoarTransfer's list is in AllMedia > Transfers
 const TUCKED = ['transfer']
-export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id === 'admin' ? 'Admin' : id === 'features' ? 'Calls' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
+export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id?.startsWith('admin') ? adminTitle(id) : id === 'features' ? 'Calls' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
    few words people may type for it. A tap opens the page and lights the row. A new setting gets a line here. */
@@ -254,11 +254,7 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
       case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')
       case 'admin': return lab && nav(id, I.people, '#d40000', <>Admin<small>Only you see this</small></>)
       case 'pro': return proShown(me) && nav(id, PRO_A, '', <>RoarMe Pro<small>More room for what you send</small></>)
-<<<<<<< HEAD
       case 'projects': return featOn('projects') && nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
-=======
-      case 'projects': return nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
->>>>>>> origin/main
       case 'mail': return lab && nav(id, MAIL_I.mail, '', <><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
       case 'tasks': return lab && nav(id, FOOT_I.tasks, '', <><TasksWord /><small>To-dos, reminders and Remind Me</small></>, null, null, ' set-proj')
       case 'news': return nav(id, NEWS_I, '#3aa7e8', <>What's New<small>Every update, what it brought</small></>)
@@ -345,7 +341,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
         {page === 'appearance' && <Appearance p={p} toast={toast} me={me} setMe={setMe} />}
         {page === 'language' && <Language />}
-        {page === 'admin' && inThemeLab(me) && <Admin />}
+        {(page === 'admin' || page.startsWith('admin:')) && inThemeLab(me) && <Admin page={page} onPage={onPage} toast={toast} />}
         {page === 'transfer' && <MyTransfers toast={toast} />}
         {page === 'folders' && <Folders p={p} folders={folders} onFolders={onFolders} onFolderMenu={onFolderMenu} />}
         {page.startsWith('folder:') && folderKit && (READY_FOLDERS[page.slice(7)]

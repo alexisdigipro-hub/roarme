@@ -1,5 +1,6 @@
 /* small pieces the pages of Admin share (admin.jsx, adminNumbers.jsx, adminLook.jsx, adminControls.jsx) */
 import { useState } from 'react'
+import { fmtBytes } from './lib.js'
 import { I } from './ui.jsx'
 import { locale } from './i18n.js'
 
@@ -9,6 +10,8 @@ export const ago = (iso) => {
   const s = (Date.now() - new Date(iso).getTime()) / 1000
   return s < 120 ? 'now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`
 }
+// a size with no needless digits: 840 MB, 1.2 GB
+export const size = (n) => fmtBytes(Number(n || 0)).replace(/(\d{3,})\.\d+/, '$1').replace(/\.0+(?= )/, '')
 export const many = (n, word) => `${n} ${word}${Number(n) === 1 ? '' : 's'}`
 export const CHEV = <i className="adq-chev" aria-hidden="true">{I.right}</i>
 // a row that opens under itself

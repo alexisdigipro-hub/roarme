@@ -11,12 +11,14 @@ import { PinSheet } from './pinSheet.jsx'
 import { NoticeView, NoticeWriter } from './notice.jsx'
 import { tmlWord } from './tml.jsx'
 import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
+import { GIF_I, GifTile, gifRow, isGifMsg, keepMyGif, klipyOf, myGifRow } from './gif.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
+import { RDR_I, inPlace, lastFive, placeOf, useGlide, useReorder } from './reorder.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, PAW_MARK, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
@@ -30,7 +32,7 @@ import { startLive } from './live.js'
 import { batteryText, onComputer } from './battery.js'
 import { markName } from './fancy.jsx'
 import { POP_ROOM, wsDock } from './wsPop.js'
-import { CAPSULE_BODY, CapsuleCard, CapsuleWindow } from './capsule.jsx'
+import { CAPSULE_BODY, CapsuleCard, CapsuleWindow, keepWords } from './capsule.jsx'
 import { Dynamite, RoaryCard, keptHere, sendRoary } from './roary.jsx'
 import { RxPic, RxPick, rxFly, rxPic } from './rx.jsx'
 import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, useGroupCall } from './groupcall.jsx'
@@ -64,6 +66,7 @@ const LocationPicker = lazy(() => import('./share.jsx').then((m) => ({ default: 
 const LocationView = lazy(() => import('./share.jsx').then((m) => ({ default: m.LocationView })))
 const PdfView = lazy(() => import('./pdfview.jsx').then((m) => ({ default: m.PdfView })))
 const ChatCalendar = lazy(() => import('./chatCal.jsx'))
+const GifPick = lazy(() => import('./gifPick.jsx'))
 const PhotoSend = lazy(() => import('./photoSend.jsx').then((m) => ({ default: m.PhotoSend })))
 const TelegramImport = lazy(() => import('./tgImport.jsx').then((m) => ({ default: m.TelegramImport })))
 const PollCard = lazy(() => import('./poll.jsx').then((m) => ({ default: m.PollCard })))
@@ -98,7 +101,7 @@ const amAdmin = () => (adminAsk ||= supabase.rpc('roar_is_admin').then(({ data }
 // three full dots for Edit as a round sign in Halo (Alex, 12 Nov, from a picture he sent)
 // the heart reaction drawn as ours, in the accent (Alex, 14 Nov: "this heart, in the chosen accent")
 // a photo or video message whose picture Edit can change (Alex, 21 Nov), and the sign of the button that does it
-const mediaMsg = (m) => !!m && !m.sealed && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
+const mediaMsg = (m) => !!m && !m.sealed && !m.file?.gif && !m.file?.asFile && !m.file?.round && !m.file?.bucket && !m.file?.store && (m.kind === 'image' || /^video\//.test(m.file?.type || ''))
 const SWAP_I = svg(<><rect x="3.5" y="3.5" width="8" height="8" rx="2" /><rect x="12.5" y="12.5" width="8" height="8" rx="2" /><path d="M15 4.5h2.5a3 3 0 0 1 3 3V10M18.5 8l2 2 2-2M9 19.5H6.5a3 3 0 0 1-3-3V14M5.5 16l-2-2-2 2" /></>, 20)
 const LOCK_OPEN = svg(<><rect x="5" y="10.5" width="14" height="10" rx="2.6" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.9-.8" /></>, 16) // Encrypted Chat off
 
@@ -407,6 +410,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const dateRef = useRef(null)
   useEffect(() => { if (find === null) { setFindWho(''); setWhoOpen(false) } }, [find])
   const [attach, setAttach] = useState(null) // files waiting in the send window
+  const [gifOpen, setGifOpen] = useState(false) // the window with the GIFs (gifPick.jsx)
+  const [gifMake, setGifMake] = useState(null) // a video on its way to being one
+  const gifBtn = useRef(null)
   const attachCam = useRef(false) // the + opened the sheet: the camera comes first (Alex, 21 Nov)
   useEffect(() => { if (!attach) attachCam.current = false }, [attach])
   const [media, setMedia] = useState(false)
@@ -896,6 +902,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
 
   const canSched = !editing && !sealOn && !!text.trim()
+  const gifShown = !editing && !sealOn && !text
+  useEffect(() => { if (!gifShown) setGifOpen(false) }, [gifShown])
   const scheduleIt = async ({ body, at, repeat }) => {
     const out = prefs.autoEmoji ? swapEmoji(body) : body
     const e = await sched.add({ body: replyTo && quote ? withQuote(quote, out) : out, replyTo: replyTo?.id, at, repeat })
@@ -913,7 +921,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const previews = useRef(OUT_PREVIEWS)
   const dropPreview = (id) => { const u = previews.current.get(id); if (u) { URL.revokeObjectURL(u); previews.current.delete(id) } }
   const dropOut = (id) => { dropPreview(id); setOutbox((l) => l.filter((y) => y.id !== id)) }
-  const upload = async (file, kind, extra = {}, outId = null, viaTransfer = false) => {
+  const upload = async (file, kind, extra = {}, outId = null, viaTransfer = false, stop = null) => {
     const safe = (file.name || 'file').normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-80) || 'file'
     const path = `${room.room_id}/${crypto.randomUUID()}-${safe}`
     // a sound file the computer did not name (some .wav, .aiff, .flac) gets its type from its ending, so it plays
@@ -922,7 +930,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const holder = {}
     // a sound file up to 500 MB stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
     const big = isBig(file, viaTransfer)
-    if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
+    if (stop) stop.step = () => holder.abort?.() // sendFiles: one X for the whole way
+    if (outId) setOut(outId, { ...(stop ? {} : { holder }), stage: 'up', size: file.size, big })
     // up to 2 GB with RoarMe Pro: its own place, no end, the file as it is (mePro.js)
     if (outId && !viaTransfer && proFile(file, isAudioFile({ name: file.name, type }))) {
       const up = await chatUpload(file, (p) => setOut(outId, { p }), holder)
@@ -1009,9 +1018,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id && e.detail.files?.length) dropRef.current(e.detail.files) }; window.addEventListener('roarme-drop', f); return () => window.removeEventListener('roarme-drop', f) }, [room.room_id])
   // the message of a file that has gone up: a cut line or "too fast" (a hundred photos at once) waits and tries again, with
   // the same id, so it can neither be lost nor come twice
-  const addRow = async (row) => {
+  const addRow = async (row, live) => {
     const id = crypto.randomUUID()
     for (let n = 0; ; n++) {
+      live?.()
       const { data, error, status } = await supabase.from('roar_messages').insert({ id, ...row }).select().single()
       if (!error) return data
       if (error.code === '23505') { const got = await supabase.from('roar_messages').select('*').eq('id', id).single(); if (got.data) return got.data }
@@ -1041,7 +1051,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // iPhone itself will make smaller: f.libId is only the video's name in the library, with nothing in it to play)
     const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo() && !f.libId).map((f) => [f, prepareVideo(f)]))
     if (!compress) readyLight(ok.filter((f) => f.libId || isBig(f, viaTransfer)))
-    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
+    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep', holder: {} }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
       shrinkImage(f, 320, 0.7).then((small) => {
@@ -1051,6 +1061,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         setOutbox((l) => { if (!l.some((y) => y.id === id)) { dropPreview(id); return l } return l.map((y) => (y.id === id ? { ...y, preview: u } : y)) })
       }).catch(() => {})
     })
+    tiles.forEach((t) => { t.holder.abort = () => { t.holder.gone = true; dropOut(t.id); t.holder.step?.() } })
     setOutbox((l) => [...l, ...tiles])
     // three go up side by side (Alex, 24 Dec 2026: "many files"), but they are made smaller one at a time, so a phone never
     // holds three big photos open, and they land in the chat in the order they were picked
@@ -1062,53 +1073,66 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const tile = tiles[i]
       const n = i + 1
       if (hooks.stopped?.()) { dropOut(tile.id); return }
+      // the X stops it wherever it is: waiting, being made smaller, going up, or just before it lands (Alex, 27 Dec 2026:
+      // "if I cancel it, it should cancel"; the ring went away and the video was sent all the same)
+      const x = tile.holder
+      const live = () => { if (x.gone) { const e = new Error('Cancelled'); e.cancelled = true; throw e } }
+      const turn = async (fn) => { const v = await alone(() => { live(); return fn() }); live(); return v }
       try {
+        live()
         // a library video the iPhone made smaller for the editor, sent in HD after all: the whole video is fetched now
-        if (!compress && raw.shrunk && raw.whole) { raw = await alone(() => picked.whole()); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
+        if (!compress && raw.shrunk && raw.whole) { raw = await turn(() => picked.whole()); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
         const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
-        let file = isImg && compress ? await alone(() => shrinkImage(raw, 2048, 0.85)) : raw
+        let file = isImg && compress ? await turn(() => shrinkImage(raw, 2048, 0.85)) : raw
         // in the iPhone app the phone makes the video smaller itself, quick, straight from the library with no copy of
         // the whole clip (Alex, 6 Dec 2026); the page's way is the fallback
         let handle = handles.get(raw)
         let fine = !!raw.shrunk // what goes up is light enough to play as it is
         if (compress && !raw.shrunk && (raw.libId || raw.nativePath) && isVideoFile(raw)) {
           setOut(tile.id, { stage: 'shrink', p: 0 })
-          const r = await alone(() => shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p })))
+          const r = await turn(() => {
+            const ctl = {}
+            x.step = () => { (raw.job || ctl).stop?.() }
+            return shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }), null, ctl)
+          })
           if (r?.file) file = r.file
           fine = !!r
           if (r) { releaseVideo(handle); handle = null }
           else if (raw.libId) {
             // an older build of the app: the whole video after all, then the page's own way
-            raw = await alone(() => raw.whole()); file = raw
+            raw = await turn(() => raw.whole()); file = raw
             handle = canCompressVideo() ? prepareVideo(raw) : null
           }
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
         if (handle) {
-          const small = await alone(() => compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true }))
+          const h = handle
+          x.step = () => releaseVideo(h)
+          const small = await turn(() => compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true }))
           if (small?.file) file = small.file
           fine = !!small
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
-        const meta = await upload(file, null, {}, tile.id, viaTransfer)
+        const meta = await upload(file, null, {}, tile.id, viaTransfer, x)
         if (meta.bucket && needsLight(file)) meta.light = fine ? 'self' : false
         // a small copy of a photo for the chat itself: a phone no longer opens every photo whole (a 1600 px photo
         // takes about 8 MB once opened); the whole photo still opens full screen (Alex, 21 Oct: RoarMe lighter)
         if (asFile) meta.asFile = true
         if (hooks.editedCopy) meta.editedCopy = true
+        if (raw.gif) meta.gif = { src: 'own' }
         if (/^image\/(jpeg|png|webp)$/.test(file.type) && !meta.bucket) {
           try {
             // lighter in the chat (Alex, 15 Nov), yet sharp on an iPhone's screen (21 Nov: "it almost pixelates"): 1080 px at
             // .8; the whole photo opens full screen
-            const small = await alone(() => shrinkImage(file, asFile ? 320 : 1080, 0.8))
+            const small = await turn(() => shrinkImage(file, asFile ? 320 : 1080, 0.8))
             if (small !== file) meta.thumb = (await upload(small)).path; await withShape(meta, small)
           } catch { /* the chat shows the whole photo */ }
         }
         // a video shows in the chat as one still frame; the video itself loads only when it is played (Alex, 15 Nov)
         if (/^video\//.test(file.type) && !meta.bucket) {
           try {
-            const poster = raw.poster || file.poster || await alone(() => videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640))
+            const poster = raw.poster || file.poster || await turn(() => videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640))
             if (poster) { meta.thumb = (await upload(poster)).path; await withShape(meta, poster) }
           } catch { /* the chat reads the video's first frame itself */ }
         }
@@ -1118,10 +1142,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         const data = await addRow({
           room_id: room.room_id, user_id: me.id, kind: !asFile && /^image\//.test(file.type) && !/gif|svg/.test(file.type) && !meta.bucket ? 'image' : 'file', body: last ? caption : '',
           file: meta, reply_to: reply?.id || null,
-        })
+        }, live)
+        if (x.gone) { await supabase.from('roar_messages').delete().eq('id', data.id); setMsgs((list) => list.filter((y) => y.id !== data.id)); live() } // pressed in the very instant it landed
         stick.current = true
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
         if (meta.light === false) attachLight(data.id, null, room.room_id, file)
+        if (raw.gif) keepMyGif(me.id, raw, meta.tw, meta.th).catch(() => {})
         hooks.onFile?.(meta)
       } catch (e) {
         dropLight([raw, picked])
@@ -1440,6 +1466,17 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
     return true
   }
+  // a GIF, KLIPY's (its address) or one of My GIFs (a copy of it), as an answer to the message being answered if any
+  const sendGif = async (make) => {
+    if (sealOn) return
+    const reply = replyTo
+    setReplyTo(null); stick.current = true
+    try {
+      const data = await addRow({ room_id: room.room_id, user_id: me.id, reply_to: reply?.id || null, ...(await make()) })
+      stick.current = true
+      setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
+    } catch (e) { setErr(errText(e)) }
+  }
   // a message that shows as a card (a scheduled call, a place, an article): its text in body, the card's details in file
   // a poll (Alex, 15 Nov): the message (its words are the question, for the list and notifications), then the poll's row
   const sendPoll = async (poll) => {
@@ -1478,7 +1515,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
   // one's own text messages can be changed; a locked one only while its stretch of Encrypted Chat is still on
   // a photo or video of one's own is edited too (its caption, and its picture through the button left of the box)
-  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && !m.file?.roary && !m.file?.post && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
+  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && !m.file?.roary && !m.file?.post && !m.file?.gif && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
   const askSeal = async () => {
     setSealAsk({ missing: null })
     const missing = await withoutDevice(room.members || []).catch(() => [])
@@ -1493,7 +1530,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     try { await endEncrypted(room.room_id); toast('Encrypted Chat is off') } catch (e) { setErr(errText(e)) }
     reloadSeal()
   }
-  const textOf = (m) => (m.kind === 'system' ? previewText(m.body, 'system') : m.sealed && !m.body ? 'Encrypted message' : m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice message' : m.kind === 'file' ? (m.file?.round ? 'Video message' : `${isAudioFile(m.file) ? '🎵 ' : ''}${m.file?.name || 'File'}`) : m.reply_to ? splitQuote(m.body).rest : m.body)
+  const textOf = (m) => (isGifMsg(m) ? 'GIF' : m.kind === 'system' ? previewText(m.body, 'system') : m.sealed && !m.body ? 'Encrypted message' : m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice message' : m.kind === 'file' ? (m.file?.round ? 'Video message' : `${isAudioFile(m.file) ? '🎵 ' : ''}${m.file?.name || 'File'}`) : m.reply_to ? splitQuote(m.body).rest : m.body)
   const copy = async (s, what = 'Copied') => { try { await navigator.clipboard.writeText(s); haptic(6); toast(what) } catch { toast('Copy did not work here') } }
   // the first web address written in a message (Alex, 9 Nov: Copy Link only when the message has one, and it copies that)
   const urlIn = (m) => { const t = textOf(m); return typeof t === 'string' ? (t.match(/\bhttps?:\/\/[^\s<>"')\]]+/i)?.[0] || '').replace(/[.,;:!?]+$/, '') : '' }
@@ -1992,7 +2029,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     return out
   }, [reacts, me.id])
   // the full-screen viewer pages through the chat's photos and videos (a video opens there too, Alex, 21 Nov)
-  const photos = useMemo(() => msgs.filter((m) => !m.deleted_at && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))), [msgs])
+  const photos = useMemo(() => msgs.filter((m) => !m.deleted_at && !m.file?.gif && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))), [msgs])
   const openPhoto = async (m) => {
     const items = await Promise.all(photos.map(async (x) => ({ url: (/^video\//.test(x.file?.type || '') ? vidNow(x.file) : picNow(x.file)) || await fileLink(x.file), type: x.file?.type, name: x.file?.name, thumb: x.kind === 'image' && x.file?.thumb && !picNow(x.file) ? picNow(thumbOf(x.file)) : '', who: x.user_id === me.id ? 'You' : nameOf(people[x.user_id]), at: x.created_at, m: x })))
     setViewer({ items, index: Math.max(0, photos.findIndex((x) => x.id === m.id)) })
@@ -2120,8 +2157,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const b = nav?.querySelector('button.on')
     if (b && nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' })
   }, [tag]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Reorder (reorder.jsx): the order in hand, until a tap elsewhere settles it: { ids, slots, hands, from }
+  const [reo, setReo] = useState(null)
   const shownMsgs = useMemo(() => {
-    const base = msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || chanOf(m) === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag))))
+    const base = inPlace(msgs.filter((m) => !m.deleted_at && !hidden.has(m.id) && (!clearedAt || m.created_at > clearedAt) && (!chans || chanOf(m) === chan) && (!tag || (m.body && tagsIn(m.body).includes(tag)))), reo)
     if (!assetsAside) return base
     // the small lines are off unless turned on in the project's settings (Alex, 22 Nov: "I don't want them shown, but a setting")
     const notes = !!prefs.proNotes
@@ -2138,7 +2177,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       if ((m.kind === 'image' || m.kind === 'file') && (m.body || '').trim()) out.push({ ...m, kind: 'text', file: null, asideAsset: true })
     }
     return out
-  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag])
+  }, [msgs, clearedAt, hidden, assetsAside, prefs.proNotes, chan, chans?.join(), tag, reo])
+  useGlide(shownMsgs)
   shownCount.current = shownMsgs.length
   // photos and videos in a row from one person stand as one collage (Alex, 15 Dec 2026): the group is worked out here, and
   // whether it shows as a collage or one by one is kept on its first message (roar_messages.collage, null = collage), so
@@ -2146,13 +2186,13 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const cgOf = useMemo(() => {
     const map = new Map()
     let run = []
-    const ok = (m) => !m.deleted_at && !m.asideAsset && !m.sealed && !m.body && !m.reply_to && !m.only_for && !m.file?.imported && !m.file?.editedCopy && !m.file?.fromPanel
+    const ok = (m) => !m.deleted_at && !m.asideAsset && !m.sealed && !m.body && !m.reply_to && !m.only_for && !m.file?.gif && !m.file?.imported && !m.file?.editedCopy && !m.file?.fromPanel
       && (m.kind === 'image' || (m.kind === 'file' && /^video\//.test(m.file?.type || '') && !m.file?.asFile && !m.file?.round && !m.file?.bucket))
     const flush = () => { if (run.length > 1) { const g = { lead: run[0], items: run, on: run[0].collage !== false, ids: run.map((x) => x.id).join() }; for (const x of run) map.set(x.id, g) } run = [] }
     for (const m of shownMsgs) {
       const p = run[run.length - 1]
       const fits = ok(m)
-      if (fits && p && p.user_id === m.user_id && new Date(m.created_at) - new Date(p.created_at) <= 5 * 60 * 1000 && new Date(p.created_at).toDateString() === new Date(m.created_at).toDateString()) { run.push(m); continue }
+      if (fits && p && p.user_id === m.user_id && Math.abs(new Date(m.created_at) - new Date(p.created_at)) <= 5 * 60 * 1000 && new Date(p.created_at).toDateString() === new Date(m.created_at).toDateString()) { run.push(m); continue }
       flush()
       if (fits) run.push(m)
     }
@@ -2160,7 +2200,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     return map
   }, [shownMsgs])
   // while selecting, searching, or going to one of its photos, a group shows one by one
-  const cgShown = (g) => g.on && !picked && find === null && !g.items.some((x) => x.id === flash)
+  const cgShown = (g) => g.on && !picked && !reo && find === null && !g.items.some((x) => x.id === flash)
   // Select opens a collage into single photos and Cancel gathers it again, so the chat grows or shrinks above or under
   // what one was looking at (Alex, 16 Dec: "it takes me higher when I press Select"): the message in hand keeps its place
   const pickAnchor = useRef(null)
@@ -2186,7 +2226,37 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
   const pickStart = (id) => { holdPlace(id); setPicked([id]) }
   const pickEnd = () => { holdPlace(picked?.find((id) => { const el = anchorEl(id); const sc = scrollRef.current; if (!el || !sc) return false; const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom })); setPicked(null); setPickMove(null) }
-  const picking = !!picked
+  const picking = !!picked || !!reo
+  const reoStart = (m) => {
+    const l = lastFive(msgs, shownMsgs, m, me.id)
+    if (l.length < 2) return
+    holdPlace(m.id)
+    setReo({ ids: l.map((x) => x.id), slots: l.map(placeOf), hands: [], from: l.map((x) => x.id) })
+  }
+  // settled: it stands here at once and goes to the others; refused, it goes back to how it was
+  const reoEnd = (gone) => {
+    const o = reoNow.current
+    if (!o) return
+    reoNow.current = null
+    const did = o.ids.join() !== o.from.join()
+    const old = new Map(msgs.filter((x) => o.ids.includes(x.id)).map((x) => [x.id, { ord_at: x.ord_at, reordered: x.reordered }]))
+    if (!gone) {
+      holdPlace(o.ids[o.ids.length - 1])
+      if (did) setMsgs((all) => all.map((x) => { const i = o.ids.indexOf(x.id); return i < 0 ? x : { ...x, ord_at: o.slots[i] === x.created_at ? null : o.slots[i], reordered: x.reordered || o.hands.includes(x.id) || null } }))
+      setReo(null)
+    }
+    if (did) supabase.rpc('roar_reorder', { room: room.room_id, ids: o.ids, hands: o.hands }).then(({ error }) => {
+      if (!error || gone) return
+      setMsgs((all) => all.map((x) => (old.has(x.id) ? { ...x, ...old.get(x.id) } : x)))
+      setErr('The order was not saved. Try again.')
+    })
+  }
+  const reoNow = useRef(null)
+  reoNow.current = reo
+  const reoLast = useRef(null)
+  reoLast.current = reoEnd
+  useReorder(scrollRef, reo, setReo, () => reoLast.current())
+  useEffect(() => () => reoLast.current(true), []) // left with a slide or by a notification: what was dragged stays dragged
   useLayoutEffect(() => {
     const a = pickAnchor.current, sc = scrollRef.current
     pickAnchor.current = null
@@ -2195,6 +2265,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     let stop = false, raf = 0
     const user = () => { stop = true }
     const put = () => {
+      if (sc.querySelector('.rdr-ride')) { stop = true; return } // a message in hand (reorder.jsx) moves by the finger alone
       if (a.bottom && !picking) { sc.scrollTop = sc.scrollHeight; return }
       const el = anchorEl(a.id)
       if (!el) return
@@ -2404,7 +2475,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const prev = shownMsgs[i - 1]
       const quoted = m.reply_to ? byId[m.reply_to] : null
       const rx = reactsOf[m.id]
-      const key = [m, prev?.user_id, prev?.created_at, quoted, rx ? JSON.stringify(rx) : '', m.user_id === me.id ? seenBy(m).join() : '',
+      const key = [m, prev?.user_id, prev && placeOf(prev), quoted, rx ? JSON.stringify(rx) : '', m.user_id === me.id ? seenBy(m).join() : '',
         !!picked?.includes(m.id), wideIds.has(m.id), hits?.has(m.id) ? `${find}${nowId === m.id ? '*' : ''}` : '', flash === m.id, pinnedSet.has(m.id), replyCount[m.id] || 0, m.file?.groupcall ? `${gcLive === m.file.groupcall.id}|${gcHere}` : '', cgOf.get(m.id) ? `${cgOf.get(m.id).lead.id === m.id ? cgOf.get(m.id).ids : 'in'}|${cgShown(cgOf.get(m.id))}|${cgOf.get(m.id).on}` : '']
       const had = c.rows.get(m.id)
       const el = had && key.every((x, j) => x === had.key[j]) ? had.el : drawMsg(m, i)
@@ -2416,16 +2487,17 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }, [drawn, shownMsgs, peopleLook, picked, prefs, byId, reactsOf, reads, wideIds, find, found, nowId, flash, rolesLook, room.kind, room.room_id, title, autoDl, pinnedSet, replyCount, me, gcLive, gcHere, cgOf, ownerId]) // eslint-disable-line react-hooks/exhaustive-deps
   function drawMsg(m, i) {
           const prev = shownMsgs[i - 1]
-          const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString()
+          const newDay = !prev || new Date(placeOf(prev)).toDateString() !== new Date(placeOf(m)).toDateString() // the day of its place (reorder.jsx)
           // brought from Telegram under a name that is not a member here: shown as that person's, never as mine
           const ghost = m.file?.imported?.as || ''
           const mine = m.user_id === me.id && !ghost
-          const first = newDay || !prev || prev.user_id !== m.user_id || (prev.file?.imported?.as || '') !== ghost || new Date(m.created_at) - new Date(prev.created_at) > 5 * 60 * 1000
+          const first = newDay || !prev || prev.user_id !== m.user_id || (prev.file?.imported?.as || '') !== ghost || new Date(placeOf(m)) - new Date(placeOf(prev)) > 5 * 60 * 1000
           const who = ghost ? { display_name: ghost } : people[m.user_id]
           const quoted = m.reply_to ? byId[m.reply_to] : null
           const qs = m.reply_to && m.body && !m.deleted_at ? splitQuote(m.body) : null
           const rx = reactsOf[m.id]
           const seen = mine && seenBy(m).length > 0
+          const gm = !m.deleted_at && isGifMsg(m), kl = gm && !!klipyOf(m) // a GIF: KLIPY's is a text message whose words are not shown
           const isPicked = picked?.includes(m.id)
           const big = prefs.bigEmoji && m.kind === 'text' && !m.deleted_at && !quoted && (isEmojiOnly(m.body) || !!m.file?.moji)
           const mj = big ? (m.file?.moji ? 1 : mojiCount(m.body)) : 0 // how many of ours, drawn big (RoarMoji)
@@ -2433,7 +2505,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           // what the message is, as classes on its bubble, so the themes need no :has() to find it out (Alex, 12 Nov: lighter):
           // rt-b a RoarTransfer card, aud-b a voice message or a song, file-b a file, solo with no words, quote or name over it
           const isAud = m.kind === 'voice' || (m.kind === 'file' && !isTransfer && !m.file?.roartransfer && isAudioFile(m.file))
-          const kindCls = `${m.body && /the\s*mad\s*lions/i.test(m.body) ? ' tml-shine' : ''}${m.file?.roartransfer ? ` rt-b${m.file.roartransfer.expires && new Date(m.file.roartransfer.expires) < Date.now() ? ' rt-over' : ''}` : ''}${isAud ? ' aud-b' : ''}${m.kind === 'file' && !isAud && !m.file?.roartransfer && !m.file?.event && !m.file?.location && !m.file?.article && (m.file?.asFile || !/^(image|video)\//.test(m.file?.type || '')) ? ' file-b' : ''}${!m.body && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group')) ? ' solo' : ''}`
+          const kindCls = `${m.body && /the\s*mad\s*lions/i.test(m.body) ? ' tml-shine' : ''}${m.file?.roartransfer ? ` rt-b${m.file.roartransfer.expires && new Date(m.file.roartransfer.expires) < Date.now() ? ' rt-over' : ''}` : ''}${isAud ? ' aud-b' : ''}${m.kind === 'file' && !isAud && !m.file?.roartransfer && !m.file?.event && !m.file?.location && !m.file?.article && (m.file?.asFile || !/^(image|video)\//.test(m.file?.type || '')) ? ' file-b' : ''}${(!m.body || kl) && !(m.reply_to && byId[m.reply_to] && !byId[m.reply_to].deleted_at) && !(ghost || (m.user_id !== me.id && room.kind === 'group')) ? ' solo' : ''}`
           const isVideo = m.kind === 'file' && !isTransfer && !m.file?.asFile && /^video\//.test(m.file?.type || '')
           const ord = !m.deleted_at && ordinoOf(m) // an ordino sent from Pro: a card with View and the link with Copy (Alex, 22 Nov)
           const isGifFile = m.kind === 'file' && !isTransfer && !m.file?.asFile && /gif/.test(m.file?.type || '')
@@ -2455,7 +2527,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             const said = ks.map((k) => `${n[k]} ${ASIDE_TABS[k][n[k] > 1 ? 2 : 1]}`).join(', ')
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className="aside-note"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: ks[0] } }))}><b>{mine ? 'You' : nameOf(who)}</b><span>{said}</span><i>in {ASIDE_TABS[ks[0]][0]}</i></button></div>
               </div>
             )
@@ -2468,7 +2540,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             const nt = nk === 'assign' ? `${mine ? 'You' : nameOf(who)} put you on a task` : nk === 'done' ? `${mine ? 'You' : nameOf(who)} marked your task done` : nk === 'due' ? 'A task of yours is due tomorrow' : 'Notice'
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`ntc ntc-${nk}`} role="button" tabIndex={0} onClick={() => window.dispatchEvent(new CustomEvent('roarme-pro-tab', { detail: { room: room.room_id, tab: 'tasks' } }))}>
                   <i className="ntc-dot" /><span className="ntc-tx"><b>{nt}:</b> {m.file.notice.title || ''}</span>
                   <button type="button" className="ntc-x" onClick={(e) => { e.stopPropagation(); hideForMe(m) }} aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
@@ -2480,7 +2552,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           if (m.file?.fromPanel && dots.has(m.id) && !m.deleted_at) {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`msg-dot${mine ? ' mine' : ''}`}><button type="button" onClick={() => flipDot(m.id)} title="Show" aria-label="Show"><i /></button></div>
               </div>
             )
@@ -2489,14 +2561,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           if (m.kind === 'system') {
             return (
               <div key={m.id} id={`m-${m.id}`}>
-                {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+                {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
                 <div className={`sys-note${/ a Roary$/.test(m.body) ? ' ry-note' : ''}`}><span>{/ a Roary$/.test(m.body) ? I.eye : m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span>{mine && / a Roary$/.test(m.body) && <span>{room.kind === 'group' ? 'Everyone here was told.' : 'They were told.'}</span>}<small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
               </div>
             )
           }
           return (
             <div key={m.id} id={`m-${m.id}`}>
-              {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
+              {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
               <div className={`msg${mine ? ' mine' : ''}${first ? ' first' : ''}${new Date(m.created_at).getTime() > bornAt.current - 1500 ? ' fresh' : ''}${flash === m.id ? ' flash' : ''}${isPicked ? ' picked' : ''}${hit ? ' hit' : ''}${hit && nowId === m.id ? ' hit-now' : ''}${!mine && !m.deleted_at && mentionsMe(m.body, me, roles) ? ' at-me' : ''}${wide ? ' wide-media' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-msg' : ''}${topic ? ' tp-msg' : ''}`}
                 onClick={picked ? undefined : (e) => hands.current.onTap(e, m)}
                 // while selecting, a tap anywhere on a message (a photo, a video, a file, a link, its words) only picks it (Alex, 15 Nov)
@@ -2507,7 +2579,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col" data-answer={!mine && !m.deleted_at ? '' : undefined}>
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${m.file?.capsule && !m.deleted_at ? ' cap-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || gm || vOnly) && !m.deleted_at ? ' pic' : ''}${gm ? ' gfx-b' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${m.file?.capsule && !m.deleted_at ? ' cap-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && paws?.includes(m.user_id) && PAW_MARK}{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
@@ -2526,6 +2598,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : m.file?.groupcall ? <GroupCallCard who={mine ? 'You' : nameOf(who)} live={gcLive === m.file.groupcall.id} here={gcLive === m.file.groupcall.id ? gcHere : 0} onJoin={() => window.dispatchEvent(new CustomEvent('roarme-gcall', { detail: { room: room.room_id, id: m.file.groupcall.id, video: false } }))} />
                       : m.file?.event ? <EventCard ev={m.file.event} sent={m.created_at} who={title} onJoin={(v) => (room.kind === 'group' ? startGroupCall(room.room_id, v) : hands.current.onCall(v))} />
                       : cgLead && cgOn ? <Collage items={cg.items} onOpen={(x) => hands.current.openPhoto(x)} />
+                      : gm ? <GifTile m={m} still={prefs.autoplayGifs === false || !autoDl} />
                       : m.kind === 'image' || isGifFile ? (m.file?.editedCopy ? <span className="ecopy-wrap"><span className="ecopy">{I.edit}Edited copy</span><Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} /></span> : <Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} />)
                       : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} /><Words m={m} /></span>
                       : isTransfer ? <TransferTile file={m.file} onCinema={hands.current.setCinema} />
@@ -2535,8 +2608,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.roary && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
-                    {!m.deleted_at && m.kind === 'text' && !m.file?.roary && <Words m={m} />}
+                    {!m.deleted_at && m.body && !vOnly && !kl && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.roary && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.kind === 'text' && !m.file?.roary && !kl && <Words m={m} />}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
@@ -2547,7 +2620,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                         {replyCount[m.id] > 0 && <button type="button" className="rx-replies" onClick={(ev) => { ev.stopPropagation(); hands.current.setReplies(m) }}>{I.reply}<small>{replyCount[m.id]}</small></button>}
                       </span>
                     )}
-                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{timeOf(m.created_at)}{m.pending && <i className={`ticks sq-${m.failed ? 'no' : 'wait'}`} title={m.failed ? 'Not sent' : 'Waiting to send'} onClick={() => hands.current.notSent(m)}>{m.failed ? SQ_NO : SQ_WAIT}</i>}{mine && !m.pending && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
+                    <span className="meta">{m.file?.level === 2 && !m.deleted_at && <i className="lvl-mark l2" title="Urgent">‼️</i>}{m.file?.level === 1 && !m.deleted_at && <i className="lvl-mark" title="Important">❗</i>}{m.file?.quiet && !m.deleted_at && <i className="quiet-mark" title="Sent without sound">{I.bellOff}</i>}{m.file?.auto && <i className="auto-mark" title="Sent by auto-reply">Auto-reply · </i>}{m.sealed && !m.deleted_at && <i className="seal-mark" title="Encrypted">{I.lock}</i>}{pinnedSet.has(m.id) && <i className="pin-mark" title="Pinned">{I.pin}</i>}{m.file?.imported && !m.deleted_at && <i className="tgi-mark" title="Imported from Telegram">imported · </i>}{m.edited_at && !m.deleted_at && 'edited · '}{m.moved_from && !m.deleted_at && moveOn && <i className="mv-mark" title={`Moved from ${m.moved_from}`}>moved · </i>}{(m.reordered || (cgLead && cgOn && cg.items.some((x) => x.reordered))) && !m.deleted_at && <i className="rdr-mark" title="Moved up or down by its sender">reordered · </i>}{timeOf(m.created_at)}{m.pending && <i className={`ticks sq-${m.failed ? 'no' : 'wait'}`} title={m.failed ? 'Not sent' : 'Waiting to send'} onClick={() => hands.current.notSent(m)}>{m.failed ? SQ_NO : SQ_WAIT}</i>}{mine && !m.pending && !m.deleted_at && <i className={`ticks${seen ? ' seen' : ''}`} title={seen ? `Seen by ${seenBy(m).map((u) => nameOf(people[u])).join(', ')}` : 'Sent'}>{seen ? I.ticks : I.tick1}</i>}</span>
                   </div>
                   {/* a link with words: the video stands under the bubble, joined to it by a short line at the bubble's side (Alex, 5 Dec 2026, B) */}
                   {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="out" />}
@@ -2907,6 +2980,13 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   onSend={(kept, compress) => { const c = copyEdit; setCopyEdit(null); if (kept[0]) sendFiles(kept, c.cap.trim(), compress, false, { replyTo: c.m, editedCopy: true }) }} />
               </Suspense>
             )}
+            {gifMake && (
+              <Suspense fallback={null}>
+                <PhotoSend files={gifMake.files} canGif gifOn caption={gifMake.cap} setCaption={(c) => setGifMake((x) => (x ? { ...x, cap: typeof c === 'function' ? c(x.cap) : c } : x))} onBack={() => setGifMake(null)}
+                  onReplace={(i, nf) => setGifMake((x) => (x ? { ...x, files: [nf] } : x))}
+                  onSend={(kept, compress) => { const c = gifMake; setGifMake(null); if (kept[0]) sendFiles(kept, c.cap.trim(), compress) }} />
+              </Suspense>
+            )}
             {editMedia && (
               <Suspense fallback={null}>
                 <PhotoSend files={editMedia} caption={text} setCaption={setText} onBack={() => setEditMedia(null)}
@@ -2919,7 +2999,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             {!editing && !sealOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer: big files as they are, one link for all, 1 day up to 5 GB or 3 days up to 3 GB'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
-            <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}`}>
+            <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}${gifShown ? ` gfx-has${sched.list.length ? ' gfx-far' : ''}` : ''}`}>
               {ownMenu && pasteUp && !sel && !(text && !sealOn && ((barOn && boxIn) || fmtOpen)) && (
                 <span className="clip-row clip-solo" role="menu" aria-label="Edit" onMouseDown={(e) => e.preventDefault()}>
                   {fixBtns}
@@ -2964,7 +3044,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { setPasteUp(false); spellAsk.current++; setFix(null); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v); if (e.currentTarget.selectionStart === e.currentTarget.selectionEnd) spellAt(e.currentTarget.selectionStart, e.currentTarget.selectionEnd) }} onKeyDown={onKey}
                 onTouchStart={() => { if (!ownMenu) return; clearTimeout(holdPaste.current); holdPaste.current = setTimeout(() => { const el = inputRef.current; if (el && el.selectionStart === el.selectionEnd) { haptic(12); setPasteUp(true) } }, 500) }} onTouchMove={() => clearTimeout(holdPaste.current)} onTouchEnd={() => clearTimeout(holdPaste.current)}
-                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
+                onSelect={(e) => readSel(e.currentTarget)} onFocus={() => { focusAt.current = Date.now(); setBoxIn(true); setGifOpen(false); if (ownMenu) clipNative('set', { off: true }).catch(() => {}) }} onCopy={() => setMenuUp(false)} onCut={() => setMenuUp(false)}
                 onBlur={() => { setSel(null); setPasteUp(false); spellAsk.current++; setFix(null); selNow.current = null; setMenuUp(false); if (ownMenu) clipNative('set', { off: false }).catch(() => {}); setFmtOpen(false); setTimeout(() => { if (Date.now() - barHold.current > 600 && document.activeElement !== inputRef.current) setBoxIn(false) }, 160) }}
                 onCompositionStart={(e) => { composing.current = e.currentTarget.selectionStart }}
                 onCompositionEnd={(e) => { const from = composing.current, el = e.currentTarget, v = el.value, to = el.selectionStart; composing.current = null; if (!typeMarks.length || from == null || to <= from) return; let t = v, a = from, b = to; for (const k of typeMarks) { const r = markName(t, a, b, k); t = r.text; a = r.a; b = r.b } setText(t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = b; setCaret(b) }) }}
@@ -2972,6 +3052,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 disabled={!!sealOn && !keyOk} placeholder={sealOn ? 'Encrypted message…' : 'Write a message…'} />
               {tall && !sealOn && <button type="button" className="compose-grow" onMouseDown={(e) => e.preventDefault()} onClick={() => setWriter(true)} aria-label="Write in full screen" title="Write in full screen">{GROW_ON}</button>}
               {sched.list.length > 0 && <button type="button" className="sched-btn" onClick={() => setSchedList(true)} aria-label="Scheduled Messages" title="Scheduled Messages">{I.timer}<i>{sched.list.length}</i></button>}
+              {/* the GIFs, while nothing is written (Alex, 27 Dec 2026) */}
+              {gifShown && <button ref={gifBtn} type="button" className={`emoji-btn gfx-btn${gifOpen ? ' on' : ''}`} onClick={() => { if (!gifOpen && onPhone()) inputRef.current?.blur(); setGifOpen((v) => !v) }} aria-label="GIF" aria-expanded={gifOpen} title="GIF">{GIF_I}</button>}
               {/* a small lock in place of the emoji button turns Encrypted Chat on and off (Alex, 14 Nov: "a small discreet lock in
                   the writing box, and take the emoji out"); on asks first, as from the profile's More, off at once */}
               {(text || fmtOpen) && !sealOn && !barOn && <button type="button" className={`emoji-btn fmt-toggle${fmtOpen || typeMarks.length ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setFmtOpen((v) => !v); inputRef.current?.focus() }} aria-label="Formatting" title="Bold, italic, underline…">Aa</button>}
@@ -3007,6 +3089,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   title={recMode === 'roary' ? 'Hold for the camera · tap for voice' : recMode === 'video' ? 'Hold to record a video message · tap for Roary' : 'Hold to record a voice message · tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
           </div>
         )}
+        {gifOpen && gifShown && (
+          <Suspense fallback={null}>
+            <GifPick me={me} btn={gifBtn} onClose={() => setGifOpen(false)} onError={setErr} onGif={(g) => sendGif(() => gifRow(g))} onMine={(x) => sendGif(() => myGifRow(x, room.room_id))}
+              onMake={(f) => { setGifOpen(false); setGifMake({ files: [f], cap: '' }) }} />
+          </Suspense>
+        )}
       </footer>
       )}
 
@@ -3031,6 +3119,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         if (error) return errText(error)
         const { error: e2 } = await supabase.rpc('roar_capsule_put', { msg: data.id, words, at, la: place?.lat ?? null, lo: place?.lng ?? null, r: place?.r ?? null })
         if (e2) { await supabase.from('roar_messages').delete().eq('id', data.id); return errText(e2) }
+        keepWords(data.id, words)
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
         stick.current = true; setText(''); setCapOpen(false)
         return ''
@@ -3059,7 +3148,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             <RxPick list={rxSix(prefs)} mine={reactsOf[menu.m.id]} onPick={(e, x, y) => { const m = menu.m, on = reactsOf[m.id]?.[e]?.mine; react(m, e); if (!on) rxFly(e, x, y, m.id) }} />
             <div className="menu-list">
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
-              {menu.m.body && !menu.m.file?.roary && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
+              {menu.m.body && !menu.m.file?.roary && !klipyOf(menu.m) && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
               {canWord(menu.m) && <button type="button" onClick={() => { const m = menu.m; setMenu(null); askWords(m, textOf(m)).catch((e) => setErr(e.message)) }}>{canWord(menu.m) === 'voice' ? I.edit : I.translate}<span>{canWord(menu.m) === 'voice' ? 'To Text' : 'Translate'}</span></button>}
               {urlIn(menu.m) && <button type="button" onClick={() => { copy(urlIn(menu.m), 'Link copied'); setMenu(null) }}>{I.link}<span>Copy Link</span></button>}
               {/* Remove Preview (Alex, 5 Dec: "for everyone"): the sender takes the link's picture away for the whole chat */}
@@ -3100,6 +3189,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   )}
                 </div>
               )}
+              {!room.request && !blocked && lastFive(msgs, shownMsgs, menu.m, me.id).length > 1 && <button type="button" onClick={() => { const m = menu.m; setMenu(null); reoStart(m) }}>{RDR_I}<span>Reorder</span></button>}
               <button type="button" onClick={() => { pickStart(menu.m.id); setMenu(null) }}>{I.select}<span>Select</span></button>
               {/* who has seen one's own message, then the deletes in one order (Alex, 19 Nov): Report above them,
                   Delete for Me, Delete for Everyone (one's own, or anyone's for an admin), Ask to Delete */}

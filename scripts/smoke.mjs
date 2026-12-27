@@ -37,7 +37,7 @@ const rooms = [
   { room_id: R2, kind: 'direct', title: '', role: 'member', avatar_url: '', members: [me, u2], unread: 0, last_body: 'Bring the 85mm', last_kind: 'text', last_user: u2, last_message_at: ago(50) },
 ]
 const msg = (id, room, by, min, body) => ({ id, room_id: room, user_id: by, kind: 'text', body, created_at: ago(min) })
-const msgs = [msg('m1', R1, u3, 30, 'Lens test went well.'), msg('m2', R1, me, 20, 'Perfect, keep it for the close-ups.'), msg('m3', R1, u3, 5, 'Batteries charged'), msg('m4', R2, u2, 50, 'Bring the 85mm')]
+const msgs = [msg('m1', R1, u3, 30, 'Lens test went well.'), msg('m2', R1, me, 20, 'Perfect, keep it for the close-ups.'), msg('m3', R1, u3, 5, 'Batteries charged'), msg('m6', R2, me, 53, 'Coffee at nine'), msg('m5', R2, me, 52, 'Then the market'), msg('m4', R2, u2, 50, 'Bring the 85mm')]
 const calls = [{ id: 'c1', caller: u2, callee: me, video: false, status: 'missed', started_at: ago(30), room_id: R2 }]
 
 const fails = []
@@ -121,6 +121,27 @@ async function road(label, { w, h, phone }) {
     await page.locator('.rooms .room', { hasText: 'Camera Dept' }).first().click(); await page.waitForTimeout(800)
   })
   if (phone) await step('back to the list', async () => { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) })
+  await step('Reorder: my last messages tremble, one is dragged over the other, a tap elsewhere settles them', async () => {
+    await page.locator('.rooms .room', { hasText: 'Sofia Andreou' }).first().click()
+    const low = page.locator('.msg.mine', { hasText: 'Then the market' }), high = page.locator('.msg.mine', { hasText: 'Coffee at nine' })
+    await low.waitFor({ timeout: 8000 }); await page.waitForTimeout(700)
+    await hold(low.locator('.bubble')); await page.getByText('Reorder', { exact: true }).click(); await page.waitForTimeout(500)
+    if ((await page.locator('.rdr-can').count()) !== 2) throw new Error('my two messages do not tremble')
+    const a = await low.boundingBox(), b = await high.boundingBox(), box = await low.locator('.bubble').boundingBox(), x = box.x + box.width / 2, y = a.y + a.height / 2, to = b.y + b.height / 2
+    if (phone) {
+      const cdp = await ctx.newCDPSession(page), t = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === null ? [] : [{ x, y: at }] })
+      await t('touchStart', y); for (let i = 1; i <= 6; i++) { await t('touchMove', y + ((to - y) * i) / 6); await page.waitForTimeout(20) } await t('touchEnd', null)
+    } else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, to, { steps: 6 }); await page.mouse.up() }
+    await page.waitForTimeout(600)
+    if ((await low.boundingBox()).y >= (await high.boundingBox()).y) throw new Error('the message did not change place')
+    if (!(await low.locator('.rdr-mark').count())) throw new Error('it does not say reordered')
+    const sc = await page.locator('.room-view .scroll').boundingBox()
+    if (phone) await page.touchscreen.tap(sc.x + 40, sc.y + sc.height - 60); else await page.mouse.click(sc.x + 40, sc.y + sc.height - 60)
+    await page.waitForTimeout(500)
+    if (await page.locator('.rdr-can').count()) throw new Error('a tap elsewhere does not settle them')
+    if ((await low.boundingBox()).y >= (await high.boundingBox()).y) throw new Error('it did not stay where it was put')
+    if (phone) { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) }
+  })
   if (phone) await step('a slide in the middle turns the folder, from the edge it opens the chat\'s buttons', async () => {
     const box = await page.locator('.rooms .room').first().boundingBox(), y = box.y + box.height / 2
     const cdp = await ctx.newCDPSession(page)

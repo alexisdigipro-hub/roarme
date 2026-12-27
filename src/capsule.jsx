@@ -98,10 +98,13 @@ const When = ({ at }) => {
 }
 // words already opened here, so a chat that is opened again shows them at once (never the sender's own before their time)
 const read = new Map()
+// one's own words, kept as they are sent: the message reaches the chat a moment before its words are in the cloud
+const own = new Map()
+export const keepWords = (id, words) => own.set(id, words)
 
 export function CapsuleCard({ id, cap, mine }) {
   const due = cap?.at ? new Date(cap.at).getTime() : null
-  const [body, setBody] = useState(() => read.get(id) ?? null)
+  const [body, setBody] = useState(() => (mine && own.get(id)) || read.get(id) || null)
   const [why, setWhy] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
@@ -109,12 +112,17 @@ export function CapsuleCard({ id, cap, mine }) {
   const [popped, setPopped] = useState(false)
   const [late] = useState(() => !!due && due <= Date.now())
   const wait = useRef(0)
+  const tries = useRef(0)
   useEffect(() => () => clearTimeout(wait.current), [])
   const ask = async (la = null, lo = null, live = false) => {
     const { data, error } = await supabase.rpc('roar_capsule_open', { msg: id, la, lo })
     if (error) { setWhy(errText(error)); return }
     const row = Array.isArray(data) ? data[0] : data
-    if (!row?.body) { setWhy(row?.why || ''); return }
+    if (!row?.body) {
+      // just sent: the words come a moment after the message, so ask again before saying they are not there
+      if (mine && tries.current < 4) { const ms = [400, 1200, 3000, 6000][tries.current++]; wait.current = setTimeout(() => { const w = own.get(id); if (w) setBody(w); else ask() }, ms); return }
+      setWhy(row?.why || ''); return
+    }
     setWhy('')
     if (row.why !== 'mine') read.set(id, row.body)
     if (!live || row.why === 'mine' || calm()) { setBody(row.body); return }
@@ -146,12 +154,11 @@ export function CapsuleCard({ id, cap, mine }) {
   const lit = body !== null || mine || (late && !why) // the sender's own always shows its words; one already due is drawn open while they come
   const place = cap?.place?.name || ''
   const r = cap?.place ? (cap.place.r >= 1000 ? `${cap.place.r / 1000} km` : `${cap.place.r} m`) : ''
-  const note = why && why !== 'locked' && (far ? <small className="cap-far">You are {Number(far[1]) >= 1000 ? `${(Number(far[1]) / 1000).toFixed(1)} km` : `${far[1]} m`} away.</small> : <small className="cap-far">{why}</small>)
+  const note = why && !['locked', 'gone', 'no'].includes(why) && (far ? <small className="cap-far">You are {Number(far[1]) >= 1000 ? `${(Number(far[1]) / 1000).toFixed(1)} km` : `${far[1]} m`} away.</small> : <small className="cap-far">{why}</small>)
   if (lit) return (
     <div className={`cap-card open${popped ? ' popped' : ''}${body?.length > 140 || /\n/.test(body || '') ? ' long' : ''}`}>
       <CapLock at={cap?.at} sec={sec} open={mine ? !!due && past : true} />
-      <p className="cap-said" data-raw="">{body ?? '\u00a0'}</p>
-      <i className="cap-rule" />
+      {(body !== null || !why) && <><p className="cap-said" data-raw="">{body ?? '\u00a0'}</p><i className="cap-rule" /></>}
       <small className="cap-sub">{due ? <>{past ? 'Opened' : 'Opens'} <When at={cap.at} /></> : mine ? <>Opens within {r}{place && ` · ${place}`}</> : <>Opened{place && ` · ${place}`}</>}</small>
       {note}
     </div>

@@ -23,8 +23,8 @@ export function grabFrame(v, max, into) {
   return c
 }
 
-/* recipe: { steps, trim: [from, to] | null }. Returns the new File, or null (the original is sent then). */
-export async function exportEdited(h, recipe, { hd = false, onProgress, stopped } = {}) {
+/* recipe: { steps, trim: [from, to] | null }. gif: small and with no sound (gif.jsx). Returns the new File, or null (the original is sent then). */
+export async function exportEdited(h, recipe, { hd = false, gif = false, onProgress, stopped } = {}) {
   if (!h) return null
   const { file, v, dest } = h
   let rec = null
@@ -40,7 +40,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     if (!Number.isFinite(d) || d <= 0) return null
     const a = Math.max(0, recipe.trim?.[0] || 0), b = Math.min(d, recipe.trim?.[1] || d)
     if (b - a < 0.3) return null
-    const max = hd ? 1920 : 1280
+    const max = gif ? 480 : hd ? 1920 : 1280
     const gl = getGL()
     const pool = {}
     const src = document.createElement('canvas')
@@ -59,7 +59,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     pc.width = Math.round(W * pk); pc.height = Math.round(H * pk); pc.getContext('2d').drawImage(out, 0, 0, pc.width, pc.height)
     const poster = await new Promise((ok) => pc.toBlob((x) => ok(x), 'image/jpeg', 0.72))
     // a long part gets fewer bits a second, so it still fits the chat (videoCompress.js)
-    const bps = hd ? 8_000_000 : bpsFor(b - a)
+    const bps = gif ? 900_000 : hd ? 8_000_000 : bpsFor(b - a)
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
     const made = (blob, mime) => {
       const nf = new File([blob], `${base}.${mime === 'video/mp4' ? 'mp4' : 'webm'}`, { type: mime, lastModified: Date.now() })
@@ -71,7 +71,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const quick = await quickVideo(h, {
       w: W, h: H, bps, ...(recipe.trim ? { from: a, to: b } : {}),
       onProgress: (p) => { if (stopped?.()) h.onStop?.(); else onProgress?.(p) },
-      size: raw,
+      size: raw, mute: gif,
       draw: (sample) => {
         sample.draw(src.getContext('2d'), 0, 0, src.width, src.height)
         g.drawImage(applySteps(src, recipe.steps || [], gl, pool), 0, 0, W, H)
@@ -85,7 +85,7 @@ export async function exportEdited(h, recipe, { hd = false, onProgress, stopped 
     const stream = out.captureStream(perFrame ? 0 : 30)
     const vtrack = stream.getVideoTracks()[0]
     const frame = () => { if (perFrame) vtrack.requestFrame() }
-    dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
+    if (!gif) dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
     const type = pickType()
     rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bps, audioBitsPerSecond: 128_000 })
     const chunks = []

@@ -935,7 +935,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   // photos and videos from the Gallery (or the library) go through the full-screen editor before they are sent
   if (!psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))) {
     return <PsGuard onFail={() => setPsOff(true)}><Suspense fallback={null}><PhotoSend files={files} start={psStart} caption={caption} setCaption={setCaption}
-      onBack={() => { setFiles([]); setPsStart(0) }}
+      canGif onBack={() => { setFiles([]); setPsStart(0) }}
       onReplace={(i, nf) => setFiles((l) => l.map((x, k) => (k === i ? nf : x)))}
       onSend={(kept, compress) => onSend(kept, caption.trim(), compress, false)}
       onFull={onFull && ((kept, days) => onFull(kept, caption.trim(), days))} /></Suspense></PsGuard>

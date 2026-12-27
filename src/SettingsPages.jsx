@@ -5,7 +5,7 @@ import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, useTabSwipe, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
 import { PRESENCE, PresenceDot, StatusSheet } from './status.jsx'
 import { proShown, useMePro } from './mePro.js'
-import { PAW } from './chatCommon.jsx'
+import { PRO_WORD } from './chatCommon.jsx'
 import { roomForAccount, accounts, addAccount, signOutHere, switchAccount } from './accounts.js'
 import { RINGS, SENT, URGENT } from './sounds.js'
 import { QrScan } from './qrLogin.jsx'
@@ -288,7 +288,7 @@ export function SettingsMenu({ me, setMe, page, onPage, onMedia, onRoarMe, onInb
       {/* RoarMe Pro (Alex, 26 Dec 2026): over PROjects; never inside the iPhone app */}
       {proShown(me) && (
         <div className="set-box">
-          <button type="button" className={`set-row set-pick set-nav${page === 'pro' ? ' on' : ''}`} onClick={() => onPage('pro')}><span className="nav-ico set-proj-ico">{PAW}</span><span className="set-text">RoarMe Pro<small>More room for what you send</small></span><i className="set-chev">{I.right}</i></button>
+          <button type="button" className={`set-row set-pick set-nav${page === 'pro' ? ' on' : ''}`} onClick={() => onPage('pro')}><span className="nav-ico set-proj-ico rp-nav">{PRO_WORD}</span><span className="set-text">RoarMe Pro<small>More room for what you send</small></span><i className="set-chev">{I.right}</i></button>
         </div>
       )}
       {/* PROjects, the gold door (Alex, 22 Nov: "in Settings the tab is the gold Projects, and inside it the hub you join, and the subscription"), on a phone and a computer */}

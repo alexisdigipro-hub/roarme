@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { I, calm, burst } from './ui.jsx'
 import { REACTIONS, getPrefs, rxSix } from './prefs.js'
+import { haptic } from './lib.js'
 import star from './assets/roary/star.webp'
 
 /* The reactions' own pictures and motion (Alex, 27 Dec 2026: "take the cup out, put the dynamite in, and make them all like
@@ -153,19 +154,125 @@ export function RxPick({ list, mine, onPick }) {
   )
 }
 
-/* Settings > Chats > Reactions: the pack, and the six of the row */
+/* Dragging a reaction to its place (Alex, 27 Dec 2026: "you should drag them into the chosen list"). With the mouse it is lifted
+   as it moves; with a finger after a short hold, so a quick swipe still scrolls the page. The place under the lifted one is
+   marked; let go anywhere else it goes back. With the six out of sight the page moves to them. */
+function useDrag(box, drop) {
+  const last = useRef(drop); last.current = drop
+  useEffect(() => {
+    const root = box.current
+    let hand = null, eat = 0
+    const places = () => [...root.querySelectorAll('.rx-places button')]
+    const lift = () => {
+      const h = hand, pic = h.el.querySelector('.rxp'), b = pic.getBoundingClientRect()
+      h.up = true; h.w = b.width; h.home = [b.left + b.width / 2, b.top + b.height / 2]
+      h.ghost = document.createElement('img'); h.ghost.className = 'rx-ghost'; h.ghost.src = pic.src; h.ghost.alt = ''
+      h.ghost.style.width = h.ghost.style.height = `${h.w}px`
+      document.body.appendChild(h.ghost); h.el.classList.add('rx-lifted'); root.classList.add('rx-dragging')
+      h.sc = root.parentElement
+      while (h.sc && !(h.sc.scrollHeight > h.sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(h.sc).overflowY))) h.sc = h.sc.parentElement
+      if (h.touch) haptic(12)
+      const tick = () => {
+        if (hand !== h) return
+        if (h.sc) {
+          // only as far as brings the six wholly in sight, or it would run away from under the finger
+          const r = h.sc.getBoundingClientRect(), row = root.querySelector('.rx-places').getBoundingClientRect()
+          const up = Math.min(r.top + 110 - h.y, r.top + 74 - row.top), dn = Math.min(h.y - (r.bottom - 50), row.bottom - r.bottom + 10)
+          if (up > 0 || dn > 0) { h.sc.scrollTop += up > 0 ? -Math.max(1, Math.min(10, up / 5)) : Math.max(1, Math.min(10, dn / 5)); aim() }
+        }
+        h.raf = requestAnimationFrame(tick)
+      }
+      aim(); tick()
+    }
+    const aim = () => {
+      // over a finger it stands a little higher, so it is seen
+      const h = hand, x = h.x, y = h.y - (h.touch ? 30 : 0)
+      h.at = [x, y]
+      h.ghost.style.transform = `translate(${x - h.w / 2}px, ${y - h.w / 2}px) scale(1.4)`
+      let to = -1
+      places().forEach((el, i) => {
+        const r = el.getBoundingClientRect(), on = x >= r.left - 3 && x < r.right + 3 && y >= r.top - 18 && y <= r.bottom + 14 && el !== h.el
+        if (on) to = i
+        el.classList.toggle('rx-over', on)
+      })
+      if (to >= 0 && to !== h.to && h.touch) haptic(8)
+      h.to = to
+    }
+    const end = (keep) => {
+      const h = hand; hand = null
+      if (!h) return
+      clearTimeout(h.timer)
+      if (!h.up) return
+      cancelAnimationFrame(h.raf); eat = Date.now() + 350
+      const all = places(), to = keep ? h.to : -1, r = to >= 0 ? all[to].getBoundingClientRect() : null
+      all.forEach((el) => el.classList.remove('rx-over')); root.classList.remove('rx-dragging')
+      const now = h.el.isConnected ? h.el.getBoundingClientRect() : null
+      const [x, y] = r ? [r.left + r.width / 2, r.top + r.height / 2] : now ? [now.left + now.width / 2, now.top + now.height / 2] : h.home
+      const done = () => { h.ghost.remove(); h.el.classList.remove('rx-lifted') }
+      if (to >= 0) { if (h.touch) haptic(8); last.current(h.e, to) }
+      if (calm()) { done(); return }
+      const fly = h.ghost.animate([{ transform: h.ghost.style.transform }, { transform: `translate(${x - h.w / 2}px, ${y - h.w / 2}px) scale(1)` }], { duration: 170, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'forwards' })
+      fly.onfinish = done; fly.oncancel = done
+    }
+    const down = (e) => {
+      const el = e.target.closest('button[data-e]')
+      if (hand || !el || e.button) return
+      const touch = e.pointerType !== 'mouse'
+      hand = { el, e: el.dataset.e, id: e.pointerId, touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, to: -1 }
+      if (touch) hand.timer = setTimeout(() => { if (hand) lift() }, 160)
+    }
+    const move = (e) => {
+      if (!hand || e.pointerId !== hand.id) return
+      hand.x = e.clientX; hand.y = e.clientY
+      if (!hand.up) {
+        const far = Math.hypot(e.clientX - hand.x0, e.clientY - hand.y0)
+        if (hand.touch) { if (far > 10) end(false); return }
+        if (far < 5) return
+        lift()
+      }
+      aim()
+    }
+    const up = (e) => { if (hand && e.pointerId === hand.id) end(true) }
+    const off = (e) => { if (hand && e.pointerId === hand.id) end(false) }
+    // one in hand: the page does not scroll, slide back or close under it
+    const still = (e) => { if (hand?.up) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() } }
+    // nor does the lift that lets it go count as a slide back
+    const lifted = (e) => { if (hand?.up || Date.now() < eat) e.stopImmediatePropagation() }
+    const click = (e) => { if (Date.now() < eat) { e.preventDefault(); e.stopPropagation() } }
+    const menu = (e) => { if (hand?.touch) e.preventDefault() }
+    const hold = { passive: false, capture: true }
+    root.addEventListener('pointerdown', down); root.addEventListener('click', click, true); root.addEventListener('contextmenu', menu)
+    window.addEventListener('touchmove', still, hold); window.addEventListener('touchend', lifted, true)
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', off)
+    return () => {
+      const h = hand; hand = null
+      if (h) { clearTimeout(h.timer); cancelAnimationFrame(h.raf); h.ghost?.remove() }
+      root.removeEventListener('pointerdown', down); root.removeEventListener('click', click, true); root.removeEventListener('contextmenu', menu)
+      window.removeEventListener('touchmove', still, hold); window.removeEventListener('touchend', lifted, true)
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', off)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/* Settings > Chats > Reactions: the pack, and the six of the row: dragged there, or a tap on the one and then on the other */
 export function RxSet({ p, set, Box }) {
-  const [at, setAt] = useState(0)
+  const [sel, setSel] = useState(null) // { at } a place, or { e } one of the thirty
+  const box = useRef(null)
   const six = rxSix(p), now = packNow()
-  const put = (e) => { const n = [...six], was = n.indexOf(e); if (was >= 0) n[was] = n[at]; n[at] = e; set({ rxSix: n }) }
+  const put = (e, at) => { setSel(null); const n = [...six], was = n.indexOf(e); if (was === at) return; if (was >= 0) n[was] = n[at]; n[at] = e; set({ rxSix: n }) }
+  useDrag(box, put)
+  const place = (i) => (sel?.e ? put(sel.e, i) : setSel(sel?.at === i ? null : { at: i }))
+  const one = (e) => (sel?.at >= 0 ? put(e, sel.at) : setSel(sel?.e === e ? null : { e }))
   return (
     <>
       <Box title="Reactions" note="The pack is how you see them, in every chat.">
         <div className="rx-packs">{PACKS.map(([k, l]) => <button key={k} type="button" className={now === k ? 'on' : ''} aria-pressed={now === k} onClick={() => set({ rxPack: k })}><span>{['❤️', '😂', '🧨'].map((e) => <RxPic key={e} e={e} pack={k} />)}</span><b>{l}</b></button>)}</div>
       </Box>
-      <Box title="Your six" note="Pick a place, then the reaction you want there.">
-        <div className="rx-places">{six.map((e, i) => <button key={e} type="button" className={i === at ? 'on' : ''} aria-pressed={i === at} onClick={() => setAt(i)}><RxPic e={e} /></button>)}</div>
-        <div className="rx-pool">{REACTIONS.map((e) => <button key={e} type="button" className={six.includes(e) ? 'in' : ''} onClick={() => put(e)}><RxPic e={e} /></button>)}</div>
+      <Box title="Your six" note="Hold a reaction and drag it to the place you want.">
+        <div className="rx-set" ref={box}>
+          <div className="rx-places">{six.map((e, i) => <button key={i} type="button" data-e={e} className={sel?.at === i ? 'on' : ''} aria-pressed={sel?.at === i} onClick={() => place(i)}><RxPic e={e} /></button>)}</div>
+          <div className="rx-pool">{REACTIONS.map((e) => <button key={e} type="button" data-e={e} className={`${six.includes(e) ? 'in' : ''}${sel?.e === e ? ' on' : ''}`} aria-pressed={sel?.e === e} onClick={() => one(e)}><RxPic e={e} /></button>)}</div>
+        </div>
       </Box>
     </>
   )

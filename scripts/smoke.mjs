@@ -113,7 +113,7 @@ async function road(label, { w, h, phone }) {
     if (phone) { await page.locator('.cmt-one').click(); await page.waitForTimeout(400) }
     await page.locator('.cmt-row button').first().click()
     await page.locator('.emo-g button').first().waitFor()
-    await page.locator('.gfx-seg button').nth(1).click(); await page.locator('.emo-r button').first().click()
+    await page.locator('.gfx-seg button').nth(0).click(); await page.locator('.emo-r button').first().click()
     await page.locator('.compose-box .rme-in img').waitFor()
     await page.locator('.compose-box textarea').click(); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(200)
     if (await page.locator('.compose-box textarea').inputValue()) throw new Error('one Backspace does not take one of ours whole')

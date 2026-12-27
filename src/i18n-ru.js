@@ -15,7 +15,7 @@ export const EL = {
   "Symbols": "Символы",
   "Flags": "Флаги",
   "Emoji, Formatting, Encrypted Chat": "Эмодзи, форматирование, шифрованный чат",
-  "Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "Эмодзи, RoarMe, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
+  "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, эмодзи, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Наши эмодзи встают прямо в текст, а отправленный один большой и двигается. Нажми, чтобы увидеть ещё раз.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Эмодзи, форматирование и замок шифрованного чата: три значка в одном стиле, на компьютере всегда на месте. На телефоне их поднимает одна кнопка.",
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIF: сделай свою из короткого видео, до 6 секунд. Она останется в «Мои GIF», чтобы отправить снова в любой чат.",

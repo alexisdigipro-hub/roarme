@@ -44,6 +44,7 @@ export const NEWS = [
         'Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.',
         'Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.',
         'RoarTransfer in a chat has one rule wherever you send from, Full Quality too. Free: up to 1 GB at a time, for 1 or 3 days.',
+        'Sending with RoarTransfer: the days of the link stand in one bar, all in one row, and on a computer the window is bigger.',
         'Voice messages have a new wave: soft and low, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [

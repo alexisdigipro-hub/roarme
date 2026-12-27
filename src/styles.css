@@ -5326,14 +5326,6 @@ html:root:root:root:root .rpl .rpl-ntext small { font-size: 11.5px; color: var(-
 .phx-fq-top { display: flex; flex-direction: column; gap: 3px; }
 .phx-fq-top b { font: 700 15px -apple-system, system-ui, sans-serif; }
 .phx-fq small { font: 500 12px -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.65); }
-.phx-fq-days { display: flex; gap: 6px; width: 100%; }
-.phx-fq-days button { flex: 1 1 0; min-width: 0; height: 40px; border: 0; border-radius: 20px; padding: 0 4px; white-space: nowrap; font: 600 14px -apple-system, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); cursor: pointer; transition: transform .16s; }
-/* five of them (RoarTransfer Pro by the year) stand three and two */
-.phx-fq-days, .rtc-days { flex-wrap: wrap; justify-content: center; }
-.phx-fq-days button:nth-last-child(n + 5), .phx-fq-days button:nth-last-child(n + 5) ~ button, .rtc-days button:nth-last-child(n + 5), .rtc-days button:nth-last-child(n + 5) ~ button { flex: 0 1 calc((100% - 12px) / 3); }
-.phx-fq-days button:active { transform: scale(.95); }
-.phx-fq-days button.on { background: linear-gradient(170deg, var(--acc-top), var(--acc)); }
-.phx-fq-days button:disabled { opacity: .35; }
 .phx-note { display: block; text-align: center; font: 500 12px -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.55); }
 .phx-trim { display: flex; flex-direction: column; gap: 6px; }
 .phx-trim-strip { position: relative; height: 48px; border-radius: 12px; touch-action: none; cursor: pointer; }
@@ -10102,13 +10094,7 @@ html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg
 }
 
 /* RoarTransfer's window, low enough that its Transfer button is always in sight (Alex, 24 Dec 2026) */
-.rtc-days { display: flex; gap: 6px; }
-.rtc-days button { flex: 1 1 0; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; border: 1px solid #fff; border-radius: 20px; background: rgba(255, 255, 255, .7); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform .16s; }
-.rtc-days button:active { transform: scale(.95); }
-.rtc-days .rt-leaf svg { width: 12px; height: 12px; }
-html[data-mode='dark'] .rtc-days button, html[data-mode='dark'] .rtc-opts > input { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
-html:root .rtc-days button.on { background: linear-gradient(var(--halo-mine-top), var(--halo-mine)); border-color: rgba(255, 255, 255, .28); color: var(--halo-ink); }
-.rtc-days button.on .rt-leaf { color: inherit; }
+html[data-mode='dark'] .rtc-opts > input { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
 .rtc-line { display: flex; flex-wrap: wrap; justify-content: center; margin: -4px 0 0; font-size: 12px; color: var(--muted); }
 .rtc-line span + span::before { content: '·'; margin: 0 5px; }
 .rtc-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -10210,8 +10196,6 @@ html[data-mode='light'] .phx .phx-n { color: #fff; }
 .phx .phx-tools .on-hd small { color: inherit; }
 .phx .phx-plate .phx-fq { padding: 2px 0 4px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .phx .phx-fq small, .phx .phx-export-card small { color: var(--pe-soft); }
-.phx .phx-fq-days button { border-radius: 12px; }
-.phx .phx-fq-days button:not(.on) { color: var(--pe-ink); background: var(--pe-on); box-shadow: none; }
 /* the cut, in the app's colour */
 .phx .phx-trim { padding: 0 14px; }
 .phx .phx-trim-strip { height: 44px; }
@@ -10725,3 +10709,35 @@ html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transfor
 @keyframes bmv-go { from { opacity: 1; } to { opacity: 0; } }
 .bmv:focus-visible { outline-offset: -3px; }
 .rtp-media { position: relative; }
+
+/* How long a RoarTransfer link stays (linkDays.jsx; Alex, 27 Dec 2026): one bar, all the choices in one row and equal, the number
+   over its word; the chosen one is flat, as in a .seg. In the editor (.phx) it takes the plate's own colours */
+.phx-fq > [role=radiogroup] { width: 100%; }
+.ldb { --ldb-h: 48px; position: relative; display: flex; padding: 4px; border-radius: 28px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+html:root:root .ldb.lens::before { height: var(--lh, 0); border: 0; border-radius: 999px; background: var(--lg-chip); box-shadow: none; }
+html[data-mode='light']:root:root .ldb.lens::before { background: rgba(255, 255, 255, .95); box-shadow: 0 2px 10px rgba(30, 50, 90, .12); }
+.ldb > button { position: relative; flex: 1 1 0; min-width: 0; height: var(--ldb-h); margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; cursor: pointer; transition: transform .16s; }
+.ldb > button:active { transform: scale(.95); }
+.ldb > button.on { color: var(--text); }
+.ldb > button:disabled { opacity: .35; cursor: default; }
+.ldb b { font-size: 17px; line-height: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ldb small { max-width: 100%; font-size: 11.5px; line-height: 14px; white-space: nowrap; }
+.phx .ldb { background: var(--pe-on); }
+.phx .ldb > button, .phx .phx-fq .ldb small { color: inherit; }
+.phx .ldb > button { color: var(--pe-soft); }
+.phx .ldb > button.on { color: var(--pe-ink); }
+/* and RoarTransfer's window is wider on a computer, its boxes with it (Alex, the same night) */
+@media (min-width: 821px) {
+  html:root:root:root .modal:has(.rt) { width: min(660px, calc(100vw - 48px)); max-width: none; }
+  html:root:root .modal .rt.is-pick { gap: 18px; padding: 6px 10px 8px; }
+  html:root:root .modal .rt .rt-drop:not(:has(~ .rt-upsell)) { min-height: 230px; justify-content: center; }
+  .modal .rt .rtc-line { font-size: 13.5px; }
+  .modal .rt .rtc-opts { gap: 12px; }
+  .modal .rt .rtc-opts > input { height: 48px; padding: 0 18px; border-radius: 24px; }
+  html:root:root .modal .rt .rt-send { height: 54px; }
+  .modal .rt .rt-files li { padding: 13px 14px; border-radius: 22px; }
+  .modal .rt .rt-file-ico { width: 42px; height: 42px; }
+  .modal .ldb { --ldb-h: 58px; padding: 5px; border-radius: 34px; }
+  .modal .ldb b { font-size: 20px; line-height: 23px; }
+  .modal .ldb small { font-size: 12.5px; }
+}

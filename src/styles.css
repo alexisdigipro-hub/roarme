@@ -3390,9 +3390,6 @@ html[data-theme='stone']:not([data-skin]) .compose-ref { border-radius: 9px; }
 /* the empty bar above the rail on Settings: only Halo shows it (themes-halo.css) */
 .foot-bar-empty { display: none; }
 
-/* the settings sign has two drawings: filled (every theme) and in lines (Halo's rail, themes-halo.css) */
-.fi-line { display: none; }
-
 /* Edit at the top of the lists is a word; Halo makes it a round sign like + (themes-halo.css) */
 .head-edit .he-ico { display: none; }
 
@@ -4808,9 +4805,9 @@ html:root:root:root:root .calls-list .call-row.dragging > .call-swipe-del { tran
 html:is([data-lite], [data-still]) .calls-list .call-row > :is(.call-log, .call-info) { transition: none; }
 
 /* The main bar's Calls sign is the profile's handset (Alex, 19 Nov): the same drawing (ui.jsx FOOT_I.calls, the phone
-   mask), 24px so its fine line stands as large as the bar's other signs, in the words' colour (the accent when chosen);
+   mask), 24px so it stands as large as the bar's other signs, in the words' colour (the accent when chosen);
    it rings once when Calls is chosen, as the old handset did. */
-html:root:root:root:root .foot button .ic-mask.fi-phone { width: 24px; height: 24px; margin: -1px 0; transform-origin: 30% 70%; }
+html:root:root:root:root .foot button .ic-mask.fi-phone { width: 24px; height: 24px; margin: 0; transform-origin: 30% 70%; }
 @media (prefers-reduced-motion: no-preference) {
   html:root:root:root:root:not([data-still]):not([data-lite]) .foot > button.foot-calls.on .ic-mask.fi-phone { animation: gi-ring .56s cubic-bezier(.3, .7, .4, 1) backwards; }
 }
@@ -10230,12 +10227,9 @@ html[data-mode='dark'] .phx .phx-playbig { background: rgba(20,20,24,.5); }
 .phx .phx-dial { color: var(--pe-ink); background: var(--pe-btn); }
 .phx .phx-pick:not(.on) b { box-shadow: 0 0 0 2px var(--pe-soft); }
 @media (max-width: 760px) { .phx .phx-foot:not(.phx-plate) { padding-left: 20px; padding-right: 20px; } .phx .phx-top { left: 20px; right: 20px; } .phx :is(.phx-pens, .phx-dials, .phx-looks) { margin-left: -20px; margin-right: -20px; } }
-/* B&W: the bar's icons are full, the count lies on the second bubble in the same ink (Alex, 24 Dec 2026: "in B&W the
-   icons full, like this"); every other colour keeps the fine lines */
-.fi-full { display: none; }
-html[data-bw] .foot .fi-thin, html:root[data-bw][data-skin][data-theme] .foot .fi-line { display: none; }
-html[data-bw] .foot .fi-full, html:root[data-bw][data-skin][data-theme] .foot .fi-solid { display: inline; stroke: none; fill: currentColor; }
-html[data-bw] .foot .fi-phone::before { -webkit-mask-image: var(--full); mask-image: var(--full); }
+/* The bar's icons are full in every colour (Alex, 27 Dec 2026: "I like the full one more than the empty one"); in B&W the
+   count lies on the second bubble in the same ink (24 Dec) */
+.fi-full { stroke: none; fill: currentColor; }
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { top: -5px; right: auto; left: 12px; min-width: 16px; color: inherit; background: currentColor; box-shadow: none; }
 html:root[data-bw][data-skin][data-theme] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #fff; }
 html:root[data-bw][data-skin][data-theme][data-mode='dark'] .foot button.foot-main .foot-ico i { -webkit-text-fill-color: #1b1b20; }
@@ -10246,7 +10240,7 @@ html:root:root:root:root[data-nowords] .side .foot.lens > button > span:last-chi
 /* measured on Telegram's own bar, which he laid over ours: 48px high, the icons about 25px of ink */
 html:root:root:root:root[data-nowords][data-skin][data-theme] .side .foot.lens { padding-top: 3px; padding-bottom: 3px; }
 html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button :is(svg, .fi-phone) { width: 26px; height: 26px; margin: 0; }
-html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
+html:root:root:root:root[data-nowords][data-skin][data-theme][data-mode] .side .foot.lens > button svg { width: 28px; height: 28px; }
 html:root:root:root:root[data-nowords][data-bw][data-skin][data-theme] .side .foot.lens > button.foot-main .foot-ico i { top: -3px; left: 15px; }
 /* The bar at the foot is Telegram's glass (Alex, 24 Dec 2026, his picture: "blurred and see-through, without the white
    frame"): a soft grey tint measured on it, a fine dark line round it, what passes behind seen blurred. Night: the same

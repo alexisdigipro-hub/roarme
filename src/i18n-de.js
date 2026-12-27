@@ -31,6 +31,7 @@ export const EL = {
   "Opened": "Geöffnet",
   "It was opened, so it is gone.": "Es wurde geöffnet und ist weg.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: Im Chat ist ein Roary jetzt nur noch das Dynamit mit brennendem Stern. Tippe darauf, und es explodiert zu seinem Foto oder Video.",
+  "The X on a photo, video or file on its way stops it at any moment: nothing is sent.": "Das X auf einem Foto, Video oder einer Datei beim Senden stoppt es jederzeit: Nichts wird gesendet.",
   "Videos are made smaller much faster on a computer: no more waiting as long as the video lasts. Cut and edited ones too.": "Videos werden am Computer viel schneller verkleinert: kein Warten mehr, so lange wie das Video dauert. Auch geschnittene und bearbeitete.",
   "Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.": "Reaktionen haben jetzt eigene Bilder, die sich bewegen, und das Dynamit ersetzt den Pokal. Welche ein Doppeltippen setzt: Einstellungen > Chats > Schnelle Reaktion.",
   "Open Roary": "Roary öffnen",

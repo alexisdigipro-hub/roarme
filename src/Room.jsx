@@ -920,7 +920,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const previews = useRef(OUT_PREVIEWS)
   const dropPreview = (id) => { const u = previews.current.get(id); if (u) { URL.revokeObjectURL(u); previews.current.delete(id) } }
   const dropOut = (id) => { dropPreview(id); setOutbox((l) => l.filter((y) => y.id !== id)) }
-  const upload = async (file, kind, extra = {}, outId = null, viaTransfer = false) => {
+  const upload = async (file, kind, extra = {}, outId = null, viaTransfer = false, stop = null) => {
     const safe = (file.name || 'file').normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-80) || 'file'
     const path = `${room.room_id}/${crypto.randomUUID()}-${safe}`
     // a sound file the computer did not name (some .wav, .aiff, .flac) gets its type from its ending, so it plays
@@ -929,7 +929,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const holder = {}
     // a sound file up to 500 MB stays in the chat as a song however big (Alex, 4 Dec: "take big WAVs over 50 MB too")
     const big = isBig(file, viaTransfer)
-    if (outId) setOut(outId, { holder, stage: 'up', size: file.size, big })
+    if (stop) stop.step = () => holder.abort?.() // sendFiles: one X for the whole way
+    if (outId) setOut(outId, { ...(stop ? {} : { holder }), stage: 'up', size: file.size, big })
     // up to 2 GB with RoarMe Pro: its own place, no end, the file as it is (mePro.js)
     if (outId && !viaTransfer && proFile(file, isAudioFile({ name: file.name, type }))) {
       const up = await chatUpload(file, (p) => setOut(outId, { p }), holder)
@@ -1016,9 +1017,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   useEffect(() => { const f = (e) => { if (e.detail?.room === room.room_id && e.detail.files?.length) dropRef.current(e.detail.files) }; window.addEventListener('roarme-drop', f); return () => window.removeEventListener('roarme-drop', f) }, [room.room_id])
   // the message of a file that has gone up: a cut line or "too fast" (a hundred photos at once) waits and tries again, with
   // the same id, so it can neither be lost nor come twice
-  const addRow = async (row) => {
+  const addRow = async (row, live) => {
     const id = crypto.randomUUID()
     for (let n = 0; ; n++) {
+      live?.()
       const { data, error, status } = await supabase.from('roar_messages').insert({ id, ...row }).select().single()
       if (!error) return data
       if (error.code === '23505') { const got = await supabase.from('roar_messages').select('*').eq('id', id).single(); if (got.data) return got.data }
@@ -1048,7 +1050,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     // iPhone itself will make smaller: f.libId is only the video's name in the library, with nothing in it to play)
     const handles = new Map(ok.filter((f) => shrinkVid(f) && canCompressVideo() && !f.libId).map((f) => [f, prepareVideo(f)]))
     if (!compress) readyLight(ok.filter((f) => f.libId || isBig(f, viaTransfer)))
-    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep' }))
+    const tiles = ok.map((f) => ({ id: crypto.randomUUID(), name: f.name, size: f.size, big: isBig(f, viaTransfer) && !shrinkVid(f), batch: hooks.batch, preview: '', p: 0, stage: 'prep', holder: {} }))
     ok.forEach((f, i) => {
       if (!/^image\//.test(f.type)) return
       shrinkImage(f, 320, 0.7).then((small) => {
@@ -1058,6 +1060,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         setOutbox((l) => { if (!l.some((y) => y.id === id)) { dropPreview(id); return l } return l.map((y) => (y.id === id ? { ...y, preview: u } : y)) })
       }).catch(() => {})
     })
+    tiles.forEach((t) => { t.holder.abort = () => { t.holder.gone = true; dropOut(t.id); t.holder.step?.() } })
     setOutbox((l) => [...l, ...tiles])
     // three go up side by side (Alex, 24 Dec 2026: "many files"), but they are made smaller one at a time, so a phone never
     // holds three big photos open, and they land in the chat in the order they were picked
@@ -1069,36 +1072,48 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const tile = tiles[i]
       const n = i + 1
       if (hooks.stopped?.()) { dropOut(tile.id); return }
+      // the X stops it wherever it is: waiting, being made smaller, going up, or just before it lands (Alex, 27 Dec 2026:
+      // "if I cancel it, it should cancel"; the ring went away and the video was sent all the same)
+      const x = tile.holder
+      const live = () => { if (x.gone) { const e = new Error('Cancelled'); e.cancelled = true; throw e } }
+      const turn = async (fn) => { const v = await alone(() => { live(); return fn() }); live(); return v }
       try {
+        live()
         // a library video the iPhone made smaller for the editor, sent in HD after all: the whole video is fetched now
-        if (!compress && raw.shrunk && raw.whole) { raw = await alone(() => picked.whole()); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
+        if (!compress && raw.shrunk && raw.whole) { raw = await turn(() => picked.whole()); sameLight(raw, picked); setOut(tile.id, { size: raw.size, big: isBig(raw, viaTransfer) }) }
         const isImg = /^image\/(jpeg|png|webp)$/.test(raw.type)
         // the Gallery tab sends photos at one middle size, quick to send (Alex, 15 Nov: no SD / HD question any more)
-        let file = isImg && compress ? await alone(() => shrinkImage(raw, 2048, 0.85)) : raw
+        let file = isImg && compress ? await turn(() => shrinkImage(raw, 2048, 0.85)) : raw
         // in the iPhone app the phone makes the video smaller itself, quick, straight from the library with no copy of
         // the whole clip (Alex, 6 Dec 2026); the page's way is the fallback
         let handle = handles.get(raw)
         let fine = !!raw.shrunk // what goes up is light enough to play as it is
         if (compress && !raw.shrunk && (raw.libId || raw.nativePath) && isVideoFile(raw)) {
           setOut(tile.id, { stage: 'shrink', p: 0 })
-          const r = await alone(() => shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p })))
+          const r = await turn(() => {
+            const ctl = {}
+            x.step = () => { (raw.job || ctl).stop?.() }
+            return shrinkNative(raw, (p) => setOut(tile.id, { stage: 'shrink', p }), null, ctl)
+          })
           if (r?.file) file = r.file
           fine = !!r
           if (r) { releaseVideo(handle); handle = null }
           else if (raw.libId) {
             // an older build of the app: the whole video after all, then the page's own way
-            raw = await alone(() => raw.whole()); file = raw
+            raw = await turn(() => raw.whole()); file = raw
             handle = canCompressVideo() ? prepareVideo(raw) : null
           }
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
         if (handle) {
-          const small = await alone(() => compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true }))
+          const h = handle
+          x.step = () => releaseVideo(h)
+          const small = await turn(() => compressVideo(handle, (p) => setOut(tile.id, { stage: 'shrink', p }), { tell: true }))
           if (small?.file) file = small.file
           fine = !!small
           setOut(tile.id, { stage: 'prep', p: 0 })
         }
-        const meta = await upload(file, null, {}, tile.id, viaTransfer)
+        const meta = await upload(file, null, {}, tile.id, viaTransfer, x)
         if (meta.bucket && needsLight(file)) meta.light = fine ? 'self' : false
         // a small copy of a photo for the chat itself: a phone no longer opens every photo whole (a 1600 px photo
         // takes about 8 MB once opened); the whole photo still opens full screen (Alex, 21 Oct: RoarMe lighter)
@@ -1109,14 +1124,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           try {
             // lighter in the chat (Alex, 15 Nov), yet sharp on an iPhone's screen (21 Nov: "it almost pixelates"): 1080 px at
             // .8; the whole photo opens full screen
-            const small = await alone(() => shrinkImage(file, asFile ? 320 : 1080, 0.8))
+            const small = await turn(() => shrinkImage(file, asFile ? 320 : 1080, 0.8))
             if (small !== file) meta.thumb = (await upload(small)).path; await withShape(meta, small)
           } catch { /* the chat shows the whole photo */ }
         }
         // a video shows in the chat as one still frame; the video itself loads only when it is played (Alex, 15 Nov)
         if (/^video\//.test(file.type) && !meta.bucket) {
           try {
-            const poster = raw.poster || file.poster || await alone(() => videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640))
+            const poster = raw.poster || file.poster || await turn(() => videoPoster(file.shrunk ? file : raw, asFile ? 320 : 640))
             if (poster) { meta.thumb = (await upload(poster)).path; await withShape(meta, poster) }
           } catch { /* the chat reads the video's first frame itself */ }
         }
@@ -1126,7 +1141,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         const data = await addRow({
           room_id: room.room_id, user_id: me.id, kind: !asFile && /^image\//.test(file.type) && !/gif|svg/.test(file.type) && !meta.bucket ? 'image' : 'file', body: last ? caption : '',
           file: meta, reply_to: reply?.id || null,
-        })
+        }, live)
+        if (x.gone) { await supabase.from('roar_messages').delete().eq('id', data.id); setMsgs((list) => list.filter((y) => y.id !== data.id)); live() } // pressed in the very instant it landed
         stick.current = true
         setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
         if (meta.light === false) attachLight(data.id, null, room.room_id, file)

@@ -20,7 +20,7 @@ export function useLibrary(on) {
     let alive = true
     Promise.all([
       supabase.from('roar_messages').select('id, room_id, user_id, kind, file, created_at').in('kind', ['image', 'file']).is('deleted_at', null).order('created_at', { ascending: false }).limit(800),
-      supabase.from('roar_messages').select('id, room_id, user_id, body, created_at').eq('kind', 'text').ilike('body', '%http%').is('deleted_at', null).order('created_at', { ascending: false }).limit(500),
+      supabase.from('roar_messages').select('id, room_id, user_id, body, created_at').eq('kind', 'text').ilike('body', '%http%').not('body', 'like', 'GIF https://static%klipy.com/%').is('deleted_at', null).order('created_at', { ascending: false }).limit(500),
     ]).then(([f, t]) => {
       if (!alive) return
       const all = (f.data || []).filter((m) => m.file?.path && !expired(m))

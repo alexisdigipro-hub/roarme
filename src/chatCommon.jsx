@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { hasMark } from './format.jsx'
 import { nameHas } from './fancy.jsx'
+import { klipyOf } from './gif.jsx'
 
 // Settings and a profile load only when opened (Alex, 21 Oct: RoarMe lighter at start)
 // a part that comes only when opened (Settings, the profile, Tasks) is a file of the version the app started with; once a
@@ -64,7 +65,7 @@ export async function copyMessageTo(m, roomId, meId) {
   }
   if (file && 'light' in file) file = await withLight(file)
   if (file?.roartransfer?.files) file = { ...file, roartransfer: { ...file.roartransfer, files: await Promise.all(file.roartransfer.files.map(withLight)) } }
-  const res = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file }).select().single()
+  const res = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: meId, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file, ...(klipyOf(m) ? { no_preview: true } : {}) }).select().single()
   if (!res.error && from && file?.path !== from) await copySongMeta(m.room_id, from, roomId, file.path)
   return res
 }

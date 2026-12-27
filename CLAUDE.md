@@ -58,6 +58,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   in the chat it is the dynamite alone (class ry-big), with its own motion. The
   button's dynamite by season: roar_app_look 'roary' = puffy or chrome.
 - Reactions: rx.jsx has their packs (assets/rx/<pack>, thirty each, PACKS), motion (rxFly, rxBoom), the row of six with its arrow and the settings; what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with that pack's dynamite as reference.
+- GIFs: gif.jsx (what a chat needs: the tile, My GIFs, the message's shape), gifPick.jsx (the window, classes gfx-). KLIPY is asked straight from the device, never through us, with the key roar-gif hands out (secret KLIPY_KEY); nothing of the person is sent. A message with file.gif is never shown as words, link or video: ask isGifMsg(). One's own: the editor's GIF button, 6 s at most (GIF_MAX), copies in the bucket roar-gifs (supabase/gifs.sql).
 - Our own emoji (RoarMoji, Roary, Roar Emoji) are off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)
@@ -118,5 +119,5 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 ROARMAIL, Tasks, Remind Me. Claws (the torn paper look, Settings > Appearance > Toys: toys.js, toys.css) is everyone's, off at first. PROjects is everyone's, off until switched on in Settings.
 
 ## Taken out: never bring back unless he asks
-Articles, GIFs, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the
+Articles, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the
 older themes, the Gummy and Balloon looks (their app icons stay), our own emoji, Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.

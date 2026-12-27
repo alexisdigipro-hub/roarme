@@ -21,7 +21,7 @@ export const systemText = (body) => (body === E2E_ON ? 'turned on Encrypted Chat
 // what a list, a notification, a search or a peek shows instead of the locked text
 export const previewText = (body, kind) => (kind === 'system' || body === E2E_ON || body === E2E_OFF
   ? (body === E2E_ON ? 'Encrypted Chat on' : body === E2E_OFF ? 'Encrypted Chat off' : / screenshot of a Roary$/.test(body) ? 'Screenshot of a Roary' : / on a Roary$/.test(body) ? 'Screen recording of a Roary' : body)
-  : isSealed(body) ? 'Encrypted message' : body)
+  : isSealed(body) ? 'Encrypted message' : /^GIF https:\/\/static\d*\.klipy\.com\//.test(body || '') ? 'GIF' : body)
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' }
 const utf8 = (s) => new TextEncoder().encode(s)

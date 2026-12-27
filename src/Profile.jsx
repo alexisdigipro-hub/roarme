@@ -6,10 +6,11 @@ import { usePaws } from './mePro.js'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
 import { errText, fold, fileLink, thumbOf, fmtBytes, lastSeenText, nameOf, statusOf, supabase, timeOf, picLink } from './lib.js'
+import { Veil, blurRooms } from './blurMedia.jsx'
 import { getLink } from './saveFile.js'
 import { Avatar, calm, CropModal, I, Modal, OnTop, svg, useSeen, useTabSwipe } from './ui.jsx'
 import { AudioNote, MediaViewer, MusicTile, isAudioFile } from './extras.jsx'
-import { SOUNDS, chime } from './prefs.js'
+import { SOUNDS, chime, setPrefs, usePrefs } from './prefs.js'
 import { CopyLink } from './transfer.jsx'
 import { locale } from './i18n.js'
 import { ContactEdit } from './contactCard.jsx'
@@ -31,6 +32,7 @@ const isAudio = (m) => m.kind === 'file' && isAudioFile(m.file)
 // a group member's admin button (Alex, 15 Nov: "round icons"): a shield with a star; lit while they are an admin
 // earlier messages: a clock with the hands turned back
 const CLOCK_I = svg(FULL.clock, 18)
+const EYE_OFF_I = svg(FULL.eyeOff, 16)
 const ADMIN_I = svg(FULL.shieldStar, 18)
 // the Mute menu's signs (Alex, 15 Nov, from Telegram's): a bell with a z, a speaker crossed or sounding, two sliders
 const MUTE_FOR_I = svg(FULL.bellFor, 22)
@@ -67,6 +69,10 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
     return () => sc.removeEventListener('scroll', check)
   }, [])
   const [autoOpen, setAutoOpen] = useState(false)
+  const prefs = usePrefs()
+  const [blurOpen, setBlurOpen] = useState(false)
+  const BLUR = [['', 'As in Settings'], ['on', 'On'], ['off', 'Off']]
+  const blurIs = prefs.blurRooms?.[room.room_id] || ''
   const AUTO = [[null, 'Off'], [24, 'After 1 day'], [168, 'After 1 week'], [720, 'After 1 month']]
   // the chat does these itself (Chat.jsx listens for roarme-roomact): the profile closes and hands them over
   const toChat = (what, arg) => { setMore(false); onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('roarme-roomact', { detail: { what, arg, fromProfile: true } })), 80) }
@@ -458,6 +464,9 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
                   <button type="button" onClick={() => toChat('wallpaper')}>{I.brush}<span>Change Wallpaper</span></button>
                   <button type="button" onClick={() => setAutoOpen((v) => !v)}>{I.timer}<span>Auto-Delete Messages</span><small className="pf-m-val">{AUTO.find(([h]) => h === (room.auto_delete_hours || null))?.[1] || 'Off'}</small></button>
                   {autoOpen && AUTO.map(([h, l]) => <button key={l} type="button" className="pf-m-sub" onClick={() => toChat('auto', h)}><span>{l}</span>{(room.auto_delete_hours || null) === h && <i>{I.check}</i>}</button>)}
+                  {/* this chat's photos and videos blurred until tapped, whatever Settings says (blurMedia.jsx) */}
+                  <button type="button" onClick={() => setBlurOpen((v) => !v)}>{EYE_OFF_I}<span>Blur Media</span><small className="pf-m-val">{(blurIs || (prefs.blurMedia ? 'on' : 'off')) === 'on' ? 'On' : 'Off'}</small></button>
+                  {blurOpen && BLUR.map(([k, l]) => <button key={l} type="button" className="pf-m-sub" onClick={() => setPrefs(blurRooms(prefs, room.room_id, k))}><span>{l}</span>{blurIs === k && <i>{I.check}</i>}</button>)}
                   {group && room.avatar_url && <button type="button" onClick={dropGroupPhoto}>{I.x}<span>Remove Group Photo</span></button>}
                   <hr />
                   {!group && other && <button type="button" onClick={shareContact}>{I.forward}<span>Share Contact</span></button>}
@@ -616,6 +625,7 @@ function Thumb({ m, onClick }) {
   return (
     <button ref={ref} type="button" className="pf-thumb" onClick={onClick}>
       {url && (isVideo(m) ? <video src={url} muted preload="metadata" onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 0)} /> : <img src={url} alt="" loading="lazy" />)}
+      <Veil k={m.file?.path} />
       {isVideo(m) && dur > 0 && <span className="pf-dur">{mmss(dur)}</span>}
     </button>
   )

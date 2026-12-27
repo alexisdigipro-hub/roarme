@@ -4,6 +4,7 @@ import { getLink } from './saveFile.js'
 import { I, Lens, useSeen, useTabSwipe } from './ui.jsx'
 import { MediaViewer, MusicTile, isAudioFile } from './extras.jsx'
 import { CopyLink, MyTransfers } from './transfer.jsx'
+import { Veil } from './blurMedia.jsx'
 
 /* Media from all chats (Alex, 17 Oct, after WhatsApp's): one page with every photo and video, link, song and
    document anyone sent in the chats one is in, each with who sent it and where. The list on the left picks one
@@ -70,6 +71,7 @@ function Tile({ m, who, where, onOpen, onChat }) {
   return (
     <div ref={ref} className="lib-tile" role="button" tabIndex={0} onClick={onOpen}>
       {url && (isVid ? <video src={url} muted preload="metadata" /> : <img src={url} alt="" loading="lazy" />)}
+      <Veil k={m.file?.path} room={m.room_id} />
       {isVid && <i className="lib-play">{I.play}</i>}
       <span className="lib-who"><b>{who}</b><small>{where}</small></span>
       <button type="button" className="lib-go" onClick={(e) => { e.stopPropagation(); onChat() }} title="Show in chat" aria-label="Show in chat">{I.chats}</button>

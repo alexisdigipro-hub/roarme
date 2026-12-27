@@ -34,6 +34,8 @@ export const DEFAULTS = {
   doubleTap: 'react', // react | reply | edit | forward
   autoEmoji: true,
   copyFormat: true, // Copy Text keeps **bold** and the other marks
+  blurMedia: false, // photos, videos and GIFs stay blurred until tapped (blurMedia.jsx; Alex, 27 Dec 2026)
+  blurRooms: {}, // a chat's own choice, { room id: 'on' | 'off' }; none: as blurMedia
   dlPrivate: true, // photos and videos load by themselves in private chats
   dlGroups: true, // and in groups
   autoplayVideos: false,

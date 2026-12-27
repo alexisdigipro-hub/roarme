@@ -1248,6 +1248,9 @@ upload too. Room.jsx sendFiles: one holder per tile for the whole way (gone, ste
 **27 Dec 2026, the only admin deletes their account** (Alex: "the group stays then, and whoever is in it can be admin, all of them, and they can delete it"). supabase/delete-account-admins.sql: roar_pass_admin(u), called by roar_delete_me()
 and roar_admin_delete() before the account goes, makes everyone else an admin where u was the group's only one. A PROject (a row in roar_pro_projects) whose only admin goes is deleted whole, for everyone (Alex, asked about its budget and fees: "in a project the group is deleted entirely").
 
+**27 Dec 2026, Schedule Message: nothing spills over** (Alex, on a screenshot of the window: "they spill over"). themes-halo.css: the day tiles (.dpick, Remind Me's too) are 70px, so TOMORROW stays inside; the chosen one's glow is small enough for the row, which
+cut it square; under 375px the button's words go on two lines, they lost the time. whenText is always in 24 hours, as the wheels: with "07:37 μ.μ." the Greek button stayed in English. A new look for the window is a sample, not in the app.
+
 **27 Dec 2026, Locked Message, opened: the padlock lower and the card shorter** (Alex, a screenshot of his own: "only the top of the padlock should stand out, and not fall on the other message", "this big frame need not be so tall, it is empty"). Only the shackle stands over the card's edge (72px, 25px out, the message keeps 36px above).
 The emptiness was a fault: one's own card asked for its words before roar_capsule_put had them, got 'gone' and stayed blank. capsule.jsx keepWords() keeps them as they are sent, the card asks again up to four times, and 'gone' is never written on it. Its foot is one row ("put them in one line"): when it opens at the left, the time and the ticks at the right.
 

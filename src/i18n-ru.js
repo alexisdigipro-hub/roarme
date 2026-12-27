@@ -2988,6 +2988,7 @@ export const EL = {
   "RoarMe’s own camera, with photo, video and dual, and pro controls.": "Своя камера RoarMe: фото, видео и двойная съёмка, с профессиональными настройками.",
   "Pinch to zoom the photo library.": "Масштабируй медиатеку щипком.",
   "Your status: Online, Away, Do Not Disturb, Invisible, or a status of your own.": "Твой статус: В сети, Отошёл, Не беспокоить, Невидимка или свой статус.",
+  "Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.": "Запланировать сообщение: «Завтра» помещается в свою плитку, а на маленьком экране кнопка показывает время целиком.",
   "Hold Send for Send Without Sound, Schedule Message and Locked Message.": "Удерживай Отправить: Без звука, Запланировать сообщение и Закрытое сообщение.",
   "Birthdays: a small bar on the day, with Wish.": "Дни рождения: маленькая панель в этот день, с кнопкой Поздравить.",
   "Share Battery, if you want your contacts to see it.": "Делиться зарядом батареи, если хочешь, чтобы его видели контакты.",

@@ -31,6 +31,7 @@ export const NEWS = [
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
+        'Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.',
       ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",

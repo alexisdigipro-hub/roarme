@@ -101,6 +101,21 @@ async function road(label, { w, h, phone }) {
     await b.click(); await page.waitForTimeout(400)
     if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
   })
+  await step('Schedule Message: the sentence takes a day, a time and a repeat', async () => {
+    const box = page.locator('.room-view textarea').first()
+    await box.fill('See you on set'); await page.waitForTimeout(300)
+    await page.locator('.room-view .send').first().dispatchEvent('contextmenu')
+    await page.locator('.send-menu button', { hasText: 'Schedule Message' }).click({ timeout: 4000 })
+    const piece = (n) => page.locator('.sayw-line button').nth(n)
+    if (phone) for (const n of '2130') await page.locator('.sayw-keys button', { hasText: new RegExp(`^${n}$`) }).click({ timeout: 3000 })
+    else await page.keyboard.type('2130')
+    if ((await piece(1).innerText()) !== '21:30') throw new Error('the time typed is not taken')
+    await piece(0).click(); await page.locator('.sayw-cal .round').nth(1).click(); await page.locator('.sayw-days button').nth(14).click({ timeout: 3000 })
+    await piece(2).click(); await page.locator('.sayw-reps button', { hasText: /^Weekly$/ }).click({ timeout: 3000 })
+    const go = await page.locator('.smsg-go').innerText()
+    if (!/15 .* at 21:30/.test(go) || !(await page.locator('.smsg-go').isEnabled())) throw new Error(`the button says ${go}`)
+    await page.locator('.modal-head .round').click(); await page.waitForTimeout(500); await box.fill('')
+  })
   if (phone) await step('a slide answers: another\'s message to the right, mine to the left; from the edge it goes back', async () => {
     const cdp = await ctx.newCDPSession(page)
     const slide = async (x0, x1, y) => {

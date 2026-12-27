@@ -1269,6 +1269,10 @@ photos meanwhile. With Power Saving or reduced motion nothing trembles: the rest
 the five, null = its own) and reordered, written only by roar_reorder(), which checks that they are the caller's own last five; created_at is never touched, since read marks, pages and the list stand on it. The chat list still shows the message sent last. The change
 reaches the others on the live line and glides there (useGlide). The iPhone app installed before this shows the order they were sent in. Smoke test: a step on phone and computer.
 
+**27 Dec 2026, Your six is dragged** (Alex: "you should drag them into the chosen list, this way it is hard"). Settings > Chats > Your six: a reaction is dragged from the thirty onto a place of the six, or from place to place; one that is already in
+the six changes places. rx.jsx useDrag: with the mouse at once, with a finger after a 160 ms hold (a quick swipe scrolls the page), let go elsewhere it goes back. A tap on the one and then on the other still does it, for the keyboard too; no place is chosen beforehand.
+
+
 **27 Dec 2026, a gold PRO in the place of the gold paw** (Alex, a screenshot of his profile: "the mark is lame, make it pro after all"; sample https://claude.ai/artifact/AT4vSECcuULf1RG54paodM, "1", the gold plate; the others: slanted gold
 letters alone, a black capsule with gold). chatCommon.jsx PRO_WORD (the letters, drawn, no font) and PRO_MARK (.rp-badge), beside the name in the list, a chat's head, a group's messages and the profile; the word also in Settings > RoarMe Pro. The
 switch is now Show My PRO. Names inside (roarme-paws, loadPaws, usePaws) stay. The store copies (iPhone, Mac App Store) show none of it, as before.
@@ -1281,3 +1285,7 @@ RoarMe | GIFs at its foot and opens where it was left; My GIFs is the first chip
 searched in English, Greek and the app's language (CLDR 49, assets/emoji). Ours are the reactions' thirty, Puffy or Chrome, inside the words or big and moving when alone (up to three). In the message each is the plain emoji plus an unseen sign
 (U+2063 Puffy, U+2064 Chrome; ours.jsx), so nothing changed in the database and drafts, edits, scheduled, forwarded and encrypted messages carry them. An app without them, the chat list, quotes and notifications show the ordinary emoji. The writing
 box draws them over its own clear letters (OursOver); one Backspace takes a whole one (cleanOurs). A tap on Send took its own button off the page and shut the phone's window: it listens in the capture phase now.
+
+**27 Dec 2026, Schedule Message is a sentence** (Alex: "this is 1983, we have almost 2027"; sample https://claude.ai/artifact/Qxec8Qp6213RegNeCXie8M: 1 a chrome watch, 2 a sky, 3 a sentence; he chose "3"). scheduled.jsx, classes sayw-: Send it [Tomorrow] at [09:00]
+[just once], each piece a pill that opens its panel under it (a month up to a year ahead, a number pad, the eight repeats); the panel keeps one height. Four digits make the time, typed on a computer too; +30 min passes midnight. The quick moments are one row that slides.
+The sentence's words are in SENTENCE, not in the translation lists, as each language has its own order and endings. Remind Me keeps the day tiles and the wheels (DayStrip, Wheel). Smoke test: a step on phone and computer.

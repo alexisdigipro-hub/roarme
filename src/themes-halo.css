@@ -935,6 +935,42 @@ html[data-skin='halo'] .modal:has(.smsg) .modal-foot { padding: 6px 18px 18px; }
 html[data-skin='halo'][data-theme][data-mode] .modal:has(.smsg) .smsg-go { min-height: 48px; border-radius: 999px !important; font-weight: 600; }
 @media (max-width: 374px) { html[data-skin='halo'][data-theme][data-mode] .modal:has(.smsg) .smsg-go { padding: 4px 14px; font-size: 13.5px; line-height: 1.2; } html[data-skin='halo'] .modal:has(.smsg) .smsg-go span { white-space: normal; } }
 
+/* Schedule Message as one sentence (Alex, 27 Dec 2026; scheduled.jsx): its pieces are pills, the chosen one filled, and the
+   panel under it keeps one height, so the window stands still while one goes from the month to the number pad */
+.sayw { --sayw-tile: rgba(255, 255, 255, .78); --sayw-fill: linear-gradient(170deg, var(--halo-mine-top, var(--halo)), var(--halo-mine, var(--halo))); }
+html[data-mode='dark'] .sayw { --sayw-tile: rgba(255, 255, 255, .09); }
+.sayw :is(.sayw-line, .sayw-keys, .sayw-reps, .sayw-days) button { padding: 0; border: 0; background: var(--sayw-tile); color: var(--text); font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .12s; }
+.sayw :is(.sayw-line, .sayw-keys, .sayw-reps, .sayw-days) button:active { transform: scale(.95); }
+html[data-skin='halo'][data-mode] .smsg.sayw :is(.sayw-quick, .sayw-line, .sayw-reps, .sayw-days) button.on { background: var(--sayw-fill); color: var(--halo-ink, #fff); box-shadow: none; }
+html[data-skin='halo'] .smsg .sayw-quick { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -18px; padding: 2px 18px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 26px), transparent); }
+.sayw-quick::-webkit-scrollbar { display: none; }
+.sayw-quick button { flex: none; }
+.sayw-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; min-height: 109px; align-content: center; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.sayw .sayw-line button { height: 50px; padding: 0 17px; border-radius: 18px; font-weight: 600; white-space: nowrap; }
+.sayw-line i { display: inline-block; width: 2px; height: 26px; margin-left: 2px; vertical-align: -4px; background: currentColor; animation: sayw-blink 1s steps(2) infinite; }
+@keyframes sayw-blink { 50% { opacity: 0; } }
+.sayw-panel { display: grid; align-content: center; min-height: 292px; }
+.sayw-panel > * { animation: sayw-up .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes sayw-up { from { opacity: 0; transform: translateY(10px); } }
+.sayw-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.sayw .sayw-keys button { display: grid; place-items: center; height: 62px; border-radius: 20px; font-size: 25px; }
+.sayw .sayw-keys .sayw-half { font-size: 15.5px; }
+.sayw-reps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.sayw .sayw-reps button { height: 56px; padding: 0 6px; border-radius: 20px; font-size: 15.5px; }
+.sayw-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 15.5px; }
+.sayw-cal-head b { font-weight: 600; }
+.sayw-cal-head b::first-letter { text-transform: uppercase; }
+.sayw-cal-head .round:disabled { opacity: .3; }
+.sayw-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+.sayw-days small { height: 20px; color: var(--muted); font-size: 11.5px; }
+.sayw .sayw-days button { width: 37px; height: 37px; border-radius: 50%; background: none; font-size: 15px; }
+.sayw .sayw-days button:disabled { opacity: .28; cursor: default; }
+.sayw .sayw-days button.now:not(.on) { box-shadow: inset 0 0 0 1.5px var(--halo); }
+html[data-lite] :is(.sayw-panel > *, .sayw-line i) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sayw-panel > *, .sayw-line i { animation: none; } }
+@media (max-width: 760px) { .sayw-line { font-size: 24px; } .sayw .sayw-line button { padding: 0 14px; } html[data-skin='halo'] .smsg .sayw-quick { margin: 0 -16px; padding: 2px 16px; } }
+@media (max-width: 374px) { .sayw-line { font-size: 21px; gap: 7px; } .sayw .sayw-line button { height: 44px; padding: 0 12px; border-radius: 16px; } }
+
 /* a settings page reached from inside another (Chat Folders, Auto-Reply, Language, a folder) keeps its Back and its Done:
    the rule that clears the chat head's extra round buttons took them away too, so there was no way back and nothing for
    the slide to press (Alex, 12 Nov) */

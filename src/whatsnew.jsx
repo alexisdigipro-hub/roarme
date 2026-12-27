@@ -25,7 +25,7 @@ export const NEWS = [
         'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
         'Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.',
         'Reactions have pictures of our own that move, and the dynamite takes the place of the cup. The one a double tap adds: Settings > Chats > Quick reaction.',
-        'Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.',
+        'Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and drag your own six into place.',
         'The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.',
         "Groups: when a group's only admin leaves, the group and its messages are deleted for everyone. The app asks first. If they delete their account, it stays and everyone in it becomes an admin. A PROject is deleted.",
         'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
@@ -33,7 +33,7 @@ export const NEWS = [
         'The X on a photo, video or file on its way stops it at any moment: nothing is sent.',
         'Save Image and Save Video, in the menu of a message, save at once. They no longer open the photo.',
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
-        'Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.',
+        'Schedule Message is new: it reads as a sentence, Send it Tomorrow at 09:00. Tap the day for a month, the time to type it in four digits, and the last word to repeat it.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'A small gold PRO beside the name of who has RoarMe Pro, in the place of the paw.',

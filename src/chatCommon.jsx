@@ -16,6 +16,14 @@ import { nameHas } from './fancy.jsx'
 // Saved Messages (Alex, 5 Dec 2026, "3"): one's chat with oneself, a direct chat whose only member is me (roar_open_saved)
 export const isSavedRoom = (r, meId) => !!r && r.kind === 'direct' && (r.members || []).length === 1 && r.members[0] === meId
 
+// Leaving a group (Alex, 27 Dec 2026): its last admin takes it away for everyone, with its messages (roar_leave,
+// supabase/leave-last-admin.sql), so the question says so first. If the other admins cannot be read, it says the heavier thing
+export async function leaveWords(room, title, meId, plain) {
+  if (room.role !== 'admin') return plain
+  const { data } = await supabase.from('roar_members').select('user_id').eq('room_id', room.room_id).eq('role', 'admin').neq('user_id', meId).limit(1)
+  return data?.length ? plain : `Leave ${title}? You are its admin, so the group and all its messages are deleted for everyone.`
+}
+
 /* ---------- the app ---------- */
 // Bring a folder's tab whole into sight in the folder bar (Alex, 23 Nov): clear of the bar's left edge and of
 // Archived, which is held over the bar's right end, so a tab chosen by a tap or a slide is never half hidden

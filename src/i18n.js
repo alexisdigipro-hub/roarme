@@ -167,6 +167,7 @@ const PATTERNS = [
   [/^Delete this chat from your list\? A new message brings it back\.$/, () => 'Διαγραφή αυτής της συνομιλίας από τη λίστα σου; Ένα νέο μήνυμα τη φέρνει πίσω.'],
   [/^Delete (\d+) chats from your list\? A new message brings it back\.$/, (_, n) => `Διαγραφή ${n} συνομιλιών από τη λίστα σου; Ένα νέο μήνυμα τις φέρνει πίσω.`],
   [/^Delete the folder (.+)\? The chats in it stay\.$/, (_, f) => `Διαγραφή του φακέλου ${f}; Οι συνομιλίες του μένουν.`],
+  [/^Leave (.+)\? You are its admin, so the group and all its messages are deleted for everyone\.$/, (_, g) => `Αποχώρηση από ${g}; Είσαι ο admin, οπότε η ομάδα και όλα τα μηνύματά της σβήνονται για όλους.`],
   [/^Leave (.+)\?$/, (_, g) => `Αποχώρηση από ${g};`],
   [/^No messages with (.+) yet\. Say hi\.$/, (_, w) => `Δεν υπάρχουν ακόμα μηνύματα με ${w}. Πες ένα γεια.`],
   [/^Remove (.+) from (.+)\?$/, (_, w, g) => `Αφαίρεση ${w} από ${g};`],

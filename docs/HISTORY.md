@@ -1357,3 +1357,6 @@ gone from the site (404), and part.js then loads the whole page again. The same 
 
 **27 Dec 2026, the bar's icons are full everywhere** (Alex, two pictures, B&W's bar beside the blue one: "I like the full one more than the empty one we have now", then "all over the app, in every theme, let the full one be the standard"). The full drawings of 24 Dec were B&W's alone;
 they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; the drawings in lines and phone-bold.png are gone. The colour of the chosen one and the count's bead stay each theme's own; in B&W the count still lies on the second bubble. The rest of the app's icons: a sample first.
+
+**27 Dec 2026, the list's player is the folders' twin** (Alex, a screenshot from the Mac: "the player feels bigger than the bar above it", "make it like the one above"). .side .nowbar.in-side.under-tabs is 44px tall (was 46) and on a computer 5px in from each side,
+as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 370; 1280px, both 34 to 368; 8px between them as before. Its two lines, glass, rim and shadow were the same already and stay. The player inside a chat is untouched.

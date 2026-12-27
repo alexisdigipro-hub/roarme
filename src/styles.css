@@ -9902,8 +9902,12 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
   html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
 }
-/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"); the player itself stays as it is. */
+/* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"). */
 html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-top: -8.1px !important; }
+/* The list's player is the folders' twin (Alex, 27 Dec 2026: "the player feels bigger than the bar above it, make it like
+   the one above"): 44px tall as they are and, on a computer, 5px in from each side, where they stand. */
+html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { height: 44px; border-radius: 999px; }
+@media (min-width: 761px) { html:root:root:root:root:root:root:root:root:root:root:root .side .nowbar.in-side.under-tabs { margin-left: 5px; margin-right: 5px; } }
 
 /* The big player, new look (Alex, 19 Dec 2026, sample https://claude.ai/artifact/VMX6myfegav7AfYL1RxaPU): a page in a soft
    colour of the cover (player.jsx tintCss: --bpx-tn / --bpx-td, the deep fall at the foot --bpx-dn / --bpx-dd; with no

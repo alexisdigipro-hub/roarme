@@ -54,6 +54,7 @@ export const NEWS = [
         "In the Mac and Windows app a photo, a video or a call that fills the window begins under the window's own buttons, so Back is always free.",
         'Settings, AllMedia has its Back button on a computer too.',
         "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.",
+        'The song playing in your list is exactly as wide and as tall as the folders above it.',
       ] },
       { title: 'On iPhone', items: [
         'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',

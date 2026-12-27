@@ -25,6 +25,7 @@ export const EL = {
   "Screenshot of a Roary": "Screenshot von einem Roary",
   "Screen recording of a Roary": "Bildschirmaufnahme von einem Roary",
   "On iPhone": "Auf dem iPhone",
+  "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: Ein geöffnetes verschwindet nach 2 Minuten von selbst aus dem Chat, ebenso die Zeile über einen Screenshot, sobald sie gelesen ist.",
   "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: Tippe auf dein eigenes, um es noch mal zu sehen, bis es jemand öffnet. Dann ist es auch für dich weg.",
   "Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.": "Roaries: Tippe auf das Mikrofon, bis das Dynamit kommt, halte es und die Kamera geht auf. Dein Foto oder Video öffnet sich einmal, für 15 Sekunden, und ist weg.",
   "Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.": "Roaries: Von einem Screenshot erfahrt ihr beide durch eine Zeile im Chat, und das Foto oder Video ist darauf nicht zu sehen.",

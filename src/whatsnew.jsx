@@ -18,6 +18,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
+        'Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.',
         'Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.',
       ] },
       { title: 'On iPhone', items: [

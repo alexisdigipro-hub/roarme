@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Roaries: an opened one leaves the chat by itself after 2 minutes, and so does the line about a screenshot once it is read.": "Roaries: όποιο ανοίχτηκε φεύγει μόνο του από τη συνομιλία μετά από 2 λεπτά, όπως και η γραμμή για το screenshot αφού διαβαστεί.",
   "Roaries: tap your own to see it again, until someone opens it. Then it is gone for you too.": "Roaries: πάτα το δικό σου για να το ξαναδείς, μέχρι να το ανοίξει κάποιος. Μετά χάνεται και για σένα.",
   "Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.": "Roaries: πάτα το μικρόφωνο μέχρι να βγει ο δυναμίτης, κράτα τον και ανοίγει η κάμερα. Η φωτογραφία ή το βίντεό σου ανοίγει μία φορά, για 15 δευτερόλεπτα, και χάνεται.",
   "Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.": "Roaries: αν κάποιος βγάλει screenshot, το μαθαίνετε και οι δύο με μια γραμμή στη συνομιλία, και η φωτογραφία ή το βίντεο δεν φαίνεται σε αυτό.",

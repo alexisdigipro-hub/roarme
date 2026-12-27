@@ -917,10 +917,12 @@ html[data-skin='halo'][data-mode] .smsg .dpick button.on :is(small, b) { color: 
 html[data-skin='halo'][data-mode] .smsg .sch-box { border: 0; border-radius: 22px; background: rgba(255, 255, 255, .6); box-shadow: none; }
 html[data-skin='halo'][data-mode='dark'] .smsg .sch-box { background: rgba(255, 255, 255, .06); }
 html[data-skin='halo'] .smsg .sch-box > * + * { border-top: 0; }
-html[data-skin='halo'] .smsg .dpick { gap: 7px; padding: 12px 12px 4px; }
-html[data-skin='halo'][data-mode] .smsg .dpick button { width: 58px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .8); box-shadow: 0 1px 2px rgba(30, 30, 60, .06); }
+html[data-skin='halo'] .smsg .dpick { gap: 7px; padding: 12px 14px 12px; }
+html[data-skin='halo'][data-mode] .smsg .dpick button { width: 70px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .8); box-shadow: 0 1px 2px rgba(30, 30, 60, .06); }
 html[data-skin='halo'][data-mode='dark'] .smsg .dpick button { background: rgba(255, 255, 255, .08); box-shadow: none; }
-html[data-skin='halo'] .smsg .dpick button small { font-size: 9.5px; font-weight: 600; }
+/* Today and Tomorrow stay inside their tile, and the chosen one's glow inside the row (Alex, 27 Dec 2026: "they spill over") */
+html[data-skin='halo'] .smsg .dpick button small { max-width: 100%; box-sizing: border-box; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; font-weight: 600; letter-spacing: 0; }
+html[data-skin='halo'][data-mode] .smsg .dpick button.on { box-shadow: 0 2px 8px color-mix(in srgb, var(--halo) 30%, transparent); }
 html[data-skin='halo'] .smsg .dpick button b { font-size: 19px; font-weight: 600; }
 html[data-skin='halo'] .smsg .tpick-lens { width: 176px; height: 42px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--halo) 13%, transparent); box-shadow: none; }
 html[data-skin='halo'] .smsg .wheel { height: 160px; }
@@ -931,6 +933,7 @@ html[data-skin='halo'] .smsg .tpick-colon { color: var(--halo); }
 html[data-skin='halo'] .smsg .sch-hint { margin: 0 12px; text-align: center; font-size: 12px; }
 html[data-skin='halo'] .modal:has(.smsg) .modal-foot { padding: 6px 18px 18px; }
 html[data-skin='halo'][data-theme][data-mode] .modal:has(.smsg) .smsg-go { min-height: 48px; border-radius: 999px !important; font-weight: 600; }
+@media (max-width: 374px) { html[data-skin='halo'][data-theme][data-mode] .modal:has(.smsg) .smsg-go { padding: 4px 14px; font-size: 13.5px; line-height: 1.2; } html[data-skin='halo'] .modal:has(.smsg) .smsg-go span { white-space: normal; } }
 
 /* a settings page reached from inside another (Chat Folders, Auto-Reply, Language, a folder) keeps its Back and its Done:
    the rule that clears the chat head's extra round buttons took them away too, so there was no way back and nothing for

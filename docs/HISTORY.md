@@ -1166,5 +1166,5 @@ any more: an email (or Apple, Google) is enough, and a number can be added, so f
 app always asks for an email. Same words on /u/, llms.txt and RoarMe's page on roarstars.com.
 
 **27 Dec 2026, RoarFx Mask goes on sale** (Alex: "start the sale of the Mask, normally"). roartransfer-pay mails the buyer the key and the installer after a first order (subscription.created / activated, or
-transaction.completed for life), once, and never fails Paddle's notification for it. roarfx-mask has LIFE_OPEN: the lifetime order stays closed until transaction.completed is ticked on our address in Paddle.
-The sale itself is roarmask_sale.open in the database.
+transaction.completed for life), once, and never fails Paddle's notification for it. Paddle sends transaction.completed to our address since the same night, for every
+product: only the Mask's lifetime price is acted on, the rest is answered 200 and skipped. The sale itself is roarmask_sale.open in the database.

@@ -11,6 +11,7 @@ const chatFile = import('./Chat.jsx')
 const Chat = lazy(() => chatFile)
 import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'
+import { wearStart } from './appConf.js'
 
 // Starting with no connection (Alex, 13 Dec 2026, from a colleague on a plane: "it stays on this screen and says nothing").
 // The sign-in kept on the device and the profile kept from last time open RoarMe at once, with the chats kept on the
@@ -136,6 +137,7 @@ export default function App() {
     if (profile && t !== (theme || 'glass')) setPrefs({ theme: t })
   }, [theme, profile?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (session !== undefined) wearStart(session?.user) // whose starting look and switches (appConf.js)
   if (session === undefined || (uid && profile === undefined)) return <Splash />
   if (!session) return <Auth />
   if (!aal) return <Splash />

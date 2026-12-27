@@ -13,6 +13,7 @@ import { SOUNDS, chime } from './prefs.js'
 import { choose } from './sure.jsx'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
 import { FULL } from './fullIcons.jsx'
+import { featOn } from './appConf.js'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
    with another app whenever they want; a full contacts suite", from the sample https://claude.ai/artifact/DFB7sDjj3c7TyQhTTWmHnv,
@@ -357,7 +358,7 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
         {person ? (seen ? <p className="cc-sub">{seen}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}
         <div className="cc-acts">
           {person && <button type="button" onClick={onMessage} aria-label="Message">{I.chats}</button>}
-          {person
+          {person && featOn('calls')
             ? <span className="bk-callwrap"><button type="button" className={callMenu ? 'on' : ''} onClick={() => (e.phones?.length ? setCallMenu((v) => !v) : onCall(false))} aria-label="Call">{I.phone}</button>
               {callMenu && (
                 <>
@@ -369,7 +370,7 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
                 </>
               )}</span>
             : tel && <a href={telHref(tel)} aria-label="Call">{I.phone}</a>}
-          {person && <button type="button" onClick={() => onCall(true)} aria-label="Video call">{I.video}</button>}
+          {person && featOn('calls') && <button type="button" onClick={() => onCall(true)} aria-label="Video call">{I.video}</button>}
           {!person && tel && <a href={`sms:${tel.replace(/[^\d+]/g, '')}`} aria-label="Message">{I.chats}</a>}
           {mail && <a href={`mailto:${mail}`} aria-label="Email">{B.mail}</a>}
           {person && <button type="button" onClick={() => copyLink(inviteLink(person.username), 'Contact link copied')} aria-label="Copy Link">{I.link}</button>}

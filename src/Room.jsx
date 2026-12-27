@@ -44,6 +44,7 @@ import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
 import { RolesWindow, mentionsMe } from './roles.jsx'
 import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
+import { featOn, useAppConf } from './appConf.js'
 import { chatUpload } from './r2upload.js'
 import { Words, askWords, canWord } from './words.jsx'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
@@ -448,7 +449,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const recRef = useRef(null)
   // Telegram's way (Alex, 12 Nov): a tap on the microphone turns it into the camera and back; holding it records a voice
   // or a round video message, sliding left throws it away, sliding up locks it so the hand can let go
-  const [recMode, setRecMode] = useLocal('roarme-rec-mode', 'voice') // voice, video or roary
+  useAppConf() // Admin > Controls: what is switched off leaves the chat at once
+  const callsOn = featOn('calls'), roariesOn = featOn('roaries'), transferOn = featOn('transfer')
+  const [recKept, setRecMode] = useLocal('roarme-rec-mode', 'voice') // voice, video or roary
+  const recMode = recKept === 'roary' && !roariesOn ? 'voice' : recKept
   const [roaryCam, setRoaryCam] = useState(false)
   const [roaryUp, setRoaryUp] = useState(null) // the Roary being opened: { m, from }
   const [vrec, setVrec] = useState(null) // the round video being recorded: { started, cam, facing, locked, canFlip }
@@ -1069,6 +1073,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const shrinkVid = (f) => compress && isVideoFile(f) && !f.shrunk && (canCompressVideo() || !!f.nativePath || !!f.libId)
     const ok = files.filter((f) => {
       const most = PRO_OPEN ? 1024 ** 3 : TRANSFER_MAX // what goes by RoarTransfer from here
+      if (!transferOn && isBig(f, false) && !shrinkVid(f)) { setErr(`${f.name} is over ${chatMax(isAudioFile({ name: f.name, type: f.type })) / 1e6} MB, the most a chat takes.`); return false }
       if (f.size <= most || (!viaTransfer && proFile(f, isAudioFile({ name: f.name, type: f.type })))) return true
       setErr(proOn() || transferProNow() ? `${f.name} is over ${proOn() ? 2 : 1} GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
       return false
@@ -1373,7 +1378,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const openRoaryCam = () => { if (!navigator.mediaDevices?.getUserMedia) { setErr('This browser cannot open the camera.'); return } setRoaryCam(true) }
   // the microphone / camera / dynamite button: a tap goes to the next, a hold records (the dynamite opens its camera),
   // left throws away, up locks
-  const NEXT_REC = { voice: 'video', video: 'roary', roary: 'voice' }
+  const NEXT_REC = { voice: 'video', video: roariesOn ? 'roary' : 'voice', roary: 'voice' }
   const holdStart = (e) => {
     if (e.button) return
     if (recMode === 'roary') {
@@ -2688,7 +2693,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       onDragOver={(e) => dragOver(e)} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files?.length) { if (dropZ !== null) dropTo([...e.dataTransfer.files], 'quick'); else dropIn([...e.dataTransfer.files]) } else { const t = e.dataTransfer.getData('text/plain'); if (t) setText((v) => (v ? `${v} ${t}` : t)) } }}>
       {dropZ !== null && (
         <div className="dz3">
-          {DROP_ZONES.map(([k, ic, t]) => (
+          {DROP_ZONES.filter(([k]) => k !== 'rt' || transferOn).map(([k, ic, t]) => (
             <div key={k} className={`dz3-z${dropZ === k ? ' on' : ''}`} onDragOver={(e) => { e.stopPropagation(); dragOver(e, k) }}
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); dropTo([...(e.dataTransfer.files || [])], k) }}>
               {k === 'rt' ? <TransferMark /> : <><i>{ic}</i><b>{t}</b></>}
@@ -2706,8 +2711,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               <Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={40} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} online={dotOf(other)} />
               <span className="head-text"><strong>{sealOn && <i className="head-lock" title="Encrypted Chat is on">{I.lock}</i>}{goldName(room.kind === 'direct' && other && paws?.includes(other.id), title)}{official && OFFICIAL}{room.kind !== 'group' && batteryText(other) && <i className={`head-batt${other?.battery_charging ? ' charging' : ''}`} title="Battery">{batteryText(other)}</i>}{room.kind !== 'group' && onComputer(other) && <i className="head-batt head-pc" title="On a computer" aria-label="On a computer">{PC_I}</i>}</strong>{typingSub ? <small className="head-typing">{typingSub}<i /><i /><i /></small> : sub && <small>{sub}</small>}</span>
             </button>
-            <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>
-            <button type="button" className="round head-video" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>
+            {callsOn && <button type="button" className="round" onClick={() => onCall(false)} aria-label="Voice call" title="Voice call">{I.phone}</button>}
+            {callsOn && <button type="button" className="round head-video" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>}
             <button type="button" className="round head-find" onClick={() => { setFind(''); setFindAt(0) }} aria-label="Search in this chat" title="Search in this chat">{I.search}</button>
             {/* on a phone the chat list (with its Tasks button) is another screen, so Tasks is here too */}
             {onTasks && <button type="button" className="round tasks-btn only-phone" onClick={onTasks} aria-label="Tasks" title="Tasks">{I.tasks}{tasksCount > 0 && <i>{tasksCount > 99 ? '99+' : tasksCount}</i>}</button>}
@@ -2719,7 +2724,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             {pinned && !picked && <button type="button" className="round pin-mini" onClick={openPins} aria-label="Pinned messages" title="Pinned messages">{I.pin}{pinNew && <i />}</button>}
             <span className="plus-wrap">
               {/* Halo shows the picture here, round, in place of ⋯ (Alex, 12 Nov, from a picture he sent); it opens the profile, as the name does */}
-              <button type="button" className="head-ava" onClick={() => { if (ohm) { haptic(6); setHandMenu((v) => !v) } else if (isSavedRoom(room, me.id)) onInfo(); else setCallsOpen(true) }} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
+              <button type="button" className="head-ava" onClick={() => { if (ohm) { haptic(6); setHandMenu((v) => !v) } else if (isSavedRoom(room, me.id) || !callsOn) onInfo(); else setCallsOpen(true) }} aria-label={isSavedRoom(room, me.id) ? 'Info' : 'Call'} title={isSavedRoom(room, me.id) ? 'Info' : 'Call'}><Avatar src={room.kind === 'group' ? room.avatar_url : other?.avatar_url} name={title} size={44} group={room.kind === 'group'} saved={isSavedRoom(room, me.id)} /></button>
               <span className="head-calls" aria-hidden={!callsOpen}>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(false) }} aria-label="Voice call" title="Voice call" tabIndex={callsOpen ? 0 : -1}>{I.phone}</button>
                 <button type="button" onClick={() => { setCallsOpen(false); onCall(true) }} aria-label="Video call" title="Video call" tabIndex={callsOpen ? 0 : -1}>{I.video}</button>
@@ -2733,8 +2738,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                     <button type="button" onClick={() => setMedia(true)}>{I.image}<span>Photos, videos & files</span></button>
                     <button type="button" onClick={onInfo}>{I.info}<span>Info</span></button>
                     <button type="button" onClick={() => { setFind(''); setFindAt(0) }}>{I.search}<span>Search</span></button>
-                    {!isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(true)}>{I.video}<span>Video call</span></button>}
-                    {!isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(false)}>{I.phone}<span>Voice call</span></button>}
+                    {callsOn && !isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(true)}>{I.video}<span>Video call</span></button>}
+                    {callsOn && !isSavedRoom(room, me.id) && <button type="button" onClick={() => onCall(false)}>{I.phone}<span>Voice call</span></button>}
                   </div>
                 </>
               )}
@@ -2760,8 +2765,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                           )}
                         </div>
                       )}
-                    <button type="button" onClick={() => { setHeadMenu(false); onCall(true) }} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeadSub('') }}>{I.video}<span>Video</span></button>
-                    {room.kind !== 'group' && <button type="button" onClick={() => { setHeadMenu(false); setSchedOpen(true) }} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeadSub('') }}>{I.timer}<span>Schedule Call</span></button>}
+                    {callsOn && <button type="button" onClick={() => { setHeadMenu(false); onCall(true) }} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeadSub('') }}>{I.video}<span>Video</span></button>}
+                    {callsOn && room.kind !== 'group' && <button type="button" onClick={() => { setHeadMenu(false); setSchedOpen(true) }} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeadSub('') }}>{I.timer}<span>Schedule Call</span></button>}
                     {room.kind !== 'group' && other && <button type="button" onClick={() => { setHeadMenu(false); onNewGroup(other) }}>{I.people}<span>Create Group</span></button>}
                     <button type="button" onClick={() => { setHeadMenu(false); setMedia(true) }}>{I.image}<span>Photos, videos & files</span></button>
                     {pinned && <button type="button" onClick={() => { setHeadMenu(false); setPinView(true) }}>{I.pin}<span>Pinned messages</span></button>}
@@ -3043,7 +3048,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             )}
             {editing && mediaMsg(editing) && <button type="button" className="round edit-media-btn" disabled={savingMedia} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setEditMenu({ left: r.left, bottom: window.innerHeight - r.top + 8 }) }} aria-label="Change Photo" title="Change Photo">{SWAP_I}</button>}
             {!editing && !sealOn && <button type="button" className="round" onClick={() => { attachCam.current = true; setAttach([]) }} aria-label="Photo, video or file" title="Add Media">{I.plus}</button>}
-            {!editing && !sealOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" data-tip="transfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
+            {!editing && !sealOn && transferOn && <button type="button" className={`round compose-transfer${transferHidden ? ' busy' : ''}`} onClick={() => { setTransferOpen(true); setTransferHidden(false) }} aria-label="RoarTransfer" data-tip="transfer" title={transferHidden ? `RoarTransfer: uploading, ${Math.round(transferPct * 100)}%` : 'RoarTransfer'}>{I.transfer}{transferHidden && <i className="rt-pct">{Math.round(transferPct * 100)}%</i>}</button>}
             {/* the $ (Alex, 22 Nov): only in PROjects, My Payment and Expenses straight to the Production Hub */}
             {!editing && !sealOn && payOn && <PayButton room={room} toast={toast} />}
             <span className={`compose-box${replyTo || editing ? ' has-ref' : ''}${sched.list.length ? ' cmt-far' : ''}`}>
@@ -3130,13 +3135,13 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   aria-label={editing ? 'Save' : 'Send'} title={editing ? 'Save (Enter)' : 'Send (Enter) · hold for more · slide up for Important'}>{editing ? I.check : I.send}</button>
               : <button key="rec" type="button" ref={noLoupe} className={`round rec-btn${recMode === 'video' ? ' vmode' : ''}${rec || vrec ? ' holding' : ''}`} onPointerDown={holdStart} onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => { if (e.detail === 0) (recMode === 'roary' ? openRoaryCam() : recMode === 'video' ? startVideo(true) : startVoice(true)) }}
-                  aria-label={recMode === 'roary' ? 'Roary: hold for the camera, tap for voice' : recMode === 'video' ? 'Video message: hold to record, tap for Roary' : 'Voice message: hold to record, tap for video'}
-                  title={recMode === 'roary' ? 'Hold for a Roary · Tap for voice' : recMode === 'video' ? 'Hold to record video · Tap for Roary' : 'Hold to record · Tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
+                  aria-label={recMode === 'roary' ? 'Roary: hold for the camera, tap for voice' : recMode === 'video' ? (roariesOn ? 'Video message: hold to record, tap for Roary' : 'Video message: hold to record, tap for voice') : 'Voice message: hold to record, tap for video'}
+                  title={recMode === 'roary' ? 'Hold for a Roary · Tap for voice' : recMode === 'video' ? (roariesOn ? 'Hold to record video · Tap for Roary' : 'Hold to record video · Tap for voice') : 'Hold to record · Tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
           </div>
         )}
         {gifOpen && !sealOn && (
           <Suspense fallback={null}>
-            <GifPick me={me} btn={gifBtn} gifs={!editing} onEmoji={putEmoji} onClose={shutEmoji} onError={setErr} onGif={(g) => sendGif(() => gifRow(g))} onMine={(x) => sendGif(() => myGifRow(x, room.room_id))}
+            <GifPick me={me} btn={gifBtn} gifs={!editing && featOn('gifs')} ours={featOn('moji')} onEmoji={putEmoji} onClose={shutEmoji} onError={setErr} onGif={(g) => sendGif(() => gifRow(g))} onMine={(x) => sendGif(() => myGifRow(x, room.room_id))}
               onMake={(f) => { setGifOpen(false); setGifMake({ files: [f], cap: '' }) }} />
           </Suspense>
         )}
@@ -3278,7 +3283,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       )}
       {sealAsk && <SealAsk ask={sealAsk} people={people} onClose={() => setSealAsk(null)} onTurnOn={turnOn} />}
       {attach && <AttachSheet initial={attach} cameraFirst={attachCam.current} meId={me.id} onResend={resend} onClose={() => setAttach(null)} onSend={(f, c, comp, asFile) => sendFiles(f, c, comp, false, { asFile })} onFull={sealOn ? undefined : sendFull}
-        onTransfer={() => { setTransferHidden(false); setTransferOpen(true) }} transferSlot={setTransferSlot}
+        onTransfer={transferOn ? () => { setTransferHidden(false); setTransferOpen(true) } : undefined} transferSlot={setTransferSlot}
         onLocation={(location) => sendCard(location.name, { location }, '', () => setAttach(null))}
         onLive={sendLive}
         onPoll={sendPoll}

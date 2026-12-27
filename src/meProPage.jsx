@@ -5,16 +5,16 @@ import { fmtBytes, supabase } from './lib.js'
 import { I, svg } from './ui.jsx'
 import { locale } from './i18n.js'
 import { PRO_PILL } from './chatCommon.jsx'
-import { WORDS_OPEN, askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
+import { askPawsAgain, chatMax, loadMePro, payCall, useMePro, wordsOpen } from './mePro.js'
 import { FULL } from './fullIcons.jsx'
 
 const S = 17
 const ROWS = [
-  ['#3aa7e8', svg(FULL.file, S), '2 GB in a chat', 'Any file, as it is. Free sends 150 MB.'],
+  ['#3aa7e8', svg(FULL.file, S), '2 GB in a chat', `Any file, as it is. Free sends ${chatMax() / 1e6} MB.`],
   ['#5e6ad2', svg(FULL.case, S), '50 GB of space', 'Your big files stay in the chat.'],
   ['#e8743b', svg(FULL.plane, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
   ['#34a56f', svg(FULL.people, S), '10 accounts', 'All on one device. Free keeps 2.'],
-  ...(WORDS_OPEN ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
+  ...(wordsOpen('voice') && wordsOpen('words') ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
     ['#b0588f', I.translate, 'Translation', 'In your own language. 1,000 messages a month.']] : []),
   ['#c9902a', svg(<path d="M5 20 12 4l7 16M7.6 14h8.8" />, S), 'A gold name', 'Everyone sees yours in gold.'],
 ]
@@ -78,7 +78,7 @@ export function MeProPage({ me, toast }) {
         </div>
         <div className="set-box">
           <button type="button" className="set-row set-pick set-nav" aria-expanded={!!big} onClick={showBig}><span className="set-text">Biggest Files</span><i className={`set-chev${big ? ' rp-open' : ''}`}>{I.right}</i></button>
-          {big && !big.length && <div className="set-row"><span className="set-text"><small>Files over 150 MB that you send will show here.</small></span></div>}
+          {big && !big.length && <div className="set-row"><span className="set-text"><small>{`Files over ${chatMax() / 1e6} MB that you send will show here.`}</small></span></div>}
           {(big || []).map((f) => (
             <button key={f.message} type="button" className="set-row set-pick" onClick={() => { window.location.hash = `m=${f.room}/${f.message}` }}>
               <span className="set-text"><span className="rp-name" data-raw="">{f.name || 'File'}</span><small data-raw="">{day(f.at)}</small></span><small className="set-val" data-raw="">{fmtBytes(f.size)}</small>

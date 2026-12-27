@@ -166,12 +166,14 @@ function WhatsNew() {
 }
 
 /* the card in the app when a newer Mac or Windows app is out */
-export function UpdateCard() {
+// ask: Admin > Controls > Ask for an Update: the card comes back at every start, also after Later
+export function UpdateCard({ ask = false }) {
   // the Mac App Store's copy is updated by the App Store: no offer to download (Alex, 20 Nov)
   if (typeof window !== 'undefined' && window.roarDesktop?.store) return <WhatsNew />
-  return <><WhatsNew /><UpdateOffer /></>
+  return <><WhatsNew /><UpdateOffer ask={ask} /></>
 }
-function UpdateOffer() {
+function UpdateOffer({ ask }) {
+  const [later1, setLater1] = useState(false) // put away until the next start
   // 1.4.9 on: the app downloads a new version by itself and only asks for a restart (desktop/updater.js)
   const desk = typeof window !== 'undefined' ? window.roarDesktop?.update : null
   const [us, setUs] = useState(null)
@@ -200,10 +202,10 @@ function UpdateOffer() {
   }
   if (!ready && !guide) return null
   const kind = thisComputer() || 'mac-arm'
-  const later = () => { try { localStorage.setItem(SKIP, latest) } catch { /* private window */ } setSkip(latest) }
+  const later = () => { setLater1(true); try { localStorage.setItem(SKIP, latest) } catch { /* private window */ } setSkip(latest) }
   return (
     <>
-      {ready && skip !== latest && !guide && (
+      {ready && !later1 && (ask || skip !== latest) && !guide && (
         <div className="upd" role="status">
           <i className="upd-ico">{I.download}</i>
           <span className="upd-text"><b>{`New RoarMe app: ${latest} ${BETA}`}</b><small>You have {installed}. Download it one last time: from 1.4.9 on, RoarMe updates itself.</small><Notes v={latest} /></span>

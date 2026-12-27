@@ -8,7 +8,7 @@ import { locale } from './i18n.js'
 import { I, Modal } from './ui.jsx'
 import { PRICING, daysText, gbText, plansFor, r2Transfer, transferPro, transferProNow } from './r2upload.js'
 import { inApp } from './push.js'
-import { proOn } from './mePro.js'
+import { chatMax, proOn } from './mePro.js'
 import { MiniPlayer, MusicTile } from './extras.jsx'
 import { isAudioFile } from './player.jsx'
 import { FULL } from './fullIcons.jsx'
@@ -498,7 +498,7 @@ export function MyTransfers({ toast }) {
       {err && <p className="adm-err">{err}</p>}
       <div className="adm-list">
         {!list && !err && <p className="muted">Loading…</p>}
-        {list && !shown.length && <p className="muted">{show === 'live' ? 'Nothing live right now.' : 'You have not sent anything with RoarTransfer yet. Files over 150 MB in a chat go with it.'}</p>}
+        {list && !shown.length && <p className="muted">{show === 'live' ? 'Nothing live right now.' : `You have not sent anything with RoarTransfer yet. Files over ${chatMax() / 1e6} MB in a chat go with it.`}</p>}
         {shown.map((t) => {
           const alive = transferAlive(t)
           return (

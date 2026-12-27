@@ -10,11 +10,12 @@ import { roomForAccount, accounts, addAccount, signOutHere, switchAccount } from
 import { RINGS, SENT, URGENT } from './sounds.js'
 import { QrScan } from './qrLogin.jsx'
 import { RxPic, RxSet } from './rx.jsx'
-import { HALO_ACCENTS, DEFAULTS, folderTint, FONTS, REACTIONS, SOUNDS, rxSix, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
+import { HALO_ACCENTS, startPrefs, folderTint, FONTS, REACTIONS, SOUNDS, rxSix, TEXT_SIZES, applyMode, chime, inThemeLab, setPrefs, usePrefs } from './prefs.js'
 import { WallTiles } from './extras.jsx'
 import { ColorPick } from './themeEditor.jsx'
 import { TOYS } from './toys.js'
 import { useWalls, wallLook } from './walls.js'
+import { featOn } from './appConf.js'
 import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
@@ -253,7 +254,7 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
       case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')
       case 'admin': return lab && nav(id, I.people, '#d40000', <>Admin<small>Only you see this</small></>)
       case 'pro': return proShown(me) && nav(id, PRO_WORD, '', <>RoarMe Pro<small>More room for what you send</small></>)
-      case 'projects': return nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
+      case 'projects': return featOn('projects') && nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
       case 'mail': return lab && nav(id, MAIL_I.mail, '', <><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
       case 'tasks': return lab && nav(id, FOOT_I.tasks, '', <><TasksWord /><small>To-dos, reminders and Remind Me</small></>, null, null, ' set-proj')
       case 'news': return nav(id, NEWS_I, '#3aa7e8', <>What's New<small>Every update, what it brought</small></>)
@@ -1186,7 +1187,7 @@ function Appearance({ p, toast, me, setMe }) {
   const pickAccent = (patch) => {
     const toBw = patch.accent === 'h-bw', wasBw = p.accent === 'h-bw'
     if (toBw && !wasBw) setPrefs({ ...patch, bwBack: p.background || '', bwWas: [p.accent, p.accentHex || ''], background: 'white' })
-    else if (!toBw && wasBw) setPrefs({ ...patch, background: p.bwBack || DEFAULTS.background, bwBack: '' })
+    else if (!toBw && wasBw) setPrefs({ ...patch, background: p.bwBack || startPrefs().background, bwBack: '' })
     else setPrefs(patch)
   }
   // B&W stands among the Toys too (Alex, 27 Dec: "put the black and white theme here"): the same look as the colour's dot, one
@@ -1197,7 +1198,7 @@ function Appearance({ p, toast, me, setMe }) {
   const pickToy = (k) => {
     if (k === toyOn) return
     if (k === 'bw') { pickAccent({ accent: 'h-bw', accentHex: '', toy: '' }); return }
-    const [accent, accentHex] = p.bwWas || [DEFAULTS.accent, DEFAULTS.accentHex]
+    const [accent, accentHex] = p.bwWas || [startPrefs().accent, startPrefs().accentHex]
     if (p.accent === 'h-bw') pickAccent({ accent, accentHex, toy: k })
     else setPrefs({ toy: k })
   }
@@ -1295,11 +1296,12 @@ function Appearance({ p, toast, me, setMe }) {
 // moves of old settings, and everything that is not a setting (chats, contacts, accounts, mail accounts, the passcode).
 const RESET_KEEP = ['lang', 'folderOrder', 'folderNames', 'hiddenFolders', 'folderExtra', 'folderTags', 'pro']
 function ResetAll({ p, toast }) {
+  const first = startPrefs()
   const go = async () => {
     if (!(await sure('Reset all settings? The look, notifications and sounds, chats, data and mail settings go back to how RoarMe starts. Your chats, contacts, folders and accounts stay.'))) return
     let raw = {}; try { raw = JSON.parse(localStorage.getItem('roarme-prefs') || '{}') || {} } catch { /* private window */ }
-    const next = { ...DEFAULTS }
-    for (const [k, v] of Object.entries(raw)) if (RESET_KEEP.includes(k) || !(k in DEFAULTS)) next[k] = v
+    const start = startPrefs(), next = { ...start }
+    for (const [k, v] of Object.entries(raw)) if (RESET_KEEP.includes(k) || !(k in start)) next[k] = v
     try { localStorage.setItem('roarme-prefs', JSON.stringify(next)); localStorage.removeItem('roarme-walls') } catch { /* private window */ }
     window.dispatchEvent(new Event('roarme-prefs'))
     import('./mail.jsx').then((m) => m.resetMailPrefs()).catch(() => {})
@@ -1309,9 +1311,9 @@ function ResetAll({ p, toast }) {
   return (
     <Box note="The look, notifications and sounds, chats, Data and Storage, and calls go back to how RoarMe starts. The language, your folders, chats, contacts and accounts stay as they are.">
       {/* the look back to how RoarMe starts (Alex, 9 Nov); every chat's own wallpaper goes too */}
-      <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(DEFAULTS[k])) && !hasChatWalls()} onClick={async () => {
+      <button type="button" className="set-row set-pick danger" disabled={LOOK_KEYS.every((k) => JSON.stringify(p[k]) === JSON.stringify(first[k])) && !hasChatWalls()} onClick={async () => {
         if (!(await sure('Reset the look of RoarMe on this device?'))) return
-        setPrefs(Object.fromEntries(LOOK_KEYS.map((k) => [k, DEFAULTS[k]])))
+        setPrefs(Object.fromEntries(LOOK_KEYS.map((k) => [k, first[k]])))
         try { localStorage.removeItem('roarme-walls') } catch { /* private window */ }
         toast('The look is back to how RoarMe starts')
       }}><span className="set-text">Reset Appearance</span></button>

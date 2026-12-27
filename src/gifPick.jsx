@@ -58,10 +58,10 @@ const WIDE = () => window.innerWidth > 760
 
 let lastTab = 'emoji' // it opens where it was left
 
-export default function GifPick({ me, btn, gifs = true, onEmoji, onGif, onMine, onMake, onClose, onError }) {
+export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, onGif, onMine, onMake, onClose, onError }) {
   const [desk] = useState(WIDE)
   const [tabNow, setTab] = useState(lastTab)
-  const tab = tabNow === 'gifs' && !gifs ? 'emoji' : tabNow
+  const tab = (tabNow === 'gifs' && !gifs) || (tabNow === 'roar' && !ours) ? 'emoji' : tabNow
   useEffect(() => { lastTab = tab }, [tab])
   const [emoAt, setEmoAt] = useState('Recent')
   const [jump, setJump] = useState(null)
@@ -146,7 +146,7 @@ export default function GifPick({ me, btn, gifs = true, onEmoji, onGif, onMine, 
               : list.length ? <Grid cols={desk ? 3 : 2} list={list} onPick={send} />
                 : <div className="gfx-none"><p>No GIFs found</p></div>}
       </div>
-      <Seg tab={tab} gifs={gifs} setTab={(t) => { if (t === tab) return; setTab(t); setTyped(''); setQ(''); setEmoAt('Recent'); haptic(6); if (body.current) body.current.scrollTop = 0 }} />
+      <Seg tab={tab} gifs={gifs} ours={ours} setTab={(t) => { if (t === tab) return; setTab(t); setTyped(''); setQ(''); setEmoAt('Recent'); haptic(6); if (body.current) body.current.scrollTop = 0 }} />
     </div>
   )
   return desk ? createPortal(panel, document.body) : panel
@@ -169,14 +169,14 @@ function Grid({ cols, list, onPick }) {
   )
 }
 
-function Seg({ tab, gifs, setTab }) {
+function Seg({ tab, gifs, ours, setTab }) {
   const ref = useRef(null)
   const [at, setAt] = useState(null)
-  useLayoutEffect(() => { const b = ref.current?.querySelector('.on'); if (b) setAt({ width: b.offsetWidth, transform: `translateX(${b.offsetLeft}px)` }) }, [tab, gifs])
+  useLayoutEffect(() => { const b = ref.current?.querySelector('.on'); if (b) setAt({ width: b.offsetWidth, transform: `translateX(${b.offsetLeft}px)` }) }, [tab, gifs, ours])
   return (
     <nav className="gfx-seg" ref={ref}>
       {at && <i style={at} />}
-      {[['roar', 'RoarMoji'], ['emoji', 'Emoji'], ...(gifs ? [['gifs', 'GIFs']] : [])].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+      {[...(ours ? [['roar', 'RoarMoji']] : []), ['emoji', 'Emoji'], ...(gifs ? [['gifs', 'GIFs']] : [])].map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
     </nav>
   )
 }

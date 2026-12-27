@@ -6,7 +6,7 @@ import { supabase, vidLink } from './lib.js'
 import { lang } from './i18n.js'
 import { plainText } from './format.jsx'
 import { I } from './ui.jsx'
-import { WORDS_OPEN, proOn } from './mePro.js'
+import { proOn, wordsOpen } from './mePro.js'
 
 const AI = 'https://roarme-ai.alexisdigipro.workers.dev/'
 const KEY = 'roarme-words', KEEP = 200
@@ -20,7 +20,7 @@ const put = (k, text) => {
 }
 
 /** what the menu offers for this message: 'voice', 'words' or nothing */
-export const canWord = (m) => (!WORDS_OPEN || !proOn() || !m || m.sealed || m.deleted_at ? '' : m.kind === 'voice' && m.file?.path ? 'voice' : m.kind === 'text' && m.body && !m.file ? 'words' : '')
+export const canWord = (m) => (!proOn() || !m || m.sealed || m.deleted_at ? '' : m.kind === 'voice' && m.file?.path && wordsOpen('voice') ? 'voice' : m.kind === 'text' && m.body && !m.file && wordsOpen('words') ? 'words' : '')
 
 /** asks for it; text: the message's own words. Throws in the reader's words */
 export async function askWords(m, text) {
@@ -49,8 +49,8 @@ export function Words({ m }) {
   const read = () => (busy.has(k) ? 1 : all.find(([x]) => x === k)?.[1] || '')
   const [got, set] = useState(read)
   useEffect(() => { const f = () => set(read()); f(); window.addEventListener(KEY, f); return () => window.removeEventListener(KEY, f) }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!got || !WORDS_OPEN) return null
   const voice = m.kind === 'voice'
+  if (!got || !wordsOpen(voice ? 'voice' : 'words')) return null
   return (
     <span className="wd-box">
       <span className="wd-head">{voice ? I.mic : I.translate}<small>{got === 1 ? (voice ? 'Writing it…' : 'Translating…') : voice ? 'In Writing' : 'Translation'}</small>{got !== 1 && <button type="button" onClick={(e) => { e.stopPropagation(); put(k, ''); tell() }} aria-label="Hide" title="Hide">{I.x}</button>}</span>

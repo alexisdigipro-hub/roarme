@@ -8,6 +8,7 @@ import { gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { createPortal, flushSync } from 'react-dom'
 import { boxOf, keepShape, picShaped, shapeOf } from './shapes.js'
 import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
+import { featOn } from './appConf.js'
 import { errText, haptic, fileLink, fold, foldHas, lastSeenText, thumbOf, fmtBytes, shrinkImage, supabase, timeOf, picLink, picNow, vidLink, vidNow, SITE_URL } from './lib.js'
 import { Veil } from './blurMedia.jsx'
 import { EMOJIS, haloish, setPrefs, usePrefs } from './prefs.js'
@@ -931,7 +932,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
   // photos and videos from the Gallery (or the library) go through the full-screen editor before they are sent
   if (!psOff && files.length > 0 && !asFile && files.every((f) => /^(image|video)\//.test(f.type || ''))) {
     return <PsGuard onFail={() => setPsOff(true)}><Suspense fallback={null}><PhotoSend files={files} start={psStart} caption={caption} setCaption={setCaption}
-      canGif onBack={() => { setFiles([]); setPsStart(0) }}
+      canGif={featOn('gifs')} onBack={() => { setFiles([]); setPsStart(0) }}
       onReplace={(i, nf) => setFiles((l) => l.map((x, k) => (k === i ? nf : x)))}
       onSend={(kept, compress) => onSend(kept, caption.trim(), compress, false)}
       onFull={onFull && ((kept, days) => onFull(kept, caption.trim(), days))} /></Suspense></PsGuard>
@@ -969,7 +970,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
                 <button type="button" className="attach-more" onClick={() => (asFile ? doc : gal).current?.click()} aria-label="Add more">{I.plus}</button>
               </div>
               {asFile && <small className="muted attach-raw">Sent as files, exactly as they are.</small>}
-              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? `Over ${chatMax() / 1e6} MB: it goes by RoarTransfer, up to ${PRO_OPEN ? 1 : 3} GB, kept 3 days.` : `${big.length} files over ${chatMax() / 1e6} MB go by RoarTransfer, kept 3 days.`}</small>}
+              {big.length > 0 && <small className="attach-transfer">{big.length === 1 ? !onTransfer ? `Over ${chatMax() / 1e6} MB, the most a chat takes.` : `Over ${chatMax() / 1e6} MB: it goes by RoarTransfer, up to ${PRO_OPEN ? 1 : 3} GB, kept 3 days.` : !onTransfer ? `${big.length} files are over ${chatMax() / 1e6} MB, the most a chat takes.` : `${big.length} files over ${chatMax() / 1e6} MB go by RoarTransfer, kept 3 days.`}</small>}
             </>
           ) : tab === 'transfer' && onTransfer ? (
             <div className="as-transfer" ref={transferSlot} />
@@ -1007,7 +1008,7 @@ export function AttachSheet({ initial = [], cameraFirst = false, meId, onResend,
               {/* papers only, sent exactly as they are (Alex, 24 Dec 2026: "keep Files only for documents"); photos and videos
                   go from Media, with Full Quality there */}
               <div className="as-tiles"><AsTile wide icon={FT_I.folder} title="Choose Files" sub="PDF, scripts, ZIP. Sent as they are" onClick={() => doc.current?.click()} /></div>
-              <div className="asf-limit"><span><b>{proOn() ? 'Up to 2 GB in the chat' : `Up to ${chatMax() / 1e6} MB in the chat`}</b><small>{`Bigger? RoarTransfer sends up to ${gbText(plansFor(proHead)[0].max)}.`}</small></span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
+              <div className="asf-limit"><span><b>{proOn() ? 'Up to 2 GB in the chat' : `Up to ${chatMax() / 1e6} MB in the chat`}</b>{onTransfer && <small>{`Bigger? RoarTransfer sends up to ${gbText(plansFor(proHead)[0].max)}.`}</small>}</span>{onTransfer && <button type="button" className="asf-go" onClick={() => setTab('transfer')}>Transfer</button>}</div>
             </FilesPane>
           ) : (
             <>

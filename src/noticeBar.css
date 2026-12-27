@@ -1,0 +1,9 @@
+/* the line Admin sends to everyone (noticeBar.jsx): over the top of the app, under the clock and the window buttons */
+.ntb { position: fixed; z-index: 45; left: 0; right: 0; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); width: min(560px, calc(100vw - 24px)); box-sizing: border-box; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 26px; color: #15181d; background: #fff; box-shadow: 0 12px 34px rgba(20, 30, 60, .2), inset 0 0 0 1px rgba(20, 30, 60, .06); }
+html[data-mode='dark'] .ntb { color: #f2f3f5; background: #2a2c32; box-shadow: 0 14px 38px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .09); }
+.ntb > i { flex: none; display: grid; color: var(--halo-l, var(--accent)); }
+html[data-mode='dark'] .ntb > i { color: var(--halo-d, var(--accent)); }
+.ntb > p { flex: 1; min-width: 0; margin: 0; max-height: 9.6em; overflow-y: auto; scrollbar-width: none; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ntb > p::-webkit-scrollbar { display: none; }
+.ntb > button { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; cursor: pointer; }
+.ntb > button svg { width: 14px; height: 14px; }

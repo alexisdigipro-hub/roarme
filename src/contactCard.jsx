@@ -7,6 +7,7 @@ import { Avatar, CropModal, I, Modal } from './ui.jsx'
 import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { HubMemberBox } from './hub.jsx'
+import { featOn } from './appConf.js'
 
 /* A contact's card (Alex, 21 Oct, like the iPhone's Contacts): a tap on someone in Contacts opens it. The big
    picture and the name, round Message · Call · Video, then what we know: the username, their bio, my note for them,
@@ -114,8 +115,8 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
 
         <div className="cc-acts">
           <button type="button" onClick={onMessage} aria-label="Message" title="Message">{I.chats}</button>
-          <button type="button" onClick={() => onCall(false)} aria-label="Call" title="Call">{I.phone}</button>
-          <button type="button" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>
+          {featOn('calls') && <button type="button" onClick={() => onCall(false)} aria-label="Call" title="Call">{I.phone}</button>}
+          {featOn('calls') && <button type="button" onClick={() => onCall(true)} aria-label="Video call" title="Video call">{I.video}</button>}
           <button type="button" onClick={() => copy(link(), 'Contact link copied')} aria-label="Copy Link" title="Copy Link">{I.link}</button>
         </div>
 

@@ -94,6 +94,13 @@ async function road(label, { w, h, phone }) {
     { const d = page.locator('.day.dl .dl-hit').first(); await d.waitFor({ timeout: 5000 }); await d.click(); await page.locator('.day.dl.show').first().waitFor({ timeout: 3000 }); await page.waitForTimeout(300); await d.click(); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
     await page.locator('.room-view textarea').first().waitFor({ timeout: 5000 })
   })
+  await step('the microphone turns to the camera, then to the dynamite of a Roary', async () => {
+    const b = page.locator('.room-view .rec-btn').first()
+    for (let i = 0; i < 2; i++) { await b.click(); await page.waitForTimeout(400) }
+    await b.locator('.ry-stick').waitFor({ timeout: 3000 })
+    await b.click(); await page.waitForTimeout(400)
+    if (await b.locator('.ry-stick').count()) throw new Error('the dynamite does not go back to the microphone')
+  })
   if (phone) await step('back to the list', async () => { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) })
   if (phone) await step('a slide in the middle turns the folder, from the edge it opens the chat\'s buttons', async () => {
     const box = await page.locator('.rooms .room').first().boundingBox(), y = box.y + box.height / 2

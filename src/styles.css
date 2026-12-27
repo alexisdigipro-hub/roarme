@@ -10321,3 +10321,66 @@ html:root:root:root:root[data-bw][data-mode='dark'] .msg:not(.mine) .bubble .quo
 html:root:root:root:root[data-bw][data-mode='dark'] .msg:not(.mine) .bubble .quote b { color: #fff !important; }
 /* the time beside a photo's words, by Day: it stood in the dark pill made for lying on the photo, grey on grey */
 html:root:root:root:root[data-mode='light']:not([data-toy]) .msg .bubble.pic > .text ~ .meta { background: none !important; color: var(--muted) !important; }
+
+/* Roaries (Alex, 27 Dec 2026; src/roary.jsx, roaryOpen.jsx): the dynamite in the microphone's button, the plain dark message,
+   the camera and the 15 seconds */
+.rec-btn .ry-stick { width: 34px; height: 34px; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.ry-line { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs, 14.5px); }
+button.ry-line { cursor: pointer; }
+.ry-line svg { flex: none; }
+.ry-line b { font-weight: 650; }
+.ry-line i { font-style: normal; opacity: .7; }
+html:root:root:root:root:root:root:root:root:root:root .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b { background: #17181d !important; color: #fff !important; border-color: transparent !important; }
+html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b { background: #4b4b50 !important; }
+html:root:root:root:root:root:root:root:root:root:root .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-o { background: #e3e6eb !important; color: #5c6069 !important; box-shadow: none !important; }
+html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-o { background: #2a2a2e !important; color: #b4b4ba !important; }
+html:root:root:root:root:root:root:root:root:root:root .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b :is(.meta, .ticks, .who, b, i) { color: inherit !important; }
+html:root:root:root:root:root:root:root:root:root:root .msg .bubble.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b.ry-b .meta { opacity: .72; }
+.sys-note.ry-note > span { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+.sys-note.ry-note > span > span { overflow: visible; }
+.ry-full { position: fixed; inset: 0; z-index: 4000; background: #000; color: #fff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.ry-full .flip { transform: scaleX(-1); }
+.ry-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 16px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer; }
+.ry-x svg { width: 20px; height: 20px; }
+.ry-cam { display: flex; flex-direction: column; align-items: center; animation: ry-in .22s ease-out; }
+.ry-stage { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; border-radius: 0 0 30px 30px; background: #0c0c0e; }
+.ry-stage > :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ry-err { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 40px; text-align: center; font-size: 15px; }
+.ry-foot { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 100%; height: 132px; padding: 0 20px; margin-bottom: env(safe-area-inset-bottom, 0px); }
+.ry-say { position: absolute; left: 20px; right: 20px; top: 10px; text-align: center; font-size: 13px; opacity: .8; }
+.ry-shut { position: relative; width: 76px; height: 76px; margin-top: 22px; border: 0; padding: 0; background: none; cursor: pointer; touch-action: none; }
+.ry-shut i { position: absolute; inset: 9px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.ry-shut.on i { transform: scale(.55); background: #ff3b30; }
+.ry-shut:disabled { opacity: .4; }
+.ry-shut svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.ry-shut circle { fill: none; stroke: #fff; stroke-width: 6; }
+.ry-shut.on circle { stroke: #ff3b30; stroke-dasharray: 1; animation: ry-fill 15s linear; }
+.ry-flip { position: absolute; right: 26px; top: 56px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
+.ry-flip:disabled { opacity: .35; }
+.ry-send { height: 52px; min-width: 150px; margin-top: 22px; padding: 0 34px; border: 0; border-radius: 26px; background: #fff; color: #0d0d10; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.ry-view { background: rgba(0, 0, 0, .55); transition: background .2s; }
+.ry-view.on { background: #000; }
+.ry-view > :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: var(--ry-x, 50%) var(--ry-y, 50%); pointer-events: none; }
+.ry-view.on > :is(video, img) { opacity: 1; animation: ry-grow .34s cubic-bezier(.2, .9, .3, 1); }
+.ry-view.on > .flip { animation-name: ry-in; }
+.ry-view.out { opacity: 0; transition: opacity .2s; }
+.ry-wait { position: absolute; left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: ry-spin .8s linear infinite; }
+.ry-rim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ry-rim rect { x: 3px; y: 3px; width: calc(100% - 6px); height: calc(100% - 6px); rx: 44px; fill: none; stroke-width: 5px; stroke-linecap: round; }
+.ry-rim-b { stroke: rgba(255, 255, 255, .25); }
+.ry-rim-l { stroke: #fff; stroke-dasharray: 1 2; animation: ry-run linear forwards; }
+.ry-count { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font-size: 150px; line-height: 1; font-weight: 900; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); pointer-events: none; animation: ry-tick .3s cubic-bezier(.25, 1.45, .45, 1); }
+@keyframes ry-in { from { opacity: 0; } }
+@keyframes ry-grow { from { opacity: 0; transform: scale(.2); } }
+@keyframes ry-tick { from { transform: scale(1.35); } }
+@keyframes ry-spin { to { transform: rotate(1turn); } }
+@keyframes ry-run { to { stroke-dashoffset: 1; } }
+@keyframes ry-fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (min-width: 761px) {
+  .ry-cam { background: rgba(0, 0, 0, .82); justify-content: center; }
+  .ry-cam .ry-stage { flex: none; width: auto; height: min(72vh, 760px); aspect-ratio: 9 / 16; border-radius: 30px; }
+  .ry-cam .ry-foot { width: 380px; }
+  .ry-rim rect { rx: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ry-view.on > :is(video, img), .ry-count, .ry-cam { animation: none; } }
+:is(html[data-lite], html[data-still]) :is(.ry-view.on > img, .ry-view.on > video, .ry-count, .ry-cam) { animation: none; }

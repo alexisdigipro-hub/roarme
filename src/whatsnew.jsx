@@ -13,6 +13,18 @@ import { NEWS_EL } from './whatsnew-el.js'
 
 export const NEWS = [
   {
+    id: '2026-12-27',
+    date: '27 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        'Roaries: tap the microphone until the dynamite comes, hold it and the camera opens. Your photo or video opens once, for 15 seconds, and is gone.',
+      ] },
+      { title: 'On iPhone', items: [
+        'Roaries: a screenshot is told to both of you with a line in the chat, and the photo or video is kept out of it.',
+      ] },
+    ],
+  },
+  {
     id: '2026-12-26',
     date: '26 December 2026',
     sections: [

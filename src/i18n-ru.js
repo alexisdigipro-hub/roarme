@@ -1,5 +1,6 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Encrypted Chat has a calmer window: what it does stands on one soft tile, with one button to turn it on. The bar over the writing box, while it is on, lost its frame.": "У шифрования более спокойное окно: всё, что оно делает, собрано на одной мягкой плитке, с одной кнопкой для включения. Панель над полем ввода, пока оно включено, теперь без рамки.",
   "Add Media": "Добавить медиа",
   "Hold to record · Tap for video": "Удерживай для записи · Нажми для видео",
   "Hold to record video · Tap for Roary": "Удерживай для записи видео · Нажми для Roary",

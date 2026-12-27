@@ -15,6 +15,7 @@ export const EL = {
   "Symbols": "Символы",
   "Flags": "Флаги",
   "Emoji, Formatting, Encrypted Chat": "Эмодзи, форматирование, шифрованный чат",
+  "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.": "Настройки стали компактнее: 11 строк на первой странице вместо 17, в том же порядке, что и на iPhone. Устройства теперь в Аккаунте, папки и автоответ в Чатах, Язык, Что нового и Экономия в Общих, AllMedia в данных и памяти. Ничего не убрано.",
   "RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "RoarMoji, эмодзи, GIF: личико в поле ввода открывает одно окно со всем сразу. Обычные эмодзи, наши в Puffy и Chrome и тысячи GIF.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Наши эмодзи встают прямо в текст, а отправленный один большой и двигается. Нажми, чтобы увидеть ещё раз.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Эмодзи, форматирование и замок шифрованного чата: три значка в одном стиле, на компьютере всегда на месте. На телефоне их поднимает одна кнопка.",

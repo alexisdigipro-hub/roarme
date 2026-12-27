@@ -10604,6 +10604,9 @@ html[data-desktop] { --sat: var(--bar); }
 /* over a black screen the Mac's three are light, or by Day nobody would see them */
 html.h-black .mwb { color: #fff; }
 
+/* the Status row's dot stands under the round icons of the rows round it (27 Dec 2026) */
+.set-dotcol { flex: none; display: grid; place-items: center; width: 30px; }
+.set-dotcol > * { margin: 0; }
 /* the chosen row, the same everywhere (Alex, 27 Dec 2026: "wherever there is a choice, as in the messages, that light; not the
    old-looking one"): the open chat's quiet flat tint. --pick is what is chosen, --pick-over what the pointer or the keyboard is on.
    A row in a box wears it as a pill inside the box, and the lines above and under it step aside. No row has a frame or a shine,

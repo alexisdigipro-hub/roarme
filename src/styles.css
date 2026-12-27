@@ -10408,3 +10408,31 @@ html:root:root:root:root:root:root:root:root .msg .bubble.pic.solo > .rx.rx-in >
 .rx-sky { position: fixed; inset: 0; z-index: 4100; overflow: hidden; pointer-events: none; }
 .rx-sky > * { position: absolute; left: 0; top: 0; object-fit: contain; }
 .rx-sky > i { width: 140px; height: 140px; border: 9px solid #ffc21a; border-radius: 50%; }
+
+/* the arrow at the end of the six and what it brings down (Alex, 27 Dec 2026); the menu under it steps back meanwhile */
+.rx-pick .rx-down i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 10%, transparent); transition: transform .24s cubic-bezier(.2, .9, .3, 1); }
+.rx-pick .rx-down svg { width: 16px; height: 16px; }
+.msg-menu .rx-pick .rx-down:hover { transform: none; }
+.rx-all .rx-down i { transform: rotate(180deg); }
+.rx-more { grid-column: 1 / -1; justify-self: stretch; display: grid; grid-template-columns: repeat(6, 1fr); padding: 0 0 10px; visibility: hidden; }
+.rx-all .rx-more { visibility: visible; }
+.msg-menu .rx-pick .rx-more button { width: auto; height: 42px; display: grid; place-items: center; animation: none; }
+.msg-menu .rx-more button.on { border-radius: 14px; }
+.msg-menu .menu-list { transition: opacity .16s; }
+.msg-menu .rx-all ~ .menu-list { opacity: 0; pointer-events: none; }
+html[data-toy] .rx-all { border-image-source: var(--t-box) !important; border-image-slice: var(--t-cut) fill !important; }
+
+/* Settings > Chats: the reactions' pack and one's six */
+.rx-packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+.rx-packs button, .rx-places button, .rx-pool button { border: 0; padding: 0; background: none; box-shadow: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.rx-packs button { gap: 6px; padding: 12px 6px 10px; border-radius: 18px; font-size: 15px; }
+.rx-packs b { font-weight: 600; }
+.rx-packs span { display: flex; justify-content: center; gap: 5px; }
+.rx-packs .rxp { width: 32px; height: 32px; margin: 0; }
+.rx-packs button.on, .rx-places button.on { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px var(--rx-accent, var(--halo-mine)); }
+.rx-places, .rx-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 10px; }
+.rx-places { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.rx-places button { height: 50px; border-radius: 16px; }
+.rx-pool button { height: 48px; border-radius: 14px; }
+.rx-places .rxp { width: 36px; height: 36px; } .rx-pool .rxp { width: 33px; height: 33px; }
+.rx-pool .in .rxp { opacity: .3; }

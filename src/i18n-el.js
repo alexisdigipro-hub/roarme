@@ -1,5 +1,10 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "The pack is how you see them, in every chat.": "Το πακέτο είναι όπως τις βλέπεις εσύ, σε κάθε συνομιλία.",
+  "Your six": "Η εξάδα σου",
+  "Pick a place, then the reaction you want there.": "Διάλεξε μια θέση και μετά την αντίδραση που θέλεις εκεί.",
+  "Puffy": "Φουσκωτό",
+  "Reactions": "Αντιδράσεις",
   "Opened": "Ανοίχτηκε",
   "It was opened, so it is gone.": "Το άνοιξαν, οπότε χάθηκε.",
   "Open Roary": "Άνοιγμα Roary",

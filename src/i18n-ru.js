@@ -1,5 +1,11 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Тридцать наших реакций в двух наборах, Надувной и Хром. Стрелка в конце ряда открывает их все, а набор и свою шестёрку выбирают в Настройки > Чаты.",
+  "The pack is how you see them, in every chat.": "Набор это то, как их видишь ты, во всех чатах.",
+  "Your six": "Твоя шестёрка",
+  "Pick a place, then the reaction you want there.": "Выбери место, потом реакцию для него.",
+  "Puffy": "Надувной",
+  "Reactions": "Реакции",
   "Opened": "Открыто",
   "It was opened, so it is gone.": "Его открыли, поэтому его больше нет.",
   "Roaries: a Roary in the chat is now the dynamite alone, with a burning star. Tap it and it blows up into its photo or video.": "Roaries: теперь Roary в чате это только динамит с горящей звездой. Нажми, и он взорвётся своим фото или видео.",

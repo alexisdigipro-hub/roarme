@@ -141,6 +141,9 @@ const ver = versions.find((v) => /PREPARE_FOR_SUBMISSION|REJECTED/.test(v.attrib
 if (!ver) { console.log('::error::No iOS version waiting to be filled (Prepare for Submission)'); process.exit(1) }
 console.log(`Version: ${ver.attributes.versionString} (${ver.attributes.appVersionState || ver.attributes.appStoreState})`)
 
+// version in a listing.json (27 Dec 2026): Roardino's first page was made as 1.0 while its build is 1.1.0
+if (L.version && L.version !== ver.attributes.versionString) await step(`Version number ${L.version}`, () => api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id, attributes: { versionString: L.version } } }))
+
 await step('Copyright', () => api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id, attributes: { copyright: L.copyright } } }))
 
 await step('Description, keywords, promotional text, support URL', async () => {

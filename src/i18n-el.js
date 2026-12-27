@@ -1414,6 +1414,8 @@ export const EL = {
   "Balloon": "Μπαλόνι",
   "Claws 1": "Νυχιές 1", "Claws 2": "Νυχιές 2",
   "Claws": "Νυχιές",
+  "Four new Claws to choose as the app icon: Settings > Appearance > App Icon": "Τέσσερις νέες νυχιές για εικονίδιο της εφαρμογής: Ρυθμίσεις > Εμφάνιση > Εικονίδιο εφαρμογής",
+  "White Claws": "Λευκές νυχιές", "Mono Claws": "Ασπρόμαυρες νυχιές", "Light Claws": "Ανοιχτές νυχιές", "Red Claws": "Κόκκινες νυχιές",
   "Leopard": "Λεοπάρ",
   "Thermal": "Θερμικό",
   "The icon did not change. Try again.": "Το εικονίδιο δεν άλλαξε. Δοκίμασε ξανά.",

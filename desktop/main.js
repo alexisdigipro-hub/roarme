@@ -306,6 +306,7 @@ ipcMain.on('roar:badge', (_e, n) => {
 ipcMain.handle('roar:get', () => ({ ...settings, openAtLogin: app.getLoginItemSettings().openAtLogin, platform: process.platform }))
 // App Icon in Settings > Appearance (appIcon.js)
 ipcMain.handle('roar:icon', () => appIcon.known(settings.icon))
+ipcMain.handle('roar:icon-names', () => appIcon.NAMES)
 ipcMain.handle('roar:icon-set', (_e, name) => { settings.icon = appIcon.set(String(name || '')); saveSettings(); return settings.icon })
 // Touch ID for RoarMe's passcode lock (Alex, 26 Nov): a page inside the app cannot make a passkey that asks for the
 // finger, so the lock asks the Mac itself (LocalAuthentication through Electron)

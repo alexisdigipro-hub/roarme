@@ -5015,14 +5015,22 @@ html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b >
 .cap-far { margin-top: 8px; font-size: calc(var(--fs, 15px) * .87); opacity: .75; }
 .cap-here { align-self: stretch; margin-top: 14px; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 /* opened: the padlock small on the top edge, the words in the middle; long ones wider and from the left */
-html:root:root:root:root:root:root:root:root .msg:has(.cap-card.open) { margin-top: 44px; }
-html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) { padding-top: 48px !important; }
+html:root:root:root:root:root:root:root:root .msg:has(.cap-card.open) { margin-top: 36px; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) { width: 262px; padding: 54px 18px 10px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) > .meta { margin: 5px 0 0 auto !important; }
 html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.long) { width: 290px; }
-.cap-card.open { --s: 78px; }
-.cap-card.open .cap-lock { position: absolute; left: 50%; top: -47px; margin-left: -39px; }
+.cap-card.open { --s: 72px; }
+.cap-card.open .cap-lock { position: absolute; left: 50%; top: -25px; margin-left: -36px; } /* only the shackle stands out of the card, clear of the message above (Alex, 27 Dec) */
 .cap-said { max-width: 100%; margin: 0; font-size: calc(var(--fs, 15px) * 1.13); line-height: 1.4; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; }
 .cap-card.long .cap-said { align-self: stretch; font-size: var(--fs, 15px); font-weight: 400; text-align: left; text-wrap: wrap; }
-.cap-rule { width: 28px; height: 1px; margin: 12px 0 5px; background: currentColor; opacity: .28; }
+.cap-rule { height: 1px; margin: 11px 0 3px; background: currentColor; opacity: .28; }
+/* its foot is one row: when it opens at the left, the time and the ticks at the right (Alex, 27 Dec) */
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
+html:root:root:root:root:root:root:root:root:root:root:root .msg .bubble.cap-b:has(.cap-card.open) > :is(.who, .quote, .rx) { flex: 0 0 100%; box-sizing: border-box; }
+.cap-card.open { display: contents; }
+.cap-card.open > :is(.cap-said, .cap-rule, .cap-far) { flex: 0 0 100%; }
+.cap-card.open > .cap-rule { opacity: .16; }
+.cap-card.open > .cap-sub { margin: 0; text-align: left; }
 .cap-card.turning > :not(.cap-lock) { opacity: 0; transition: opacity .25s .45s; }
 .cap-lock.hop { animation: cap-hop .7s cubic-bezier(.3, .1, .4, 1); }
 .cap-card.popped > :not(.cap-lock) { animation: cap-words-in .55s .16s cubic-bezier(.22, 1, .36, 1) backwards; }

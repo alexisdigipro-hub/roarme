@@ -9022,9 +9022,10 @@ html:root:root:root:root:root:root .msg.mine .bubble:has(.trx) :is(.meta, .ticks
 
 /* Bold and italic letters the same size as the rest (Alex, 5 Dec: "when I press bold the letters get smaller"): the
    marks are Unicode's mathematical sans-serif letters (fancy.jsx), which the iPhone drew from a smaller fallback face.
-   Roar Math is Noto Sans Math (SIL OFL) cut down to only those letters (Latin, Greek, digits), a touch larger; any
-   other letter never reaches it (unicode-range), so it goes first in every stack. */
-@font-face { font-family: 'Roar Math'; src: url('./assets/roar-math.woff2') format('woff2'); unicode-range: U+1D5D4-1D63B, U+1D6E2-1D715, U+1D756-1D789, U+1D7EC-1D7F5; size-adjust: 106%; font-display: swap; }
+   Roar Math is Noto Sans (SIL OFL) with only those letters (Latin, Greek, digits) and their accents, a touch larger,
+   written by scripts/roar-math.py; any other letter never reaches it (unicode-range), so it goes first in every stack.
+   Where words are only read, fancy.jsx drawMarks makes them plain letters again (.mrk), bold in the reader's own face. */
+@font-face { font-family: 'Roar Math'; src: url('./assets/roar-math.woff2') format('woff2'); unicode-range: U+300-304, U+306-308, U+30A-30C, U+327-328, U+1D5D4-1D63B, U+1D6E2-1D715, U+1D756-1D789, U+1D7EC-1D7F5; size-adjust: 106%; font-display: swap; }
 html:root:root body, html:root:root :is(button, input, textarea, select) { font-family: 'Roar Math', Inter, -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif; }
 html:root:root[data-font] body, html:root:root[data-font] :is(button, input, textarea, select) { font-family: 'Roar Math', var(--font) !important; }
 
@@ -10745,3 +10746,12 @@ html[data-mode='light']:root:root .ldb.lens::before { background: rgba(255, 255,
   .modal .ldb b { font-size: 20px; line-height: 23px; }
   .modal .ldb small { font-size: 12.5px; }
 }
+
+/* bold, italic, underlined and struck letters where they are read (fancy.jsx drawMarks; Alex, 27 Dec 2026) */
+html:root em.mrk { font: inherit; color: inherit; margin: 0; padding: 0; background: none; }
+html:root em.mrk-b { font-weight: 700; }
+html:root em.mrk-i { font-style: italic; }
+html:root em.mrk-u { text-decoration: underline; text-underline-offset: .14em; }
+html:root em.mrk-s { text-decoration: line-through; }
+html:root em.mrk-u.mrk-s { text-decoration: underline line-through; }
+html:root .gname em.mrk { text-decoration-color: var(--gn2); }

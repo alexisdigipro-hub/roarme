@@ -72,6 +72,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Reorder (reorder.jsx): a message's place in a chat is placeOf(m) (ord_at, else created_at); created_at stays when it was sent (time shown, read marks, pages).
 - Emoji, formatting (an A on its line), lock in the writing box: composeTools.jsx (classes cmt-, no frame, one line and height; always all three on a computer, one button on a phone). Its window is gifPick.jsx with emojiPick.jsx (RoarMoji | Emoji | GIFs, in that order; the list and words in assets/emoji, Unicode CLDR).
   Ours in a message (ours.jsx, classes rme-) are the reactions' pictures: the plain emoji and one unseen sign after it, U+2063 Puffy, U+2064 Chrome. What cuts, cleans or compares a message's words keeps those signs. A writing box draws them with OursOver.
+- Bold, italic, underline and strike are Unicode letters in the text (fancy.jsx). A new place that shows a message's or a chat's words draws them with tmlWord or drawMarks; the writing box has the font Roar Math (scripts/roar-math.py).
 - The first set of our own emoji (RoarMoji, Roary, Roar Emoji) is off: moji.jsx MOJI_ON, pictures in mojiFiles.js, not in the build.
 
 ## Database (Supabase bzmjhbnwhdwmncxkqkdl)

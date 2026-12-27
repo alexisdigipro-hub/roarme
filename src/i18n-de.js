@@ -1,5 +1,6 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "The screen before you send a photo or video has a new look: the cut, the caption, Send and the tools together on one plate of glass.": "Der Bildschirm vor dem Senden eines Fotos oder Videos sieht neu aus: Schnitt, Bildunterschrift, Senden und Werkzeuge zusammen auf einer Glasfläche.",
   "Thirty reactions of our own in two packs, Puffy and Chrome. The arrow at the end of the row brings them all down, and Settings > Chats is where you pick the pack and your own six.": "Dreißig eigene Reaktionen in zwei Paketen, Prall und Chrom. Der Pfeil am Ende der Reihe zeigt sie alle, und unter Einstellungen > Chats wählst du das Paket und deine sechs.",
   "The pack is how you see them, in every chat.": "Das Paket ist, wie du sie siehst, in jedem Chat.",
   "Your six": "Deine sechs",

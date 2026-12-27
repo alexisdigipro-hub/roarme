@@ -53,6 +53,15 @@ const nativeAsk = async () => { try { await native().verifyIdentity({ reason: 'U
 // the Mac app (desktop/, Electron) asks the Mac's own Touch ID; the lock then keeps bio 'mac' (Alex, 26 Nov)
 const macTouch = () => (typeof window !== 'undefined' ? window.roarDesktop?.touchId : null)
 const macAsk = async () => { try { return !!(await macTouch()?.ask()) } catch { return false } }
+// the device's own check with no Passcode Lock behind it (a Locked Message with Face ID, src/capsule.jsx): the face, or the
+// phone's passcode where the face does not work; Touch ID in the Mac app. false where there is none of these, or it did not pass
+export const deviceName = () => (inApp() ? bioName() : macTouch() ? 'Touch ID' : '')
+export async function deviceAsk(reason) {
+  if (macTouch()) return macAsk()
+  const P = native()
+  if (!P) return false
+  try { await P.verifyIdentity({ reason, title: reason, useFallback: true }); return true } catch { return false }
+}
 export async function bioAvailable() {
   if (macTouch()) { try { return !!(await macTouch().can()) } catch { return false } }
   if (inApp()) { try { return !!(await native()?.isAvailable({ useFallback: false }))?.isAvailable } catch { return false } }

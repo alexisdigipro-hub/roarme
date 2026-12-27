@@ -34,7 +34,8 @@ export async function leaveWords(room, title, meId, plain) {
 export const arrowOpen = { at: 0 }
 // PRO in letters of our own, for Settings and Pro's own page
 const PRO_LETTERS = <g fill="none" stroke="currentColor" strokeWidth="2.1"><path d="M8.05 15.2V5.85h3.3a2.75 2.75 0 0 1 0 5.5h-3.3M18.35 15.2V5.85h3.5a2.7 2.7 0 0 1 0 5.4h-3.5M21.7 11.2l3 4" /><ellipse cx="33" cy="10" rx="4.25" ry="4.25" /></g>
-export const PRO_WORD = <svg className="rp-word" viewBox="7 4.7 31.3 10.6" aria-hidden="true">{PRO_LETTERS}</svg>
+// Settings' row of RoarMe Pro: a gold letter, for Pro is a name in gold (Alex, 27 Dec 2026). The PRO mark stands on the gift's card alone (giftPro.jsx)
+export const PRO_A = <svg className="rp-word" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20 12 4l7 16M7.6 14h8.8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 export const PRO_PILL = <svg className="rp-pill" viewBox="0 0 45 20" aria-hidden="true">{PRO_LETTERS}</svg>
 // Who has RoarMe Pro wears no mark: the name itself is gold and a light passes over it (Alex, 27 Dec 2026, "3" of five ideas; before
 // it a paw, then a gold PRO). An emoji in a name keeps its own colours: gold is cut to the letters, so it gets a span that is painted

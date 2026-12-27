@@ -46,7 +46,7 @@ import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
 import { chatUpload } from './r2upload.js'
 import { Words, askWords, canWord } from './words.jsx'
 import { BundleCard, TRANSFER_DAYS, TRANSFER_MAX, TransferMark, TransferWindow } from './transfer.jsx'
-import { r2Transfer } from './r2upload.js'
+import { gbText, plansFor, r2Transfer, transferProNow } from './r2upload.js'
 import { useWalls, wallLook } from './walls.js'
 import { endsText, useGroupEnd } from './groupEnd.jsx'
 import { canCompressVideo, compressVideo, isVideoFile, prepareVideo, releaseVideo } from './videoCompress.js'
@@ -1022,6 +1022,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       for (const f of files) { if (stopped) break; const w = f.whole ? await f.whole() : f; sameLight(w, f); list.push(w) } // from the iPhone's library: the whole original
       if (stopped) return
       const total = list.reduce((k, f) => k + f.size, 0) || 1
+      const { max } = plansFor(transferProNow()).find((x) => x.days === days) || {} // the library's originals are weighed only now
+      if (total > max) throw new Error(`This is over ${gbText(max)}, the most you can send at once.`)
       setOut(id, { stage: 'up', size: total })
       const job = r2Transfer({ onProgress: (d) => setOut(id, { p: Math.min(1, d / total) }) })
       holder.abort = () => { stopped = true; job.stop(); dropLight(files); dropOut(id) }
@@ -1063,7 +1065,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const ok = files.filter((f) => {
       const most = PRO_OPEN ? 1024 ** 3 : TRANSFER_MAX // what goes by RoarTransfer from here
       if (f.size <= most || (!viaTransfer && proFile(f, isAudioFile({ name: f.name, type: f.type })))) return true
-      setErr(proOn() ? `${f.name} is over 2 GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
+      setErr(proOn() || transferProNow() ? `${f.name} is over ${proOn() ? 2 : 1} GB. Send it with RoarTransfer.` : `${f.name} is over ${most / 1024 ** 3} GB, the most RoarTransfer takes.`)
       return false
     })
     // Safari lets a video play only from inside the tap: each clip is readied now, before anything waits (not one the

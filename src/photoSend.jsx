@@ -8,7 +8,7 @@ import { libFrames, shrinkNative, startJob } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { fmtBytes, haptic } from './lib.js'
 import { GIF_MAX } from './gif.jsx'
-import { PLANS, PRO_PLANS, transferPro, transferProNow } from './r2upload.js'
+import { daysText, gbText, plansFor, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
 
 const NO_REC = { steps: [], trim: null }
@@ -254,7 +254,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const [days, setDays] = useState(1)
   const [gifWish, setGif] = useState(gifOn) // one video goes as a GIF: six seconds at most, small, no sound (gif.jsx)
   const [pro, setPro] = useState(transferProNow)
-  useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [full])
+  useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(r) }); return () => { alive = false } }, [full])
   const [mode, setMode] = useState('')
   const [busy, setBusy] = useState(false)
   const [img, setImg] = useState(null) // the working picture (a canvas) of the photo shown
@@ -659,9 +659,11 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   // only its length cut and not in full quality: the iPhone does it itself in seconds, from the video in its library
   const quick = (f, r) => !full && !gif && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
   const slow = vidEdit && changed && vTrim[1] - vTrim[0] > 60 && !quick(file, rec)
-  const plans = pro ? PRO_PLANS : PLANS
+  const plans = plansFor(pro) // the same choices as the Transfer tab: Free 1 GB for 1 or 3 days (Alex, 27 Dec 2026)
+  useEffect(() => { if (!plans.some((x) => x.days === days)) setDays(plans[0].days) })
   // a library video is here in its lighter copy: how big the original is shows only once it is fetched
   const fullSize = kept.some((f) => f.shrunk || f.libId) ? 0 : kept.reduce((n, f) => n + (f.size || 0), 0)
+  const fullPlan = plans.find((x) => x.days === days) || plans[0], fullOver = fullSize > fullPlan.max
   const finish = (list) => (full ? onFull(list, days) : onSend(list, true))
   const send = () => {
     if (busy || exporting || !kept.length) return
@@ -805,14 +807,14 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
             <div className="phx-g phx-fq mo-rise">
               <div className="phx-fq-top"><b>Full Quality</b><small>{`Sent as a RoarTransfer link${fullSize ? ` · ${fmtBytes(fullSize)}` : ''}`}</small></div>
               <div className="phx-fq-days" role="radiogroup" aria-label="How long the link lasts">
-                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{x.days === 1 ? '1 day' : `${x.days} days`}</button>)}
+                {plans.map((x) => <button key={x.days} type="button" role="radio" aria-checked={days === x.days} disabled={fullSize > x.max} className={days === x.days ? 'on' : ''} onClick={() => { setDays(x.days); tick() }}>{daysText(x.days)}</button>)}
               </div>
-              <small>{`until ${untilDate(Date.now() + days * 864e5)}`}</small>
+              <small>{fullOver ? `This is over ${gbText(fullPlan.max)}, the most you can send at once.` : `until ${untilDate(Date.now() + days * 864e5)}`}</small>
             </div>
           )}
           <div className="phx-row">
             <label className="phx-cap"><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption…" /></label>
-            <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullSize > (plans.find((x) => x.days === days) || plans[0]).max)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
+            <button type="button" className="phx-send" disabled={busy || !kept.length || (full && fullOver)} onClick={send} aria-label={kept.length > 1 ? `Send ${kept.length}` : 'Send'}>{IC.send}{kept.length > 1 && <i className="phx-n">{kept.length}</i>}</button>
           </div>
           <div className="phx-tools">
             <button type="button" disabled={!editable} onClick={() => open('crop')}>{IC.crop}<small>Crop</small></button>

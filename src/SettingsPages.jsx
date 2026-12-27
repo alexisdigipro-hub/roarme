@@ -104,6 +104,7 @@ const FIND = [
   ['appearance', 'Name Colour', 'color name'], ['appearance', 'App Text Size', 'zoom font size'],
   ['appearance', 'Font', 'typeface letters'], ['appearance', 'Spacing', 'density'], ['appearance', 'Contacts', 'contacts shape'],
   ['general', 'Power Saving Mode', 'battery animation motion'], ['general', 'Reset Appearance', 'reset default'], ...(canIcon() ? [['appearance', 'App Icon', 'icon home screen dock']] : []),
+  ['privacy', 'Blur Media', 'photo video gif hide blur screen'],
   ['autoreply', 'Auto-Reply', 'away reply vacation'],
   ['language', 'Language', 'greek english russian german'],
   ['calls', 'Calls Tab', 'calls'], ['calls', 'Call devices', 'microphone camera speaker'],
@@ -849,6 +850,7 @@ function PhoneNumber({ toast, find }) {
 }
 
 function Privacy({ me, setMe, toast }) {
+  const p = usePrefs()
   const priv = me.privacy || {}
   const setPriv = async (k, v) => {
     const e = await saveMe(me, setMe, { privacy: { ...priv, [k]: v } })
@@ -869,6 +871,9 @@ function Privacy({ me, setMe, toast }) {
   }
   return (
     <>
+      <Box title="On My Screen" note="Only on your screen. A chat can have its own choice, in its profile under More.">
+        <Switch on={p.blurMedia} set={(v) => setPrefs({ blurMedia: v })} hint="Photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat">Blur Media</Switch>
+      </Box>
       <Box title="Who can see and reach me" note="My contacts: people you have a chat with.">
         {/* Share Battery (Alex, 20 Nov): off (Nobody) until one turns it on; others see it on the profile (src/battery.js) */}
         {[['last_seen', 'Last Seen and Online'], ['photo', 'Profile Photo'], ['groups', 'Who Can Add Me to Groups'], ['calls', 'Who Can Call Me'], ['battery', 'Share Battery', 'nobody']].map(([k, l, def = 'everybody']) => (

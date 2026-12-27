@@ -1,5 +1,11 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Blur Media": "Θόλωση",
+  "On My Screen": "Στην οθόνη μου",
+  "As in Settings": "Όπως στις ρυθμίσεις",
+  "Tap to view": "Πάτησε για προβολή",
+  "Photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat": "Φωτογραφίες, βίντεο και GIF μένουν θολά μέχρι να τα πατήσεις, και θολώνουν ξανά όταν βγεις από τη συνομιλία",
+  "Only on your screen. A chat can have its own choice, in its profile under More.": "Μόνο στη δική σου οθόνη. Κάθε συνομιλία μπορεί να έχει τη δική της επιλογή, στο προφίλ της, στα Περισσότερα.",
   "Add Media": "Προσθήκη πολυμέσων",
   "Hold to record · Tap for video": "Κράτα για εγγραφή · Πάτα για βίντεο",
   "Hold to record video · Tap for Roary": "Κράτα για εγγραφή βίντεο · Πάτα για Roary",

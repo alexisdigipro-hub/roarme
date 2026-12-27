@@ -4,6 +4,8 @@
    touches and no focus. Not for what already leaves its own way (the message menu and the chat's long-press view keep
    their own copies, *-out), nor for something replaced by another of the same kind in the same step. Off with Power
    Saving and reduced motion. */
+import { copyDrawn } from './blurMedia.jsx'
+
 const SEL = '.menu, .modal-back, .toast, .sub-fly, .cx-pick-back, .pdfv, .call-hold-pop'
 
 const calm = () => {
@@ -28,6 +30,7 @@ export function startExits() {
         let g
         try {
           g = n.cloneNode(true)
+          copyDrawn(n, g)
           g.classList.add('mo-out'); g.setAttribute('aria-hidden', 'true'); g.inert = true
           for (const v of g.querySelectorAll('video, audio, iframe')) v.remove()
           par.insertBefore(g, r.nextSibling && r.nextSibling.parentNode === par ? r.nextSibling : null)

@@ -17,6 +17,7 @@ export const NEWS = [
     date: '27 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Blur Media: photos, videos and GIFs stay blurred until you tap them, and blur again when you leave the chat. It is off until you turn it on: Settings > Privacy and Security. For one chat alone: its profile, More.",
         "Settings are tidier: 11 rows on the first page in place of 17, in the order of your iPhone's own Settings. Devices are in Account, Chat Folders and Auto-Reply in Chats, Language, What's New and Power Saving Mode in General, AllMedia in Data and Storage. Nothing was taken out.",
         'The icons are full now, all over the app and in every theme: the menu at the bottom, Settings, the menu of a message, a person\'s card, the calls.',
         'RoarMoji, Emoji, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.',

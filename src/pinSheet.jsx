@@ -4,6 +4,7 @@
 import { createPortal } from 'react-dom'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { dayLabel, fold, nameOf, picLink, thumbOf, timeOf } from './lib.js'
+import { Veil, useBlur } from './blurMedia.jsx'
 import { I, calm, colorOf } from './ui.jsx'
 import { formatText } from './format.jsx'
 import { sure } from './sure.jsx'
@@ -16,7 +17,9 @@ const GO = <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="c
 function PinPic({ file }) {
   const [url, setUrl] = useState('')
   useEffect(() => { let alive = true; picLink(thumbOf(file)).then((u) => { if (alive && u) setUrl(u) }, () => {}); return () => { alive = false } }, [file])
-  return url ? <img className="pns-pic" src={url} alt="" draggable={false} /> : <span className="pns-pic pns-pic-wait" />
+  const blur = useBlur()
+  const pic = url ? <img className="pns-pic" src={url} alt="" draggable={false} /> : <span className="pns-pic pns-pic-wait" />
+  return blur && url ? <span className="bmv-w bmv-pin">{pic}<Veil k={file.path} /></span> : pic
 }
 
 export function PinSheet({ list, me, people, group, look = {}, textOf, onClose, onGo, onUnpin, onUnpinAll }) {

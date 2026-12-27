@@ -5,7 +5,7 @@
    another program shows the ordinary emoji. Unlike the reactions, everyone sees the pack the writer chose. */
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { REACTIONS } from './prefs.js'
-import { rxOwn, rxPic } from './rx.jsx'
+import { rxLive, rxMoves, rxOwn, rxPic } from './rx.jsx'
 
 // a pack keeps its sign for ever, messages already sent stand on it; a new pack takes a free one (all of them unseen by Unicode)
 const SIGN = { puffy: '\u2063', chrome: '\u2064', graffiti: '\u2061', tattoo: '\u2062', punk: '\u206a', bling: '\u206b', lava: '\u206c', rag: '\u206d', scrap: '\u206e', slime: '\u206f' }
@@ -17,11 +17,16 @@ export const hasOurs = (s) => ANY.test(s || '') && RX.test(s)
 export const oursCount = (s) => (ANY.test(s || '') ? Math.floor(String(s).split(RX).length / 2) : 0)
 const parts = (s) => String(s).split(RX)
 
-/* one of them in a message: the size of a letter; alone in it, big, and it moves as it comes and when it is tapped */
+/* one of them in a message: the size of a letter; alone in it, big. Its drawing moves all the time while it is in sight
+   (rxLive), and a big one leaps when it is tapped; a pack without films yet leaps as it comes too. */
 function One({ w }) {
-  const ref = useRef(null), e = w.slice(0, -1)
-  useEffect(() => { if (ref.current?.closest('.msg.fresh .big-emoji')) rxOwn(ref.current, e, 250) }, [e])
-  return <img ref={ref} className="rme" src={rxPic(e, PACK[w.slice(-1)])} alt={w} draggable="false" onClick={(ev) => { if (ev.currentTarget.closest('.big-emoji') && Date.now() - (window.roarHeldAt || 0) > 800) rxOwn(ev.currentTarget, e) }} />
+  const ref = useRef(null), e = w.slice(0, -1), p = PACK[w.slice(-1)]
+  useEffect(() => {
+    const el = ref.current
+    if (!rxMoves(p) && el.closest('.msg.fresh .big-emoji')) rxOwn(el, e, 250)
+    return el.closest('.msg') ? rxLive(el, e, p) : undefined
+  }, [e, p])
+  return <img ref={ref} className="rme" src={rxPic(e, p)} alt={w} draggable="false" onClick={(ev) => { if (ev.currentTarget.closest('.big-emoji') && Date.now() - (window.roarHeldAt || 0) > 800) rxOwn(ev.currentTarget, e) }} />
 }
 /* words with ours drawn; rest() does the others */
 export function drawOurs(s, rest = (t) => t) {

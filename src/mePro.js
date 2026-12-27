@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react'
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from './lib.js'
 import { inThemeLab } from './prefs.js'
 import { inApp } from './push.js'
+import { featOn, freeMb } from './appConf.js'
 
 // open to everyone since 26 Dec 2026 (Alex: "open it"), with Free's own limits: 150 MB for every kind of file, transfers of
 // 1 GB for 1 or 3 days, two accounts. The sale itself has its switch in roartransfer-pay (ME_OPEN)
 export const PRO_OPEN = true
-// voice to text and translation (words.jsx): built and off (Alex, 26 Dec 2026: "these AI things, don't put them in yet")
-export const WORDS_OPEN = false
+// voice to text and translation (words.jsx): built and off (Alex, 26 Dec 2026: "these AI things, don't put them in yet"); since 27 Dec
+// the switch is Admin > Controls, Off or Me. For everyone only after the Privacy Policy and the Terms say it (docs/HISTORY.md)
+export const wordsOpen = (kind) => featOn(kind)
 export const PRO_CHAT = 2 * 1024 ** 3
 const MB = 1e6
 
@@ -48,7 +50,7 @@ export function useMePro() {
 }
 
 /** the biggest file that goes straight into a chat's own storage, and stays */
-export const chatMax = (song) => (PRO_OPEN ? 150 * MB : song ? 500 * 1024 * 1024 : 100 * MB)
+export const chatMax = (song) => (PRO_OPEN ? freeMb() * MB : song ? 500 * 1024 * 1024 : 100 * MB)
 /** one that goes there through Pro */
 export const proFile = (file, song) => proOn() && file.size > chatMax(song) && file.size <= PRO_CHAT
 export const accountsMax = (ids) => ((proOn() || (proShown() && ids.some((id) => read(id)?.pro))) ? 10 : PRO_OPEN ? 2 : 3)

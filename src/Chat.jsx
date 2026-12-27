@@ -30,6 +30,9 @@ import { looking, onLook } from './here.js'
 import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
+import { featOn, useAppConf } from './appConf.js'
+import { useDayCount } from './dayCount.js'
+import { NoticeBar } from './noticeBar.jsx'
 import { useFolderSync } from './folderSync.js'
 import { usePrefSync } from './prefSync.js'
 import { BookCard, BookEdit, BookIO, deleteEntry, entryName, entryText, keptBook, loadBook, maybeAskSync, offerPhone, saveEntry, shareVcf, sortKey, syncFromPhone } from './book.jsx'
@@ -88,7 +91,10 @@ export default function Chat({ me, setMe }) {
   // PROjects is off unless turned on in Settings > PROjects (Alex, 22 Nov: "off for users; whoever wants turns it on")
   const [proSwitch, setProSwitch] = useState(proSwitchNow)
   useEffect(() => { proSwitchLoad(me.id).catch(() => {}); const f = (e) => { setProSwitch(!!e.detail); setTimeout(() => loadRoomsRef.current?.(), 400) }; window.addEventListener('roarme-pro-switch', f); return () => window.removeEventListener('roarme-pro-switch', f) }, [me.id])
-  const proOn = proOk() && proSwitch
+  const conf = useAppConf() // Admin > Controls (appConf.js)
+  const proOn = proOk() && proSwitch && featOn('projects')
+  const callsTab = prefs.callsTab && featOn('calls')
+  useDayCount(me.id)
   // RoarMail inside RoarMe (Alex, 24 Nov): a hidden switch only he sees (Settings > RoarMail), kept on the device; on, the gold ROARMAIL folder
   const [mailSwitch, setMailSwitch] = useState(mailSwitchNow)
   useEffect(() => { syncMailWatch() }, [])
@@ -305,7 +311,7 @@ export default function Chat({ me, setMe }) {
     return () => { el.removeEventListener('scroll', check); ro.disconnect() }
   }, [tab, prefs.folderTabs, myFolders.length, !q.trim()]) // eslint-disable-line react-hooks/exhaustive-deps
   const [tasksOpen, setTasksOpen] = useState(() => { try { return localStorage.getItem('roarme-tasks') === '1' } catch { return false } })
-  const footLens = useLens(`${tab}|${prefs.callsTab}|${prefs.footWords}|${tasksOn}|${picking}|${tasksOpen}|${inMail}|${mailStep}`) // the Settings page open on the right
+  const footLens = useLens(`${tab}|${callsTab}|${prefs.footWords}|${tasksOn}|${picking}|${tasksOpen}|${inMail}|${mailStep}`) // the Settings page open on the right
   useLiquid(footLens, `${tab}|${picking}|${inMail}|${mailStep}`)
   // holding Settings in the bar at the foot (or a right click on it) shows the accounts on this device, to switch in a
   // tap (Alex, 26 Nov, from Telegram's); the tap that ends the hold does not open Settings
@@ -1826,7 +1832,7 @@ export default function Chat({ me, setMe }) {
   // Tasks and its tabs · Settings. Coming into Messages or Tasks from the right lands on its last folder or tab.
   const goStop = (dir) => {
     // the same order as the bar: Mail stands between Messages and Settings while it is on (Alex, 25 Nov)
-    const stops = ['contacts', ...(prefs.callsTab ? ['calls'] : []), 'chats', ...(mailOn ? ['mail'] : []), ...(tasksOn ? ['tasks'] : []), 'settings']
+    const stops = ['contacts', ...(callsTab ? ['calls'] : []), 'chats', ...(mailOn ? ['mail'] : []), ...(tasksOn ? ['tasks'] : []), 'settings']
     const cur = tasksOpen ? 'tasks' : tab === 'media' ? 'settings' : tab === 'chats' && folder === 'mail' && mailOn ? 'mail' : tab
     // Calls' All | Missed come before the pages beside it (Alex, 27 Nov): a slide goes All > Missed > Messages and back
     if (cur === 'calls' && !tasksOpen) {
@@ -2277,8 +2283,8 @@ export default function Chat({ me, setMe }) {
                   return (
                     <div className={`call-cap hold${cHold.out ? ' out' : ''}`} onClick={(e) => e.stopPropagation()}>
                       {x.p ? <>
-                        <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={go(() => startCall(x.p, directWith(x.p), false))}>{I.phone}</button>
-                        <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={go(() => startCall(x.p, directWith(x.p), true))}>{I.video}</button>
+                        {featOn('calls') && <button type="button" className="round" aria-label="Voice Call" title="Voice Call" onClick={go(() => startCall(x.p, directWith(x.p), false))}>{I.phone}</button>}
+                        {featOn('calls') && <button type="button" className="round" aria-label="Video Call" title="Video Call" onClick={go(() => startCall(x.p, directWith(x.p), true))}>{I.video}</button>}
                         <button type="button" className="round" aria-label="Message" title="Message" onClick={go(() => chatWith(x.p))}>{I.chats}</button>
                       </> : tel ? <button type="button" className="round" aria-label="Phone Call" title="Phone Call" onClick={go(() => { location.href = `tel:${tel.replace(/[^\d+]/g, '')}` })}>{I.phone}</button> : null}
                     </div>
@@ -2291,7 +2297,7 @@ export default function Chat({ me, setMe }) {
             {!contacts.length && !book.length && <div className="calls-empty"><span className="side-panel-ico">{I.person}</span><b>No contacts yet</b><p>People you chat with show up here.</p><button type="button" className="btn btn-main" onClick={() => setModal('findpeople')}>Find people</button></div>}
           </div>
         )}
-        {tab === 'calls' && prefs.callsTab && (
+        {tab === 'calls' && callsTab && (
           <>
           <div className="side-scroll calls">
             <RecentCalls me={me} people={people} loadPeople={loadPeople} toast={toast} filter={callsFilter} editing={callsEdit} clearTick={callsClear} onCall={(p, roomId, video) => startCall(p, roomId || directWith(p), video)} onInfo={infoFromCalls}
@@ -2318,7 +2324,7 @@ export default function Chat({ me, setMe }) {
           <nav ref={footLens} className="foot lens" data-travel="" onClickCapture={(e) => { if (tasksOpen && !e.target.closest('.foot-tasks') && window.matchMedia('(max-width: 760px)').matches) showTasks(false) }}>
             {/* Contacts · Calls · Messages in the middle, a little bigger · Tasks · Settings (Alex, 19 Oct); AllMedia lives in Settings */}
             <button type="button" className={`foot-contacts${tab === 'contacts' && !tasksOpen ? ' on' : ''}`} onClick={() => setTab('contacts')}>{FOOT_I.contacts}<span>Contacts</span></button>
-            {prefs.callsTab && <button type="button" className={`foot-calls${tab === 'calls' && !tasksOpen ? ' on' : ''}`} onClick={() => setTab('calls')}>{FOOT_I.calls}<span>Calls</span></button>}
+            {callsTab && <button type="button" className={`foot-calls${tab === 'calls' && !tasksOpen ? ' on' : ''}`} onClick={() => setTab('calls')}>{FOOT_I.calls}<span>Calls</span></button>}
             <button type="button" className={`foot-main${tab === 'chats' && folder !== 'mail' && !tasksOpen ? ' on' : ''}`} onClick={() => { setTab('chats'); setFolder('all') }}><span className="foot-ico">{FOOT_I.messages}{unreadAll > 0 && <i>{unreadAll > 99 ? '99+' : unreadAll}</i>}</span><span>Messages</span></button>
             {/* RoarMail, right of Messages (Alex, 25 Nov: "take ROARMAIL off the top and put it in the bar at the foot"); the same five
                 everywhere, in the mail too ("the bar never changes"); a tap while in the mail goes back to its accounts */}
@@ -2609,7 +2615,8 @@ export default function Chat({ me, setMe }) {
       {peek && <Peek room={peek} me={me} people={people} title={titleOf(peek)} clearedAt={cleared[peek.room_id]} onClose={() => setPeek(null)} onOpen={() => { setActiveId(peek.room_id); setPeek(null) }} />}
       {callScreen}
       {note && <div className="toast" role="status">{note}</div>}
-      <UpdateCard />
+      <UpdateCard ask={!!conf.update} />
+      <NoticeBar notice={conf.notice} />
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { useTint } from './look.jsx'
 import { addReminder, remindQuick } from './reminders.jsx'
 import { locale, tr } from './i18n.js'
 import { FULL } from './fullIcons.jsx'
+import { featOn } from './appConf.js'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
    (WebRTC). The ringing, the answer and the network details travel through each person's private
@@ -193,6 +194,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
   const startCall = useCallback(async (person, roomId, video) => {
     if (callRef.current) { toast('You are already in a call'); return }
     if (!person) return
+    if (!featOn('calls')) { toast('Calls are off for now.'); return }
     if (!navigator.mediaDevices?.getUserMedia) { toast('This browser cannot make calls'); return }
     let c = null
     try {

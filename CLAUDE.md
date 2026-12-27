@@ -49,7 +49,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   calls.jsx + callkit.js (calls), groupcall.jsx, Profile.jsx, SettingsPages.jsx, prefs.js (settings, applyLook), book.jsx (address
   book), pro.jsx + hub.jsx + hubCal.jsx (PROjects), mail.jsx (ROARMAIL), photoSend.jsx (editor), lib.js (Supabase, files), cache.js.
 - RoarMe Pro: mePro.js (who has it, limits, whose name is gold (goldName in chatCommon.jsx, class gname), PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Given as a gift in Admin > Pro (adminPro.jsx, roarme-pro-gift.sql), and the card its person sees once is giftPro.jsx. Every size a chat or a transfer
-  takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js), off until Alex says: WORDS_OPEN.
+  takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js), off until Alex says: wordsOpen(), Admin > Controls, Off or Me until the Privacy Policy and the Terms say it.
   Open to everyone since 26 Dec 2026; the sale's own switch is ME_OPEN in roartransfer-pay. store() copies (iPhone, Mac App Store) show nothing of it.
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
@@ -61,6 +61,8 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Reactions: rx.jsx has their packs (assets/rx/<pack>, thirty each, PACKS), motion (rxFly, rxBoom; the drawing's own: films in public/rx/<pack>, made by scripts/roarmoji, rxLive on and on in a message, rxPlay once, packs that have them in FILMS), the row of six with its arrow and the settings; what is kept in roar_reactions stays the plain emoji. New ones: Seedream 5.5 with that pack's dynamite as reference. A new pack: its folder, a line in PACKS, an unseen sign in ours.jsx SIGN, its name in the three languages.
 - Blur Media (blurMedia.jsx, classes bmv-): photos, videos and GIFs blurred until tapped, off at first. A new tile that shows a person's photo or video puts a <Veil k={path} /> in its positioned box, after the picture.
 - GIFs: gif.jsx (what a chat needs: the tile, My GIFs, the message's shape), gifPick.jsx (the window, classes gfx-). KLIPY is asked straight from the device, never through us, with the key roar-gif hands out (secret KLIPY_KEY); nothing of the person is sent. A message with file.gif is never shown as words, link or video: ask isGifMsg(). One's own: the editor's GIF button, 6 s at most (GIF_MAX), copies in the bucket roar-gifs (supabase/gifs.sql).
+- Admin: admin.jsx PAGES, a line for each page ('admin:people'), numbers in adminNumbers.jsx (roar_admin_numbers), Controls in adminControls.jsx. What Controls sets is the row 'conf' of roar_app_look, read with appConf.js: a feature asks featOn('gifs') and useAppConf(), the free file size is freeMb(), the group's size is in the database. English only.
+- The daily count (dayCount.js, roar_app_days): opened, device, version, language, look; nothing more goes in it without the Privacy Policy.
 - Icons are full, not in lines (Alex, 27 Dec 2026): fullIcons.jsx (FULL.name, the inside of a 24 x 24 svg, as svg(FULL.bin, 16)), written by scripts/full-icons.py, never by hand; a new one is drawn there. Lines stay only for what has no inside (arrows, +, x, ticks, lists)
   and for the face, the A and the lock of the writing box, which he wants as they are.
 - One-Hand Mode (a phone, off at first): useOneHand() in prefs.js, html[data-ohm], classes ohm- at the end of styles.css. Only `order` moves the bars; a new bar in a chat or over the lists needs its place there too.
@@ -100,7 +102,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Words inside a message take --fs (Message Text Size), never fixed px. Pictures have no frame round them.
 - Menus, windows, questions already have one look each: use Modal, .menu, sure() / choose(); never window.alert, confirm or prompt.
 - New labels: one or two words in every language.
-- The starting look and Reset Appearance are prefs.js DEFAULTS, Alex's own; change them only when he asks.
+- The starting look and Reset Appearance are startPrefs(): prefs.js DEFAULTS with the look Alex set in Admin > New People's Look when that person signed up (startLook.js); change DEFAULTS only when he asks. A new look setting goes in a part of adminLook.jsx PARTS.
 
 ## Motion and touch
 - Only transform and opacity move. Glass Travel is the signature (lens: 150 ms, then 300 ms on cubic-bezier(.25,1.45,.45,1)). A whole

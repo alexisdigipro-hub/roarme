@@ -28,6 +28,12 @@ const askLook = () => (asked ||= supabase.from('roar_app_look').select('path').e
   if (data && STICKS[data.path]) { look = data.path; try { localStorage.setItem(KEY, look) } catch { /* private window */ } }
   return look
 }, () => { asked = null; return look }))
+// Admin > Controls: which dynamite, for everyone
+export async function setStick(k) {
+  const got = await supabase.from('roar_app_look').upsert({ key: 'roary', path: k, updated_at: new Date().toISOString() })
+  if (!got.error) { look = k; asked = Promise.resolve(k); try { localStorage.setItem(KEY, k) } catch { /* private window */ } }
+  return got
+}
 function useLook() {
   const [k, setK] = useState(look)
   useEffect(() => { let on = true; askLook().then((v) => { if (on) setK(v) }); return () => { on = false } }, [])

@@ -10,6 +10,7 @@ import { part } from './part.js'
 import { QrSignIn } from './qrLogin.jsx'
 import { inApp, onPhone } from './push.js'
 import { FULL } from './fullIcons.jsx'
+import { appConf, useAppConf } from './appConf.js'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 
@@ -122,6 +123,7 @@ function SsoRow({ on, before, onErr }) {
 }
 
 export function Auth() {
+  const conf = useAppConf()
   const bg = useAuthBg()
   const invitedBy = pendingInvite()
   const [mode, setMode] = useState('in') // in | up | forgot (the password form)
@@ -159,6 +161,7 @@ export function Auth() {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
       } else if (mode === 'up') {
+        if (appConf().signup === false) throw new Error(CLOSED)
         if (password.length < 8) throw new Error('The password needs at least 8 characters.')
         const phone = num.trim() ? toE164(cc, num) : ''
         if (num.trim() && (!phone || phone.replace(/\D/g, '').length < 8)) throw new Error('Check the mobile number, or leave it empty.')
@@ -179,6 +182,8 @@ export function Auth() {
     }
   }
 
+  // Admin > Controls > New Sign-ups is off: said at once, before anything is typed (the database refuses it too)
+  const shut = mode === 'up' && conf.signup === false
   // email and password, as RoarMe began (Alex, 14 Nov: the sign-in by a 6-digit email code is gone again)
   return (
     <div className={`auth ax${bg.tall ? ' auth-own' : ''}${bg.wide ? ' auth-wide' : ''}${shown ? ' open' : ''}`} style={{ ...(bg.tall && { '--auth-img': `url("${bg.tall}")` }), ...(bg.wide && { '--auth-wide': `url("${bg.wide}")` }) }}>
@@ -200,6 +205,7 @@ export function Auth() {
         {invitedBy && mode !== 'forgot' && <p className="auth-invite"><b>@{invitedBy}</b> invited you to RoarMe. {mode === 'up' ? 'Create your account and your chat opens.' : 'Sign in and your chat opens.'}</p>}
         {/* the sign-in screen is only the fields and the buttons (Alex, 14 Nov: "take out Welcome back and the words under it") */}
         {mode !== 'in' && <h1>{mode === 'up' ? 'Create your RoarAccount' : 'Forgot your password?'}</h1>}
+        {shut && <p className="auth-sub">{CLOSED}</p>}
         {mode === 'forgot' && <p className="auth-sub">Type your email and we will send you a link.</p>}
         <label className="field">
           <span>Email</span>
@@ -236,7 +242,7 @@ export function Auth() {
             </label>
           </div>
         )}
-        <button className="btn btn-main" disabled={busy}>{busy ? '…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Sign up' : 'Send the link'}</button>
+        <button className="btn btn-main" disabled={busy || shut}>{busy ? '…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Sign up' : 'Send the link'}</button>
         {(mode === 'in' || mode === 'up') && <SsoRow on={sso} onErr={setErr} before={mode === 'up' ? () => { if (agree) return true; setNudge(true); setTimeout(() => setNudge(false), 700); setErr('Please agree to the Terms of Service and the Privacy Policy to continue.'); return false } : null} />}
         <div className="auth-links">
           {mode === 'in' && <><button type="button" onClick={() => { setMode('up'); setErr('') }}>Create an account</button><button type="button" onClick={() => setMode('forgot')}>Forgot password?</button></>}
@@ -291,6 +297,8 @@ export function NewPassword({ onDone }) {
 /* The first time (Alex, 14 Nov, after Wire's): two quiet steps, one field each, the arrow inside the field.
    First the @username people find you by (checked as you type), then the name they see. */
 const GO = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+
+const CLOSED = 'RoarMe is not taking new people right now. Try again another day.'
 
 export function Onboarding({ user, onDone }) {
   const [step, setStep] = useState('user') // user | name | phone | code

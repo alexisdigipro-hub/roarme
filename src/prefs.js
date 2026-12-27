@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MSG_NEW, RINGS, SPEC, synth } from './sounds.js'
+import { startLook } from './startLook.js'
 
 /* Chat settings, kept on this device (as in the THEMADLIONS chat): how the chat looks and behaves.
    A change is announced with the 'roarme-prefs' event so every open part of the app follows it. */
@@ -98,9 +99,11 @@ export const TEXT_SIZES = [12.5, 13.5, 14.5, 16, 17.5]
 const KEY = 'roarme-prefs'
 
 
+// how RoarMe starts for this person: DEFAULTS, with the look Admin had set when they signed up (startLook.js)
+export const startPrefs = () => ({ ...DEFAULTS, ...startLook() })
 export function getPrefs() {
   try {
-    const p = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }
+    const p = { ...startPrefs(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }
     // the folder tabs on the left became tabs at the bottom (Alex, 16 Oct)
     if (p.folderTabs === 'left') p.folderTabs = 'bottom'
     // Frost is gone (Alex, 22 Nov): whoever wore it is back on Roar, with the colours and wallpaper they had there
@@ -141,11 +144,14 @@ export function getPrefs() {
     Object.assign(p, { appBackground: '', appWallStrength: null, listPanel: false, listShape: 'panel', focusRings: false, accentOpacity: 100, glassBubbles: true, theirBubble: '', chatTheme: '' })
     if (p.contactShape === 'card' || p.contactShape === 'inset') p.contactShape = 'pill'
     return p
-  } catch { return { ...DEFAULTS } }
+  } catch { return startPrefs() }
 }
 export function setPrefs(patch) {
-  const next = patch === null ? { ...DEFAULTS } : { ...getPrefs(), ...patch }
-  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* private window */ }
+  const next = patch === null ? startPrefs() : { ...getPrefs(), ...patch }
+  // before anyone has signed in only the choice itself is kept (a language): the rest is decided by who signs in
+  let keep = next
+  try { if (patch && !localStorage.getItem('roarme-auth-2')) keep = { ...(JSON.parse(localStorage.getItem(KEY)) || {}), ...patch } } catch { /* as it is */ }
+  try { localStorage.setItem(KEY, JSON.stringify(keep)) } catch { /* private window */ }
   window.dispatchEvent(new Event('roarme-prefs'))
   return next
 }
@@ -394,7 +400,7 @@ const FONT_FILES = {
   plex: 'IBM+Plex+Sans:wght@400;500;600;700', ubuntu: 'Ubuntu:wght@400;500;700', commissioner: 'Commissioner:wght@400;500;600;700',
   comfortaa: 'Comfortaa:wght@400;500;600;700', notoserif: 'Noto+Serif:wght@400;500;600;700',
 }
-function loadFont(key) {
+export function loadFont(key) {
   const f = FONT_FILES[key]
   if (!f || typeof document === 'undefined' || document.getElementById(`font-${key}`)) return
   const l = document.createElement('link')

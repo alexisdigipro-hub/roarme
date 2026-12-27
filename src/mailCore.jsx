@@ -23,7 +23,7 @@ export const MAIL_I = {
   chev: s(<path d="M9 5l7 7-7 7" />),
   search: s(<><circle strokeWidth="2.4" cx="11" cy="11" r="6.5" /><path strokeWidth="2.4" d="M16 16l4 4" /></>),
   unread: s(<circle cx="12" cy="12" r="5" />, 1),
-  star: s(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />),
+  star: s(FULL.star),
   starF: s(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />, 1),
   clip: s(<path strokeWidth="2.4" d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" />),
   markUnread: s(FULL.mailDot),

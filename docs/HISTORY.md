@@ -1371,3 +1371,9 @@ as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 37
 **27 Dec 2026, every icon is full** (Alex, on the sample https://claude.ai/artifact/23DUtNzzudMTiJTenjUQa8, 1 all full, 2 only the main ones: "all full, except where you write the message, the smile, the A and the lock, those you do not touch"). 130 drawings in scripts/full-icons.py: simple shapes, their holes
 cut out, each written as one path in src/fullIcons.jsx, so no mask or line is worked out while the app runs (6 KB more at the start). They took the place of the drawings in lines in every file; class fi-full keeps them filled whatever the svg round them says. The handset and the camera are phone-fill.png
 and video-fill.png everywhere; their four thin pictures are gone. +, back, search, download, link, clip and reorder have a thicker line (2.4). Left in lines: composeTools.jsx, arrows, x, ticks, the editor's crop and turn arrows, lists and alignment, and Mail's star while a mail has none (full means starred).
+
+**27 Dec 2026, full icons, the screens not opened before.** Calls (coming in, talking, muted, small, with video, in a group), ROARMAIL
+and every tab of a PROject were opened with made-up people. Put right: in a group's video chat Camera had no round ground (I.video is a
+mask, the ground belongs to the svg) and Leave was tiny; Smaller in every call drew two broken corners, now two arrows inward; in
+ROARMAIL the star of a mail not starred was in lines, now full, and a starred one is orange under an open mail (the theme had
+painted it over); Other Mail's envelope is full.

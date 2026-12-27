@@ -1424,4 +1424,6 @@ Controls (adminControls.jsx, appConf.js, row 'conf'): New Sign-ups, Welcome Mess
 
 **28 Dec 2026, the Privacy Policy and the Terms name the company** (Alex: "wherever privacy and terms are needed, check them in every product, make them and update them everywhere"). legal.jsx said only THE MAD LIONS, Athens, Greek law, while the store and Paddle's texts say MAD LIONS LTD of Blagoevgrad. FIRM holds it once (legal-pages.mjs reads it too), the law is Bulgaria's with the consumer's own rights kept, the authority is the CPDP or the one where the person lives. Roar for Claude now tells of RoarList. The other products' texts are in themadlions-projects/scripts/site-legal.mjs.
 
+**28 Dec 2026, the photo beside Seen was cut** (Alex, with a picture). In a message's menu every face steps 6px to the left to overlap the one before it, the first one too, and the glass menus' rule for a row's words (overflow hidden) cut it there. The first face takes no step (.menu-faces .av:first-child) and .menu-faces cuts nothing.
+
 **27 Dec 2026, the icon of RoarMail for iPhone** (Alex: all icons black with white as RoarMe, in its size). mail-ios has the final drawing of the set (themadlions-projects scripts/lab-icons), its line a little fuller.

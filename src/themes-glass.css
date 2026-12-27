@@ -971,7 +971,7 @@ html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost
 html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) > :is(button, .has-sub > button, .menu-seen) > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) .sub-arrow { flex: none !important; margin: 0 0 0 auto !important; display: grid; place-items: center; opacity: .6; }
 html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) .sub-arrow svg { width: 14px !important; height: 14px !important; }
-html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) > .menu-seen .menu-faces { flex: none; margin-left: auto; display: flex; }
+html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) > .menu-seen .menu-faces { flex: none; margin-left: auto; display: flex; overflow: visible; }
 html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) :is(.menu, .menu-list, .pf-menu, .sub-menu) > hr { height: 3px !important; margin: 2px 0 !important; }
 /* the reactions bar: the menus' glass, by Day and by Night */
 html:root:root:root:root:root:root[data-glass][data-skin='halo']:not([data-frost]) .rx-pick {

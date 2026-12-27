@@ -254,7 +254,11 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
       case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')
       case 'admin': return lab && nav(id, I.people, '#d40000', <>Admin<small>Only you see this</small></>)
       case 'pro': return proShown(me) && nav(id, PRO_A, '', <>RoarMe Pro<small>More room for what you send</small></>)
+<<<<<<< HEAD
       case 'projects': return featOn('projects') && nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
+=======
+      case 'projects': return nav(id, FOOT_I.pro, '', <><span className="tab-gold"><b>PRO</b><i>JECTS</i></span><small>Production Hub</small></>, null, null, ' set-proj')
+>>>>>>> origin/main
       case 'mail': return lab && nav(id, MAIL_I.mail, '', <><MailWord /><small>{mailHere() ? 'Your mail inside RoarMe' : 'Get the RoarMail app'}</small></>, null, null, ' set-proj')
       case 'tasks': return lab && nav(id, FOOT_I.tasks, '', <><TasksWord /><small>To-dos, reminders and Remind Me</small></>, null, null, ' set-proj')
       case 'news': return nav(id, NEWS_I, '#3aa7e8', <>What's New<small>Every update, what it brought</small></>)

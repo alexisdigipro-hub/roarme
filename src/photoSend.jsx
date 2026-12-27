@@ -7,6 +7,7 @@ import { canEditVideo, exportEdited, grabFrame } from './videoEdit.js'
 import { libFrames, shrinkNative, startJob } from './camera.js'
 import { prepareVideo, releaseVideo } from './videoCompress.js'
 import { fmtBytes, haptic } from './lib.js'
+import { GIF_MAX } from './gif.jsx'
 import { PLANS, PRO_PLANS, transferPro, transferProNow } from './r2upload.js'
 import { untilDate } from './transfer.jsx'
 
@@ -177,11 +178,13 @@ function Curve({ pts, color, onChange }) {
 }
 
 /* Trim (Alex, 21 Nov): a strip of frames from the video, a handle at each end to keep only the part between them, the
-   part's length over it, and a line where the video is; a tap on the strip goes there. */
-function Trim({ url, lib, dur, trim, at, onChange, onSeek }) {
+   part's length over it, and a line where the video is; a tap on the strip goes there. max (a GIF): the part is never
+   longer, a handle that would make it so brings the other along, and the part itself is dragged whole. */
+function Trim({ url, lib, dur, trim, max = 0, at, onChange, onSeek }) {
   const [thumbs, setThumbs] = useState([])
   const strip = useRef(null)
   const drag = useRef(null)
+  const grip = useRef(0)
   const N = 9
   const [asked, setAsked] = useState(!lib) // a library video's stills come from the phone at once, no need to play it
   useEffect(() => {
@@ -210,19 +213,22 @@ function Trim({ url, lib, dur, trim, at, onChange, onSeek }) {
   const frac = (e) => { const r = strip.current.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur }
   const down = (e) => {
     const h = e.target.dataset.h
-    drag.current = h || 'seek'
+    const t0 = frac(e)
+    drag.current = h || (max && t0 > a && t0 < b ? 'box' : 'seek')
+    grip.current = t0 - a
     e.currentTarget.setPointerCapture(e.pointerId)
-    if (!h) onSeek(Math.min(b, Math.max(a, frac(e))))
+    if (drag.current === 'seek') onSeek(Math.min(b, Math.max(a, t0)))
   }
   const move = (e) => {
     const h = drag.current
     if (!h) return
     const t = frac(e), min = Math.min(0.5, dur)
-    if (h === 'a') { const na = Math.min(b - min, Math.max(0, t)); onChange([na, b]); onSeek(na) }
-    else if (h === 'b') { const nb = Math.max(a + min, Math.min(dur, t)); onChange([a, nb]); onSeek(nb) }
+    if (h === 'a') { const na = Math.min(b - min, Math.max(0, t)); onChange([na, max ? Math.min(b, na + max) : b]); onSeek(na) }
+    else if (h === 'b') { const nb = Math.max(a + min, Math.min(dur, t)); onChange([max ? Math.max(a, nb - max) : a, nb]); onSeek(nb) }
+    else if (h === 'box') { const na = Math.min(dur - (b - a), Math.max(0, t - grip.current)); onChange([na, na + b - a]); onSeek(na) }
     else onSeek(Math.min(b, Math.max(a, t)))
   }
-  const up = () => { if (drag.current === 'a' || drag.current === 'b') tick(); drag.current = null }
+  const up = () => { if (drag.current && drag.current !== 'seek') tick(); drag.current = null }
   return (
     <div className="phx-trim">
       <div className="phx-trim-strip" ref={strip} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
@@ -234,18 +240,19 @@ function Trim({ url, lib, dur, trim, at, onChange, onSeek }) {
         </div>
         <i className="phx-trim-at" style={{ left: `${(Math.min(b, Math.max(a, at)) / dur) * 100}%` }} />
       </div>
-      <div className="phx-trim-times"><small>{mmss(a)}</small><b>{mmss(b - a)}</b><small>{mmss(b)}</small></div>
+      <div className="phx-trim-times"><small>{mmss(a)}</small><b>{max ? `${(b - a).toFixed(1)} s` : mmss(b - a)}</b><small>{mmss(b)}</small></div>
     </div>
   )
 }
 
-export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onReplace, onSend, onFull }) {
+export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onReplace, onSend, onFull, canGif = false, gifOn = false }) {
   const [idx, setIdx] = useState(Math.min(start, files.length - 1))
   const [dropped, setDropped] = useState(() => new Set())
   // Full Quality (Alex, 24 Dec 2026): the originals go by RoarTransfer as a link in the chat, for the days picked here,
   // without leaving the editor; the plain Send is always the lighter one
   const [full, setFull] = useState(false)
   const [days, setDays] = useState(1)
+  const [gifWish, setGif] = useState(gifOn) // one video goes as a GIF: six seconds at most, small, no sound (gif.jsx)
   const [pro, setPro] = useState(transferProNow)
   useEffect(() => { if (!full) return undefined; let alive = true; transferPro().then((r) => { if (alive) setPro(!!r.pro) }); return () => { alive = false } }, [full])
   const [mode, setMode] = useState('')
@@ -322,6 +329,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   const [noPlay, setNoPlay] = useState(false) // the phone could not make a copy to play: the stills stay
   const vidEdit = isVid && canEditVideo() && vdur > 0 // of any length (Alex, 24 Dec 2026: his was 3:01, a second over the old three minutes)
   const rec = recipes.get(idx) || NO_REC
+  const gif = gifWish && vidEdit && files.length === 1
   const setRec = (fn) => setRecipes((m) => { const n = new Map(m); n.set(idx, fn(m.get(idx) || NO_REC)); return n })
   const kept = files.filter((_, k) => !dropped.has(k))
   if (file && !origFile.current.has(idx)) origFile.current.set(idx, file)
@@ -470,7 +478,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     id = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(id)
   }, [isVid, mode, rec.steps, vidUrl, onStill])
-  const vTrim = rec.trim || [0, vdur]
+  const vTrim = gif ? [rec.trim?.[0] || 0, Math.min(rec.trim?.[1] || vdur, (rec.trim?.[0] || 0) + GIF_MAX)] : rec.trim || [0, vdur]
   const vToggle = () => {
     const v = vref.current
     if (waiting) { if (tapGuard.current) tapGuard.current = false; else wantPlay.current = !wantPlay.current; return } // it plays by itself once it can
@@ -649,7 +657,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
   }
 
   // only its length cut and not in full quality: the iPhone does it itself in seconds, from the video in its library
-  const quick = (f, r) => !full && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
+  const quick = (f, r) => !full && !gif && !!r.trim && !r.steps.length && !!(f.libId || f.nativePath) && !!window.Capacitor?.isPluginAvailable?.('RoarFiles')
   const slow = vidEdit && changed && vTrim[1] - vTrim[0] > 60 && !quick(file, rec)
   const plans = pro ? PRO_PLANS : PLANS
   // a library video is here in its lighter copy: how big the original is shows only once it is fetched
@@ -659,7 +667,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
     if (busy || exporting || !kept.length) return
     setFailed(false)
     const jobs = []
-    files.forEach((f, k) => { const r = recipes.get(k); if (!dropped.has(k) && /^video\//.test(f.type) && r && (r.steps.length || r.trim)) jobs.push({ k, f, r, m: f.size ? f : copies.get(k) }) })
+    files.forEach((f, k) => { const r = recipes.get(k); if (!dropped.has(k) && /^video\//.test(f.type) && (gif || (r && (r.steps.length || r.trim)))) jobs.push({ k, f, r: gif ? { steps: rec.steps, trim: vTrim } : r, m: f.size ? f : copies.get(k) }) })
     // the copies already made go as they are; one still being made goes on in the chat, under its ring
     const ready = files.map((f, k) => copies.get(k) || f)
     if (!jobs.length) { if (full) files.forEach((f) => f.job?.stop?.()); finish(ready.filter((_, k) => !dropped.has(k))); return }
@@ -687,10 +695,10 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
             const src = orig(f) ? await f.whole().catch(() => null) : m || (f.libId ? (f.job?.stopped && (f.job = null), (await startJob(f).done)?.file) : f)
             handles[i] = src && prepareVideo(src)
           }
-          if (!stopExport.current) nf = await exportEdited(handles[i], r, { hd: full, stopped: () => stopExport.current, onProgress })
+          if (!stopExport.current) nf = await exportEdited(handles[i], r, { hd: full, gif, stopped: () => stopExport.current, onProgress })
         }
         // never the whole video in the place of the cut one (Alex, 24 Dec 2026: "I cut it and it went out whole")
-        if (nf) { nf.easy = true; out[k] = nf } else { ok = false; break }
+        if (nf) { nf.easy = true; if (gif) { nf.gif = true; nf.shrunk = true } out[k] = nf } else { ok = false; break }
       }
       handles.forEach((h) => h && releaseVideo(h))
       awake?.release().catch(() => {})
@@ -747,7 +755,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
         onContextMenu={(e) => e.preventDefault()}>
         {isVid && (vidUrl || lib) && (
           <div className={`phx-vid${mode ? ' off' : ''}${onStill || (!mode && rec.steps.length && !peek) ? ' has-live' : ''}`}>
-            {vidUrl && <video ref={vref} className="phx-video" src={`${vidUrl}#t=0.001`} playsInline preload="auto" controls={!vidEdit && vdur !== 0}
+            {vidUrl && <video ref={vref} className="phx-video" src={`${vidUrl}#t=0.001`} muted={gifWish} autoPlay={gifOn} playsInline preload="auto" controls={!vidEdit && vdur !== 0}
               onLoadedMetadata={(e) => { const v = e.currentTarget; setVdur(Number.isFinite(v.duration) ? v.duration : -1); if (lib && vt > 0) v.currentTime = vt }}
               onLoadedData={(e) => { setShown(true); if (wantPlay.current) { wantPlay.current = false; e.currentTarget.play().catch(() => {}) } }}
               onTimeUpdate={(e) => { const v = e.currentTarget; if (vidEdit && !v.paused && v.currentTime >= vTrim[1] - 0.03) v.currentTime = vTrim[0]; setVt(v.currentTime) }}
@@ -791,7 +799,7 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
       {!mode && (
         <div className={`phx-foot phx-plate${full ? ' phx-fq-on' : ''}`}>
           {failed && <small className="phx-note">That did not work, so nothing was sent. Try again.</small>}
-          {vidEdit && <Trim url={vidUrl} lib={lib?.libId} dur={vdur} trim={rec.trim} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
+          {vidEdit && <Trim url={vidUrl} lib={lib?.libId} dur={vdur} trim={gif ? vTrim : rec.trim} max={gif ? GIF_MAX : 0} at={vt} onSeek={vSeek} onChange={(t) => setRec((r) => ({ ...r, trim: t[0] <= 0.05 && t[1] >= vdur - 0.05 ? null : t }))} />}
           {slow && <small className="phx-note">Getting it ready takes about as long as the video.</small>}
           {full && (
             <div className="phx-g phx-fq mo-rise">
@@ -811,7 +819,8 @@ export function PhotoSend({ files, start = 0, caption, setCaption, onBack, onRep
             <button type="button" disabled={!editable} onClick={() => open('draw')}>{IC.draw}<small>Draw</small></button>
             <button type="button" disabled={!editable} onClick={() => open('adjust')}>{IC.adjust}<small>Adjust</small></button>
             <button type="button" disabled={!editable} onClick={() => open('looks')}>{IC.looks}<small>Looks</small></button>
-            {onFull && <button type="button" className={full ? 'on-hd' : ''} onClick={() => { setFull((v) => !v); tick() }} aria-pressed={full} aria-label="Full Quality"><span className="phx-hd">FULL</span><small>Quality</small></button>}
+            {onFull && <button type="button" className={full ? 'on-hd' : ''} onClick={() => { setFull((v) => !v); setGif(false); tick() }} aria-pressed={full} aria-label="Full Quality"><span className="phx-hd">FULL</span><small>Quality</small></button>}
+            {canGif && isVid && files.length === 1 && <button type="button" disabled={!vidEdit} className={gif ? 'on-hd' : ''} onClick={() => { setGif((v) => !v); setFull(false); tick() }} aria-pressed={gif} aria-label="Make it a GIF" title="Make it a GIF"><span className="phx-hd">GIF</span><small>{`Up to ${GIF_MAX} s`}</small></button>}
           </div>
         </div>
       )}

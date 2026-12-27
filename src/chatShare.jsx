@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { errText, fileLink, foldHas, supabase } from './lib.js'
 import { Avatar, I } from './ui.jsx'
+import { klipyOf } from './gif.jsx'
 import { TOPIC_GENERAL, copyMessageTo, isSavedRoom } from './chatCommon.jsx'
 import { copySongMeta } from './songMeta.js'
 import { TRANSFER_DAYS } from './transfer.jsx'
@@ -202,7 +203,7 @@ export function Forward({ msgs, me, rooms, titleOf, onClose, onDone, here, hereC
           file = { ...file, thumb: tErr ? undefined : tTo }
         }
       }
-      const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file, ...(ch !== undefined ? { channel: ch || TOPIC_GENERAL } : {}) })
+      const { error } = await supabase.from('roar_messages').insert({ room_id: roomId, user_id: me.id, kind: m.kind === 'system' ? 'text' : m.kind, body: m.body, file, ...(klipyOf(m) ? { no_preview: true } : {}), ...(ch !== undefined ? { channel: ch || TOPIC_GENERAL } : {}) })
       if (error) bad = error
       else if (m.file?.path && file?.path && file.path !== m.file.path) await copySongMeta(m.room_id, m.file.path, roomId, file.path)
     }

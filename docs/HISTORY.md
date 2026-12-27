@@ -1314,3 +1314,8 @@ Once started it is dragged: .voice-wave.seekable is left out of both the slide t
 **27 Dec 2026, what a button is, in a frame of our own** (Alex, a screenshot of the writing row: "when I pass the mouse over, a nice frame, ours, not the computer's"; sample https://claude.ai/artifact/UsGHh96TisMSfKbarX4PmP: 1 a pill of one line, 2 a small card, 3 a blue bubble, 4 the
 cloud in RoarTransfer's red; he chose "1"). tips.js, started in main.jsx, works for every title in the app: while the mouse is over it the title is taken off (and those of what holds it), so the computer's own never shows, and put back as it leaves. A title that changes under the mouse changes the frame
 (the microphone, a transfer going up). Words a button already shows are not said again unless cut. By the mouse when the thing is big. Never with a finger. The + says Add Media, the cloud RoarTransfer with its mark (assets/roartransfer.svg), the microphone Hold to record, Tap for video. Smoke test: a step on the computer.
+
+- **27 Dec 2026, RoarMoji first.** Alex: «το roarme κάντο RoarMoji και βάλτο πρώτο μετά τα emoji και μετα τα Gif». In the
+  writing box's window the tab RoarMe is called RoarMoji, and the order is RoarMoji, Emoji, GIFs, phone and computer. Only the
+  name and the order: it still opens on Emoji the first time and then where it was left. The name is the one the first set had
+  (moji.jsx, MOJI_ON, still off); what the tab holds is the reactions' packs.

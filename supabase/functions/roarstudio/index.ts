@@ -620,12 +620,18 @@ async function handle(req: Request): Promise<Response> {
 
   if (b.action === 'upload-complete') {
     if (!can(role, 'editor') || !ownKey(b.key) || !b.uploadId || !Array.isArray(b.parts) || !b.parts.length) return json({ error: 'not allowed' }, 403)
+    // asked a second time because the first answer was lost: the version or stem it made, never another (28 Dec 2026)
+    const { data: done } = await sb.from('roarstudio_versions').select('*').eq('file_key', b.key).eq('project_id', project).maybeSingle()
+    if (done) return json({ version: done })
+    const { data: doneStem } = await sb.from('roarstudio_stems').select('*').eq('file_key', b.key).eq('project_id', project).maybeSingle()
+    if (doneStem) return json({ stem: doneStem })
     const xml = '<CompleteMultipartUpload>' + b.parts.sort((x: any, y: any) => x.n - y.n)
       .map((p: any) => `<Part><PartNumber>${Number(p.n)}</PartNumber><ETag>${String(p.etag).replace(/[<>&]/g, '')}</ETag></Part>`).join('') + '</CompleteMultipartUpload>'
     const r = await r2.fetch(`${at(b.key)}?uploadId=${encodeURIComponent(String(b.uploadId))}`, { method: 'POST', body: xml, headers: { 'Content-Type': 'application/xml' } })
     const text = await r.text()
-    if (!r.ok || text.includes('<Error>')) return json({ error: `Could not finish the upload (${tag(text, 'Code') || r.status})` }, 502)
     const head = await r2.fetch(at(b.key), { method: 'HEAD' })
+    // put together by the first ask, which stopped before it wrote the version: the file is there, so it goes on
+    if ((!r.ok || text.includes('<Error>')) && !(tag(text, 'Code') === 'NoSuchUpload' && head.ok)) return json({ error: `Could not finish the upload (${tag(text, 'Code') || r.status})` }, 502)
     const size = Number(head.headers.get('content-length')) || Number(b.size) || 0
     if (size > MAX_FILE) { await deleteKeys([b.key], project); return json({ error: 'Files can be up to 20 GB.' }, 400) }
     // files sent side by side: the room is looked at again when each one is up

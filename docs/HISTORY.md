@@ -1203,3 +1203,9 @@ reaction that was the cup became the dynamite. The quick reaction's default stay
 **27 Dec 2026, errors of browser add-ons are not counted** (Alex, with a picture of "Cannot read properties of undefined (reading 'M_ID')" in Admin > Errors: "can we fix this?"). Its trail is
 only chrome-extension:// lines: an add-on in that person's Chrome, nothing of ours. errlog.js leaves out an error whose first trail line is an add-on's; one of ours still comes even if an
 add-on stands further down its trail.
+
+**27 Dec 2026, the Roary in the chat is smaller** (Alex, with a picture from the Mac: "the icon needs to be a little smaller"). 92px became 64px on phone and computer, its sparks with it.
+The same evening ("no frame, that round one, just the icon where it is"): a reaction on a message lost its circle and the blue ring that marked one's own, on words and on pictures; the icon is 23px in the
+same place, a count stands bare beside it.
+And the long-press menu ("the icons' frame and the menu's have another colour, texture and width; the same rounding, taller if need be"): they were the same 72% glass, but each took the colour of what lay behind it and spread its
+light over its own shape. Now both are 94%, light in px, corners 30px, the bar 60px tall with 28px icons, on phone and computer (the 85% bar of 18 Dec on the computer is gone).

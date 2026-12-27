@@ -103,6 +103,9 @@ function preview(m: { kind: string; body: string; file: Record<string, unknown> 
 // Apple's notifications for the iPhone app
 const APNS = 'https://api.push.apple.com/3/device/'
 const TOPIC = 'com.themadlions.roarme'
+// the RoarMail app for iPhone (27 Dec 2026): its devices are in roarmail_push_subs (supabase/roarmail-push.sql) and Apple
+// wants its own name; only new mail goes there
+const MAIL_TOPIC = 'com.themadlions.roarmail'
 let apnsJwt: { token: string; at: number } | null = null
 async function apnsToken() {
   // Apple wants the same token reused for 20 to 60 minutes; a new one every 45
@@ -125,13 +128,13 @@ const SOUNDS = ['glass', 'chime', 'pop', 'ping', 'drop', 'bells', 'roar', 'pebbl
 // 'iphone': the iPhone's own sound, which Apple plays for 'default' (Alex, 20 Nov)
 // 'ring': a call's ring (mobile/sounds/ring.wav, 30 Nov); a phone whose build lacks it plays Apple's own sound
 const soundFile = (k?: string | null) => (k === 'off' ? undefined : k === 'iphone' ? 'default' : k === 'ring' ? 'ring.wav' : `${SOUNDS.includes(k || '') ? k : 'glass'}.wav`)
-async function apns(endpoint: string, note: { to?: string; title: string; body: string; room?: string; tag?: string; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }, sound?: string | null) {
+async function apns(endpoint: string, note: { to?: string; title: string; body: string; room?: string; tag?: string; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }, sound?: string | null, topic = TOPIC) {
   const jwt = await apnsToken()
   if (!jwt) return new Response('APNs key not set in Supabase (APNS_KEY_ID, APNS_TEAM_ID, APNS_KEY_P8)', { status: 503 })
   const r = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      authorization: `bearer ${jwt}`, 'apns-topic': TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10',
+      authorization: `bearer ${jwt}`, 'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + 86400),
       ...(note.tag ? { 'apns-collapse-id': note.tag.slice(0, 64) } : {}),
     },
@@ -174,10 +177,10 @@ async function voipAll(user: string, data: Record<string, unknown>) {
   return ok
 }
 
-async function push(t: { endpoint: string; p256dh: string; auth: string; sound?: string | null; user_id?: string }, note0: { title: string; body: string; room?: string; tag?: string; silent?: boolean; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }) {
+async function push(t: { endpoint: string; p256dh: string; auth: string; sound?: string | null; user_id?: string }, note0: { title: string; body: string; room?: string; tag?: string; silent?: boolean; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }, topic = TOPIC) {
   // the account it is for: one device can hold several RoarMe accounts (26 Nov), and a tap opens the right one
   const note = { ...note0, to: t.user_id || '' }
-  if (t.endpoint.startsWith(APNS)) return apns(t.endpoint, note, t.sound)
+  if (t.endpoint.startsWith(APNS)) return apns(t.endpoint, note, t.sound, topic)
   const r = await fetch(t.endpoint, {
     method: 'POST',
     headers: { Authorization: await vapid(t.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' },
@@ -186,20 +189,22 @@ async function push(t: { endpoint: string; p256dh: string; auth: string; sound?:
   return r
 }
 
-async function test(req: Request) {
+async function test(req: Request, app = '') {
+  // Send Test in the RoarMail app rings only the phones with RoarMail
+  const table = app === 'mail' ? 'roarmail_push_subs' : 'roar_push_subs'
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer /, '')
   const { data: { user } } = await sb.auth.getUser(jwt)
   if (!user) return json({ error: 'Sign in first' }, 401)
-  const { data: subs } = await sb.from('roar_push_subs').select('*').eq('user_id', user.id)
+  const { data: subs } = await sb.from(table).select('*').eq('user_id', user.id)
   if (!subs?.length) return json({ error: 'No device has notifications on yet' }, 404)
   await new Promise((ok) => setTimeout(ok, 5000))
   const results: { device: string; status: number; said: string }[] = []
   for (const t of subs) {
     const device = t.endpoint.startsWith(APNS) ? 'iPhone app' : /iPhone|iPad/.test(t.ua) ? 'iPhone' : /Android/.test(t.ua) ? 'Android' : /Mac/.test(t.ua) ? 'Mac' : /Windows/.test(t.ua) ? 'Windows' : 'Browser'
     try {
-      const r = await push(t, { title: 'RoarMe', body: 'Notifications work on this device ✓', room: '', tag: `test-${Date.now()}` })
+      const r = await push(t, { title: app === 'mail' ? 'RoarMail' : 'RoarMe', body: 'Notifications work on this device ✓', room: '', tag: `test-${Date.now()}` }, app === 'mail' ? MAIL_TOPIC : TOPIC)
       results.push({ device, status: r.status, said: r.ok ? 'ok' : (await r.text()).slice(0, 160) })
-      if (r.status === 404 || r.status === 410) await sb.from('roar_push_subs').delete().eq('endpoint', t.endpoint)
+      if (r.status === 404 || r.status === 410) await sb.from(table).delete().eq('endpoint', t.endpoint)
     } catch (e) { results.push({ device, status: 0, said: String(e).slice(0, 160) }) }
   }
   return json({ results })
@@ -388,11 +393,19 @@ async function mail(m: any) {
   if (!/^[0-9a-f-]{36}$/i.test(user)) return { sent: 0 }
   const { data: w } = await sb.from('roarmail_watch').select('enabled, muted').eq('user_id', user).maybeSingle()
   if (!w?.enabled || (w.muted || []).includes(String(m.account || ''))) return { sent: 0 }
-  const [{ data: subs }, { data: me }] = await Promise.all([
+  const [{ data: inRoarMe }, { data: inMail }, { data: me }] = await Promise.all([
     sb.from('roar_push_subs').select('*').eq('user_id', user),
+    sb.from('roarmail_push_subs').select('*').eq('user_id', user), // none (and no harm) before roarmail-push.sql
     sb.from('roar_profiles').select('presence').eq('id', user).maybeSingle(),
   ])
-  if (!subs?.length) return { sent: 0 }
+  // a phone with the RoarMail app hears of a mail from it alone, not from RoarMe too (the two on one iPhone say the same
+  // about it: ua)
+  const phones = new Set((inMail || []).map((t: any) => t.ua))
+  const subs = [
+    ...(inRoarMe || []).filter((t: any) => !(t.endpoint.startsWith(APNS) && phones.has(t.ua))).map((t: any) => ({ ...t, app: 'roarme' })),
+    ...(inMail || []).map((t: any) => ({ ...t, app: 'mail' })),
+  ]
+  if (!subs.length) return { sent: 0 }
   const addr = String(m.from?.address || '').toLowerCase()
   let name = String(m.from?.name || '') || addr || 'New mail'
   if (addr) {
@@ -406,15 +419,18 @@ async function mail(m: any) {
   const quiet = me?.presence === 'dnd'
   const note = { title: name.slice(0, 80), body: (snippet ? `${subject}\n${snippet}` : subject).slice(0, 220), room: `mail:${m.account}|${m.path || 'INBOX'}|${Number(m.uid) || 0}`, tag: `mail-${m.account}-${m.uid}`, silent: quiet, passive: quiet }
   let sent = 0
-  const gone: string[] = []
+  const gone: { app: string; endpoint: string }[] = []
   await Promise.all(subs.map(async (t) => {
     try {
-      const x = await push({ ...t, sound: quiet ? 'off' : t.sound }, note)
+      const x = await push({ ...t, sound: quiet ? 'off' : t.sound }, note, t.app === 'mail' ? MAIL_TOPIC : TOPIC)
       if (x.ok) sent++
-      else if (x.status === 404 || x.status === 410) gone.push(t.endpoint)
+      else if (x.status === 404 || x.status === 410) gone.push({ app: t.app, endpoint: t.endpoint })
     } catch (e) { console.log('push failed', String(e)) }
   }))
-  if (gone.length) await sb.from('roar_push_subs').delete().in('endpoint', gone)
+  for (const [app, table] of [['roarme', 'roar_push_subs'], ['mail', 'roarmail_push_subs']]) {
+    const dead = gone.filter((g) => g.app === app).map((g) => g.endpoint)
+    if (dead.length) await sb.from(table).delete().in('endpoint', dead)
+  }
   return { sent }
 }
 
@@ -511,7 +527,7 @@ Deno.serve(async (req) => {
   if (req.method === 'GET') return json({ key: (await getConf()).public_key })
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
   const body = await req.json().catch(() => ({}))
-  if (body?.test === true) return test(req)
+  if (body?.test === true) return test(req, body.app === 'mail' ? 'mail' : '')
   // a new mail from RoarMail Live's Inbox watch (26 Nov), with the key it shares with roarmail-creds
   if (body?.mail && typeof body.mail === 'object') {
     const { data: k } = await sb.rpc('roarmail_live_key')

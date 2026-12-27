@@ -15,6 +15,7 @@ import { reportError, startErrLog } from './errlog.js'
 import { startHasFlags } from './hasFlags.js'
 import { startExits } from './exits.js'
 import { startTips } from './tips.js'
+import { MAIL_APP } from './mailOnly.js'
 
 // the Privacy Policy and the Terms come only when opened, not with every start of RoarMe
 const LegalPage = lazy(() => import('./legal.jsx').then((m) => ({ default: m.LegalPage })))
@@ -169,7 +170,7 @@ if (window.matchMedia?.('(pointer: coarse)').matches) {
 
 // the service worker keeps the app's built files on the device, so RoarMe starts faster (public/sw.js); the desktop
 // app has its own; inside Roardino none, so the framed copy always loads fresh
-if ('serviceWorker' in navigator && !window.roarDesktop && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && !window.roarDesktop && !MAIL_APP && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register(...swAt()).catch(() => {}))
 }
 
@@ -202,7 +203,7 @@ class RootGuard extends Component {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <RootGuard>
-      {transferToken ? <TransferPage token={transferToken} /> : legalDoc ? <Suspense fallback={null}><LegalPage doc={legalDoc} /></Suspense> : <><App /><InstallPrompt /></>}
+      {transferToken ? <TransferPage token={transferToken} /> : legalDoc ? <Suspense fallback={null}><LegalPage doc={legalDoc} /></Suspense> : <><App />{!MAIL_APP && <InstallPrompt />}</>}
     </RootGuard>
   </StrictMode>,
 )

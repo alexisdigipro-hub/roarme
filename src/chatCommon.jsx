@@ -130,3 +130,5 @@ export const BW_LIST = svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01
 export const UNI_MARK = { '**': 'b', _: 'i', __: 'u', '~~': 's' }
 export const selHas = (text, a, b, mark) => (UNI_MARK[mark] ? nameHas(text.slice(a, b), UNI_MARK[mark]) : hasMark(text, a, b, mark))
 export const TOPIC_GENERAL = 't:00000000-0000-0000-0000-000000000000' // names no topic, so the server files the message in General
+// the three dots of a head's round button (Chat.jsx, mailApp.jsx)
+export const DOTS3 = <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.8" /><circle cx="12" cy="12" r="2.8" /><circle cx="19" cy="12" r="2.8" /></svg>

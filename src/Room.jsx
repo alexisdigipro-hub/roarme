@@ -31,6 +31,7 @@ import { batteryText, onComputer } from './battery.js'
 import { markName } from './fancy.jsx'
 import { POP_ROOM, wsDock } from './wsPop.js'
 import { CAPSULE_BODY, CapsuleCard, CapsuleWindow } from './capsule.jsx'
+import { Dynamite, RoaryCard, keptHere, roaryOver, sendRoary } from './roary.jsx'
 import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, useGroupCall } from './groupcall.jsx'
 import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
@@ -54,6 +55,8 @@ import { BigWriter, FMT_MARKS, markSel } from './chatWriter.jsx'
 // the map and everything about places load only when one is shown (lighter start, 15 Nov)
 // Archived in the folder bar is a sign, not a word (Alex, 22 Nov, D of the sample: a drawer)
 // Archived as three binders (Alex, 23 Nov, from a picture of three ring binders)
+const RoaryCam = lazy(() => import('./roaryOpen.jsx').then((m) => ({ default: m.RoaryCam })))
+const RoaryView = lazy(() => import('./roaryOpen.jsx').then((m) => ({ default: m.RoaryView })))
 const LiveCard = lazy(() => import('./share.jsx').then((m) => ({ default: m.LiveCard })))
 const LocationCard = lazy(() => import('./share.jsx').then((m) => ({ default: m.LocationCard })))
 const LocationPicker = lazy(() => import('./share.jsx').then((m) => ({ default: m.LocationPicker })))
@@ -432,7 +435,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const recRef = useRef(null)
   // Telegram's way (Alex, 12 Nov): a tap on the microphone turns it into the camera and back; holding it records a voice
   // or a round video message, sliding left throws it away, sliding up locks it so the hand can let go
-  const [recMode, setRecMode] = useLocal('roarme-rec-mode', 'voice')
+  const [recMode, setRecMode] = useLocal('roarme-rec-mode', 'voice') // voice, video or roary
+  const [roaryCam, setRoaryCam] = useState(false)
+  const [roaryUp, setRoaryUp] = useState(null) // the Roary being opened: { m, from }
   const [vrec, setVrec] = useState(null) // the round video being recorded: { started, cam, facing, locked, canFlip }
   const vRef = useRef(null)
   const [holdDx, setHoldDx] = useState(0)
@@ -1298,9 +1303,35 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // the iPhone shows its magnifier and starts choosing text when a finger rests on the button (Alex, 12 Nov); a touch
   // that is not passed on stops it, and the pointer events that do the recording still come
   const noLoupe = useCallback((el) => { if (el && !el.dataset.noLoupe) { el.dataset.noLoupe = '1'; el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault() }, { passive: false }) } }, [])
-  // the microphone / camera button: a tap swaps them, a hold records, left throws away, up locks
+  // a Roary from its camera (roaryOpen.jsx), into the chat as a voice message goes
+  const roaryGo = async (shot) => {
+    setRoaryCam(false)
+    const tile = { id: crypto.randomUUID(), name: 'Roary', size: shot.blob.size, preview: '', p: 0, stage: 'up', voice: true, holder: {} }
+    const reply = replyTo?.id || null
+    setOutbox((l) => [...l, tile])
+    setReplyTo(null)
+    stick.current = true
+    try {
+      const data = await sendRoary(shot, room.room_id, me.id, reply, (p) => setOut(tile.id, p >= 1 ? { p, stage: 'send' } : { p }), tile.holder)
+      stick.current = true
+      setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]))
+    } catch (e) { if (!e?.cancelled) setErr(errText(e)) }
+    dropOut(tile.id)
+  }
+  const openRoaryCam = () => { if (!navigator.mediaDevices?.getUserMedia) { setErr('This browser cannot open the camera.'); return } setRoaryCam(true) }
+  // the microphone / camera / dynamite button: a tap goes to the next, a hold records (the dynamite opens its camera),
+  // left throws away, up locks
+  const NEXT_REC = { voice: 'video', video: 'roary', roary: 'voice' }
   const holdStart = (e) => {
     if (e.button) return
+    if (recMode === 'roary') {
+      const t = setTimeout(() => { done(); haptic(12); openRoaryCam() }, 260)
+      const done = () => { clearTimeout(t); window.removeEventListener('pointerup', tap); window.removeEventListener('pointercancel', done) }
+      const tap = () => { done(); setRecMode('voice') }
+      window.addEventListener('pointerup', tap)
+      window.addEventListener('pointercancel', done)
+      return
+    }
     if (!canVoice) { setErr('This browser cannot record voice messages.'); return }
     const mode = recMode
     const h = { x: e.clientX, y: e.clientY, on: false, end: false, locked: false, p: null, d0: Date.now() }
@@ -1332,9 +1363,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       else setHoldDx(Math.min(0, dx))
     }
     const up = () => {
-      if (!h.on) { clearTimeout(h.t); off(); setRecMode(mode === 'video' ? 'voice' : 'video'); return }
+      if (!h.on) { clearTimeout(h.t); off(); setRecMode(NEXT_REC[mode] || 'video'); return }
       // the recording starts very soon so a hold answers at once; a touch this short was still a tap
-      if (Date.now() - h.d0 < 300) { finish(false); setRecMode(mode === 'video' ? 'voice' : 'video'); return }
+      if (Date.now() - h.d0 < 300) { finish(false); setRecMode(NEXT_REC[mode] || 'video'); return }
       finish(true)
     }
     const cancel = () => { clearTimeout(h.t); if (h.on) finish(false); else off() }
@@ -1447,7 +1478,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   }
   // one's own text messages can be changed; a locked one only while its stretch of Encrypted Chat is still on
   // a photo or video of one's own is edited too (its caption, and its picture through the button left of the box)
-  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && !m.file?.post && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
+  const canEdit = (m) => m.user_id === me.id && (m.kind === 'text' || mediaMsg(m)) && !m.file?.capsule && !m.file?.roary && !m.file?.post && (!m.sealed || (m.sealed === sealOn?.id && keyOk && !m.locked))
   const askSeal = async () => {
     setSealAsk({ missing: null })
     const missing = await withoutDevice(room.members || []).catch(() => [])
@@ -1641,7 +1672,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (m.pending) { notSent(m); return }
     const how = prefs.doubleTap
     if (how === 'edit' && canEdit(m)) { setReplyTo(null); setEditing(m); setText(textOf(m)) }
-    else if (how === 'forward') { if (!m.sealed) setForward([m]) }
+    else if (how === 'forward') { if (!keptHere(m)) setForward([m]) }
     else if (how === 'reply' || how === 'edit') setReplyTo(m)
     else { react(m, prefs.quick); if (!reactsOf[m.id]?.[prefs.quick]?.mine) burst(prefs.quick, e?.clientX, e?.clientY) }
   }
@@ -2228,7 +2259,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   /* The messages, drawn again only when something they show changes (Alex, 21 Oct: RoarMe lighter): typing in the box
      below no longer redraws every message. Their buttons call the newest handlers through `hands`. */
   const hands = useRef({})
-  hands.current = { onTap, onDouble, onBubble, openMenu, goTo, react, hideForMe, setReplies, flipWide, openPhoto, onCall, setLocView, setOrdView, setCinema, byId, picked, setReplyTo, notSent }
+  hands.current = { onTap, onDouble, onBubble, openMenu, goTo, react, hideForMe, setReplies, flipWide, openPhoto, onCall, setLocView, setOrdView, setCinema, byId, picked, setReplyTo, notSent, setRoaryUp }
   // Holding a message on a phone (Alex, 8 Nov: "when I hold it, a small pop-up so I know it took it"): the bubble gives
   // under the finger at once, and after 420 ms it pops, the phone ticks and the menu opens while the finger is still down.
   // Moving the finger (a scroll, a swipe to reply) lets it go. A short tap opens nothing (11 Nov).
@@ -2455,7 +2486,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             return (
               <div key={m.id} id={`m-${m.id}`}>
                 {newDay && <DayLine label={dayLabel(m.created_at)} onCal={() => setCalOpen(true)} />}
-                <div className="sys-note"><span>{m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span><small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
+                <div className={`sys-note${/ a Roary$/.test(m.body) ? ' ry-note' : ''}`}><span>{/ a Roary$/.test(m.body) ? I.eye : m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span>{mine && / a Roary$/.test(m.body) && <span>{room.kind === 'group' ? 'Everyone here was told.' : 'They were told.'}</span>}<small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
               </div>
             )
           }
@@ -2472,7 +2503,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
                 <div className="bubble-col">
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
-                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
+                  <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ` ry-b${roaryOver(m, me.id) ? ' ry-o' : ''}` : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
                     {!mine && (room.kind === 'group' || ghost) && first && !big && <b className={`who${!ghost && ownerId && m.user_id === ownerId ? ' who-own' : ''}`} role="button" tabIndex={0} style={{ '--who': colorOf(ghost || m.user_id) }} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><span className="who-n">{nameOf(who)}</span>{!ghost && paws?.includes(m.user_id) && PAW_MARK}{!ghost && ownerId && m.user_id === ownerId && <i className="who-tag">admin</i>}</b>}
                     {quoted && !quoted.deleted_at && <span className={`quote${qs?.quote ? ' q-part' : ''}`} onClick={(e) => { e.stopPropagation(); hands.current.goTo(quoted.id) }}><b>{quoted.user_id === me.id ? 'You' : nameOf(people[quoted.user_id])}</b><span>{qs?.quote || textOf(quoted)}</span>{qs?.quote && <i className="q-mark" aria-hidden="true">{I.qmark}</i>}</span>}
@@ -2480,6 +2511,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : topic ? <span className={`tp-line man${topic.t ? '' : ' bare'}`}><i />{topic.t && <b><u />{topic.t}<u /></b>}<i /></span>
                       : m.file?.post ? <NoticeView post={m.file.post} who={room.kind === 'group' ? (mine ? 'You' : nameOf(who)) : ''} color={mine ? '' : colorOf(m.user_id)} at={timeOf(m.created_at)} edited={!!m.edited_at} />
                       : m.file?.capsule ? <CapsuleCard id={m.id} cap={m.file.capsule} mine={mine} />
+                      : m.file?.roary ? <RoaryCard m={m} me={me.id} group={room.kind === 'group'} onOpen={(x, from) => hands.current.setRoaryUp({ m: x, from })} />
                       : ord ? <OrdinoCard o={ord} onView={() => hands.current.setOrdView(ord)} />
                       : m.file?.poll ? <Suspense fallback={<div className="poll pl-wait"><b>Poll</b></div>}><PollCard id={m.id} me={me.id} people={people} canStop={room.kind === 'group' && room.role === 'admin'} onError={(t) => setErr(t)} /></Suspense>
                       : m.file?.live ? <Suspense fallback={LOC_WAIT}><LiveCard id={m.id} first={m.file.location} mine={mine} onOpen={(loc) => hands.current.setLocView(loc)} /></Suspense>
@@ -2499,8 +2531,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : m.kind === 'file' ? <FileTile file={m.file} onPdf={(url) => setPdfView({ url, name: m.file?.name })} onView={(url) => setViewer({ items: [{ url, type: m.file?.type, name: m.file?.name, who: mine ? 'You' : nameOf(who), at: m.created_at, m }], index: 0 })} />
                       : null}
                     {!m.deleted_at && m.file?.moji && <span className="text"><Moji k={m.file.moji} /></span>}
-                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
-                    {!m.deleted_at && m.kind === 'text' && <Words m={m} />}
+                    {!m.deleted_at && m.body && !vOnly && !m.file?.moji && !m.file?.event && !m.file?.location && !m.file?.roartransfer && !m.file?.poll && !m.file?.capsule && !m.file?.roary && !m.file?.contact && !m.file?.post && !topic && !ord && <span className="text" ref={fitText} style={m.file?.align ? { display: 'block', textAlign: m.file.align } : undefined}>{formatText(qs ? qs.rest : m.body, hit && findRx ? markFound : withMentions)}</span>}
+                    {!m.deleted_at && m.kind === 'text' && !m.file?.roary && <Words m={m} />}
                     {!m.deleted_at && m.sealed && !m.body && <span className="text sealed-none">{m.locked ? 'Encrypted message. This device has no key for it.' : 'Opening…'}</span>}
                     {!vlink && !m.deleted_at && m.kind === 'text' && !m.sealed && !m.file && !m.no_preview && firstUrl(m.body) && <LinkCard url={firstUrl(m.body)} part="in" />}
                     {vOnly && <LinkVideo link={vlink} onCinema={(it) => hands.current.setCinema({ ...it, m, who: m.user_id === me.id ? 'You' : nameOf(people[m.user_id]), at: m.created_at })} />}
@@ -2781,7 +2813,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             <strong>{picked.length} selected</strong>
             <span className="head-pick-acts">
               <button type="button" className="round" disabled={!picked.length} onClick={() => copy(pickedMsgs.map(textOf).join('\n'), 'Copied')} title="Copy">{I.copy}</button>
-              <button type="button" className="round" disabled={!picked.length || pickedMsgs.some((m) => m.sealed)} onClick={() => setForward(pickedMsgs)} title="Forward">{I.forward}</button>
+              <button type="button" className="round" disabled={!picked.length || pickedMsgs.some(keptHere)} onClick={() => setForward(pickedMsgs)} title="Forward">{I.forward}</button>
               {moveOn && <button type="button" className="round" disabled={!pickedMsgs.length || !pickedMsgs.every(canMove)} onClick={(e) => { const at = e.currentTarget.getBoundingClientRect(); setPickMove((x) => (x ? null : at)) }} title="Move to Topic" aria-label="Move to Topic">{MOVE_I}</button>}
               <button type="button" className="round danger" disabled={!pickedMsgs.some((m) => m.user_id === me.id)} onClick={() => { remove(pickedMsgs); pickEnd() }} title="Delete yours">{I.trash}</button>
             </span>
@@ -2966,9 +2998,9 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   onPointerCancel={() => { clearTimeout(holdT.current); slide.current = null; setLvl(null) }}
                   aria-label={editing ? 'Save' : 'Send'} title={editing ? 'Save (Enter)' : 'Send (Enter) · hold for more · slide up for Important'}>{editing ? I.check : I.send}</button>
               : <button key="rec" type="button" ref={noLoupe} className={`round rec-btn${recMode === 'video' ? ' vmode' : ''}${rec || vrec ? ' holding' : ''}`} onPointerDown={holdStart} onContextMenu={(e) => e.preventDefault()}
-                  onClick={(e) => { if (e.detail === 0) (recMode === 'video' ? startVideo(true) : startVoice(true)) }}
-                  aria-label={recMode === 'video' ? 'Video message: hold to record, tap for voice' : 'Voice message: hold to record, tap for video'}
-                  title={recMode === 'video' ? 'Hold to record a video message · tap for voice' : 'Hold to record a voice message · tap for video'}>{recMode === 'video' ? VNOTE_I : I.mic}</button>}
+                  onClick={(e) => { if (e.detail === 0) (recMode === 'roary' ? openRoaryCam() : recMode === 'video' ? startVideo(true) : startVoice(true)) }}
+                  aria-label={recMode === 'roary' ? 'Roary: hold for the camera, tap for voice' : recMode === 'video' ? 'Video message: hold to record, tap for Roary' : 'Voice message: hold to record, tap for video'}
+                  title={recMode === 'roary' ? 'Hold for the camera · tap for voice' : recMode === 'video' ? 'Hold to record a video message · tap for Roary' : 'Hold to record a voice message · tap for video'}>{recMode === 'roary' ? <Dynamite /> : recMode === 'video' ? VNOTE_I : I.mic}</button>}
           </div>
         )}
       </footer>
@@ -2987,6 +3019,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             <button type="button" onClick={() => { setSendMenu(null); setCapOpen(true) }}>{I.lock}<span>Send Locked Message</span></button>
           </div>
         </>, document.body)}
+      {roaryCam && <Suspense fallback={null}><RoaryCam onClose={() => setRoaryCam(false)} onSend={roaryGo} /></Suspense>}
+      {roaryUp && <Suspense fallback={null}><RoaryView key={roaryUp.m.id} m={roaryUp.m} from={roaryUp.from} onClose={() => setRoaryUp(null)} onSay={toast} /></Suspense>}
       {capOpen && <CapsuleWindow text={text.trim()} onClose={() => setCapOpen(false)} onSend={async ({ words, at, place }) => {
         const capsule = at ? { at } : { place: { name: place.name || '', lat: place.lat, lng: place.lng, r: place.r } }
         const { data, error } = await supabase.from('roar_messages').insert({ room_id: room.room_id, user_id: me.id, kind: 'text', body: CAPSULE_BODY, file: { capsule } }).select().single()
@@ -3021,7 +3055,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             <div className="rx-pick">{REACTIONS.map((e) => <button key={e} type="button" className={reactsOf[menu.m.id]?.[e]?.mine ? 'on' : ''} onClick={(ev) => { if (!reactsOf[menu.m.id]?.[e]?.mine) burst(e, ev.clientX, ev.clientY); react(menu.m, e) }}>{mojiOf(e) ? <Moji e={e} /> : e}</button>)}</div>
             <div className="menu-list">
               <button type="button" onClick={() => { setReplyTo(menu.m); setMenu(null) }}>{I.reply}<span>Reply</span></button>
-              {menu.m.body && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
+              {menu.m.body && !menu.m.file?.roary && <button type="button" onClick={() => { const b = textOf(menu.m); copy(prefs.copyFormat === false ? plainText(b) : b, 'Text copied'); setMenu(null) }}>{I.copy}<span>Copy Text</span></button>}
               {canWord(menu.m) && <button type="button" onClick={() => { const m = menu.m; setMenu(null); askWords(m, textOf(m)).catch((e) => setErr(e.message)) }}>{canWord(menu.m) === 'voice' ? I.edit : I.translate}<span>{canWord(menu.m) === 'voice' ? 'To Text' : 'Translate'}</span></button>}
               {urlIn(menu.m) && <button type="button" onClick={() => { copy(urlIn(menu.m), 'Link copied'); setMenu(null) }}>{I.link}<span>Copy Link</span></button>}
               {/* Remove Preview (Alex, 5 Dec: "for everyone"): the sender takes the link's picture away for the whole chat */}
@@ -3048,7 +3082,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
               {canEdit(menu.m) && !menu.m.file?.event && !menu.m.file?.location && !menu.m.file?.roartransfer && <button type="button" onClick={() => { setEditing(menu.m); setText(textOf(menu.m)); setMenu(null) }}>{I.edit}<span>Edit</span></button>}
               <button type="button" onClick={() => pin(menu.m)}>{I.pin}<span>{pinnedSet.has(menu.m.id) ? 'Unpin' : 'Pin'}</span></button>
               {inThemeLab(me) && <button type="button" onClick={() => { setRemindFor(menu.m); setMenu(null) }}>{I.bell}<span>Remind Me</span></button>}
-              {!menu.m.sealed && <button type="button" onClick={() => { setForward([menu.m]); setMenu(null) }}>{I.forward}<span>Forward</span></button>}
+              {!keptHere(menu.m) && <button type="button" onClick={() => { setForward([menu.m]); setMenu(null) }}>{I.forward}<span>Forward</span></button>}
               {canMove(menu.m) && (
                 <div className={`has-sub${menu.sub === 'move' ? ' open' : ''}`}>
                   <button type="button" onClick={(e) => { const at = e.currentTarget.parentElement.getBoundingClientRect(); setMenu((x) => ({ ...x, sub: x.sub === 'move' ? '' : 'move', subAt: at })) }}>{MOVE_I}<span>Move to Topic</span><i className="sub-arrow">{I.right}</i></button>

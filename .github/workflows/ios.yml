@@ -64,7 +64,7 @@ jobs:
         run: |
           P=ios/App/App/Info.plist
           set_key() { /usr/libexec/PlistBuddy -c "Delete :$1" "$P" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$P"; }
-          set_key NSCameraUsageDescription "RoarMe uses the camera for video calls, video messages and photos you choose to send."
+          set_key NSCameraUsageDescription "RoarMe uses the camera for video calls, video messages, Roaries and photos you choose to send."
           set_key NSMicrophoneUsageDescription "RoarMe uses the microphone for calls and for voice and video messages."
           set_key NSPhotoLibraryAddUsageDescription "RoarMe saves the photos and videos you choose to keep."
           set_key NSLocationWhenInUseUsageDescription "RoarMe uses your location only when you send a place or share your live location in a chat."
@@ -162,7 +162,7 @@ jobs:
             p = Xcodeproj::Project.open("App.xcodeproj")
             t = p.targets.find { |x| x.name == "App" }
             g = p.main_group["App"]
-            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarAuth.swift RoarFiles.swift RoarShrink.swift RoarContacts.swift RoarIcon.swift RoarViewController.swift].each do |n|
+            %w[RoarCamera.swift RoarCameraPro.swift RoarBadge.swift RoarMenu.swift RoarCall.swift RoarAuth.swift RoarFiles.swift RoarShrink.swift RoarContacts.swift RoarIcon.swift RoarShield.swift RoarViewController.swift].each do |n|
               next if g.files.any? { |x| x.path == n }
               t.source_build_phase.add_file_reference(g.new_reference(n))
             end

@@ -20,7 +20,7 @@ export const stretchOf = (body) => (isSealed(body) ? body.slice(PREFIX.length).s
 export const systemText = (body) => (body === E2E_ON ? 'turned on Encrypted Chat' : body === E2E_OFF ? 'turned off Encrypted Chat' : body)
 // what a list, a notification, a search or a peek shows instead of the locked text
 export const previewText = (body, kind) => (kind === 'system' || body === E2E_ON || body === E2E_OFF
-  ? (body === E2E_ON ? 'Encrypted Chat on' : body === E2E_OFF ? 'Encrypted Chat off' : body)
+  ? (body === E2E_ON ? 'Encrypted Chat on' : body === E2E_OFF ? 'Encrypted Chat off' : / screenshot of a Roary$/.test(body) ? 'Screenshot of a Roary' : / on a Roary$/.test(body) ? 'Screen recording of a Roary' : body)
   : isSealed(body) ? 'Encrypted message' : body)
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' }

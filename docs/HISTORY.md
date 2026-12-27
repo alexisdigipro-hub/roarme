@@ -1168,3 +1168,11 @@ app always asks for an email. Same words on /u/, llms.txt and RoarMe's page on r
 **27 Dec 2026, RoarFx Mask goes on sale** (Alex: "start the sale of the Mask, normally"). roartransfer-pay mails the buyer the key and the installer after a first order (subscription.created / activated, or
 transaction.completed for life), once, and never fails Paddle's notification for it. Paddle sends transaction.completed to our address since the same night, for every
 product: only the Mask's lifetime price is acted on, the rest is answered 200 and skipped. The sale itself is roarmask_sale.open in the database.
+
+**27 Dec 2026, Roaries** (Alex: "a button opens the phone's camera, you take a photo or a video, it goes in the chat without showing what it is, the other taps it, 15 seconds, and it closes
+by itself"). View Once for photos and videos only. Chosen by him from samples: the look "7, plain" (a dark bubble with a play sign and the word Roary, then a grey Opened), the button inside the
+microphone's (tap: voice, video message, dynamite; hold the dynamite: the camera), the puffy red dynamite, with the chrome one kept "to change it by the season": the row 'roary' of
+roar_app_look, 'puffy' or 'chrome', changes it for everyone with no build. src/roary.jsx (button, message, sending), roaryOpen.jsx (camera, the 15 seconds, fetched when needed),
+supabase/roaries.sql. The message never says photo or video; the file has its own bucket, comes down once for each person, and goes when all have opened it or after 14 days. Kept here: no forward,
+copy or edit. iPhone app: RoarShield.swift draws it inside a secure field's layer, so a screenshot or a recording comes out black (not a public way of Apple's: it may stop working, and then the
+Roary opens without it), and Apple's own notice of a screenshot puts one line in the chat for both. A browser can neither stop nor notice one.

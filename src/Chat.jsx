@@ -341,7 +341,7 @@ export default function Chat({ me, setMe }) {
     let s = null
     // only what moves sideways itself keeps the slide (a field, a slider, a row that scrolls sideways, a map); buttons, segments
     // and colour dots do not (Alex, 25 Nov, the third time: "swipe left and right does not work on all pages")
-    const NO = 'input, textarea, select, [contenteditable="true"], canvas, .map, .leaflet-container, .viewer, .modal-back, .call, .menu, [data-tabs-swipe="mid"], .prw-phone, .chan-swipe, .music-main.seekable, .scroll:not(.picking) [data-answer]'
+    const NO = 'input, textarea, select, [contenteditable="true"], canvas, .map, .leaflet-container, .viewer, .modal-back, .call, .menu, [data-tabs-swipe="mid"], .prw-phone, .chan-swipe, .music-main.seekable, .voice-wave.seekable, .scroll:not(.picking) [data-answer]'
     const sideScroll = (t, main) => { for (let n = t; n && n !== main; n = n.parentElement) { const ox = getComputedStyle(n).overflowX; if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true } return false }
     // the page follows the finger as it slides (Alex, 9 Nov: "with a slide it goes to the menu"), like an iPhone: let go
     // past about 90 px (a quarter of a phone's width), or with a quick flick, and it goes back; let go before, and it

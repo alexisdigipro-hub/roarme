@@ -2426,7 +2426,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const start = (e) => {
       g = null
       if (e.touches.length !== 1 || !window.matchMedia('(max-width: 760px)').matches || hands.current.picked) return
-      if (e.target.closest?.('.music-main.seekable')) return // a song's card is dragged through the song
+      if (e.target.closest?.('.music-main.seekable, .voice-wave.seekable')) return // a song's card is dragged through the song, a voice message that has started through its wave
       const row = e.target.closest?.('[id^="m-"]')
       const msg = row?.querySelector(':scope > .msg')
       const m = row && hands.current.byId[row.id.slice(2)]
@@ -2625,7 +2625,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                       : cgLead && cgOn ? <Collage items={cg.items} onOpen={(x) => hands.current.openPhoto(x)} />
                       : gm ? <GifTile m={m} still={prefs.autoplayGifs === false || !autoDl} />
                       : m.kind === 'image' || isGifFile ? (m.file?.editedCopy ? <span className="ecopy-wrap"><span className="ecopy">{I.edit}Edited copy</span><Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} /></span> : <Pic file={m.file} auto={autoDl} still={isGifFile && prefs.autoplayGifs === false} gif={isGifFile} onOpen={(u) => (isGifFile ? window.open(u, '_blank', 'noopener') : hands.current.openPhoto(m))} />)
-                      : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} /><Words m={m} /></span>
+                      : m.kind === 'voice' ? <span className="wd-voice"><AudioNote file={m.file} mine={mine} sentAt={m.created_at} /><Words m={m} /></span>
                       : isTransfer ? <TransferTile file={m.file} onCinema={hands.current.setCinema} />
                       : isVideo && m.file?.round ? <NoteTile file={m.file} />
                       : isVideo ? <VideoTile file={m.file} auto={autoDl} play={prefs.autoplayVideos} wide={wide} onWide={() => hands.current.flipWide(m.id)} onCinema={hands.current.setCinema} onOpen={() => hands.current.openPhoto(m)} />

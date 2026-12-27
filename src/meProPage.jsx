@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { fmtBytes, supabase } from './lib.js'
 import { I, svg } from './ui.jsx'
 import { locale } from './i18n.js'
-import { PRO_WORD } from './chatCommon.jsx'
+import { PRO_PILL, PRO_WORD } from './chatCommon.jsx'
 import { WORDS_OPEN, askPawsAgain, loadMePro, payCall, useMePro } from './mePro.js'
 
 const S = 17
@@ -21,7 +21,7 @@ const day = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric'
 const gb = (n) => `${(n / 1e9).toFixed(n >= 1e10 || n === 0 ? 0 : 1)} GB`
 
 const Top = ({ children }) => (
-  <div className="rp-top"><span className="rp-lion"><img src="icons/AppIcon.webp" alt="" /><i>{PRO_WORD}</i></span><b data-raw="">RoarMe Pro</b><small>{children}</small></div>
+  <div className="rp-top"><span className="rp-lion"><img src="icons/AppIcon.webp" alt="" />{PRO_PILL}</span><b data-raw="">RoarMe Pro</b><small>{children}</small></div>
 )
 
 export function MeProPage({ me, toast }) {

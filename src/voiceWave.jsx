@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { calm } from './ui.jsx'
 
-/* Silk (Alex, 27 Dec 2026, from three samples): a voice message's shape is one soft wave in three clear layers that comes
-   out of the play button and takes the message's height. While it plays the light walks along it and it swells with the
+/* Silk (Alex, 27 Dec 2026, from three samples): a voice message's shape is one soft wave in three clear layers, low,
+   with room all round it: it touches neither the play button, nor the time, nor the message's edges. While it plays the light walks along it and it swells with the
    voice. The colour is the canvas's own CSS colour (.vsilk in styles.css), so every look, bubble colour and B&W reach it. */
 
 /* What has been listened to, on this device (localStorage roarme-heard, follows its account): the newest 600, by file.
@@ -52,8 +52,8 @@ const LAYERS = [[1.18, 0.3, 4.2], [0.72, 0.55, 2.1], [1, 0.92, 0]] // how tall, 
 const pale = (c) => { const m = c.match(/\d+(\.\d+)?/g); return !m || !c.startsWith('rgb') || (+m[0] + +m[1] + +m[2]) / 3 > 90 }
 
 function draw(cv, s) {
-  const { W, H, dpr, x0, x1, lead, ink, lv, p, live, t, full, on } = s
-  const g = cv.getContext('2d'), w = x1 - x0, mid = H / 2, head = x0 + lead + (w - lead) * p
+  const { W, H, dpr, x0, x1, ink, lv, p, live, t, full, on } = s
+  const g = cv.getContext('2d'), w = x1 - x0, mid = H / 2, head = x0 + w * p
   if (w < 12) return
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.globalCompositeOperation = 'source-over'
@@ -65,8 +65,8 @@ function draw(cv, s) {
       const f = i / n, x = x0 + w * f
       const near = live ? Math.exp(-(((x - head) / 26) ** 2)) * live : 0
       const edge = Math.sin(Math.min(1, f * 5) * Math.PI / 2) * Math.sin(Math.min(1, (1 - f) * 6) * Math.PI / 2)
-      const sway = Math.sin(f * 9 + ph + t * 1.6) * 3.4 * edge * (k === 1 ? 0.35 : 1)
-      const h = Math.min(mid - 1 - Math.abs(sway), (1.2 + at(lv, (x - x0 - lead) / (w - lead)) * mid * 0.72 * k * (1 + near * 0.5)) * edge + 0.6)
+      const sway = Math.sin(f * 9 + ph + t * 1.6) * 2.2 * edge * (k === 1 ? 0.35 : 1)
+      const h = Math.min(mid - 1 - Math.abs(sway), (1.2 + at(lv, f) * mid * 0.72 * k * (1 + near * 0.5)) * edge + 0.6)
       top.push([x, mid + sway - h]); low.push([x, mid + sway + h])
     }
     g.beginPath()
@@ -118,31 +118,29 @@ export function VoiceWave({ audio, url, peaks, dur, now, playing, fresh, mine, f
     if (!c || !k.W) return
     draw(c, { ...k, ink: getComputedStyle(c).color, p: dur ? clamp(k.at / dur) : 0 })
   }
-  // its size: the message's own height, about the middle of the play button; beside a quote or in a list, the row's
+  // its size: TALL high about the middle of the play button, and ROOM clear at each end beside the row's own gap
   useEffect(() => {
-    const el = box.current, c = cv.current, row = el?.closest('.voice'), btn = row?.querySelector('.voice-btn'), b = el?.closest('.bubble.aud-b.solo') || row
+    const el = box.current, c = cv.current, row = el?.closest('.voice'), btn = row?.querySelector('.voice-btn')
     if (!el || !row || !btn) return undefined
     const size = () => {
-      const r = el.getBoundingClientRect(), o = b.getBoundingClientRect(), q = btn.getBoundingClientRect()
+      const r = el.getBoundingClientRect(), q = btn.getBoundingClientRect()
       if (!r.width) return
       const z = r.width / (el.offsetWidth || r.width) // a message that is popping in is drawn at its real size
-      const mid = (q.top + q.bottom) / 2, half = Math.max(12, Math.min(mid - o.top, o.bottom - mid) / z), back = (r.left - q.right) / z
-      const from = mine ? back + 14 : back - 3 // from under one's own white button, or from beside a clear one
-      const W = r.width / z + from + 4, H = half * 2, dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)), k = s.current
-      c.style.cssText = `width:${W}px;height:${H}px;left:${-from}px;top:${(mid - r.top) / z - half}px`
+      const mid = (q.top + q.bottom) / 2, W = r.width / z, H = TALL, dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)), k = s.current
+      c.style.cssText = `width:${W}px;height:${H}px;left:0;top:${(mid - r.top) / z - H / 2}px`
       const cw = Math.round(W * dpr), chh = Math.round(H * dpr)
       if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh }
       const n = clamp(Math.round(W / 9), 12, PTS)
-      k.W = W; k.H = H; k.dpr = dpr; k.x0 = 0; k.x1 = W; k.lead = mine ? 16 : 2
+      k.W = W; k.H = H; k.dpr = dpr; k.x0 = ROOM; k.x1 = W - ROOM
       k.lv = shape(peaks, n)
       paint.current()
     }
     const ro = new ResizeObserver(size)
-    ro.observe(el); if (b !== row) ro.observe(b)
+    ro.observe(el)
     size()
     const out = join(() => paint.current())
     return () => { ro.disconnect(); out() }
-  }, [peaks, mine])
+  }, [peaks])
   // it moves only while it plays and for the moment after; then nothing runs
   useEffect(() => {
     const k = s.current
@@ -174,7 +172,7 @@ export function VoiceWave({ audio, url, peaks, dur, now, playing, fresh, mine, f
     const a = audio.current
     if (!a || !dur) return
     const r = box.current.getBoundingClientRect()
-    a.currentTime = clamp((e.clientX - r.left) / r.width, 0, 0.995) * dur
+    a.currentTime = clamp((e.clientX - r.left - ROOM) / Math.max(1, r.width - 2 * ROOM), 0, 0.995) * dur
     s.current.at = a.currentTime
     paint.current()
   }
@@ -189,6 +187,8 @@ export function VoiceWave({ audio, url, peaks, dur, now, playing, fresh, mine, f
   )
 }
 const PTS = 40
+const TALL = 30
+const ROOM = 5
 // the message keeps 40 levels, the square root of the loudness (peaksOf): back to the loudness, as many as the width takes
 const shape = (peaks, n) => {
   const l = Array.from({ length: n }, (_, i) => { const a = Math.floor((i * peaks.length) / n), b = Math.max(a + 1, Math.floor(((i + 1) * peaks.length) / n)); return Math.max(...peaks.slice(a, b)) ** 2.2 })

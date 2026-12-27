@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic, initialsOf } from './lib.js'
 import phoneMask from './icons/phone.png'
-import phoneFill from './icons/phone-fill.png' // the same handset, full, for the bar in B&W (Alex, 24 Dec 2026)
-import phoneBold from './icons/phone-bold.png' // the same handset with a thicker line, for the bar at the foot (Alex, 26 Nov)
+import phoneFill from './icons/phone-fill.png' // the same handset, full, for the bar at the foot (Alex, 24 and 27 Dec 2026)
 import videoMask from './icons/video.png'
 import phoneHeavy from './icons/phone-heavy.png' // the handset and the camera with the line of the line-drawn signs beside them (Alex, 27 Nov)
 import videoHeavy from './icons/video-heavy.png'
@@ -13,31 +12,29 @@ export const svg = (d, w = 20) => <svg viewBox="0 0 24 24" width={w} height={w} 
 /* the bar at the foot, in solid geometric shapes (Alex, 19 Oct: style H): each one a single filled form, the cut-outs
    (the tick, the hole of the ring) left empty so they show the bar behind them in every theme */
 const solid = (d) => <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={d} /></svg>
-// the bar's own icons: d as every colour wears it, and a full drawing for B&W (Alex, 24 Dec 2026), shown by html[data-bw]
-const twoWays = (d, full) => <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path className="fi-thin" d={d} /><g className="fi-full">{full}</g></svg>
+// the bar's own icons, full in every colour (Alex, 27 Dec 2026; since 24 Dec they were so in B&W alone)
+const full = (d) => <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><g className="fi-full">{d}</g></svg>
 export const FOOT_I = {
-  contacts: twoWays('M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 21a9 9 0 0 1 18 0z', <path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zM12 6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 15.1c-3 0-5.4 1.1-6.6 2.8a8.8 8.8 0 0 0 13.2 0c-1.2-1.700-3.600-2.800-6.600-2.800z" />),
+  contacts: full(<path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zM12 6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 15.1c-3 0-5.4 1.1-6.6 2.8a8.8 8.8 0 0 0 13.2 0c-1.2-1.700-3.600-2.800-6.600-2.800z" />),
   // the same handset as the profile's Call (Alex, 19 Nov: "this design on the icon in the main bar"; the handset with two
   // waves of 13 Nov is gone); it rings when Calls is chosen (themes-glass.css gi-ring on .fi-phone)
-  calls: <i className="ic-mask fi-phone" style={{ '--m': `url(${phoneBold})`, '--full': `url(${phoneFill})` }} aria-hidden="true" />,
-  messages: twoWays('M12 3c5 0 9 3.6 9 8s-4 8-9 8c-1.6 0-3.1-.3-4.3-1L3 21l1.600-4.600C3.600 15 3 13.100 3 11c0-4.400 4-8 9-8z', <>
+  calls: <i className="ic-mask fi-phone" style={{ '--m': `url(${phoneFill})` }} aria-hidden="true" />,
+  messages: full(<>
     <mask id="fi-two" maskUnits="userSpaceOnUse" x="-2" y="-2" width="30" height="30"><rect x="-2" y="-2" width="30" height="30" fill="#fff" /><ellipse cx="9" cy="9.700" rx="10.100" ry="8.800" fill="#000" /></mask>
     <path mask="url(#fi-two)" d="M15.500 6.500c4.800 0 8.500 2.900 8.500 6.700 0 2.100-1.100 3.900-2.900 5.100.1 1.300.7 2.500 1.700 3.500-2.100-.1-3.900-.8-5.200-2-.7.100-1.400.200-2.100.200-4.800 0-8.500-3-8.500-6.800s3.700-6.700 8.500-6.700z" />
     <path d="M9 2.200c4.900 0 8.800 3.300 8.800 7.500s-3.900 7.500-8.800 7.500c-.8 0-1.600-.1-2.300-.3-1.300 1.300-3.100 2-5.200 2.100 1-1 1.600-2.200 1.700-3.500C1.300 14.100.2 12 .2 9.700.200 5.500 4.100 2.200 9 2.200z" />
   </>),
-  tasks: twoWays('M4 4h16v16H4zM6.8 12.3l2.1-2.1 2 2 4.9-4.9 2.1 2.1-7 7z', <path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM6.900 12.400l3.900 3.900 6.700-6.700-1.700-1.700-5 5-2.200-2.200z" />),
-  // Mail, RoarMail's home in the bar inside ROARMAIL: an envelope, its fold cut out
-  // one fine outline as the others of the bar (Alex, 25 Nov: "the mail's icon closer to the others of the menu")
-  mail: twoWays('M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM3.6 7l8.4 6 8.4-6', <path d="M4.500 4.500h15a2.500 2.500 0 0 1 2.200 1.300L12 12.700 2.300 5.800a2.500 2.500 0 0 1 2.200-1.300zM2 7.800l10 7.100 10-7.100V17a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17z" />),
+  tasks: full(<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM6.900 12.400l3.900 3.900 6.700-6.700-1.700-1.700-5 5-2.200-2.200z" />),
+  // Mail, RoarMail's home in the bar: an envelope, its fold cut out
+  mail: full(<path d="M4.500 4.500h15a2.500 2.500 0 0 1 2.200 1.300L12 12.700 2.300 5.800a2.500 2.500 0 0 1 2.200-1.300zM2 7.800l10 7.100 10-7.100V17a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17z" />),
   // New Mail, the middle of the bar inside ROARMAIL (Alex, 25 Nov): a pencil, filled
   newmail: solid('M16.8 2.6a2.3 2.3 0 0 1 3.2 0l1.4 1.4a2.3 2.3 0 0 1 0 3.2L9.2 19.4 3 21l1.6-6.2zM15.4 6.2l2.4 2.4 1.6-1.6-2.4-2.4z'),
   // Pro (Alex, 22 Nov): a briefcase, its handle and the band across it cut out
   pro: solid('M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5H20a2 2 0 0 1 2 2V18a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18V8.5a2 2 0 0 1 2-2h3.5V5A1.5 1.5 0 0 1 9 3.5zM9.5 5.5v1h5v-1zM2 12.2v1.6h8.5V15h3v-1.2H22v-1.6z'),
-  // a toothed gear with three spokes (Alex, 12 Nov): filled in every theme (.fi-solid), drawn in lines in Halo's rail (.fi-line)
+  // a toothed gear with three spokes (Alex, 12 Nov)
   settings: (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-      <g className="fi-solid"><path fillRule="evenodd" d="M10.95 3.36 L11.39 1.42 L12.61 1.42 L13.05 3.36 L15.41 4.00 L16.76 2.53 L17.82 3.14 L17.22 5.04 L18.96 6.78 L20.86 6.18 L21.47 7.24 L20.00 8.59 L20.64 10.95 L22.58 11.39 L22.58 12.61 L20.64 13.05 L20.00 15.41 L21.47 16.76 L20.86 17.82 L18.96 17.22 L17.22 18.96 L17.82 20.86 L16.76 21.47 L15.41 20.00 L13.05 20.64 L12.61 22.58 L11.39 22.58 L10.95 20.64 L8.59 20.00 L7.24 21.47 L6.18 20.86 L6.78 18.96 L5.04 17.22 L3.14 17.82 L2.53 16.76 L4.00 15.41 L3.36 13.05 L1.42 12.61 L1.42 11.39 L3.36 10.95 L4.00 8.59 L2.53 7.24 L3.14 6.18 L5.04 6.78 L6.78 5.04 L6.18 3.14 L7.24 2.53 L8.59 4.00ZM5.8 12a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0 -12.4 0z" /><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM12.75 12.00 L12.75 5.60 L11.25 5.60 L11.25 12.00ZM11.62 12.65 L17.17 15.85 L17.92 14.55 L12.38 11.35ZM11.62 11.35 L6.08 14.55 L6.83 15.85 L12.38 12.65Z" /></g>
-      <g className="fi-line"><path d="M10.95 3.36 L11.39 1.42 L12.61 1.42 L13.05 3.36 L15.41 4.00 L16.76 2.53 L17.82 3.14 L17.22 5.04 L18.96 6.78 L20.86 6.18 L21.47 7.24 L20.00 8.59 L20.64 10.95 L22.58 11.39 L22.58 12.61 L20.64 13.05 L20.00 15.41 L21.47 16.76 L20.86 17.82 L18.96 17.22 L17.22 18.96 L17.82 20.86 L16.76 21.47 L15.41 20.00 L13.05 20.64 L12.61 22.58 L11.39 22.58 L10.95 20.64 L8.59 20.00 L7.24 21.47 L6.18 20.86 L6.78 18.96 L5.04 17.22 L3.14 17.82 L2.53 16.76 L4.00 15.41 L3.36 13.05 L1.42 12.61 L1.42 11.39 L3.36 10.95 L4.00 8.59 L2.53 7.24 L3.14 6.18 L5.04 6.78 L6.78 5.04 L6.18 3.14 L7.24 2.53 L8.59 4.00Z" /><path d="M7.5 12a4.5 4.5 0 1 0 9.0 0a4.5 4.5 0 1 0 -9.0 0z" /><path d="M12 12L12.00 7.50M12 12L15.90 14.25M12 12L8.10 14.25" /></g>
+      <g className="fi-full"><path fillRule="evenodd" d="M10.95 3.36 L11.39 1.42 L12.61 1.42 L13.05 3.36 L15.41 4.00 L16.76 2.53 L17.82 3.14 L17.22 5.04 L18.96 6.78 L20.86 6.18 L21.47 7.24 L20.00 8.59 L20.64 10.95 L22.58 11.39 L22.58 12.61 L20.64 13.05 L20.00 15.41 L21.47 16.76 L20.86 17.82 L18.96 17.22 L17.22 18.96 L17.82 20.86 L16.76 21.47 L15.41 20.00 L13.05 20.64 L12.61 22.58 L11.39 22.58 L10.95 20.64 L8.59 20.00 L7.24 21.47 L6.18 20.86 L6.78 18.96 L5.04 17.22 L3.14 17.82 L2.53 16.76 L4.00 15.41 L3.36 13.05 L1.42 12.61 L1.42 11.39 L3.36 10.95 L4.00 8.59 L2.53 7.24 L3.14 6.18 L5.04 6.78 L6.78 5.04 L6.18 3.14 L7.24 2.53 L8.59 4.00ZM5.8 12a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0 -12.4 0z" /><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM12.75 12.00 L12.75 5.60 L11.25 5.60 L11.25 12.00ZM11.62 12.65 L17.17 15.85 L17.92 14.55 L12.38 11.35ZM11.62 11.35 L6.08 14.55 L6.83 15.85 L12.38 12.65Z" /></g>
     </svg>
   ),
 }

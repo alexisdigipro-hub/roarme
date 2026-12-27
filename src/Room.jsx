@@ -24,6 +24,7 @@ import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previ
 import { RDR_I, inPlace, lastFive, placeOf, useGlide, useReorder } from './reorder.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, goldName, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
+import { SealAsk } from './sealAsk.jsx'
 import { ScheduleMessage, ScheduledList, useScheduled, whenText } from './scheduled.jsx'
 import { MiniNow, NowMini, NowPlaying, player } from './player.jsx'
 import { PayButton } from './pay.jsx'
@@ -3255,22 +3256,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           </div>
         </Modal>
       )}
-      {sealAsk && (
-        <Modal title="Encrypted Chat" onClose={() => setSealAsk(null)}
-          foot={<><button type="button" className="btn" onClick={() => setSealAsk(null)}>Cancel</button><button type="button" className="btn btn-main" disabled={!!sealAsk.busy || sealAsk.missing === null} onClick={turnOn}>{I.lock}<span>{sealAsk.busy ? 'Turning on…' : 'Turn on'}</span></button></>}>
-          <div className="inst">
-            <p className="inst-lead">End-to-end encryption for this chat. While it is on, what is written is locked on the device before it is sent, and only the devices of the people in this chat can open it. Not even RoarMe's server can read it.</p>
-            <ul className="inst-steps">
-              <li><i>{I.unlock}</i><span><b>On for a while</b><small>Turn it off whenever you like and the chat goes back to normal. What was sent while it was on stays locked.</small></span></li>
-              <li><i>{I.devices}</i><span><b>These devices only</b><small>The computers, phones and browsers each of you uses now. A device added later cannot read these messages.</small></span></li>
-              <li><i>{I.chats}</i><span><b>Text only, for now</b><small>Photos, files, places and voice messages wait until it is off. Calls work as always.</small></span></li>
-            </ul>
-            {sealAsk.missing?.length > 0 && (
-              <p className="e2e-warn">{I.info}<span><b>{sealAsk.missing.map((id) => nameOf(people[id])).join(', ')}</b><small>Not on the new RoarMe yet, so they cannot read these messages. Ask them to open RoarMe first, then turn it on.</small></span></p>
-            )}
-          </div>
-        </Modal>
-      )}
+      {sealAsk && <SealAsk ask={sealAsk} people={people} onClose={() => setSealAsk(null)} onTurnOn={turnOn} />}
       {attach && <AttachSheet initial={attach} cameraFirst={attachCam.current} meId={me.id} onResend={resend} onClose={() => setAttach(null)} onSend={(f, c, comp, asFile) => sendFiles(f, c, comp, false, { asFile })} onFull={sealOn ? undefined : sendFull}
         onTransfer={() => { setTransferHidden(false); setTransferOpen(true) }} transferSlot={setTransferSlot}
         onLocation={(location) => sendCard(location.name, { location }, '', () => setAttach(null))}

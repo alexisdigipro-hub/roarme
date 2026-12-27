@@ -1345,6 +1345,12 @@ PROjects, RoarMail, Tasks / Feedback & Help / the team's. KIDS are the doors ins
 Renamed: Features is Calls. Moved: Phone Number, Change Password, Two-Step, Delete My Account to Account; Power Saving Mode, Reset Appearance, Privacy Policy, Terms to General; Use Less Data for Calls to Calls; Pause Music While Recording to Notifications and Sounds; Name Colour under Colour; Show Saved Messages into Chat list.
 No setting was taken out: every label of the old pages was compared with the new ones as phone app, phone web, computer web, Mac app and with the lab's rows. A new setting gets its line in FIND.
 
+**27 Dec 2026, the chosen row, third look: no blue frame on a card either** ("everywhere" covers these too). RoarMe Pro's Yearly / Monthly, a pack of reactions (and the six places and the pool under it) and a picked file in the + as a card lost their 2px accent ring: a flat tint, a little stronger than --pick since a card stands alone,
+and the plan has the round tick. A ring stays only round what is itself a colour or a picture (accents, initials, backdrops, wallpapers, app icons) and on Status, whose ring is the status's own colour.
+
+**27 Dec 2026, Encrypted Chat's window in our own look** (Alex, a screenshot: "bring it to our own design"; sample https://claude.ai/artifact/WE6QoRgcKXAe26ZZsgBv7C: 1 a chrome padlock, 2 quiet with no picture, 3 a sentence; he chose "2"). sealAsk.jsx, classes sealw- (themes-halo.css), out of Room.jsx:
+the title in the middle, the same words as before on one soft tile with plain icons, one pill Turn on. Cancel went, the X closes it (he was told). The bar while it is on (.e2e-bar) has no edge and a plain green lock, red when this device has no key. What it does did not change.
+
 **27 Dec 2026, RoarMe Pro in Settings no longer starts the app again** (Alex: "when I press RoarMe Pro the whole chat goes out and comes on"). Made to happen here: the page is a piece fetched when it is first opened; after a new version (a dozen that day) the piece the open app knew was
 gone from the site (404), and part.js then loads the whole page again. The same waited in What's New, Mail, PROjects, Privacy Policy and, with an error in the place of a reload, in GIFs, photos and Roaries. Now each deploy keeps the js and css of what was online for a week
 (scripts/keep-old.mjs, .kept in the workflow's cache, 300 MB at most), and Pro's page (7 KB) comes with Settings, 2.5 seconds after the start.
@@ -1353,3 +1359,9 @@ gone from the site (404), and part.js then loads the whole page again. The same 
 offered Free the site's 5 / 3 / 1 GB and 7 days (the server refused over 1 GB a file and cut the 7 to 3, and several files could add up to more): both now ask r2upload.js plansFor(), and Room.jsx sendFull weighs the whole lot, the library's originals too. RoarTransfer Pro had the old 50 / 40 /
 30 / 20 GB up to 30 days: transferPro() asks roartransfer-r2 'pro' and gives { days, max } from their space (up to 200 GB, 1 / 3 / 7 days, what is left of the month, 30 and 90 on a yearly one), kept in roarme-rt-pro. A file past 128 GB goes in the 64 MB pieces the server asks for, never the way round
 (roartransfer-put takes 16 MB and 3,200 of them). The server is as it was. RoarMe Pro keeps its own 20 GB for 1, 3 or 7 days.
+
+**27 Dec 2026, the bar's icons are full everywhere** (Alex, two pictures, B&W's bar beside the blue one: "I like the full one more than the empty one we have now", then "all over the app, in every theme, let the full one be the standard"). The full drawings of 24 Dec were B&W's alone;
+they are the only ones now (ui.jsx FOOT_I, class fi-full), Mail and Tasks too; the drawings in lines and phone-bold.png are gone. The colour of the chosen one and the count's bead stay each theme's own; in B&W the count still lies on the second bubble. The rest of the app's icons: a sample first.
+
+**27 Dec 2026, the list's player is the folders' twin** (Alex, a screenshot from the Mac: "the player feels bigger than the bar above it", "make it like the one above"). .side .nowbar.in-side.under-tabs is 44px tall (was 46) and on a computer 5px in from each side,
+as the folders are (it was 10px wider than they). Measured: 390px, both 20 to 370; 1280px, both 34 to 368; 8px between them as before. Its two lines, glass, rim and shadow were the same already and stay. The player inside a chat is untouched.

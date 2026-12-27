@@ -57,7 +57,7 @@ function OwnGif({ file, go }) {
   useEffect(() => { if (!file?.thumb) return undefined; let alive = true; picShaped(thumbOf(file)).then((u) => { if (alive) { setPoster(u); learned(1) } }); return () => { alive = false } }, [file?.thumb]) // eslint-disable-line react-hooks/exhaustive-deps
   useInView(ref, go && url)
   if (go && url) return <video ref={(el) => { ref.current = el; quiet(el) }} className="pic-img ready" src={url} poster={poster || undefined} style={box} muted loop playsInline autoPlay preload="auto" tabIndex={-1} onLoadedMetadata={(e) => { if (!shape) { keepShape(file?.path, e.currentTarget.videoWidth, e.currentTarget.videoHeight); learned(2) } }} />
-  return poster ? <img className="pic-img ready" src={poster} style={box} alt="" draggable={false} /> : <span className="pic-wait" style={box ? { ...box, width: '100%', maxHeight: '125cqw' } : undefined} />
+  return poster ? <img className="pic-img ready" src={poster} style={box} alt="" draggable={false} onError={() => setPoster('')} /> : <span className="pic-wait" style={box ? { ...box, width: '100%', maxHeight: '125cqw' } : undefined} />
 }
 export const quiet = (el) => { if (el) { el.muted = true; el.defaultMuted = true; el.setAttribute('muted', '') } }
 // plays only while it is in sight

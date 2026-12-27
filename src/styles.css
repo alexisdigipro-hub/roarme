@@ -10472,6 +10472,7 @@ html[data-mode='light'] .gfx-pop { background: #f7f8fb; box-shadow: inset 0 0 0 
 .gfx-new { display: grid; place-items: center; color: var(--text); }
 .gfx-new i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(170deg, var(--halo-mine-top, var(--accent)), var(--halo-mine, var(--accent))); color: var(--halo-ink, #fff); }
 .gfx-none { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 10px; font-size: 14px; text-align: center; }
+.gfx-kb .gfx-none { gap: 10px; padding: 10px; }
 .gfx-none p, .gfx-hint { margin: 0; color: var(--muted); }
 .gfx-hint { padding: 22px 10px; font-size: 14px; text-align: center; }
 .gfx-seg { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; display: flex; padding: 4px; border-radius: 22px; background: #2d2e34; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 22px rgba(0, 0, 0, .3); }
@@ -10488,3 +10489,7 @@ html:is([data-lite], [data-still]) .gfx-pop { animation: none; }
 .gfx-box > * { pointer-events: none; }
 .gfx-tag { position: absolute; z-index: 2; left: 8px; top: 8px; height: 20px; padding: 0 7px; border-radius: 10px; background: rgba(20, 20, 26, .55); color: #fff; font-size: 11px; font-weight: 600; font-style: normal; line-height: 20px; }
 .gfx-none-box { display: block; width: 100%; }
+.gfx-box .vid-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; }
+.gfx-box .vid-play svg { width: 24px; height: 24px; margin-left: 3px; }
+/* the time on a GIF of another in a group reads white on its dark chip */
+html:root:root:root:root:root:root .bubble.gfx-b > .meta, html:root:root:root:root:root:root .bubble.gfx-b > .meta :is(small, .ticks, i) { color: #fff !important; }

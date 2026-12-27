@@ -1269,6 +1269,10 @@ photos meanwhile. With Power Saving or reduced motion nothing trembles: the rest
 the five, null = its own) and reordered, written only by roar_reorder(), which checks that they are the caller's own last five; created_at is never touched, since read marks, pages and the list stand on it. The chat list still shows the message sent last. The change
 reaches the others on the live line and glides there (useGlide). The iPhone app installed before this shows the order they were sent in. Smoke test: a step on phone and computer.
 
+**27 Dec 2026, Your six is dragged** (Alex: "you should drag them into the chosen list, this way it is hard"). Settings > Chats > Your six: a reaction is dragged from the thirty onto a place of the six, or from place to place; one that is already in
+the six changes places. rx.jsx useDrag: with the mouse at once, with a finger after a 160 ms hold (a quick swipe scrolls the page), let go elsewhere it goes back. A tap on the one and then on the other still does it, for the keyboard too; no place is chosen beforehand.
+
+
 **27 Dec 2026, a gold PRO in the place of the gold paw** (Alex, a screenshot of his profile: "the mark is lame, make it pro after all"; sample https://claude.ai/artifact/AT4vSECcuULf1RG54paodM, "1", the gold plate; the others: slanted gold
 letters alone, a black capsule with gold). chatCommon.jsx PRO_WORD (the letters, drawn, no font) and PRO_MARK (.rp-badge), beside the name in the list, a chat's head, a group's messages and the profile; the word also in Settings > RoarMe Pro. The
 switch is now Show My PRO. Names inside (roarme-paws, loadPaws, usePaws) stay. The store copies (iPhone, Mac App Store) show none of it, as before.

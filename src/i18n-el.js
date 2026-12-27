@@ -20,7 +20,7 @@ export const EL = {
   "Delete this GIF from My GIFs?": "Διαγραφή αυτού του GIF από τα Δικά μου;",
   "The pack is how you see them, in every chat.": "Το πακέτο είναι όπως τις βλέπεις εσύ, σε κάθε συνομιλία.",
   "Your six": "Η εξάδα σου",
-  "Pick a place, then the reaction you want there.": "Διάλεξε μια θέση και μετά την αντίδραση που θέλεις εκεί.",
+  "Hold a reaction and drag it to the place you want.": "Κράτα μια αντίδραση και σύρε την στη θέση που θέλεις.",
   "Puffy": "Φουσκωτό",
   "Reactions": "Αντιδράσεις",
   "Opened": "Ανοίχτηκε",

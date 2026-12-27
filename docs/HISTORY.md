@@ -1235,6 +1235,10 @@ the one who leaves was its last admin; while another admin stays, or a plain mem
 the list takes its kept messages off the device too (cache.js dropMsgs, Chat.jsx loadRooms). The rule is the server's, so installed iPhone apps follow it at once, with the old question until their next version.
 Two groups he had left without an admin were deleted by hand after his answer. An account deleted (roar_delete_me, roar_admin_delete) can still leave a group with no admin: not changed.
 
+**27 Dec 2026, reply by sliding: another's message goes to the right** (Alex: "mine I slide left; the other person's also goes left, it should go right"). Room.jsx's reply slide takes its side from .msg.mine: mine to the left as before, another's
+to the right with the arrow on its left (.swipe-reply.from-left); a slide left on another's message does nothing now. The slide to the right was the way back to the list, so it is shared out: on another's message ([data-answer] on
+its .bubble-col, in Chat.jsx's NO list) it answers; from the screen's left edge (30px), beside a message, on one's own message, on a deleted one or while selecting it goes back as before. The smoke test slides both ways.
+
 **27 Dec 2026, GIFs** (Alex: "this is how GIFs are in Telegram", four screenshots, then "can every user put up a small video and we make it a GIF, inside our application"; sample
 https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig, "2 πιο roarme"). A GIF button left of the lock in the writing box, on the phone and the computer, while nothing is written and Encrypted Chat is off. It opens a window (gifPick.jsx):
 search on top, Recent, Trending and eight feelings, the GIFs in columns, and GIFs | My GIFs at the foot. On a phone it takes the keyboard's place and stays open; on a computer it stands over the button and closes with a sent one.

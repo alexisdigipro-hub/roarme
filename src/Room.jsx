@@ -2338,8 +2338,10 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       box.removeEventListener('touchcancel', lift)
     }
   }, [mouse]) // eslint-disable-line react-hooks/exhaustive-deps
-  // a message slid to the left on a phone is answered, like Telegram (Alex, 21 Oct): the bubble follows the finger,
-  // the reply arrow fills in on its right, and past 56 px letting go starts the reply
+  // a message slid towards the middle on a phone is answered (Alex, 21 Oct, 27 Dec 2026): mine to the left, another's to the
+  // right. It follows the finger, the reply arrow fills in on the side it leaves, and past 56 px letting go starts the reply.
+  // Another's starts on the message itself (data-answer, which Chat.jsx's slide-back leaves alone), never at the screen's
+  // left edge: from there, and from the empty space beside it, a slide right still goes back
   useEffect(() => {
     const box = scrollRef.current
     if (!box) return undefined
@@ -2353,28 +2355,30 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       const msg = row?.querySelector(':scope > .msg')
       const m = row && hands.current.byId[row.id.slice(2)]
       if (!msg || !m || m.deleted_at) return
-      g = { msg, m, x: e.touches[0].clientX, y: e.touches[0].clientY, lock: '', dx: 0, felt: false }
+      const dir = msg.classList.contains('mine') ? -1 : 1
+      if (dir > 0 && (e.touches[0].clientX < 30 || !e.target.closest('[data-answer]'))) return
+      g = { msg, m, dir, x: e.touches[0].clientX, y: e.touches[0].clientY, lock: '', dx: 0, felt: false }
     }
     const move = (e) => {
       if (!g) return
       const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y
       if (!g.lock) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
-        g.lock = dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'no'
+        g.lock = dx * g.dir > 0 && Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'no'
         if (g.lock === 'x') {
           g.msg.style.transition = 'none'
           g.icon = document.createElement('span')
-          g.icon.className = 'swipe-reply'
+          g.icon.className = `swipe-reply${g.dir > 0 ? ' from-left' : ''}`
           g.icon.innerHTML = ARROW
           g.msg.parentElement.style.position = 'relative'
           g.msg.parentElement.appendChild(g.icon)
         }
       }
       if (g.lock !== 'x') return
-      const a = Math.min(0, dx), m = a < -70 ? -70 + (a + 70) * 0.25 : a
+      const a = Math.max(0, dx * g.dir), m = (a > 70 ? 70 + (a - 70) * 0.25 : a) * g.dir // a: how far, whichever the side
       g.dx = a
       g.msg.style.transform = `translate3d(${m}px,0,0)`
-      const p = Math.min(1, -a / 56)
+      const p = Math.min(1, a / 56)
       g.icon.style.opacity = String(p)
       g.icon.style.transform = `translateY(-50%) scale(${0.6 + p * 0.4})`
       if (p >= 1 && !g.felt) { g.felt = true; haptic(8); g.icon.classList.add('ready') }
@@ -2389,7 +2393,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       icon.style.transition = 'opacity .2s'
       icon.style.opacity = '0'
       setTimeout(() => icon.remove(), 250)
-      if (dx <= -56 && !m.pending) hands.current.setReplyTo(m)
+      if (dx >= 56 && !m.pending) hands.current.setReplyTo(m)
     }
     box.addEventListener('touchstart', start, { passive: true })
     // passive: the scroll never waits for this; a sideways pull is kept from the page by touch-action: pan-y (styles.css)
@@ -2522,7 +2526,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                 onContextMenu={(e) => { if (hands.current.onBubble(e)) hands.current.openMenu(e, hands.current.byId[e.target.closest?.('[data-cg]')?.dataset.cg] || m) }}>
                 {picked && <span className={`tick${isPicked ? ' on' : ''}`} />}
                 {!mine && room.kind === 'group' && prefs.faces && (first ? <button type="button" className="who-ava" aria-label={`Chat with ${nameOf(who)}`} onClick={(e) => { e.stopPropagation(); if (!ghost) toDm(m.user_id) }}><Avatar src={who?.avatar_url} name={nameOf(who)} size={30} /></button> : <span className="av-gap" />)}
-                <div className="bubble-col">
+                <div className="bubble-col" data-answer={!mine && !m.deleted_at ? '' : undefined}>
                   {m.file?.fromPanel && !m.deleted_at && <button type="button" className="msg-hide" onClick={(e) => { e.stopPropagation(); flipDot(m.id) }} title="Fold into a dot" aria-label="Fold into a dot"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>}
                   <div className={`bubble${(m.kind === 'image' || isVideo || isGifFile || gm || vOnly) && !m.deleted_at ? ' pic' : ''}${vSolo ? ' solo vid-only' : ''}${isVideo && m.file?.round && !m.deleted_at ? ' note-b' : ''}${!m.deleted_at ? kindCls : ''}${isTransfer && !m.deleted_at ? ' transfer-b' : ''}${m.file?.event && !m.deleted_at ? ' event-b' : ''}${m.file?.location && !m.deleted_at ? ' loc-b' : ''}${m.file?.poll && !m.deleted_at ? ' poll-b' : ''}${m.file?.roary && !m.deleted_at ? ' big-emoji ry-big' : ''}${ord ? ' event-b ord-b' : ''}${m.deleted_at ? ' gone' : ''}${big ? ' big-emoji' : ''}${mj ? ` mj-big mj-${Math.min(mj, 3)}` : ''}${isSticker(m.file?.moji) ? ' mj-stk' : ''}${cgLead ? ' cg-lead' : ''}${cgLead && cgOn ? ' cgx-b' : ''}${(m.file?.post && !m.deleted_at) || topic ? ' nt-b' : ''}`}>
                     {cgLead && !picked && find === null && <button type="button" className="cgx-btn" onClick={(e) => { e.stopPropagation(); setCollage(cg.lead, !cg.on) }} title={cg.on ? 'Show one by one' : 'Show as a collage'} aria-label={cg.on ? 'Show one by one' : 'Show as a collage'}>{cg.on ? CG_ROWS : CG_GRID}</button>}
@@ -2583,7 +2587,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // contains: a touch in the editor, a viewer or a sheet over the chat reaches here too (React passes it up from a portal),
   // and a drag on the video's strip turned the chat under it (Alex, 24 Dec 2026)
   return (
-    <div onTouchStart={chanSwipeOn ? (e) => { const t = e.touches[0]; chanTouch.current = e.touches.length === 1 && e.currentTarget.contains(e.target) && !e.target.closest('.bubble, input, textarea, .menu, .seg, .compose-wrap') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null } : undefined}
+    <div onTouchStart={chanSwipeOn ? (e) => { const t = e.touches[0]; chanTouch.current = e.touches.length === 1 && e.currentTarget.contains(e.target) && !e.target.closest('.bubble, [data-answer], input, textarea, .menu, .seg, .compose-wrap') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null } : undefined}
       onTouchEnd={chanSwipeOn ? (e) => {
         const s0 = chanTouch.current; chanTouch.current = null
         if (!s0) return

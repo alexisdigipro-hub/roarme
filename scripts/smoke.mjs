@@ -81,6 +81,8 @@ async function road(label, { w, h, phone }) {
 
   await page.goto(BASE, { waitUntil: 'load' })
   await page.waitForTimeout(3500)
+  // What's New comes about 3.5 seconds after the start, later on a slow machine: wait for it, or it opens over the steps below
+  await page.getByRole('button', { name: 'Got It' }).first().waitFor({ timeout: 15000 }).catch(() => {})
   await gotIt()
   await step('the app starts', async () => {
     const txt = await page.evaluate(() => document.getElementById('root')?.innerText.trim().length || 0)

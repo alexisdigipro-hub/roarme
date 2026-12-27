@@ -84,7 +84,15 @@ jobs:
           echo "::error title=Mac build::$(tail -25 build.log | tr '\n' ' ' | cut -c1-3500)"
           exit 1
       - if: runner.os == 'Windows'
-        run: npm run dist:win
+        shell: bash
+        run: npm run dist:win 2>&1 | tee build.log
+      # electron-builder only warns when it finds no icon and packs Electron's own (1.5.11 and 1.5.12 went out so)
+      - shell: bash
+        run: |
+          if grep -q "default Electron icon is used" build.log; then
+            echo "::error title=App icon::the app was packed with Electron's icon, not RoarMe's"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           retention-days: 1

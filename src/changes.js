@@ -3,6 +3,9 @@
    Add the new version here, at the top, whenever desktop/package.json goes up: the release's text is made from it too
    (.github/workflows/desktop.yml). */
 export const CHANGES = {
+  '1.5.13': [
+    "RoarMe's own icon in the Dock and the taskbar, also while it is closed",
+  ],
   '1.5.12': [
     'On a Mac the usual icon keeps its size in the Dock every time RoarMe opens',
   ],

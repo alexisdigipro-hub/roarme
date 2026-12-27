@@ -205,6 +205,14 @@ async function road(label, { w, h, phone }) {
     await toy(1).click(); await page.waitForTimeout(300); await toy(0).click(); await page.waitForTimeout(600)
     if ((await look()) !== '|h-roar|halo-sky|') throw new Error(`Off did not bring the look back: ${await look()}`) // the look RoarMe starts with
   })
+  await step('Media from Settings, and Back out of it', async () => {
+    if (w < 761) { await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600) }
+    await page.locator('.set-menu').getByText('AllMedia', { exact: true }).first().click()
+    await page.locator('.lib-top').waitFor({ timeout: 5000 }); await page.waitForTimeout(400)
+    if (process.env.SMOKE_SHOTS) await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${label}-media.png` })
+    await page.locator('.lib-top .lib-back').click({ timeout: 3000 })
+    await page.locator('.set-menu').waitFor({ timeout: 3000 })
+  })
   await step('nothing is wider than the screen', async () => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 2) throw new Error(`the page is ${wide}px wider than the screen`)

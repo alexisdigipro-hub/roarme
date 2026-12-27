@@ -1,0 +1,23 @@
+{
+  "bundleId": "com.themadlions.roardino",
+  "version": "1.1.0",
+  "subtitle": "Cast, crew and their work",
+  "privacyPolicyUrl": "https://roardino.com/#/legal/privacy",
+  "primaryCategory": "SOCIAL_NETWORKING",
+  "secondaryCategory": "PHOTO_AND_VIDEO",
+  "copyright": "2026 The Mad Lions",
+  "supportUrl": "https://roardino.com/#/legal/contact",
+  "promotionalText": "Show your work, find people for film, theatre, dance and photography, and talk to them in one place.",
+  "keywords": "actor,film,crew,cast,director,cinematographer,theatre,dance,portfolio,casting,photographer,showreel",
+  "description": "Roardino is the place for people who make film, theatre, dance and photography.\n\nYour profile\nWhat you do, where you are, your pictures, your showreel and your CV on one page.\n\nYour work\nPost pictures and videos in full, share a story, write a thread. Your portfolio builds itself on your profile.\n\nIndustry\nFind people by what they do, from the writer to the colorist, and by city. Actors, dancers, directors, cinematographers, editors, composers and many more.\n\nChat\nWrite to the people you want to work with, one to one or in a group.\n\nYour choice\nYou choose what your profile shows and whether your email and phone are on it. Report and Block are in the menu of every profile, post, comment and message.\n\nRoardino is free, with no ads. It is for people 18 and over. Made by The Mad Lions, a film production company.",
+  "demoAccountRequired": true,
+  "reviewFrom": "com.themadlions.roarme",
+  "ageRating": {
+    "messagingAndChat": true,
+    "userGeneratedContent": true,
+    "sharedLocation": false,
+    "socialMedia": true,
+    "ageRatingOverrideV2": "EIGHTEEN_PLUS"
+  },
+  "reviewNotes": "1. PURPOSE AND AUDIENCE\nRoardino is a social network for people who work in film, theatre, dance and photography. Members make a profile with their work, find each other by profession and city, and talk. It is made by The Mad Lions. It is a new network, so it has few members today.\n\n2. HOW TO USE IT\nSign in with the demo account in the review details. If it has no profile yet, make one from the last tab. Home shows the posts, the compass is Industry (people by profession), + makes a post or a story, and then come Chat and the profile.\n\n3. USER CONTENT AND SAFETY\nMembers accept the Terms, which have no tolerance for objectionable content or abusive people (Settings, foot of the page, or roardino.com/#/legal/terms).\nReport: the three dots on every profile, post, comment and message of another member.\nBlock: the same menu. The two people stop seeing each other's profile, posts, stories and comments at once, and cannot write to each other. Unblock is in Settings > Privacy > Blocked people.\nReports reach the team, who look at each one within 24 hours, remove what breaks the Terms and close the account behind it.\nThe app is for people 18 and over; a profile with a younger date of birth cannot be made.\n\n4. ACCOUNT DELETION\nLast tab > Settings > Account > Delete account. The account goes with its profiles, posts, stories, comments and pictures. Messages already sent to other people stay with them, without a name.\n\n5. PAYMENTS\nEverything is free. Nothing is sold in the app.\n\n6. EXTERNAL SERVICES\nSupabase (accounts, database and file storage). Fonts from Google Fonts and code from jsDelivr. A member can put a YouTube or Vimeo showreel on a profile and it plays in their own player. No ads, no tracking, no AI.\n\n7. CONTACT\ninfo@themadlions.com"
+}

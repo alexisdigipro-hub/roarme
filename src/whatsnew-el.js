@@ -1,5 +1,6 @@
 /* What's New in Greek (1 Dec): each English line -> its Greek. A new line in whatsnew.jsx gets its Greek here. */
 export const NEWS_EL = {
+  "Hold the mouse over a button and a small frame of our own says what it is, in place of the computer's. On the microphone it says what a hold and a tap do.": "Κράτα το ποντίκι πάνω από ένα κουμπί και ένα μικρό δικό μας πλαισιάκι σου λέει τι είναι, στη θέση του πλαισίου του υπολογιστή. Στο μικρόφωνο σου λέει τι κάνει το κράτημα και τι το πάτημα.",
   "Emoji, RoarMe, GIFs: the little face in the writing box opens one window with all three. The usual emoji, ours in Puffy and Chrome, and thousands of GIFs.": "Emoji, RoarMe, GIF: το προσωπάκι στο κουτί που γράφεις ανοίγει ένα παράθυρο με όλα. Τα γνωστά emoji, τα δικά μας σε Puffy και Chrome, και χιλιάδες GIF.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Τα δικά μας emoji μπαίνουν μέσα στα λόγια σου, και όποιο στείλεις μόνο του είναι μεγάλο και κουνιέται. Πάτα το για να το ξαναδείς.",
   "Emoji, formatting and the lock of Encrypted Chat are three icons of one line, always there on a computer. On a phone one button brings them up.": "Emoji, μορφοποίηση και το λουκετάκι της Κρυπτογράφησης είναι τρία ίδια εικονίδια, πάντα εκεί στον υπολογιστή. Στο κινητό τα ανεβάζει ένα κουμπί.",

@@ -32,6 +32,9 @@ export const NEWS = [
         'Locked Message has a new look: a chrome padlock with a watch in it. Its hands show when it opens, and when the time comes it unlocks in front of you.',
         'Schedule Message: Tomorrow stays inside its tile, and on a small screen the button shows the whole time.',
       ] },
+      { title: 'RoarMe Pro', pro: true, items: [
+        'A small gold PRO beside the name of who has RoarMe Pro, in the place of the paw.',
+      ] },
       { title: 'On a phone', items: [
         "Reply with a slide: another person's message now slides to the right, your own still to the left. To go back to your chats, slide from the left edge of the screen or beside a message.",
       ] },

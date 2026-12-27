@@ -47,7 +47,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - ui.jsx (Modal, Avatar, Lens, icons I / FOOT_I, slides), extras.jsx (attach sheet, viewer, players in a chat), player.jsx (songs),
   calls.jsx + callkit.js (calls), groupcall.jsx, Profile.jsx, SettingsPages.jsx, prefs.js (settings, applyLook), book.jsx (address
   book), pro.jsx + hub.jsx + hubCal.jsx (PROjects), mail.jsx (ROARMAIL), photoSend.jsx (editor), lib.js (Supabase, files), cache.js.
-- RoarMe Pro: mePro.js (who has it, limits, paws, PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Every size a chat or a transfer
+- RoarMe Pro: mePro.js (who has it, limits, who wears the PRO mark, PRO_OPEN) and meProPage.jsx (Settings > RoarMe Pro). Every size a chat or a transfer
   takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js), off until Alex says: WORDS_OPEN.
   Open to everyone since 26 Dec 2026; the sale's own switch is ME_OPEN in roartransfer-pay. store() copies (iPhone, Mac App Store) show nothing of it.
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme

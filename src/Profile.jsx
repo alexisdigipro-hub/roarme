@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
-import { PAW_MARK, leaveWords } from './chatCommon.jsx'
+import { PRO_MARK, leaveWords } from './chatCommon.jsx'
 import { usePaws } from './mePro.js'
 import { tmlWord } from './tml.jsx'
 import { batteryText } from './battery.js'
@@ -408,7 +408,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
           {editing && other && <ContactEdit me={me} other={other} blocked={blocked} onBlock={() => { setEditing(false); block() }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); loadPeople([other.id]); toast('Saved, only you see it') }} onPhoto={() => { setEditing(false); pickPhoto(picRef) }} onDropPhoto={dropMyPhoto} />}
           {canName
             ? <span className="name-row pf-name-row"><input {...marks.inputProps} className="pf-name-edit" value={name} onChange={(e) => setName(e.target.value)} onBlur={(e) => { marks.inputProps.onBlur(e); rename() }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} title="Rename the group" />{marks.bar}</span>
-            : <h2 className="pf-name">{tmlWord(title)}{!group && paws.includes(other?.id) && PAW_MARK}</h2>}
+            : <h2 className="pf-name">{tmlWord(title)}{!group && paws.includes(other?.id) && PRO_MARK}</h2>}
           <p className="pf-sub">{group ? `${members.length} members` : [statusOf(other), lastSeenText(other), batteryText(other)].filter(Boolean).join(' · ') || ' '}</p>
           {!group && other?.nickname && <p className="pf-sub pf-real">{`Their name: ${other.real_name || `@${other.username}`}`}</p>}
         </div>

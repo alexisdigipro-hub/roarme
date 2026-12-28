@@ -66,6 +66,7 @@ export const EL = {
   "With the message sound off, or a chat set to Without Sound, notifications on a computer come quietly too, and no message sounds twice there.": "Ist der Nachrichtenton aus oder ein Chat auf Ohne Ton gestellt, kommen Mitteilungen auch am Computer lautlos, und keine Nachricht klingt dort doppelt.",
   "All your devices now ring for a new message, always, also while you use RoarMe on another one. Only what you muted stays quiet.": "Alle deine Geräte klingeln jetzt bei jeder neuen Nachricht, immer, auch während du RoarMe auf einem anderen nutzt. Still bleibt nur, was du stummgeschaltet hast.",
   "A message that arrives while RoarMe is open on your iPhone now rings, and vibrates when the phone is on silent, also inside the chat you have open.": "Eine Nachricht, die bei geöffnetem RoarMe auf dem iPhone ankommt, klingelt jetzt und vibriert im Stummmodus, auch im geöffneten Chat.",
+  "The big player is whole in its window: the cover and the buttons stay in place, and only the songs under them scroll.": "Der große Player ist ganz zu sehen: Cover und Knöpfe bleiben stehen, nur die Songs darunter scrollen.",
   "With a passcode on, your chats are hidden when you switch between apps on your iPhone.": "Mit Code sind deine Chats verborgen, wenn du auf dem iPhone zwischen Apps wechselst.",
   "Calls are off for now.": "Anrufe sind zurzeit aus.",
   "RoarMe is not taking new people right now. Try again another day.": "RoarMe nimmt gerade keine neuen Leute auf. Versuch es an einem anderen Tag.",

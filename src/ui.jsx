@@ -168,6 +168,8 @@ export function useSwipeClose(ref, onClose, axis = 'x', dep = 0) {
         const g = e.target.closest('[data-grab]')
         // a grab that scrolls (the big player's page) closes only from its top
         if (!g || g.scrollTop > 2) return
+        // nor does a list that scrolls by itself inside it (the player's songs on a computer)
+        if (e.target.closest('[data-roll]')?.scrollTop > 2) return
       }
       s = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: false }
     }

@@ -10830,3 +10830,32 @@ html:root:root .jg-later { margin-top: 12px; height: 42px; padding: 0 24px; bord
 .jg-none .btn { height: 50px; padding: 0 28px; border-radius: 25px; }
 /* a guest has the group alone: no tabs, folders, search or buttons of the list, no settings */
 html:root:root[data-guest] :is(.side .side-head > *, .side .foot, .side .search-wrap, .side .rooms-area nav.tabs, .side .ohm-top) { display: none !important; }
+
+/* The big player on a computer (Alex, 28 Dec 2026: "the top steady, the songs under it in a scroll, not the whole player"):
+   everything down to the tools stands still, the cover gives up its size so about three songs show, and only .bpx-low
+   (notes and songs) scrolls. A low window gets smaller buttons, a very low one no cover (Edit Song is in the menu too).
+   On a phone .bpx-low is no box at all and the page scrolls whole, as it did. */
+.bpx .bpx-low { display: contents; }
+@media (min-width: 761px) {
+  html:root:root:root:root:root:root:root:root:root:root .rpl.bpx { max-height: min(860px, calc(100dvh - 48px)); }
+  .bpx .bpx-in { padding-bottom: 14px; }
+  .bpx .bpx-in > .bpx-artw { flex: 0 1000 300px; min-height: 110px; width: auto; aspect-ratio: 1; margin: 18px 0; }
+  .bpx .bpx-in > .bpx-low { display: block; flex: 0 1 auto; min-height: 72px; max-height: 214px; box-sizing: border-box; width: calc(100% + 20px); margin: 16px -10px 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .bpx .bpx-low::-webkit-scrollbar { display: none; }
+  html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-low > :is(.rpl-list, .rpl-notes) { width: 100%; max-height: none; margin: 0; overflow: visible; }
+  html:root:root:root:root:root:root:root:root:root:root .bpx .bpx-low > .rpl-notes + .rpl-list { margin-top: 12px; }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  html:root:root:root:root:root:root:root:root:root:root .rpl.bpx { max-height: calc(100dvh - 24px); }
+  .bpx .bpx-in { padding-top: 8px; }
+  .bpx .bpx-in > .bpx-artw { margin: 8px 0 10px; }
+  .bpx .bpx-seek { margin-top: 12px; }
+  .bpx .bpx-ctl { margin-top: 6px; }
+  html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-play { width: 62px !important; height: 62px !important; }
+  .bpx .bpx-tools { height: 48px; margin-top: 12px; }
+  .bpx .bpx-in > .bpx-low { margin-top: 12px; }
+}
+@media (min-width: 761px) and (max-height: 640px) {
+  .bpx .bpx-in > .bpx-artw { display: none; }
+  .bpx .bpx-title { margin-top: 8px; }
+}

@@ -27,6 +27,7 @@ const DOCS = {
       sections: [
         ['What we keep, and why', [
           'Your account: email address, a password (stored only as a secure hash by our database provider), your @username and display name and, if you add them, a profile photo, an "about" line and a name colour. We need these so you can sign in and people can find you.',
+          'Coming into a group by its link, as a guest: only the name you write. No email and no phone number are asked. Before you join, the page shows the group\'s name and picture, how many people are in it and who invites you. So that no one fills groups with made-up guests, we keep your internet address for one day, only as a code that cannot be turned back. A guest is deleted, with all of theirs, within about an hour after the last group they came to is gone; if you keep your place with an email, Apple or Google, you have an account like any other.',
           'Signing in with Apple or Google, if you choose it: Apple or Google tells us your email address and, if you allow it, your name; we never receive your Apple or Google password. Signing in on a computer with a QR code uses a one-time code that lasts two minutes and is deleted after use.',
           'Your phone number, only if you choose to add it. It is checked with a one-time code sent by SMS and is used so that friends who have your number can find you. You can remove it in Settings > Account, and turn off Let People Find Me in Settings > Privacy and Security.',
           'What you send: messages, photos, videos, voice and video messages and files, and what you share in a chat (a place, a live location, a contact card, an event, a call), with reactions, pins, reminders, scheduled messages and the time each chat was last read. We keep them so they reach the people in the chat and stay in your history.',
@@ -117,6 +118,7 @@ const DOCS = {
       sections: [
         ['Τι κρατάμε και γιατί', [
           'Τον λογαριασμό σου: email, κωδικό (αποθηκεύεται μόνο κρυπτογραφημένος από τον πάροχο της βάσης), το @username και το όνομά σου και, αν τα προσθέσεις, φωτογραφία προφίλ, ένα «σχετικά» και ένα χρώμα ονόματος. Τα χρειαζόμαστε για να συνδέεσαι και να σε βρίσκουν.',
+          'Είσοδος σε ομαδική με το link της, ως καλεσμένος: μόνο το όνομα που γράφεις. Δεν ζητάμε email ούτε τηλέφωνο. Πριν μπεις, η σελίδα δείχνει το όνομα και τη φωτογραφία της ομαδικής, πόσοι είναι μέσα και ποιος σε καλεί. Για να μη γεμίζει κανείς τις ομαδικές με ψεύτικους καλεσμένους, κρατάμε τη διεύθυνση ίντερνετ σου για μία μέρα, μόνο ως κωδικό που δεν γυρίζει πίσω. Ο καλεσμένος διαγράφεται, με όλα τα δικά του, περίπου μία ώρα αφού κλείσει η τελευταία ομαδική στην οποία μπήκε· αν κρατήσεις τη θέση σου με email, Apple ή Google, έχεις λογαριασμό όπως όλοι.',
           'Σύνδεση με Apple ή Google, αν τη διαλέξεις: η Apple ή η Google μάς δίνει το email σου και, αν το επιτρέψεις, το όνομά σου· τον κωδικό σου στην Apple ή στη Google δεν τον λαμβάνουμε ποτέ. Η σύνδεση σε υπολογιστή με κωδικό QR χρησιμοποιεί κωδικό μιας χρήσης που ισχύει δύο λεπτά και σβήνεται μόλις χρησιμοποιηθεί.',
           'Τον αριθμό του κινητού σου, μόνο αν διαλέξεις να τον προσθέσεις. Επιβεβαιώνεται με κωδικό μιας χρήσης μέσω SMS και χρησιμοποιείται για να σε βρίσκουν φίλοι που έχουν τον αριθμό σου. Μπορείς να τον αφαιρέσεις από Ρυθμίσεις > Λογαριασμός, και να κλείσεις το «Να με βρίσκουν» από Ρυθμίσεις > Απόρρητο και ασφάλεια.',
           'Ό,τι στέλνεις: μηνύματα, φωτογραφίες, βίντεο, φωνητικά και βιντεομηνύματα και αρχεία, και ό,τι μοιράζεσαι σε μια συζήτηση (μια τοποθεσία, μια ζωντανή τοποθεσία, μια επαφή, ένα γεγονός, μια κλήση), μαζί με αντιδράσεις, καρφιτσώματα, υπενθυμίσεις, προγραμματισμένα μηνύματα και πότε διαβάστηκε κάθε συζήτηση. Τα κρατάμε για να φτάνουν σε όσους είναι στη συζήτηση και να μένουν στο ιστορικό σου.',
@@ -205,10 +207,10 @@ const DOCS = {
   terms: {
     en: {
       title: 'Terms of Service',
-      lead: 'These terms are the agreement between you and ' + FIRM.en + ' (THE MAD LIONS), for using RoarMe. By creating an account you accept them.',
+      lead: 'These terms are the agreement between you and ' + FIRM.en + ' (THE MAD LIONS), for using RoarMe. By creating an account, or joining a group by its link, you accept them.',
       sections: [
         ['Your account', [
-          'You must be 15 or older. Give a real email address, keep your password and devices safe, and tell us if you think someone else is using your account.',
+          'You must be 15 or older, as a guest of a group too. Give a real email address when you make an account, keep your password and devices safe, and tell us if you think someone else is using your account.',
           'You can also sign in with Apple or Google; then their terms apply to that sign-in as well.',
         ]],
         ['Your content', [
@@ -252,7 +254,7 @@ const DOCS = {
       lead: 'Οι όροι αυτοί είναι η συμφωνία ανάμεσα σε εσένα και τη ' + FIRM.el + ' (THE MAD LIONS), για τη χρήση του RoarMe. Με τη δημιουργία λογαριασμού τους αποδέχεσαι.',
       sections: [
         ['Ο λογαριασμός σου', [
-          'Πρέπει να είσαι 15 ετών και άνω. Δώσε πραγματικό email, φύλαγε τον κωδικό και τις συσκευές σου, και πες μας αν πιστεύεις ότι κάποιος άλλος χρησιμοποιεί τον λογαριασμό σου.',
+          'Πρέπει να είσαι 15 ετών και άνω, και ως καλεσμένος σε ομαδική. Δώσε πραγματικό email όταν φτιάχνεις λογαριασμό, φύλαγε τον κωδικό και τις συσκευές σου, και πες μας αν πιστεύεις ότι κάποιος άλλος χρησιμοποιεί τον λογαριασμό σου.',
           'Μπορείς επίσης να συνδεθείς με Apple ή Google· τότε για εκείνη τη σύνδεση ισχύουν και οι δικοί τους όροι.',
         ]],
         ['Το περιεχόμενό σου', [

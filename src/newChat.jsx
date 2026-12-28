@@ -228,6 +228,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
   const [busy, setBusy] = useState(false)
   const [ends, setEnds] = useState('') // a group deleted at a set date and time (Alex, 28 Nov)
   const [auto, setAuto] = useState(null) // Auto-Delete Messages, in hours
+  const [link, setLink] = useState(false) // its Invite Link opens once it is made (by itself when nobody is picked)
   // the group's picture, chosen before the group exists (Alex, 18 Nov): adjusted as any picture, put on once it is made
   const [pic, setPic] = useState(null)
   const [cropFile, setCropFile] = useState(null)
@@ -263,7 +264,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
       } catch { /* the group is made; the picture can be set from its profile */ }
     }
     setBusy(false)
-    onOpen(data)
+    onOpen(data, link || !picked.length)
   }
   const row = (p) => (
     <button key={p.id} type="button" className={`ng2-p${isOn(p) ? ' on' : ''}`} onClick={() => toggle(p)}>
@@ -297,6 +298,10 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
             </select>
           </div>
           <EndRow value={ends} onChange={setEnds} />
+          <label className="ng2-row jg-ng">
+            <span>Invite Link<small>Whoever has it joins with just a name</small></span>
+            <span className="switch"><input type="checkbox" checked={link} onChange={(e) => setLink(e.target.checked)} /><span /></span>
+          </label>
         </div>
         <p className="ng2-hint">Auto-Delete removes messages for everyone after the time you pick.</p>
         <label className="ng2-search">

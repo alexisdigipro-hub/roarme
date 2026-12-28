@@ -20,6 +20,7 @@ import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from '.
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal, useOneHand } from './prefs.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
+import { AskIn, GuestBar } from './groupLink.jsx'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
 import { RDR_I, inPlace, lastFive, placeOf, useGlide, useReorder } from './reorder.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, goldName, isSavedRoom, selHas } from './chatCommon.jsx'
@@ -2600,7 +2601,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
             return (
               <div key={m.id} id={`m-${m.id}`}>
                 {newDay && <DayLine label={dayLabel(placeOf(m))} onCal={() => setCalOpen(true)} />}
-                <div className={`sys-note${/ a Roary$/.test(m.body) ? ' ry-note' : ''}`}><span>{/ a Roary$/.test(m.body) ? I.eye : m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span>{mine && / a Roary$/.test(m.body) && <span>{room.kind === 'group' ? 'Everyone here was told.' : 'They were told.'}</span>}<small>{timeOf(m.created_at)}</small><button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
+                <div className={`sys-note${/ a Roary$/.test(m.body) ? ' ry-note' : ''}`}><span>{/ a Roary$/.test(m.body) ? I.eye : / with the link$/.test(m.body) ? I.person : m.body === E2E_OFF ? I.unlock : I.lock}<b>{mine ? 'You' : nameOf(who)}</b><span>{systemText(m.body)}</span>{mine && / a Roary$/.test(m.body) && <span>{room.kind === 'group' ? 'Everyone here was told.' : 'They were told.'}</span>}{m.body === 'asks to join with the link' && room.role === 'admin' ? <AskIn room={room.room_id} id={m.user_id} known={!!who} /> : <small>{timeOf(m.created_at)}</small>}<button type="button" className="sys-x" onClick={() => hands.current.hideForMe(m)} aria-label="Delete for Me" title="Delete for Me">{I.x}</button></span></div>
               </div>
             )
           }
@@ -2813,7 +2814,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
           </Lens>
         </div>
       )}
-      {!projChans && !room.project && !chans && !sealOn && find === null && !picked && (
+      {!projChans && !room.project && !chans && !sealOn && find === null && !picked && !me.guest && (
         <div className="ch-tabs ht-tabs tp-tabs tp-none">
           <button type="button" className="tp-add tp-ghost" aria-label={tr('New Topic')} title={tr('New Topic')} onClick={newTopic}>{I.plus}</button>
         </div>
@@ -2856,6 +2857,8 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       {/* the song that is playing: under the chat's head, in the flow (Alex, 18 Nov, from Telegram's); a tap on its name
           goes to the chat it came from */}
       {nowBarHere && !nowShut && <NowPlaying className="in-room" onFold={() => foldNow(true)} onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} />}
+
+      {me.guest && find === null && <GuestBar />}
 
       <i className="top-haze" aria-hidden="true"><b /><b /><b /></i>
       <div className={`scroll${picked ? ' picking' : ''}`} ref={scrollRef} onScroll={onScroll}>

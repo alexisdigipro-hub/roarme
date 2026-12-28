@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- A group's link, roarme.app/g/?c=CODE (Alex, 28 Dec 2026, number 28 of https://claude.ai/artifact/GACdLxfBqvVG8SPSUPtje9):
+     the group's name and picture, and in with just a name, with Apple or with Google. Same address as the web app (/app/),
+     so the sign-in made here is the one the app opens with. The database's half: supabase/group-link.sql, functions/roar-guest.
+     What the app finds (src/groupLink.jsx): rm-glink the code to join with, rm-groom the group to open, rm-gnew just came. -->
+<title>Join a group on RoarMe</title>
+<meta name="description" content="Someone invited you to a group on RoarMe. Open the link, write your name and you are in.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoarMe">
+<meta property="og:title" content="Join our group on RoarMe">
+<meta property="og:description" content="Write your name and you are in. No download needed.">
+<meta property="og:image" content="https://roarme.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#27313b">
+<link rel="icon" href="/icon.png">
+<style>
+@font-face { font-family: Jost; src: url(/fonts/jost.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --text: #17181c; --muted: #5f6a75; --field: rgba(255, 255, 255, .86); --rim: rgba(30, 70, 110, .13); --bg: radial-gradient(120% 60% at 50% 0, #fff, #e4eef7 60%, #dbe8f3); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --text: #f2f4f7; --muted: #a4adb7; --field: rgba(255, 255, 255, .08); --rim: rgba(255, 255, 255, .14); --bg: radial-gradient(120% 55% at 50% 0, #27313b, #15181d 62%, #111317); color-scheme: dark; } }
+* { box-sizing: border-box; }
+html { background: var(--bg) fixed; min-height: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; color: var(--text); font: 15.5px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow-x: hidden;
+  padding: calc(env(safe-area-inset-top, 0px) + 26px) 24px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+.wm { flex: none; font: 300 19px/1 Jost, Futura, sans-serif; letter-spacing: .04em; }
+.wm b { font-weight: 700; }
+main { margin: auto; padding: 24px 0; width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+main[hidden] { display: none; }
+.pic { width: 116px; height: 116px; border-radius: 50%; object-fit: cover; box-shadow: 0 14px 34px rgba(20, 50, 80, .22); display: grid; place-items: center; font-size: 40px; font-weight: 600; background: #c9d9e6; color: #23455f; }
+.pic.own { border-radius: 28px; }
+h1 { margin: 18px 0 4px; font-size: 27px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+p b { color: var(--text); font-weight: 600; }
+form { width: 100%; margin: 22px 0 0; }
+input, button, .b { width: 100%; height: 54px; border-radius: 27px; font: inherit; font-size: 17px; color: var(--text); -webkit-appearance: none; appearance: none; }
+input { border: 0; padding: 0 22px; margin: 0 0 10px; background: var(--field); box-shadow: inset 0 0 0 1px var(--rim); outline: 0; text-align: center; }
+input::placeholder { color: var(--muted); opacity: 1; }
+input:focus { box-shadow: inset 0 0 0 2px #3aa7e8; }
+button, .b { border: 0; padding: 0 20px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--field); box-shadow: inset 0 0 0 1px var(--rim); text-decoration: none; transition: transform .15s; }
+button:active, .b:active { transform: scale(.98); }
+button:disabled { opacity: .6; }
+.go { background: linear-gradient(170deg, #55b6ef, #2f9ade); color: #fff; box-shadow: none; }
+.or { margin: 14px 0 10px; font-size: 13px; color: var(--muted); }
+.sso { display: flex; gap: 10px; width: 100%; }
+.sso button { height: 48px; border-radius: 24px; font-size: 16px; }
+.err { margin-top: 12px; color: #d63c35; font-size: 14.5px; }
+.err:empty { display: none; }
+.s { font-size: 13px; margin-top: 16px; max-width: 34ch; }
+.s a { color: var(--text); font-weight: 600; text-decoration: none; }
+.have { flex: none; width: auto; height: 44px; border-radius: 22px; padding: 0 22px; font-size: 15px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wm">ROAR<b>ME</b></div>
+<main id="page" hidden>
+  <span id="pic"></span>
+  <h1 id="title"></h1>
+  <p id="by"></p>
+  <p id="info"></p>
+  <form id="form">
+    <input id="name" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go">
+    <button class="go" id="join" type="submit"></button>
+  </form>
+  <div class="or" id="or"></div>
+  <div class="sso" id="sso">
+    <button type="button" id="apple"><svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.4 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z" /></svg><span>Apple</span></button>
+    <button type="button" id="google"><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg><span>Google</span></button>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+  <p class="s" id="ask" hidden></p>
+  <p class="s" id="terms"></p>
+</main>
+<main id="none" hidden>
+  <img class="pic own" src="/icon-512.png" alt="RoarMe">
+  <h1 id="nt"></h1>
+  <p id="np"></p>
+  <form><button type="button" id="again" hidden></button><a class="b" id="what" href="/"></a></form>
+</main>
+<button class="have" id="have" type="button" hidden></button>
+<script>
+(function () {
+  var S = 'https://bzmjhbnwhdwmncxkqkdl.supabase.co', K = 'sb_publishable_7mQ3e0NH5lCmdoIKx2-FUA_EgCoXx9X'
+  var L = {
+    en: { inv: ' invited you to this group.', p1: '1 person', p: '{n} people', ends: 'ends {d}', name: 'Your name', join: 'Join', as: 'Join as {n}', other: 'or with', have: 'I Have RoarMe', terms: 'By joining you agree to the {t} and the {p}.', t: 'Terms', pp: 'Privacy Policy', ask: 'An admin of the group will let you in.', dead: 'This link no longer works', deadp: 'Ask for a new one from whoever sent it to you.', net: 'No connection', netp: 'Check your internet and try again.', again: 'Try Again', what: 'What is RoarMe?', wn: 'Write your name.', later: 'Something went wrong. Try again in a moment.', closed: 'RoarMe is not taking new people right now. Try again another day.', many: 'Too many people came in at once. Try again in a while.' },
+    el: { inv: ': σε κάλεσε σε αυτή την ομαδική.', p1: '1 άτομο', p: '{n} άτομα', ends: 'τελειώνει {d}', name: 'Το όνομά σου', join: 'Μπες', as: 'Μπες ως {n}', other: 'ή με', have: 'Έχω RoarMe', terms: 'Μπαίνοντας συμφωνείς με τους {t} και την {p}.', t: 'Όρους', pp: 'Πολιτική Απορρήτου', ask: 'Θα σε δεχτεί ένας admin της ομαδικής.', dead: 'Αυτό το link δεν ισχύει πια', deadp: 'Ζήτα καινούριο από όποιον σου το έστειλε.', net: 'Δεν υπάρχει σύνδεση', netp: 'Δες το ίντερνετ και δοκίμασε ξανά.', again: 'Ξανά', what: 'Τι είναι το RoarMe;', wn: 'Γράψε το όνομά σου.', later: 'Κάτι δεν πήγε καλά. Δοκίμασε ξανά σε λίγο.', closed: 'Το RoarMe δεν δέχεται νέο κόσμο αυτή τη στιγμή. Δοκίμασε ξανά άλλη μέρα.', many: 'Μπήκαν πολλοί μαζί. Δοκίμασε ξανά σε λίγη ώρα.' },
+    ru: { inv: ' приглашает вас в эту группу.', p1: '1 человек', p: 'людей: {n}', ends: 'до {d}', name: 'Ваше имя', join: 'Войти', as: 'Войти как {n}', other: 'или через', have: 'У меня есть RoarMe', terms: 'Входя, вы принимаете {t} и {p}.', t: 'Условия', pp: 'Политику конфиденциальности', ask: 'Вас впустит админ группы.', dead: 'Эта ссылка больше не работает', deadp: 'Попросите новую у того, кто её прислал.', net: 'Нет соединения', netp: 'Проверьте интернет и попробуйте ещё раз.', again: 'Ещё раз', what: 'Что такое RoarMe?', wn: 'Напишите своё имя.', later: 'Что-то пошло не так. Попробуйте чуть позже.', closed: 'RoarMe сейчас не принимает новых людей. Попробуйте в другой день.', many: 'Слишком много людей сразу. Попробуйте позже.' },
+    de: { inv: ' hat dich in diese Gruppe eingeladen.', p1: '1 Person', p: '{n} Personen', ends: 'endet {d}', name: 'Dein Name', join: 'Beitreten', as: 'Als {n} beitreten', other: 'oder mit', have: 'Ich habe RoarMe', terms: 'Mit dem Beitritt akzeptierst du die {t} und die {p}.', t: 'Nutzungsbedingungen', pp: 'Datenschutzerklärung', ask: 'Ein Admin der Gruppe lässt dich rein.', dead: 'Dieser Link funktioniert nicht mehr', deadp: 'Bitte die Person, die ihn geschickt hat, um einen neuen.', net: 'Keine Verbindung', netp: 'Prüfe dein Internet und versuche es noch einmal.', again: 'Nochmal', what: 'Was ist RoarMe?', wn: 'Schreib deinen Namen.', later: 'Etwas ist schiefgegangen. Versuche es gleich noch einmal.', closed: 'RoarMe nimmt gerade niemanden neu auf. Versuche es an einem anderen Tag.', many: 'Zu viele Leute auf einmal. Versuche es später noch einmal.' }
+  }
+  // what the server answers, in the page's own words
+  var SAID = { 'Write your name.': 'wn', 'RoarMe is not taking new people right now. Try again another day.': 'closed', 'Too many people came in at once. Try again in a while.': 'many' }
+  var $ = function (id) { return document.getElementById(id) }
+  var get = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch (e) { return null } }
+  var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } }
+  var prefs = get('roarme-prefs')
+  var lg = (prefs && L[prefs.lang] && prefs.lang) || (navigator.language || 'en').slice(0, 2).toLowerCase()
+  if (!L[lg]) lg = 'en'
+  var W = L[lg]
+  document.documentElement.lang = lg
+  var c = (new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40)
+  var ses = get('roarme-auth-2'), mine = ses && ses.user && ses.refresh_token ? ses.user : null
+  var mee = mine && get('rm-me-' + mine.id)
+  var fill = function (s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k] }) }
+  var say = function (t) { $('err').textContent = t || '' }
+
+  // to the app, which joins with the code once someone is signed in there
+  var toApp = function () { put('rm-glink', { c: c, at: Date.now() }); location.href = '/app/' }
+  // who comes for the first time keeps the language of their phone in the app too
+  var keepLang = function () { if (!prefs) put('roarme-prefs', { lang: lg }) }
+
+  var none = function (net) {
+    $('nt').textContent = net ? W.net : W.dead
+    $('np').textContent = net ? W.netp : W.deadp
+    $('again').hidden = !net; $('again').textContent = W.again
+    $('what').hidden = !!net; $('what').textContent = W.what
+    $('page').hidden = true; $('have').hidden = true; $('none').hidden = false
+  }
+  $('again').onclick = function () { location.reload() }
+
+  // Google refuses to sign anyone in inside another app's own small browser (Viber, Instagram, Facebook): not offered there
+  var ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua)
+  var inside = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Viber|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat/i.test(ua) || (ios && !/Safari\//.test(ua))
+
+  var show = function (g) {
+    document.title = g.title + ' · RoarMe'
+    var pic
+    if (g.pic) { pic = new Image(); pic.src = g.pic; pic.alt = '' } else { pic = document.createElement('span'); pic.textContent = (Array.from(g.title.trim())[0] || '').toUpperCase() }
+    pic.className = 'pic'; $('pic').replaceWith(pic)
+    $('title').textContent = g.title
+    if (g.by) { var b = document.createElement('b'); b.textContent = g.by; $('by').append(b, W.inv) }
+    var d = g.ends_at && new Date(g.ends_at)
+    $('info').textContent = (g.people === 1 ? W.p1 : fill(W.p, { n: g.people })) + (d ? ', ' + fill(W.ends, { d: d.toLocaleString(lg, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : '')
+    $('name').placeholder = W.name; $('name').setAttribute('aria-label', W.name)
+    $('join').textContent = W.join
+    $('or').textContent = W.other
+    $('have').textContent = W.have
+    if (g.approve) { $('ask').textContent = W.ask; $('ask').hidden = false }
+    W.terms.split(/(\{\w\})/).forEach(function (s) {
+      if (s === '{t}' || s === '{p}') { var a = document.createElement('a'); a.href = s === '{t}' ? '/terms/' : '/privacy/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s === '{t}' ? W.t : W.pp; $('terms').append(a) } else $('terms').append(s)
+    })
+    if (inside) $('google').hidden = true
+    if (g.closed && !mine) { $('form').hidden = true; $('or').hidden = true; $('sso').hidden = true; $('terms').hidden = true; say(W.closed) }
+    if (mine) {
+      // already in RoarMe on this browser: as they are
+      $('name').hidden = true; $('or').hidden = true; $('sso').hidden = true; $('terms').hidden = true
+      $('join').textContent = mee && mee.display_name ? fill(W.as, { n: mee.display_name }) : W.join
+    }
+    $('have').hidden = !!mine
+    $('page').hidden = false
+  }
+
+  $('form').onsubmit = function (e) {
+    e.preventDefault()
+    if (mine) return toApp()
+    var name = $('name').value.trim()
+    if (!name) { say(W.wn); $('name').focus(); return }
+    var bt = $('join')
+    if (bt.disabled) return
+    bt.disabled = true; bt.textContent = '…'; say('')
+    fetch(S + '/functions/v1/roar-guest', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'in', code: c, name: name }) })
+      .then(function (r) { return r.json() })
+      .then(function (r) {
+        if (!r.session) { if (/link/.test(r.error || '')) return none(); throw r }
+        keepLang()
+        put('rm-groom', r.room); put('rm-gnew', { at: Date.now() })
+        if (!put('roarme-auth-2', r.session)) throw r
+        location.replace('/app/')
+      })
+      .catch(function (r) { bt.disabled = false; bt.textContent = W.join; say(W[SAID[r && r.error]] || W.later) })
+  }
+  var sso = function (who) { return function () { keepLang(); put('rm-glink', { c: c, at: Date.now() }); location.href = S + '/auth/v1/authorize?provider=' + who + '&redirect_to=' + encodeURIComponent(location.origin + '/app/') } }
+  $('apple').onclick = sso('apple'); $('google').onclick = sso('google')
+  $('have').onclick = function () { keepLang(); toApp() }
+
+  if (!c) return none()
+  fetch(S + '/rest/v1/rpc/roar_link_see', { method: 'POST', headers: { apikey: K, 'Content-Type': 'application/json' }, body: JSON.stringify({ c: c }) })
+    .then(function (r) { if (!r.ok) throw r; return r.json() })
+    .then(function (g) { if (g) show(g); else none() })
+    .catch(function () { none(true) })
+})()
+</script>
+<script src="/visits.js" defer></script>
+</body>
+</html>

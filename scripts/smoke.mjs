@@ -52,6 +52,7 @@ async function road(label, { w, h, phone }) {
     if (u.includes('/auth/v1/')) return route.fulfill({ json: {} })
     if (u.includes('/realtime/')) return route.abort()
     if (u.includes('/rpc/roar_list')) return route.fulfill({ json: { rooms: rooms, pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] } })
+    if (u.includes('/rpc/roar_link_make')) return route.fulfill({ json: { code: 'aB3dE5gH7jK9', until: null, approve: false, joined: 2, ends_at: null, waits: [{ id: u3, name: 'Giorgos', guest: true }] } })
     if (u.includes('/rpc/') || u.includes('/functions/')) return route.fulfill({ contentType: 'application/json', body: 'null' })
     if (u.includes('/storage/')) return route.fulfill({ status: 404, body: '' })
     if (u.includes('roar_calls')) return route.fulfill({ json: calls })
@@ -95,6 +96,13 @@ async function road(label, { w, h, phone }) {
     await page.locator('.msg', { hasText: 'Batteries charged' }).first().waitFor({ timeout: 8000 })
     { const d = page.locator('.day.dl .dl-hit').first(); await d.waitFor({ timeout: 5000 }); await d.click(); await page.locator('.day.dl.show').first().waitFor({ timeout: 3000 }); await page.waitForTimeout(300); await d.click(); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
     await page.locator('.room-view textarea').first().waitFor({ timeout: 5000 })
+  })
+  await step('the group\'s Invite Link opens, with its QR and who waits', async () => {
+    await page.evaluate((id) => window.dispatchEvent(new CustomEvent('roarme-link-win', { detail: id })), R1)
+    await page.locator('.jg-win .inv-qr path').waitFor({ timeout: 8000 })
+    await page.locator('.jg-win .jg-who', { hasText: 'Giorgos' }).waitFor({ timeout: 3000 })
+    await page.locator('.modal-head .round').first().click()
+    await page.locator('.jg-win').waitFor({ state: 'detached', timeout: 3000 })
   })
   await step('the microphone turns to the camera, then to the dynamite of a Roary', async () => {
     const b = page.locator('.room-view .rec-btn').first()

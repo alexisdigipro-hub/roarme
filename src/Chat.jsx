@@ -49,6 +49,7 @@ import { ReportHost } from './report.jsx'
 import { newsLab } from './newsLab.js'
 import { firstOf, joinLine, lineUp } from './liveLine.js'
 import { part } from './part.js'
+import { LinkHost, linkRoom, newHere, openLinkWin } from './groupLink.jsx'
 import { mentionsMe } from './roles.jsx'
 import { useToy } from './toys.js'
 import { useWalls, wallLook } from './walls.js'
@@ -136,7 +137,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
   }, [])
   useEffect(() => { loadBlocks() }, [loadBlocks])
   const unblock = async (id) => { await supabase.from('roar_blocks').delete().eq('blocked', id); loadBlocks(); toast('Unblocked') }
-  const [activeId, setActiveId] = useState(() => POP_ROOM || stayGet('chat', ''))
+  const [activeId, setActiveId] = useState(() => POP_ROOM || linkRoom() || stayGet('chat', ''))
   // the newest chats' messages and small pictures, fetched ahead and kept on the device (prefetch.js)
   useEffect(() => {
     const t = setTimeout(() => warmChats(rooms, activeId), 1500)
@@ -587,6 +588,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
   const rolesRef = useRef([])
   rolesRef.current = roles
   const seenRooms = useRef(null)
+  const [listed, setListed] = useState(false) // the same, for a guest (guest.jsx), whose list may be empty
   const freshRooms = useRef(false) // the list has come from the cloud once (the kept copy does not count)
   const savedAsked = useRef(false)
   const loadRoomsRef = useRef(null)
@@ -619,6 +621,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     // the newest chats' kept messages come into memory while nothing else runs, so each opens with them at once
     if (!freshRooms.current) setTimeout(() => warmMsgs(list.slice(0, 20).map((r) => r.room_id)).then(() => learnShapes(list.filter((r) => (r.kind === 'group' ? getPrefs().dlGroups !== false : getPrefs().dlPrivate !== false)).slice(0, 10).map((r) => r.room_id))), 1200)
     freshRooms.current = true
+    if (me.guest) setListed(true)
     // a chat new to this list (a group the Production Hub made, Alex 22 Nov) may already be a project: read the projects again
     const seen = seenRooms.current
     if (seen && list.some((r) => !seen.has(r.room_id))) proKit.reload()
@@ -802,7 +805,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     // wait for the names (a few seconds at most)
     if (!namesLate && missed.some((r) => (r.kind === 'direct' && !people[other(r)]) || (r.kind === 'group' && !people[r.last_user]))) return
     caughtUp.current = true
-    if (!missed.length) return
+    if (!missed.length || newHere()) return
     const total = missed.reduce((a, r) => a + r.unread, 0)
     const nameOfRoom = (r) => (r.kind === 'group' ? r.title : nameOf(people[other(r)]))
     const lastOf = (r) => {
@@ -2326,8 +2329,9 @@ export default function Chat({ me, setMe, calls: callKit }) {
       </main>
 
       <ReportHost me={me} people={people} blocks={[...blocks]} onBlocks={loadBlocks} toast={toast} />
-      {!POP_ROOM && newsDue && <Suspense fallback={null}><WhatsNewHost /></Suspense>}
+      {!POP_ROOM && !me.guest && !newHere() && newsDue && <Suspense fallback={null}><WhatsNewHost /></Suspense>}
       {!POP_ROOM && mePro?.gift && proShown(me) && <Suspense fallback={null}><GiftPro me={me} until={mePro.until} /></Suspense>}
+      {!POP_ROOM && <LinkHost me={me} setMe={setMe} rooms={rooms} titleOf={titleOf} listed={listed} activeId={activeId} loadRooms={loadRooms} loadPeople={loadPeople} openRoom={openRoom} toast={toast} />}
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
       {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}
       {songShare && <ShareSong file={songShare.file} srcRoom={songShare.roomId} pre={songShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setSongShare(null)}
@@ -2356,7 +2360,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
       {contactShare && <ShareSong pre={contactShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setContactShare(null)}
         onNewGroup={() => { contactHold.current = contactShare; setContactShare(null); setGroupWith(null); setModal('newgroup') }}
         sendOne={(id) => sendContactTo(contactShare, id, me.id)} onOut={() => shareVcf([contactShare.entry], `${entryName(contactShare.entry)}.vcf`)} />}
-      {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } if (contactHold.current) { setContactShare(contactHold.current); contactHold.current = null } }} onOpen={(id) => { setGroupWith(null); const h = songHold.current; songHold.current = null; const c = contactHold.current; contactHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else if (c) { setModal(''); loadRooms(); setContactShare({ ...c, pre: [id] }) } else openRoom(id) }} />}
+      {modal === 'newgroup' && <NewGroup me={me} people={calls} start={groupWith} onClose={() => { setModal(''); setGroupWith(null); if (songHold.current) { setSongShare(songHold.current); songHold.current = null } if (contactHold.current) { setContactShare(contactHold.current); contactHold.current = null } }} onOpen={(id, link) => { setGroupWith(null); if (link) setTimeout(() => openLinkWin(id), 700); const h = songHold.current; songHold.current = null; const c = contactHold.current; contactHold.current = null; if (h) { setModal(''); loadRooms(); setSongShare({ ...h, pre: [id] }) } else if (c) { setModal(''); loadRooms(); setContactShare({ ...c, pre: [id] }) } else openRoom(id) }} />}
       {modal === 'info' && active && <Suspense fallback={null}><BlurZone room={active.room_id}><Profile room={active} me={me} people={people} title={titleOf(active)} other={otherOf(active)} rooms={rooms} titleOf={titleOf} toast={toast}
         onClose={() => { setModal(''); if (infoBack.current) { infoBack.current = false; setActiveId('') } }} onMessage={() => { infoBack.current = false; setModal('') }} onOpenRoom={(id) => { infoBack.current = false; setModal(''); setActiveId(id) }}
         onChanged={loadRooms} onLeft={() => { setActiveId(''); setModal(''); loadRooms() }} loadPeople={loadPeople}

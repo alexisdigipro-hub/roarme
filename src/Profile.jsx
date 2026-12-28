@@ -18,6 +18,7 @@ import { useNameMarks } from './fancy.jsx'
 import { startGroupCall } from './groupcall.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { GroupEndBox } from './groupEnd.jsx'
+import { openLinkWin } from './groupLink.jsx'
 import { ContactQr, QR_I } from './contactQr.jsx'
 import { FULL } from './fullIcons.jsx'
 import { featOn } from './appConf.js'
@@ -473,7 +474,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
                   {!group && other && <button type="button" onClick={shareContact}>{I.forward}<span>Share Contact</span></button>}
                   {!group && other && <button type="button" onClick={() => toChat('group')}>{I.people}<span>Create Group</span></button>}
                   {!group && <button type="button" onClick={() => toChat('schedule')}>{I.timer}<span>Schedule Call</span></button>}
-                  {group && <button type="button" onClick={() => { setMore(false); setTab('members'); setAdding(true) }}>{I.people}<span>Add People</span></button>}
+                  {group && !me.guest && <button type="button" onClick={() => { setMore(false); setTab('members'); setAdding(true) }}>{I.people}<span>Add People</span></button>}
                   {group && <button type="button" onClick={() => toChat('roles')}>{I.people}<span>Roles for @mentions</span></button>}
                   <hr />
                   <button type="button" onClick={() => toChat('export')}>{I.file}<span>Export Chat History</span></button>
@@ -523,7 +524,8 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
             <div className={`people${adding ? ' pfa-on' : ''}`}>
               {(adding
                 ? <label className="search" ref={addRef}>{I.search}<input autoFocus type="search" name="roar-add-people" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add people by name" /><button type="button" className="link" onClick={() => { setAdding(false); setQ('') }}>Done</button></label>
-                : <button type="button" className="pf-row" onClick={() => setAdding(true)}><span className="pf-row-ico add">{I.plus}</span><span className="pf-row-text"><b>Add people</b></span></button>)}
+                : !me.guest && <button type="button" className="pf-row" onClick={() => setAdding(true)}><span className="pf-row-ico add">{I.plus}</span><span className="pf-row-text"><b>Add people</b></span></button>)}
+              {!adding && admin && !room.project && <button type="button" className="pf-row" onClick={() => openLinkWin(room.room_id)}><span className="pf-row-ico add">{I.link}</span><span className="pf-row-text"><b>Invite Link</b><small>Whoever has it joins with just a name</small></span></button>}
               {!adding && admin && room.project && teamOut.length > 0 && <button type="button" className="pf-row" onClick={addTeam}><span className="pf-row-ico add">{I.plus}</span><span className="pf-row-text"><b>Add All Team</b><small>{teamOut.length} of your Hub Members, each in their chats</small></span></button>}
               {adding && admin && (
                 <label className="pf-row pf-hist-opt">
@@ -542,10 +544,10 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
               {members.map((p) => (
                 <div key={p.id} className="pf-row">
                   <Avatar src={p.avatar_url} name={nameOf(p)} size={40} />
-                  <span className="pf-row-text"><b>{p.id === me.id ? 'You' : nameOf(p)}{roles[p.id] === 'admin' && <span className="pf-tag pf-admin">Admin</span>}</b><small>{p.username !== '…' ? `@${p.username} · ${lastSeenText(p)}` : ''}</small></span>
+                  <span className="pf-row-text"><b>{p.id === me.id ? 'You' : nameOf(p)}{roles[p.id] === 'admin' && <span className="pf-tag pf-admin">Admin</span>}{p.guest && <span className="pf-tag pf-admin">Guest</span>}</b><small>{p.guest ? lastSeenText(p) : p.username !== '…' ? `@${p.username} · ${lastSeenText(p)}` : ''}</small></span>
                   {admin && (roles[p.id] === 'admin'
                     ? (p.id !== me.id || Object.values(roles).filter((x) => x === 'admin').length > 1) && <button type="button" className="round on pf-row-adm" onClick={() => setAdmin(p, false)} aria-label={p.id === me.id ? 'Step Down' : 'Remove Admin'} title={p.id === me.id ? 'Step down as admin' : 'Remove as admin'}>{ADMIN_I}</button>
-                    : <button type="button" className="round pf-row-adm" onClick={() => setAdmin(p, true)} aria-label="Make Admin" title="Make admin">{ADMIN_I}</button>)}
+                    : !p.guest && <button type="button" className="round pf-row-adm" onClick={() => setAdmin(p, true)} aria-label="Make Admin" title="Make admin">{ADMIN_I}</button>)}
                   {admin && room.project && roles[p.id] !== 'admin' && (
                     <span className="pf-chans" role="group" aria-label="Which chats they see">
                       {[['pre', 'Pre'], ['prod', 'Prod'], ['post', 'Post']].map(([k, l]) => <button key={k} type="button" className={(chans[p.id] || ['prod']).includes(k) ? 'on' : ''} aria-pressed={(chans[p.id] || ['prod']).includes(k)} onClick={() => flipChan(p, k)} title={`${{ pre: 'Pre Production', prod: 'Production', post: 'Post Production' }[k]} chat`}>{l}</button>)}

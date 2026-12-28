@@ -14,6 +14,7 @@ const CALLS = import.meta.env.MODE !== 'mail' // the chats come with the calls, 
 import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { wearStart } from './appConf.js'
+import { LinkIn, linkWork } from './groupLink.jsx'
 
 // Starting with no connection (Alex, 13 Dec 2026, from a colleague on a plane: "it stays on this screen and says nothing").
 // The sign-in kept on the device and the profile kept from last time open RoarMe at once, with the chats kept on the
@@ -106,6 +107,9 @@ export default function App() {
   // signing in on an iPhone can leave the page scrolled up under the clock by the keyboard: back to the top once in
   useEffect(() => { if (token) window.scrollTo(0, 0) }, [token])
 
+  // someone who came by a group's link (groupLink.jsx): what is left to do is done before the chats come up
+  const [linked, setLinked] = useState(() => !linkWork())
+  useEffect(() => { if (profile?.guest) document.documentElement.dataset.guest = '1'; else delete document.documentElement.dataset.guest }, [profile?.guest])
   const uid = session?.user?.id
   useEffect(() => {
     if (!uid) { setProfile(undefined); return undefined }
@@ -144,6 +148,7 @@ export default function App() {
   if (!session) return <Auth />
   if (!aal) return <Splash />
   if (aal === 'need') return <MfaGate onDone={() => setAal('ok')} />
+  if (!linked && !locked && !recovering && !blocked) return <><Splash /><LinkIn user={session.user} profile={profile} onDone={(p) => { if (p) setProfile(p); setLinked(true) }} /></>
   // locked or not, the same two places: the lock over the calls, which stay as the chats come and go
   const ready = !!profile && !recovering && !blocked
   if (ready) bindLocal(uid) // this account's own folders, pins and the rest on the device (acctLocal.js)

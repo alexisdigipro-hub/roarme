@@ -464,6 +464,8 @@ export const EL = {
   "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "Jedes Foto oder Video im Vollbild hat Bearbeiten: der Stift neben Teilen. Deins wird an seinem Platz geändert, das eines anderen geht als deine bearbeitete Kopie zurück.",
   "The photos beside Seen, in the menu of a message, are bigger and show whole.": "Die Fotos neben „Gesehen“ im Menü einer Nachricht sind größer und ganz zu sehen.",
   "Hold a voice message and its wave stays, over the menu too.": "Halte eine Sprachnachricht gedrückt: Ihre Welle bleibt, auch über dem Menü.",
+  "The RoarMoji window is right on a phone: every one of them is on the screen, a little smaller, and they move smoothly.": "Das RoarMoji-Fenster passt jetzt aufs Handy: Alle sind zu sehen, etwas kleiner, und sie bewegen sich flüssig.",
+  "Hold a RoarMoji in a chat and its menu opens, as with any other message.": "Halte ein RoarMoji im Chat gedrückt und sein Menü öffnet sich, wie bei jeder Nachricht.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Ziehe Dateien in einen Chat und lass sie auf Unkomprimiert, Komprimiert oder RoarTransfer los, um zu wählen, wie sie gehen.",
   "Video message": "Videonachricht",
   "Uncompressed": "Unkomprimiert",

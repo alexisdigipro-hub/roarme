@@ -465,6 +465,8 @@ export const EL = {
   "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "У любого фото или видео, открытого на весь экран, есть «Изменить»: карандаш рядом с «Поделиться». Ваше меняется на месте, чужое уходит обратно как ваша изменённая копия.",
   "The photos beside Seen, in the menu of a message, are bigger and show whole.": "Фото рядом с «Просмотрено» в меню сообщения стали больше и видны целиком.",
   "Hold a voice message and its wave stays, over the menu too.": "Удерживай голосовое сообщение: его волна остаётся на месте и над меню.",
+  "The RoarMoji window is right on a phone: every one of them is on the screen, a little smaller, and they move smoothly.": "Окно RoarMoji на телефоне исправлено: видны все, они чуть меньше и двигаются плавно.",
+  "Hold a RoarMoji in a chat and its menu opens, as with any other message.": "Удерживай RoarMoji в чате, и откроется его меню, как у любого сообщения.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Перетащите файлы в чат и отпустите их на «Без сжатия», «Со сжатием» или RoarTransfer, чтобы выбрать, как их отправить.",
   "Video message": "Видеосообщение",
   "Uncompressed": "Без сжатия",

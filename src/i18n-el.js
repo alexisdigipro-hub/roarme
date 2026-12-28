@@ -1,5 +1,13 @@
 /* RoarMe in Greek (Alex, 16 Oct): English interface text -> Greek. Exact matches of whole texts. */
 export const EL = {
+  "Create with AI": "Δημιουργία με AI",
+  "New Picture": "Νέα εικόνα",
+  "Making it…": "Τη φτιάχνω…",
+  "What should it show?": "Τι να δείχνει;",
+  "To make the picture, RoarMe sends the group's name, or the words you type, to Cloudflare's AI. They are not kept and train no AI.": "Για να φτιαχτεί η εικόνα, το RoarMe στέλνει το όνομα της ομαδικής, ή τις λέξεις που γράφεις, στην AI της Cloudflare. Δεν κρατιούνται και δεν εκπαιδεύουν AI.",
+  "That is all for today. Try again tomorrow.": "Αυτές ήταν για σήμερα. Δοκίμασε ξανά αύριο.",
+  "No more pictures today. Try again tomorrow.": "Τέλος οι εικόνες για σήμερα. Δοκίμασε ξανά αύριο.",
+  "This one cannot be made. Try other words.": "Αυτή δεν γίνεται. Δοκίμασε άλλες λέξεις.",
   "Invite Link": "Link πρόσκλησης",
   "Whoever has it joins with just a name": "Όποιος το έχει μπαίνει με ένα όνομα",
   "Whoever has it joins with just a name, and sees the earlier messages too.": "Όποιος το έχει μπαίνει με ένα όνομα, και βλέπει και τα προηγούμενα μηνύματα.",

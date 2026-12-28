@@ -17,6 +17,7 @@ export const NEWS = [
     date: '28 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "Create with AI for a group's picture: it is made from the group's name, and if you do not like it you ask for another or write what you want. Tap the picture in the group's profile or in New Group.",
         "Your profile photo and a group's photo can move. Choose a photo and tap Moving for a slow, gentle motion, or choose a short video or a GIF of your own: up to 6 seconds, with no sound. It stays still with Power Saving Mode, or with Auto-Play GIFs off.",
         "Invite Link for a group: whoever opens it is in with just a name, or with Apple or Google, with nothing to download. It is in the group's profile, under Add people, and in New Group. You choose until when it works and whether you let each one in yourself.",
         "Save a song and it keeps the name, the artist and the cover you gave it here: they are written in the file, so RoarPlay, Music and every other player show them.",

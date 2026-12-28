@@ -8,6 +8,7 @@ import { contactsAvailable, contactsConsent, phoneFriendsFound, phoneFriendsKept
 import { entryName } from './book.jsx'
 import { joinCall } from './groupcall.jsx'
 import { pickPhoto } from './photoPick.jsx'
+import { GroupPic } from './groupPic.jsx'
 import { useNameMarks } from './fancy.jsx'
 import { EndRow, setGroupEnd } from './groupEnd.jsx'
 
@@ -234,6 +235,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
   const [pic, setPic] = useState(null)
   const picMove = useRef(null) // { f, m }: what moves with that very picture (livePic.jsx)
   const [cropFile, setCropFile] = useState(null)
+  const [aiPic, setAiPic] = useState(false) // Create with AI
   const picRef = useRef(null)
   const box = useRef(null)
   const picUrl = useMemo(() => (pic ? URL.createObjectURL(pic) : ''), [pic])
@@ -283,7 +285,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
           <button type="button" className={`ng2-go${title.trim() ? ' ready' : ''}`} onClick={create} disabled={busy}>{busy ? '…' : 'Create'}</button>
         </div>
         <div className="ng2-card ng-top">
-          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={() => pickPhoto(picRef, { video: true })} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
+          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={(e) => pickPhoto(picRef, { video: true, ai: () => setAiPic(true), at: e.currentTarget })} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
             {pic ? <img src={picUrl} alt="" /> : I.camera}
           </button>
           <input ref={picRef} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f) }} />
@@ -323,6 +325,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
           {!t && groups.length > 1 && <div className="nc-index ng2-index">{groups.map((g) => <button key={g.l} type="button" onClick={() => jump(g.l)}>{g.l}</button>)}</div>}
         </div>
       </div>
+      {aiPic && <GroupPic title={title.trim()} onDone={(f) => { setAiPic(false); setPic(f) }} onClose={() => setAiPic(false)} />}
       {cropFile && <CropModal file={cropFile} title="Group photo" moves onDone={(f, m) => { setCropFile(null); if (f) { picMove.current = { f, m }; setPic(f) } }} onClose={() => setCropFile(null)} />}
     </Modal>
   )

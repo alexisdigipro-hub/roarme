@@ -1,5 +1,14 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Create with AI": "Mit KI erstellen",
+  "New Picture": "Neues Bild",
+  "Making it…": "Wird erstellt…",
+  "What should it show?": "Was soll es zeigen?",
+  "To make the picture, RoarMe sends the group's name, or the words you type, to Cloudflare's AI. They are not kept and train no AI.": "Für das Bild sendet RoarMe den Gruppennamen oder deine Worte an die KI von Cloudflare. Sie werden nicht gespeichert und trainieren keine KI.",
+  "That is all for today. Try again tomorrow.": "Das war alles für heute. Versuche es morgen wieder.",
+  "No more pictures today. Try again tomorrow.": "Heute keine Bilder mehr. Versuche es morgen wieder.",
+  "This one cannot be made. Try other words.": "Das geht nicht. Versuche andere Worte.",
+  "Create with AI for a group's picture: it is made from the group's name, and if you do not like it you ask for another or write what you want. Tap the picture in the group's profile or in New Group.": "Gruppenbild mit KI erstellen: Es entsteht aus dem Gruppennamen, und wenn es dir nicht gefällt, verlangst du ein anderes oder schreibst, was du willst. Tippe auf das Bild im Gruppenprofil oder in der neuen Gruppe.",
   "Invite Link": "Einladungslink",
   "Whoever has it joins with just a name": "Beitritt nur mit einem Namen",
   "Whoever has it joins with just a name, and sees the earlier messages too.": "Wer ihn hat, tritt nur mit einem Namen bei und sieht auch die früheren Nachrichten.",

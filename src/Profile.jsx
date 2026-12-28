@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
+import { GroupPic } from './groupPic.jsx'
 import { goldName, leaveWords } from './chatCommon.jsx'
 import { usePaws } from './mePro.js'
 import { tmlWord } from './tml.jsx'
@@ -118,6 +119,8 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
 
   // a new picture: the group's (anyone in it), or my own one for a friend who has none (only I see it)
   const [cropFile, setCropFile] = useState(null) // the picture being adjusted before it is saved
+  const [aiPic, setAiPic] = useState(false) // Create with AI, a group's only
+  const askPic = (e) => pickPhoto(picRef, group ? { video: true, ai: () => setAiPic(true), at: e.currentTarget } : { video: true })
   const pickPic = async (file, motion) => {
     setCropFile(null)
     if (!file) return
@@ -380,11 +383,11 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
         <div className={`pf-head${(group ? room.avatar_url : other?.avatar_url) ? ' has-photo' : ''}`}>
         {(group ? room.avatar_url : other?.avatar_url) && <LiveHero src={group ? room.avatar_url : other?.avatar_url} />}
         <button type="button" className="pf-back" onClick={onClose} aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path strokeWidth="2.4" d="M15 5l-7 7 7 7" /></svg></button>
-        {(!group ? !!other : canPic) && <button type="button" className="pf-edit" onClick={() => (!group ? setEditing(true) : pickPhoto(picRef, { video: true }))}>Edit</button>}
+        {(!group ? !!other : canPic) && <button type="button" className="pf-edit" onClick={(e) => (!group ? setEditing(true) : askPic(e))}>Edit</button>}
         <div className="pf-top">
           {canPic
             ? (
-              <button type="button" className={`pf-pic${busyPic ? ' busy' : ''}`} onClick={() => pickPhoto(picRef, { video: true })} title={group ? 'Change the group photo' : 'Set a photo for them, only you see it'}>
+              <button type="button" className={`pf-pic${busyPic ? ' busy' : ''}`} onClick={askPic} title={group ? 'Change the group photo' : 'Set a photo for them, only you see it'}>
                 <Avatar src={group ? room.avatar_url : other?.avatar_url} name={title} size={112} group={group} />
                 <span className="pf-pic-cam">{I.camera}</span>
               </button>
@@ -413,6 +416,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
             </Modal>
           )}
           {cropFile && <CropModal file={cropFile} title={group ? 'Group photo' : `Your photo for ${title}`} moves onDone={pickPic} onClose={() => setCropFile(null)} />}
+          {aiPic && group && <GroupPic title={title} onDone={(f) => { setAiPic(false); pickPic(f) }} onClose={() => setAiPic(false)} />}
           {editing && other && <ContactEdit me={me} other={other} blocked={blocked} onBlock={() => { setEditing(false); block() }} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); loadPeople([other.id]); toast('Saved, only you see it') }} onPhoto={() => { setEditing(false); pickPhoto(picRef, { video: true }) }} onDropPhoto={dropMyPhoto} />}
           {canName
             ? <span className="name-row pf-name-row"><input {...marks.inputProps} className="pf-name-edit" value={name} onChange={(e) => setName(e.target.value)} onBlur={(e) => { marks.inputProps.onBlur(e); rename() }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} title="Rename the group" />{marks.bar}</span>

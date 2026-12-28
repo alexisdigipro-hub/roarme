@@ -1499,3 +1499,13 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   sight and with RoarMe in front; still with Power Saving, reduced motion, Auto-Play GIFs off, and under 40 px. The trim strip moved out
   of photoSend.jsx to trim.jsx so both use it. The address book's own photo of a contact (book.jsx) stays a still. Bucket roar-avatars
   takes GIF, MP4 and WebM (supabase/live-pics.sql, applied). Checked in Chromium with made-up pictures; not on an iPhone or a Mac.
+
+
+**28 Dec 2026, a group's picture made by AI** (Alex: "is there a free image generator that makes the picture from the group's title, and you
+  change it if you want"; "let the picture be small, let's do it"). The camera on a group's picture, Edit in its profile, and the picture in New
+  Group open the menu everywhere now, a computer included (photoPick.jsx `ai`, `at`): Take Photo (iPhone app), Choose from Library, Create with
+  AI. src/groupPic.jsx (classes gpa-): asks once before anything is sent (roarme-aipic-ok), makes one from the name, New Picture makes another
+  from the words in the field, Use sets it. The worker roarme-ai, do=pic: Gemma 4 26B turns the title into a picture's description (2.4
+  neurons, it knew "My Tracks" is music where DeepSeek drew footprints), FLUX.2 klein 4B draws it at 512 (104 neurons, the same up to 1024,
+  so a smaller one saves nothing). Cloudflare gives 10,000 neurons a day free: roar_pic_use() (supabase/group-pic.sql) stops at 85 pictures a
+  day for everyone together, 10 for one person, guests none. Gemini has no free pictures in its API. In the Privacy Policy, both languages.

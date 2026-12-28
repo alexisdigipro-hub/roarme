@@ -2397,7 +2397,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       drop()
       if (e.touches.length !== 1 || hands.current.picked) return
       const bubble = e.target.closest?.('.bubble, .bubble-col > .link-vid, .bubble-col > .unf-out')
-      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out, .cgx, .file.ft, .ry-tnt'))) return // a round video message and a photo are held like words, a Roary too (Alex, 12 Nov)
+      if (!bubble || (e.target.closest('a, button, img, video, audio, input, textarea, .quote, .rx') && !e.target.closest('.note, img.pic-img, .link-vid, .unf-out, .cgx, .file.ft, .ry-tnt, .rme'))) return // a round video message and a photo are held like words, a Roary too (Alex, 12 Nov)
       const row = bubble.closest('[id^="m-"]')
       const m = hands.current.byId[e.target.closest('[data-cg]')?.dataset.cg] || (row && hands.current.byId[row.id.slice(2)]) // a photo of a collage is held as itself
       if (!m || m.deleted_at) return

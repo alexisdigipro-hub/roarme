@@ -269,5 +269,7 @@ export const NEWS_EL = {
   "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "Κάθε φωτογραφία ή βίντεο που ανοίγεις σε πλήρη οθόνη έχει Edit: το μολύβι δίπλα στο Share. Η δική σου αλλάζει στη θέση της, του άλλου πάει πίσω ως δικό σου επεξεργασμένο αντίγραφο.",
   "The photos beside Seen, in the menu of a message, are bigger and show whole.": "Οι φωτογραφίες δίπλα στο «Το είδε», στο μενού ενός μηνύματος, είναι μεγαλύτερες και φαίνονται ολόκληρες.",
   "Hold a voice message and its wave stays, over the menu too.": "Κράτα πατημένο ένα φωνητικό: η κυματομορφή του μένει στη θέση της και πάνω από το μενού.",
+  "The RoarMoji window is right on a phone: every one of them is on the screen, a little smaller, and they move smoothly.": "Το παράθυρο με τα RoarMoji είναι σωστό στο κινητό: φαίνονται όλα, λίγο πιο μικρά, και κινούνται ομαλά.",
+  "Hold a RoarMoji in a chat and its menu opens, as with any other message.": "Κράτα πατημένο ένα RoarMoji στη συνομιλία και ανοίγει το μενού του, όπως σε κάθε μήνυμα.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Σύρε αρχεία σε ένα chat και άφησέ τα στο Χωρίς συμπίεση, Με συμπίεση ή RoarTransfer, για να διαλέξεις πώς θα σταλούν.",
 }

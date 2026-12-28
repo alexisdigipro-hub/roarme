@@ -63,6 +63,8 @@ export const NEWS = [
         'Voice messages have a new wave: soft and low, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
         'The photos beside Seen, in the menu of a message, are bigger and show whole.',
         'Hold a voice message and its wave stays, over the menu too.',
+        'The RoarMoji window is right on a phone: every one of them is on the screen, a little smaller, and they move smoothly.',
+        'Hold a RoarMoji in a chat and its menu opens, as with any other message.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'The name of who has RoarMe Pro is gold, and a light passes over it. It takes the place of the paw.',

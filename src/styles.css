@@ -10487,7 +10487,7 @@ html:is([data-lite], [data-still]) .cmt .cmt-row { transition: none; }
 
 /* our own emoji in the words (ours.jsx) */
 /* while its film plays: the film's canvas is 1.28 of the still picture (rx.jsx) */
-img:is(.rme, .rxp, .emo-r img)[data-live] { scale: 1.28; }
+img:is(.rme, .rxp)[data-live] { scale: 1.28; }
 .rme { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .06em; vertical-align: -.4em; object-fit: contain; -webkit-user-drag: none; }
 .bubble.big-emoji.rme-b .rme { width: 118px; height: 118px; margin: 0; vertical-align: bottom; cursor: pointer; }
 .bubble.big-emoji.rme-n .rme { width: 68px; height: 68px; }
@@ -10498,13 +10498,16 @@ textarea.rme-on { -webkit-text-fill-color: transparent !important; caret-color: 
 .rme-in img { position: absolute; left: 50%; top: 50%; width: 1.3em; height: 1.3em; transform: translate(-50%, -50%); object-fit: contain; }
 
 /* the window's emoji and ours (emojiPick.jsx) */
-.emo-g { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.emo-g { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
 .emo-g button { height: 42px; padding: 0; border: 0; border-radius: 12px; background: none; font: 27px/42px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important; cursor: pointer; }
 .emo-h { margin: 12px 4px 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--muted); }
 section:first-child > .emo-h { margin-top: 2px; }
-.emo-r { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-.emo-r button { aspect-ratio: 1; padding: 6px; border: 0; border-radius: 16px; background: none; cursor: pointer; }
-.emo-r img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the picture lies over its cell and gives it no width of its own: on an iPhone the columns grew to the film's 256 px and the fifth fell off the screen (Alex, 28 Dec 2026) */
+.emo-r { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.emo-r button { position: relative; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.emo-r img { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; object-fit: contain; }
+.emo-r img[data-drawn] { opacity: 0; }
+.emo-r canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (hover: hover) { :is(.emo-g, .emo-r) button:hover { background: rgba(127, 127, 140, .18); } }
 :is(.emo-g, .emo-r) button:active { background: rgba(127, 127, 140, .26); }
 

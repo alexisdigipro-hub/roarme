@@ -271,6 +271,22 @@ async function road(label, { w, h, phone }) {
     await hand(''); await page.waitForTimeout(500)
     if ((await at(page.locator('.side .tabs'))).y > h / 2 || await page.locator('.ohm-find').count()) throw new Error('Off does not put them back')
   })
+  await step('the passcode lock: a wrong code says so, a reload does not open it, the right one does', async () => {
+    await page.evaluate(async () => {
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ab:135790')))].map((b) => b.toString(16).padStart(2, '0')).join('')
+      localStorage.setItem('roarme-lock', JSON.stringify({ salt: 'ab', hash, after: 5, len: 6 }))
+      window.dispatchEvent(new Event('roarme-lock-now'))
+    })
+    const type = async (c) => { for (const d of c) await page.locator('.lkn-n', { hasText: d }).click({ timeout: 3000 }) }
+    await type('111111'); await page.waitForTimeout(700)
+    if (!/Wrong passcode/.test(await page.locator('.lkn-say').innerText())) throw new Error('a wrong code says nothing')
+    if ((await page.locator('.lkn-dots i').count()) !== 6) throw new Error('the dots are not as many as the digits')
+    await page.reload(); await page.waitForTimeout(2000)
+    if (!(await page.locator('.lkn').count())) throw new Error('a reload opened the lock')
+    await type('135790'); await page.waitForTimeout(1500)
+    if (await page.locator('.lkn').count()) throw new Error('the right code does not open it')
+    await page.evaluate(() => { localStorage.removeItem('roarme-lock'); window.dispatchEvent(new Event('roarme-lock')) })
+  })
   await step('nothing is wider than the screen', async () => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 2) throw new Error(`the page is ${wide}px wider than the screen`)

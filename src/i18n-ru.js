@@ -1,5 +1,14 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Enter Passcode": "Код-пароль",
+  "Wrong passcode": "Неверный код",
+  "Forgot Passcode": "Забыл код",
+  "Sign out?": "Выйти?",
+  "You sign in again and set a new passcode. Your chats stay.": "Ты войдёшь снова и задашь новый код. Чаты останутся.",
+  "RoarMe locks when the call ends": "RoarMe заблокируется после звонка",
+  "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.": "У экрана кода новый вид: наш знак сверху, клавиши из стекла, Face ID рядом с 0. При открытии знак расходится, как ворота.",
+  "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.": "Блокировка больше не обрывает звонок: она ждёт его конца. После пяти неверных кодов она ждёт 30 секунд, а «Забыл код» спрашивает, прежде чем выйти.",
+  "With a passcode on, your chats are hidden when you switch between apps on your iPhone.": "С кодом твои чаты скрыты, когда ты переключаешься между приложениями на iPhone.",
   "Calls are off for now.": "Звонки пока отключены.",
   "RoarMe is not taking new people right now. Try again another day.": "RoarMe сейчас не принимает новых людей. Попробуй в другой день.",
   "Hold to record video · Tap for voice": "Удерживай для видео · Нажми для голоса",
@@ -627,7 +636,6 @@ export const EL = {
   "End": "Завершить",
   "End call": "Завершить звонок",
   "English": "Английский",
-  "Enter your passcode": "Введи код-пароль",
   "Everybody": "Все",
   "Export Chat History…": "Экспорт",
   "Export Chat History": "Экспорт",
@@ -651,7 +659,6 @@ export const EL = {
   "For this chat only, on this computer.": "Только для этого чата, на этом компьютере.",
   "For this computer.": "Для этого компьютера.",
   "Forever": "Навсегда",
-  "Forgot it? Sign out": "Забыл? Выйти",
   "Forgot password?": "Забыл пароль?",
   "Forgot your password?": "Забыл пароль?",
   "Forward": "Переслать",
@@ -3476,4 +3483,7 @@ export const PAT = [
   ["^(\\d+) files are over (\\d+) MB, the most a chat takes\\.$", "$1 файлов больше $2 МБ, это предел для чата."],
   ["^Over (\\d+) MB, the most a chat takes\\.$", "Больше $1 МБ, это предел для чата."],
   ["^(.+) is over (\\d+) MB, the most a chat takes\\.$", "$1 больше $2 МБ, это предел для чата."],
+  ["^Try again in (\\d+) sec$", "Повтори через $1 с"],
+  ["^Wrong passcode, 2 tries left$", "Неверный код, осталось 2 попытки"],
+  ["^Wrong passcode, 1 try left$", "Неверный код, осталась 1 попытка"],
 ]

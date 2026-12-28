@@ -1481,3 +1481,9 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   Message now follow the chat's and the device's sound off. (8) A sound picked on another device reaches this one's notifications
   at once. (9) Reading on a computer takes the number on the iPhone's icon down (roar-push seen, tellSeen). All 27 sound files are there,
   readable, close in loudness (peak 0.79 to 0.90), and named the same in the app, the server and the iPhone. Not heard on a real device.
+- 28 Dec 2026, a saved song carries what it was given in RoarMe (Alex: "I gave a song a photo and another title; when I saved it, it did
+  not take them", and he plays the file in RoarPlay after). They lived only in roar_song_meta; the download gave the file as sent. Now
+  src/songTags.js writes the name, artist and cover inside it (ID3 in MP3, WAV and AIFF, atoms in M4A, Vorbis comments in FLAC), the
+  sound untouched, and the file takes the name given (songMeta.js songFile, saveFile.js saveSong): the tile's Save, the player's Share,
+  Forward's way out. OGG, bare AAC and an M4A in pieces only take the name. A Pro song over 250 MB (60 on a phone) goes straight to the
+  disk with its name only. Checked with ffprobe and with RoarPlay's own reader; not on an iPhone.

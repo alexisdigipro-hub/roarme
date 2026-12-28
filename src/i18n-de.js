@@ -52,6 +52,7 @@ export const EL = {
   "Allow Notifications": "Erlauben",
   "Mac and Windows": "Mac und Windows",
   "Invite Link for a group: whoever opens it is in with just a name, or with Apple or Google, with nothing to download. It is in the group's profile, under Add people, and in New Group. You choose until when it works and whether you let each one in yourself.": "Einladungslink für eine Gruppe: Wer ihn öffnet, ist nur mit einem Namen oder mit Apple oder Google dabei, ohne etwas zu laden. Er steht im Profil der Gruppe unter Personen hinzufügen und in Neue Gruppe. Du wählst, bis wann er gilt und ob du jede Person selbst einlässt.",
+  "Save a song and it keeps the name, the artist and the cover you gave it here: they are written in the file, so RoarPlay, Music and every other player show them.": "Sichere einen Song, und er behält den Namen, den Künstler und das Cover, die du ihm hier gegeben hast: Sie stehen in der Datei, also zeigen RoarPlay, Musik und jeder andere Player sie an.",
   "Someone who came as a guest keeps their place whenever they want: the same group and the same messages, in an account of their own.": "Wer als Gast kam, behält seinen Platz, wann er will: dieselbe Gruppe und dieselben Nachrichten, in einem eigenen Konto.",
   "Enter Passcode": "Code eingeben",
   "Wrong passcode": "Falscher Code",

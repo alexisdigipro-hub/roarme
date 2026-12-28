@@ -1,4 +1,4 @@
-import { getLink, saveMedia } from './saveFile.js'
+import { saveMedia, saveSong } from './saveFile.js'
 import { choose } from './sure.jsx'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, Component } from 'react'
 import { pickPhoto } from './photoPick.jsx'
@@ -1074,20 +1074,12 @@ export { AUDIO_EXT, isAudioFile }
 /* a song in a chat plays in the app's one player (player.jsx), so it goes on when you change chat */
 export function MusicTile({ file, from = '', roomId = '' }) {
   // the download sign hands the song to the phone's share sheet (Save to Files, AirDrop, another app), or downloads it
-  // with its name on a computer; it never opens the file's address in the browser (Alex, 19 Dec 2026)
+  // with its name on a computer, with the name, artist and cover given here inside it; it never opens the file's address in the browser (Alex, 19 Dec 2026)
   const [saving, setSaving] = useState(false)
-  const saveSong = async () => {
+  const keepSong = async () => {
     if (saving) return
-    if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'song'); if (l) getLink(l); return } // up to 2 GB: never through memory
     setSaving(true)
-    try {
-      const blob = await (await fetch(url)).blob()
-      const f = new File([blob], file?.name || 'song.mp3', { type: file?.type || blob.type || 'audio/mpeg' })
-      if (navigator.canShare?.({ files: [f] }) && window.matchMedia?.('(pointer: coarse)').matches) { await navigator.share({ files: [f] }); return }
-      const u = URL.createObjectURL(f)
-      const a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove()
-      setTimeout(() => URL.revokeObjectURL(u), 4000)
-    } catch { /* the share sheet was closed, or the network failed */ } finally { setSaving(false) }
+    try { await saveSong(file, roomId) } catch (e) { choose({ title: e.message, choices: [{ v: 1, label: 'OK', main: true }] }) } finally { setSaving(false) }
   }
   const [url, setUrl] = useState('')
   const p = usePlayer()
@@ -1154,7 +1146,7 @@ export function MusicTile({ file, from = '', roomId = '' }) {
         <span className="music-time"><small>{mmss(shownAt)}</small><small>{dur ? mmss(dur) : '–:––'}</small></span>
       </span>
       {url && <button type="button" className="music-dl music-open" onClick={(e) => { e.stopPropagation(); if (!mine) player.toggle({ key, url, title, from, roomId, file }); player.open() }} title="Open Player" aria-label="Open Player"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14.5 12 8.5l6 6" /></svg></button>}
-      {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); saveSong() }} title="Save" aria-label="Save">{I.download}</button>}
+      {url && <button type="button" className={`music-dl${saving ? ' busy' : ''}`} disabled={saving} onClick={(e) => { e.stopPropagation(); keepSong() }} title="Save" aria-label="Save">{I.download}</button>}
     </span>
   )
 }

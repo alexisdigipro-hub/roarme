@@ -278,6 +278,7 @@ export default function Chat({ me, setMe }) {
     return () => {
       if (!el || calm()) return
       const c = el.cloneNode(true)
+      copyDrawn(el, c)
       c.classList.add('tgm-out')
       c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))
       document.body.appendChild(c)

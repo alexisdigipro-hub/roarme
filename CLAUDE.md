@@ -92,7 +92,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - Realtime: a subscribe callback that makes its channel again must ignore everything after its own cleanup. A filter on a
   column other than the key never hears a DELETE.
 - "Is someone looking" is here.js looking() / onLook(), never document.hidden alone (the Mac app is never hidden): read marks, counts, sounds, online.
-- roar-push sends every notification (APNs, VoIP, Web Push). One tag per message, never per chat.
+- roar-push sends every notification (APNs, VoIP, Web Push). One tag per message, never per chat. It goes to every device, always (Alex, 28 Dec 2026): nothing is held back because RoarMe is open somewhere.
 
 ## Look
 - Glass in Day and Night: round glass buttons, pills, soft tiles. **Never a word (underlined or bare) as a button.** Accent fills use

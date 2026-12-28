@@ -29,6 +29,22 @@ self.addEventListener('fetch', (e) => {
   })())
 })
 
+const SAFARI = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg/.test(navigator.userAgent)
+// asks the open RoarMe pages (Chat.jsx, roarAsk) if one tells of messages itself: signed in as the one this is for, not
+// locked, its live line up. No answer in 800 ms is a no
+async function pageTells(to) {
+  const pages = (await self.clients.matchAll({ type: 'window' })).filter((c) => c.url.startsWith(APP))
+  if (!pages.length) return false
+  return new Promise((ok) => {
+    setTimeout(() => ok(false), 800)
+    for (const p of pages) {
+      const line = new MessageChannel()
+      line.port1.onmessage = (m) => { if (m.data === true) ok(true) }
+      p.postMessage({ roarAsk: to }, [line.port2])
+    }
+  })
+}
+
 self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data ? e.data.text() : '' } }
@@ -36,15 +52,20 @@ self.addEventListener('push', (e) => {
     if (typeof d.count === 'number' && self.navigator && 'setAppBadge' in self.navigator) {
       try { if (d.count > 0) await self.navigator.setAppBadge(d.count); else await self.navigator.clearAppBadge() } catch { /* no badge here */ }
     }
+    // every device is always told (28 Dec 2026), so also an open page: it rings and shows it itself, not twice.
+    // Safari wants a notification shown for each push, so there it is shown and taken away
+    const told = /^(msg|reminder)-/.test(d.tag || '') && await pageTells(d.to || '')
+    if (told && !SAFARI) return
     await self.registration.showNotification(d.title || 'RoarMe', {
       body: d.body || 'New message',
       tag: d.tag || 'roarme',
       renotify: true,
-      silent: !!d.silent, // the chat's Disable Sound (Alex, 15 Nov)
+      silent: told || !!d.silent, // the chat's Disable Sound (Alex, 15 Nov)
       icon: 'icon-512.png',
       badge: 'icon-512.png',
       data: { room: d.room || '', to: d.to || '' },
     })
+    if (told) (await self.registration.getNotifications({ tag: d.tag })).forEach((n) => n.close())
   })())
 })
 

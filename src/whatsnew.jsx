@@ -19,12 +19,16 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         "Invite Link for a group: whoever opens it is in with just a name, or with Apple or Google, with nothing to download. It is in the group's profile, under Add people, and in New Group. You choose until when it works and whether you let each one in yourself.",
         "Someone who came as a guest keeps their place whenever they want: the same group and the same messages, in an account of their own.",
+        "All your devices now ring for a new message, always, also while you use RoarMe on another one. Only what you muted stays quiet.",
+        "Answer or decline a call on one device, and your others stop ringing at once.",
+        "With the message sound off, or a chat set to Without Sound, notifications on a computer come quietly too, and no message sounds twice there.",
         "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.",
         "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.",
         "A call can be answered while RoarMe is locked, and you talk at once: your chats stay locked until you open them. Smaller, in a call, keeps the sound now.",
       ] },
       { title: 'On a phone', items: [
         "With a passcode on, your chats are hidden when you switch between apps on your iPhone.",
+        "A message that arrives while RoarMe is open on your iPhone now rings, and vibrates when the phone is on silent, also inside the chat you have open.",
       ] },
     ],
   },

@@ -9,7 +9,7 @@ import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, last
 import { BlurZone, copyDrawn } from './blurMedia.jsx'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
-import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, useOneHand, usePrefs } from './prefs.js'
+import { canChime, chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, useOneHand, usePrefs } from './prefs.js'
 import { plainText, splitQuote } from './format.jsx'
 import { CALL_EDGE, RecentCalls } from './calls.jsx'
 import { callNameId, takeRedial } from './callkit.js'
@@ -27,7 +27,8 @@ import { onTyping, watchTyping } from './typing.js'
 import { askPawsAgain, loadMePro, loadPaws, proShown, useMePro, usePaws } from './mePro.js'
 import { roomForAccount, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { looking, onLook } from './here.js'
-import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
+import { arrive, recNow } from './arrive.js'
+import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge, syncPushSound, tellSeen } from './push.js'
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { featOn, useAppConf } from './appConf.js'
@@ -705,8 +706,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
   // online: a heartbeat on one's own profile
   const peopleRef = callKit.people // the calls read it too (callHost.jsx)
   peopleRef.current = people
-  // only while RoarMe is in front of you (shown and focused) do you count as here: then your phone stays quiet for
-  // new messages; hidden, in the background or closed, notifications come (Alex, 18 Oct; roar_push_targets)
+  // only while RoarMe is in front of you (shown and focused) do you count as here. It keeps no device quiet any more: they
+  // all ring, always (Alex, 28 Dec 2026; supabase/push-always.sql)
   useEffect(() => {
     const beat = () => {
       const here = looking() && document.hasFocus()
@@ -740,6 +741,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
     window.addEventListener('online', beat)
     return () => {
       clearInterval(id); clearInterval(ppl); offLook()
+      // the passcode lock takes Chat away before it can say it left: said here, or the phone's notifications wait up to 35 s
+      supabase.from('roar_profiles').update({ active_until: new Date().toISOString() }).eq('id', me.id).then(() => {})
       window.removeEventListener('online', beat)
       document.removeEventListener('visibilitychange', beat)
       window.removeEventListener('focus', beat)
@@ -768,15 +771,17 @@ export default function Chat({ me, setMe, calls: callKit }) {
     if (room?.muted && !atMe) return
     // Do Not Disturb (Settings > Status, status.jsx): no sound and no banner while it is on
     if (me.presence === 'dnd') return
-    if (looking() && activeRef.current === m.room_id) return
+    const open = looking() && activeRef.current === m.room_id
+    if (open && (!onPhone() || recNow.on)) return // on a phone the open chat rings too (28 Dec), never into a recording
     const own = chatPrefs.current[m.room_id]
-    if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) chime(atMe || Number(m.file?.level) > 0 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Important / Urgent message takes its own sound (30 Nov)
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    const loud = prefsRef.current.sound && !own?.silent && !m.file?.quiet
+    if (loud) arrive(atMe || Number(m.file?.level) === 2 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Urgent message takes its own sound (30 Nov), as in roar-push
+    if (open || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     const who = peopleRef.current[m.user_id]
     const title = room?.kind === 'group' ? `${room.title}` : nameOf(who)
     const body = !prefsRef.current.notifyPreview ? (atMe ? `${nameOf(who)} mentioned you` : 'New message') : (room?.kind === 'group' ? `${nameOf(who)}${atMe ? ' mentioned you' : ''}: ` : '') + (m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice message' : m.kind === 'file' ? 'File' : plainText(splitQuote(previewText(m.body, m.kind)).rest))
     try {
-      const n = new Notification(title, { body: tr(body), icon: who?.avatar_url || './icon.svg', tag: m.room_id })
+      const n = new Notification(title, { body: tr(body), icon: who?.avatar_url || './icon.svg', tag: `msg-${m.id}`, silent: !loud || canChime() }) // our sound or the computer's, never both
       n.onclick = () => { window.focus(); setTab('chats'); setActiveId(m.room_id); n.close() }
     } catch { /* not allowed here */ }
   }
@@ -817,7 +822,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     if (prefsRef.current.sound) chime()
     const show = (title, body, icon, roomId) => {
       try {
-        const n = new Notification(title, { body, icon: icon || './icon.svg', tag: roomId || 'roarme-away' })
+        const n = new Notification(title, { body, icon: icon || './icon.svg', tag: roomId || 'roarme-away', silent: !prefsRef.current.sound || canChime() })
         n.onclick = () => { window.focus(); setTab('chats'); if (roomId) setActiveId(roomId); n.close() }
         return true
       } catch { return false }
@@ -1004,12 +1009,22 @@ export default function Chat({ me, setMe, calls: callKit }) {
     window.roarDesktop?.setBadge(prefs.badge === false ? 0 : unreadAll) // the count on the app's icon (Mac/Windows app)
     setBadge(prefs.badge === false ? 0 : unreadAll) // and on the Home Screen icon of a phone
   }, [unreadAll, prefs.badge])
+  // fewer unread here, on a computer: the iPhone's number too
+  const unreadWas = useRef(0)
+  useEffect(() => { if (unreadAll < unreadWas.current && !POP_ROOM) tellSeen(); unreadWas.current = unreadAll }, [unreadAll])
+  // a sound picked on another device reaches this one's notifications as it comes (prefSync.js), not at the next start
+  const soundsNow = [prefs.sound, prefs.soundKind, prefs.urgentSound, prefs.badge].join()
+  const soundsWas = useRef(soundsNow)
+  useEffect(() => { if (soundsWas.current !== soundsNow) { soundsWas.current = soundsNow; syncPushSound() } }, [soundsNow])
   // notifications with RoarMe closed: the server keeps knowing this phone; a tapped notification opens its chat
   useEffect(() => { pushSync(prefs.notifyPreview) }, [prefs.notifyPreview])
   useEffect(() => {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
     if (!sw) return undefined
-    const on = (e) => { if (e.data?.roarOpen) { if (openMailNote(e.data.roarOpen, e.data.to)) return; if (openForAccount(e.data.to, e.data.roarOpen, me.id)) return; setTab('chats'); setActiveId(e.data.roarOpen) } }
+    const on = (e) => {
+      // public/sw.js asks: does this page tell of messages itself?
+      if (e.data?.roarAsk !== undefined) { e.ports[0]?.postMessage(!POP_ROOM && lineUp() && (!onPhone() || document.hasFocus()) && (!e.data.roarAsk || e.data.roarAsk === me.id)); return }
+      if (e.data?.roarOpen) { if (openMailNote(e.data.roarOpen, e.data.to)) return; if (openForAccount(e.data.to, e.data.roarOpen, me.id)) return; setTab('chats'); setActiveId(e.data.roarOpen) } }
     sw.addEventListener('message', on)
     return () => sw.removeEventListener('message', on)
   }, [])
@@ -2340,11 +2355,11 @@ export default function Chat({ me, setMe, calls: callKit }) {
       <ReminderCards me={me} rooms={rooms} titleOf={titleOf} onOpen={libChat}
         onDue={(r, m) => {
           if (POP_ROOM) return
-          if (prefsRef.current.sound) chime()
+          if (prefsRef.current.sound) arrive()
           if (!document.hidden || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
           const room = rooms.find((x) => x.room_id === r.room_id)
           try {
-            const n = new Notification(tr('Reminder'), { body: `${room ? `${titleOf(room)}: ` : ''}${reminderText(m)}`, icon: './icon.svg', tag: `reminder-${r.id}` })
+            const n = new Notification(tr('Reminder'), { body: `${room ? `${titleOf(room)}: ` : ''}${reminderText(m)}`, icon: './icon.svg', tag: `reminder-${r.id}`, silent: !prefsRef.current.sound || canChime() })
             n.onclick = () => { window.focus(); libChat(r.room_id, r.message_id); n.close() }
           } catch { /* not allowed here */ }
         }} />

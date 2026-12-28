@@ -1440,7 +1440,7 @@ export const EL = {
   'The app keeps RoarMe on for messages and calls with the window closed, and always runs the newest version.': 'Η εφαρμογή κρατά το RoarMe ανοιχτό για μηνύματα και κλήσεις με το παράθυρο κλειστό, και τρέχει πάντα την πιο νέα έκδοση.',
   'Notifications': 'Ειδοποιήσεις',
   'Desktop Notifications': 'Ειδοποιήσεις υπολογιστή',
-  'While RoarMe is open': 'Όσο το RoarMe είναι ανοιχτό',
+  "Here and in this device's notifications": 'Εδώ και στις ειδοποιήσεις της συσκευής',
   'App icon': "Εικονίδιο",
   'Who can see and reach me': 'Ποιος με βλέπει και με βρίσκει',
   'To block someone, open their profile from your chat with them.': 'Για να μπλοκάρεις κάποιον, άνοιξε το προφίλ του από τη συνομιλία σας.',

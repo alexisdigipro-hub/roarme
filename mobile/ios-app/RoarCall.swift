@@ -11,6 +11,7 @@ import PushKit
 import CallKit
 import Intents
 import AVFoundation
+import AudioToolbox
 import Capacitor
 
 final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
@@ -45,6 +46,7 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         r.delegate = self
         r.desiredPushTypes = [.voIP]
         registry = r
+        RoarCallCenter.keepSounds()
         RoarCallCenter.soundOnSilent()
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             RoarCallCenter.soundOnSilent()
@@ -85,6 +87,23 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         if s.category == .playAndRecord { return }
         try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? s.setActive(true, options: [])
+    }
+
+    // the message sounds also in Library/Sounds, where iOS looks first for a notification's sound (Alex, 28 Dec 2026: a
+    // message came with the iPhone's own sound in place of the roar): that folder stays as it is through an update
+    static func keepSounds() {
+        DispatchQueue.global(qos: .utility).async {
+            let fm = FileManager.default
+            guard let lib = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+            let dir = lib.appendingPathComponent("Sounds", isDirectory: true)
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            for src in Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? [] {
+                let dst = dir.appendingPathComponent(src.lastPathComponent)
+                if fm.contentsEqual(atPath: src.path, andPath: dst.path) { continue }
+                try? fm.removeItem(at: dst)
+                try? fm.copyItem(at: src, to: dst)
+            }
+        }
     }
 
     func send(_ name: String, _ data: [String: Any]) {
@@ -248,6 +267,7 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "answered", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "log", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "arrived", returnType: CAPPluginReturnPromise),
     ]
 
     override public func load() {
@@ -306,6 +326,23 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
                 RoarCallCenter.soundOnSilent()
             }
             call.resolve()
+        }
+    }
+
+    // a message arrived while RoarMe is open (Alex, 28 Dec 2026): the phone's own alert, so it is heard with the ring on and
+    // felt with the silent switch, as Messages. The sounds are the notifications' own files (mobile/sounds); with no file
+    // for it (the iPhone's own) it only buzzes, and the page plays its own.
+    private static var alerts: [String: SystemSoundID] = [:]
+    @objc func arrived(_ call: CAPPluginCall) {
+        let kind = (call.getString("sound") ?? "glass").filter { $0.isLetter }
+        DispatchQueue.main.async {
+            var sound = RoarCallPlugin.alerts[kind] ?? 0
+            if sound == 0, let url = Bundle.main.url(forResource: kind, withExtension: "wav"),
+               AudioServicesCreateSystemSoundID(url as CFURL, &sound) == kAudioServicesNoError {
+                RoarCallPlugin.alerts[kind] = sound
+            }
+            if sound != 0 { AudioServicesPlayAlertSound(sound) } else { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
+            call.resolve(["played": sound != 0])
         }
     }
 

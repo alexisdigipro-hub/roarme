@@ -602,7 +602,7 @@ function Sounds({ p }) {
   return (
     <>
       <Box title="Sounds">
-        <Switch on={p.sound} set={(v) => { setPrefs({ sound: v }); syncPushSound(); if (v) chime() }} hint="While RoarMe is open">Sound When a Message Arrives</Switch>
+        <Switch on={p.sound} set={(v) => { setPrefs({ sound: v }); syncPushSound(); if (v) chime() }} hint="Here and in this device's notifications">Sound When a Message Arrives</Switch>
         {/* one row a kind of sound, its choice beside it; a tap opens the list (Alex, 30 Nov: "fix the menu in Settings") */}
         {p.sound && <Nav value={labelOf(SOUNDS, p.soundKind || 'glass')} onClick={() => setSoundPick('msg')}>Message Sound</Nav>}
         {p.sound && <Nav value={labelOf(URGENT_ALL, p.urgentSound || 'roar')} onClick={() => setSoundPick('urgent')}>Mentions and Urgent</Nav>}

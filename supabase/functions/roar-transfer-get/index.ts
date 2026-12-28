@@ -128,6 +128,15 @@ const dlHead = (q: URLSearchParams, name: string) => {
 // how long a download's address holds: six hours, two days for a file past 50 GB (26 Dec 2026: Pro sends up to 500 GB)
 const hold = (f: any) => (Number(f.size) > 50 * 1024 ** 3 ? 48 : 6) * 3600
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const q = new URL(req.url).searchParams
@@ -176,7 +185,7 @@ Deno.serve(async (req) => {
   }
   // who is asking (signed in on the download page), for the one last download
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
-  const me = jwt && jwt.split('.').length === 3 ? (await sb.auth.getUser(jwt)).data?.user || null : null
+  const me = jwt && jwt.split('.').length === 3 && (await fullIn(jwt)) ? (await sb.auth.getUser(jwt)).data?.user || null : null
   const admin = me ? !!(await sb.from('roar_admins').select('user_id').eq('user_id', me.id).maybeSingle()).data : false
   const { data: link } = await sb.from('roar_transfer_links').select('token, path, name, size, type, expires_at, store, downloads, max_downloads, created_by, stopped_at').eq('token', t).maybeSingle()
   if (link) {
@@ -238,6 +247,8 @@ Deno.serve(async (req) => {
     .sort((a: any, b: any) => bundle.tokens.indexOf(a.token) - bundle.tokens.indexOf(b.token))
     .map((r: any) => ({ token: r.token, name: r.name, size: r.size, type: r.type, expires: r.expires_at, url: '', view: '', ended: true })) : []
   if (bundle.folder && !live.length) return json({ ...head, expires: null, files: ended })
+  // stopped by its sender: its title and message stop with it (28 Dec 2026)
+  if (!live.length && (rows || []).length && (rows || []).every((r: any) => r.stopped_at)) Object.assign(head, { title: '', message: '' })
   if (!live.length) {
     // ended: one last download for someone signed in, within GRACE, if the sender has an account
     const last = await lastOnes(sb, (rows || []).sort((a: any, b: any) => bundle.tokens.indexOf(a.token) - bundle.tokens.indexOf(b.token)), me)
@@ -298,11 +309,13 @@ async function preview(sb: any, t: string) {
   const { data: rows } = await sb.from('roar_transfer_links').select('token, name, size, type, expires_at').in('token', bundle.tokens)
   const live = (rows || []).filter((r: any) => new Date(r.expires_at).getTime() > now)
     .sort((a: any, b: any) => bundle.tokens.indexOf(a.token) - bundle.tokens.indexOf(b.token))
-  const head = await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null)
-  const own = !locked && paid && !head?.ok && brand?.bgs?.length ? brand.bgs[0] : ''
+  // nothing alive in it: no title and no picture, whoever still has its address (28 Dec 2026)
+  const over = !live.length && !bundle.folder
+  const head = over ? null : await r2.fetch(r2At(`og/${t}.jpg`), { method: 'HEAD' }).catch(() => null)
+  const own = !locked && paid && !over && !head?.ok && brand?.bgs?.length ? brand.bgs[0] : ''
   return {
     brand: brand?.name || '', coverUrl: own,
-    title: locked ? '' : bundle.title || '', from, locked, gone: !live.length && !bundle.folder, folder: !!bundle.folder,
+    title: locked || over ? '' : bundle.title || '', from, locked, gone: !live.length && !bundle.folder, folder: !!bundle.folder,
     names: locked ? [] : live.slice(0, 3).map((r: any) => r.name || 'file'), count: live.length,
     size: live.reduce((a: number, r: any) => a + Number(r.size || 0), 0), kind: kind(live.map((r: any) => r.type || '')),
     expires: bundle.expires_at, cover: !locked && paid && (!!head?.ok || !!own),

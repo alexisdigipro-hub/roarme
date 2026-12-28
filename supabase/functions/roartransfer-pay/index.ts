@@ -139,6 +139,15 @@ async function hook(req: Request, env: Env) {
   return json({ ok: true })
 }
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'bad request' }, 400)
@@ -149,7 +158,7 @@ Deno.serve(async (req) => {
   try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
   const { data: who } = jwt ? await sb.auth.getUser(jwt) : { data: { user: null } }
-  const uid = who?.user?.id
+  const uid = who?.user?.id && (await fullIn(jwt)) ? who.user.id : undefined
   const admin = uid ? !!(await sb.from('roar_admins').select('user_id').eq('user_id', uid).maybeSingle()).data : false
   const env: Env = !ready('live') && admin && ready('sandbox') ? 'sandbox' : 'live'
   const me = b.app === 'roarme', P = (me ? ME_PRICES : PRICES), open = ready(env) && (!me || ME_OPEN)

@@ -34,13 +34,22 @@ async function drop(key: string, project: string) {
   if (key.startsWith(`studio/${project}/`) && !key.includes('..')) { try { await r2.fetch(at(key), { method: 'DELETE' }) } catch (_) { /* gone already */ } }
 }
 
+// the same rule as the database (28 Dec 2026): an account with two-step verification counts as signed in only after its
+// code, and a suspended one never; roar_aal_ok() answers for the caller's own token, and no answer is a no
+async function fullIn(jwt: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/roar_aal_ok`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: '{}' })
+    return r.ok && (await r.json()) === true
+  } catch { return false }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     let b: Record<string, any> = {}
     try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
-    const uid = jwt.split('.').length === 3 ? (await sb.auth.getUser(jwt)).data?.user?.id || null : null
+    const uid = jwt.split('.').length === 3 && (await fullIn(jwt)) ? (await sb.auth.getUser(jwt)).data?.user?.id || null : null
     if (!uid) return json({ error: 'signed-out' }, 401)
 
     if (b.action === 'meta') {

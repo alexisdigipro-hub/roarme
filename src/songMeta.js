@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { supabase } from './lib.js'
+import { fileLink, supabase } from './lib.js'
+import { tagSong } from './songTags.js'
 
 /* A song's own name, artist and cover (Alex, 19 Dec 2026: "anyone changes it, everyone sees it at once"): one row of
    roar_song_meta per song of a chat (room, the file's path), read once per chat and kept live through Realtime.
@@ -52,12 +53,36 @@ export async function uploadSongCover(file) {
 
 /* A song sent on to another chat (Forward, Share with, the Workspace's Send to) takes its name, artist and cover with it
    (Alex, 19 Dec 2026): the copy has a new chat and a new path, so its own row is written there. */
+async function metaOf(room, path) {
+  if (!room || !path) return null
+  const m = songMeta(room, path)
+  if (m) return m
+  const { data } = await supabase.from('roar_song_meta').select('title, artist, cover').eq('room_id', room).eq('path', path).maybeSingle()
+  return data
+}
 export async function copySongMeta(fromRoom, fromPath, toRoom, toPath) {
   if (!fromRoom || !fromPath || !toRoom || !toPath) return
-  let m = songMeta(fromRoom, fromPath)
-  if (!m) {
-    const { data } = await supabase.from('roar_song_meta').select('title, artist, cover').eq('room_id', fromRoom).eq('path', fromPath).maybeSingle()
-    m = data
-  }
+  const m = await metaOf(fromRoom, fromPath)
   if (m && (m.title || m.artist || m.cover)) await saveSongMeta(toRoom, toPath, m)
+}
+
+/* The song as it leaves RoarMe (Save, the phone's share sheet): the file named by the name it was given, with that name, the
+   artist and the cover written inside it (songTags.js), so RoarPlay, Music and every other player show them. Whatever goes
+   wrong with the words, the song itself is still saved, as it was sent. */
+const cleanName = (s) => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '')
+export async function songName(file, room) {
+  const m = await metaOf(room, file?.path).catch(() => null), was = file?.name || 'song.mp3'
+  const ext = (was.match(/\.\w{1,5}$/) || [''])[0], title = cleanName(m?.title || '')
+  return { m, name: !title ? was : title.toLowerCase().endsWith(ext.toLowerCase()) ? title : `${title}${ext}` }
+}
+export async function songFile(file, room) {
+  const [{ m, name }, r] = await Promise.all([songName(file, room), fileLink(file).then((u) => fetch(u))])
+  if (!r.ok) throw new Error('download')
+  let blob = await r.blob()
+  try {
+    let pic = null
+    if (m?.cover) { const c = await fetch(m.cover); if (c.ok) { const b = await c.blob(); pic = { type: b.type === 'image/png' ? 'image/png' : 'image/jpeg', bytes: new Uint8Array(await b.arrayBuffer()) } } }
+    if (m) blob = await tagSong(blob, { title: (m.title || '').trim(), artist: (m.artist || '').trim(), pic })
+  } catch { /* the song as it is */ }
+  return new File([blob], name, { type: file?.type || blob.type || 'audio/mpeg' })
 }

@@ -1485,3 +1485,9 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   scroll, not the whole player"). player.jsx: notes and songs are in .bpx-low (data-roll), which alone scrolls from 761px up; the cover gives
   up its size (300 to 110px) so 3 to 4 songs show, the window grows to 860px, a window under 760px high gets smaller buttons and one under
   640px no cover. useSwipeClose does not close from a list that is scrolled. On a phone .bpx-low is display: contents, the page scrolls whole as before.
+- 28 Dec 2026, a saved song carries what it was given in RoarMe (Alex: "I gave a song a photo and another title; when I saved it, it did
+  not take them", and he plays the file in RoarPlay after). They lived only in roar_song_meta; the download gave the file as sent. Now
+  src/songTags.js writes the name, artist and cover inside it (ID3 in MP3, WAV and AIFF, atoms in M4A, Vorbis comments in FLAC), the
+  sound untouched, and the file takes the name given (songMeta.js songFile, saveFile.js saveSong): the tile's Save, the player's Share,
+  Forward's way out. OGG, bare AAC and an M4A in pieces only take the name. A Pro song over 250 MB (60 on a phone) goes straight to the
+  disk with its name only. Checked with ffprobe and with RoarPlay's own reader; not on an iPhone.

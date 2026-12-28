@@ -52,6 +52,7 @@ export const EL = {
   "Allow Notifications": "Разрешить",
   "Mac and Windows": "Mac и Windows",
   "Invite Link for a group: whoever opens it is in with just a name, or with Apple or Google, with nothing to download. It is in the group's profile, under Add people, and in New Group. You choose until when it works and whether you let each one in yourself.": "Ссылка-приглашение в группу: кто её откроет, входит только с именем или через Apple или Google, ничего не скачивая. Она в профиле группы, под «Добавить людей», и в новой группе. Вы решаете, до какого времени она действует и впускать ли каждого лично.",
+  "Save a song and it keeps the name, the artist and the cover you gave it here: they are written in the file, so RoarPlay, Music and every other player show them.": "Сохраните песню, и она сохранит название, исполнителя и обложку, которые вы задали здесь: они записаны в сам файл, поэтому их покажут RoarPlay, «Музыка» и любой другой плеер.",
   "Someone who came as a guest keeps their place whenever they want: the same group and the same messages, in an account of their own.": "Гость может сохранить своё место когда угодно: та же группа и те же сообщения, но уже в своём аккаунте.",
   "Enter Passcode": "Код-пароль",
   "Wrong passcode": "Неверный код",

@@ -4,12 +4,13 @@ import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react'
 import { tmlWord } from './tml.jsx'
 import { errText, fileLink, foldHas, supabase } from './lib.js'
-import { getLink } from './saveFile.js'
+import { getLink, saveSong } from './saveFile.js'
 import { Avatar, I } from './ui.jsx'
 import { klipyOf } from './gif.jsx'
 import { TOPIC_GENERAL, copyMessageTo, isSavedRoom } from './chatCommon.jsx'
 import { copySongMeta } from './songMeta.js'
 import { TRANSFER_DAYS } from './transfer.jsx'
+import { isAudioFile } from './player.jsx'
 import { FULL } from './fullIcons.jsx'
 
 
@@ -107,6 +108,7 @@ export function ShareSong({ file, srcRoom, pre, me, rooms, titleOf, toast, onClo
   // to another app: the file itself through the phone's share sheet; a computer saves it
   const out = async () => {
     if (busy) return
+    if (!onOut && isAudioFile(file)) { setBusy('out'); setErr(''); try { await saveSong(file, srcRoom) } catch { setErr("Couldn't share the file. Try again.") } setBusy(''); return }
     if (file?.store === 'pro') { const l = await fileLink(file, file.name || 'file'); if (l) getLink(l); return } // up to 2 GB: never through memory
     setBusy('out'); setErr('')
     if (onOut) { try { await onOut() } catch (e) { if (e?.name !== 'AbortError') setErr("Couldn't share it. Try again.") } setBusy(''); return }
@@ -213,6 +215,7 @@ export function Forward({ msgs, me, rooms, titleOf, onClose, onDone, here, hereC
   const onOut = async () => {
     const m = live[0]
     if (!m) return
+    if (isAudioFile(m.file) && !m.file.round) { await saveSong(m.file, m.room_id, m.body); return }
     if (m.file?.store === 'pro') { const l = await fileLink(m.file, m.file.name || 'file'); if (l) getLink(l); return }
     if (m.file?.path) {
       const blob = await (await fetch(await fileLink(m.file))).blob()

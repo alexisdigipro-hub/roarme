@@ -46,6 +46,7 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         r.delegate = self
         r.desiredPushTypes = [.voIP]
         registry = r
+        RoarCallCenter.keepSounds()
         RoarCallCenter.soundOnSilent()
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             RoarCallCenter.soundOnSilent()
@@ -86,6 +87,23 @@ final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate
         if s.category == .playAndRecord { return }
         try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? s.setActive(true, options: [])
+    }
+
+    // the message sounds also in Library/Sounds, where iOS looks first for a notification's sound (Alex, 28 Dec 2026: a
+    // message came with the iPhone's own sound in place of the roar): that folder stays as it is through an update
+    static func keepSounds() {
+        DispatchQueue.global(qos: .utility).async {
+            let fm = FileManager.default
+            guard let lib = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+            let dir = lib.appendingPathComponent("Sounds", isDirectory: true)
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            for src in Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? [] {
+                let dst = dir.appendingPathComponent(src.lastPathComponent)
+                if fm.contentsEqual(atPath: src.path, andPath: dst.path) { continue }
+                try? fm.removeItem(at: dst)
+                try? fm.copyItem(at: src, to: dst)
+            }
+        }
     }
 
     func send(_ name: String, _ data: [String: Any]) {

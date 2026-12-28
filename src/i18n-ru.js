@@ -1,5 +1,14 @@
 /* RoarMe in Russian (Alex, 1 Dec): English interface text -> Russian, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Create with AI": "Создать с ИИ",
+  "New Picture": "Другая",
+  "Making it…": "Создаю…",
+  "What should it show?": "Что нарисовать?",
+  "To make the picture, RoarMe sends the group's name, or the words you type, to Cloudflare's AI. They are not kept and train no AI.": "Чтобы создать картинку, RoarMe отправляет название группы или твои слова в ИИ Cloudflare. Они не сохраняются и не обучают ИИ.",
+  "That is all for today. Try again tomorrow.": "На сегодня всё. Попробуй завтра.",
+  "No more pictures today. Try again tomorrow.": "Картинки на сегодня закончились. Попробуй завтра.",
+  "This one cannot be made. Try other words.": "Такую нельзя создать. Попробуй другие слова.",
+  "Create with AI for a group's picture: it is made from the group's name, and if you do not like it you ask for another or write what you want. Tap the picture in the group's profile or in New Group.": "Создать с ИИ картинку группы: она делается по названию, а если не нравится, попроси другую или напиши, что хочешь. Нажми на картинку в профиле группы или в новой группе.",
   "Invite Link": "Ссылка-приглашение",
   "Whoever has it joins with just a name": "Вход только по имени",
   "Whoever has it joins with just a name, and sees the earlier messages too.": "У кого есть ссылка, входит только с именем и видит прежние сообщения.",

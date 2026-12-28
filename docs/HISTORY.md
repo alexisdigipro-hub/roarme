@@ -1491,3 +1491,12 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   sound untouched, and the file takes the name given (songMeta.js songFile, saveFile.js saveSong): the tile's Save, the player's Share,
   Forward's way out. OGG, bare AAC and an M4A in pieces only take the name. A Pro song over 250 MB (60 on a phone) goes straight to the
   disk with its name only. Checked with ffprobe and with RoarPlay's own reader; not on an iPhone.
+
+**28 Dec 2026, a group's picture made by AI** (Alex: "is there a free image generator that makes the picture from the group's title, and you
+  change it if you want"; "let the picture be small, let's do it"). The camera on a group's picture, Edit in its profile, and the picture in New
+  Group open the menu everywhere now, a computer included (photoPick.jsx `ai`, `at`): Take Photo (iPhone app), Choose from Library, Create with
+  AI. src/groupPic.jsx (classes gpa-): asks once before anything is sent (roarme-aipic-ok), makes one from the name, New Picture makes another
+  from the words in the field, Use sets it. The worker roarme-ai, do=pic: Gemma 4 26B turns the title into a picture's description (2.4
+  neurons, it knew "My Tracks" is music where DeepSeek drew footprints), FLUX.2 klein 4B draws it at 512 (104 neurons, the same up to 1024,
+  so a smaller one saves nothing). Cloudflare gives 10,000 neurons a day free: roar_pic_use() (supabase/group-pic.sql) stops at 85 pictures a
+  day for everyone together, 10 for one person, guests none. Gemini has no free pictures in its API. In the Privacy Policy, both languages.

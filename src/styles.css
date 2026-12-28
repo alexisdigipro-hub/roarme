@@ -10859,3 +10859,17 @@ html:root:root[data-guest] :is(.side .side-head > *, .side .foot, .side .search-
   .bpx .bpx-in > .bpx-artw { display: none; }
   .bpx .bpx-title { margin-top: 8px; }
 }
+
+/* Create with AI, a group's picture (groupPic.jsx, Alex, 28 Dec 2026): the circle has its size from the start */
+.gpa { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0 2px; }
+.gpa-pic { position: relative; flex-shrink: 0; width: min(236px, 60vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: rgba(120, 130, 150, .16); display: grid; place-items: center; }
+.gpa-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gpa-pic.busy img { opacity: .35; }
+.gpa-pic span { position: relative; font-size: 15px; animation: gpa-on 1.2s ease-in-out infinite alternate; }
+@keyframes gpa-on { from { opacity: .45; } }
+html:is([data-lite], [data-still]) .gpa-pic span { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gpa-pic span { animation: none; } }
+.gpa input.gpa-in { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: rgba(120, 130, 150, .16); color: inherit; font: inherit; font-size: 16px; text-align: center; }
+.gpa-ask { text-wrap: balance; margin: 4px 0 2px; text-align: center; font-size: 15px; line-height: 1.5; }
+.gpa .auth-err { margin: 0; text-align: center; }
+.modal-back:has(> .modal .gpa), .modal-back:has(> .modal .gpa-ask) { z-index: 80; }

@@ -652,22 +652,8 @@ const show = (i) => { tabs.forEach((t, n) => { t.setAttribute('aria-selected', n
 tabs.forEach((t, i) => { t.addEventListener('click', () => show(i)); t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + 4) % 4; show(n); tabs[n].focus() } }) })
 show(0)
 }
-// visits, counted as the company site counts them (anonymous; nothing with ?nostats=)
-;(() => {
-  if (/[?&](theme|nostats)=/.test(location.search) || window.top !== window) return
-  // the number lives only while the page is open: nothing kept on the device, so no cookie notice is needed (Alex, 26 Dec 2026)
-  const visitor = Math.random().toString(36).slice(2) + Date.now().toString(36)
-  try { localStorage.removeItem('tml_site_vid') } catch (e) {}
-  let referrer = ''
-  try { referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '' } catch (e) {}
-  if (referrer === location.hostname) referrer = ''
-  const device = innerWidth < 700 ? 'phone' : innerWidth < 1100 ? 'tablet' : 'computer'
-  const key = 'sb_publishable_o1OB_ohozPq1Xr2jg2ZSHA_3GsusXFL'
-  fetch('https://naibamqexcqnqhbbqafa.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ kind: 'view', path: location.pathname.slice(0, 200), referrer: referrer.slice(0, 200), device, lang: 'en', visitor }) }).catch(() => {})
-})()
 document.querySelectorAll('.per button').forEach(b => b.addEventListener('click', () => { const y = b.dataset.per === 'y', p = document.querySelector('.plan.up .price'); document.querySelectorAll('.per button').forEach(x => x.setAttribute('aria-pressed', x === b)); p.innerHTML = y ? '<b>€' + p.dataset.y + '</b><small>a year, €' + (p.dataset.y / 12).toFixed(2) + ' a month, VAT included</small>' : '<b>€' + p.dataset.m + '</b><small>a month, VAT included</small>' }))
 </script>
+<script src="/visits.js" defer></script>
 </body>
 </html>

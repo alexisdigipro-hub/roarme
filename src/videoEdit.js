@@ -23,8 +23,9 @@ export function grabFrame(v, max, into) {
   return c
 }
 
-/* recipe: { steps, trim: [from, to] | null }. gif: small and with no sound (gif.jsx). Returns the new File, or null (the original is sent then). */
-export async function exportEdited(h, recipe, { hd = false, gif = false, onProgress, stopped } = {}) {
+/* recipe: { steps, trim: [from, to] | null }. gif: small and with no sound (gif.jsx). from: how large the frames are read, when a
+   crop leaves little of them (livePick.jsx). Returns the new File, or null (the original is sent then). */
+export async function exportEdited(h, recipe, { hd = false, gif = false, from = 0, onProgress, stopped } = {}) {
   if (!h) return null
   const { file, v, dest } = h
   let rec = null
@@ -41,13 +42,14 @@ export async function exportEdited(h, recipe, { hd = false, gif = false, onProgr
     const a = Math.max(0, recipe.trim?.[0] || 0), b = Math.min(d, recipe.trim?.[1] || d)
     if (b - a < 0.3) return null
     const max = gif ? 480 : hd ? 1920 : 1280
+    const read = from || max
     const gl = getGL()
     const pool = {}
     const src = document.createElement('canvas')
     v.pause()
     v.currentTime = a
     await once(v, 'seeked', 10000).catch(() => {})
-    const first = applySteps(grabFrame(v, max, src), recipe.steps || [], gl, pool)
+    const first = applySteps(grabFrame(v, read, src), recipe.steps || [], gl, pool)
     // the output's size: the edited picture's, at most max on its long side
     const k = Math.min(1, max / Math.max(first.width, first.height))
     const W = even(first.width * k), H = even(first.height * k)
@@ -99,7 +101,7 @@ export async function exportEdited(h, recipe, { hd = false, gif = false, onProgr
     function draw() {
       if (!drawing) return
       if (stopped?.() || v.ended || v.currentTime >= b - 0.02) { finish(); return }
-      g.drawImage(applySteps(grabFrame(v, max, src), recipe.steps || [], gl, pool), 0, 0, W, H)
+      g.drawImage(applySteps(grabFrame(v, read, src), recipe.steps || [], gl, pool), 0, 0, W, H)
       frame()
       onProgress?.(Math.min(1, (v.currentTime - a) / (b - a)))
       schedule()

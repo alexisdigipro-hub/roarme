@@ -3,6 +3,7 @@ import { sure } from './sure.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { batteryText } from './battery.js'
 import { errText, lastSeenText, nameOf, onlineNow, dotOf, statusOf, supabase } from './lib.js'
+import { putPic } from './livePic.jsx'
 import { Avatar, CropModal, I, Modal } from './ui.jsx'
 import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
@@ -73,14 +74,11 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
     if (error) setErr(errText(error)); else { onBlocks(); toast(`${name} blocked`) }
   }
   // my own photo for them, which only I see (the same as in a chat's card)
-  const pickPic = async (file) => {
+  const pickPic = async (file, motion) => {
     setCropFile(null)
     if (!file) return
     try {
-      const path = `${me.id}/contact-${p.id}-${Date.now()}.jpg`
-      const up = await supabase.storage.from('roar-avatars').upload(path, file, { contentType: 'image/jpeg' })
-      if (up.error) throw up.error
-      const url = supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl
+      const url = await putPic(`${me.id}/contact-${p.id}-${Date.now()}`, file, motion)
       const { error } = await supabase.from('roar_contacts').upsert({ owner: me.id, person: p.id, photo_url: url, updated_at: new Date().toISOString() })
       if (error) throw error
       loadPeople([p.id]); toast('Photo set, only you see it')
@@ -101,7 +99,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
             : <button type="button" className="pill-btn" onClick={onEdit || startEdit}>Edit</button>}
         </div>
         {editing ? (
-          <button type="button" className="cc-pic" onClick={() => pickPhoto(picRef)} title="Set a photo for them, only you see it">
+          <button type="button" className="cc-pic" onClick={() => pickPhoto(picRef, { video: true })} title="Set a photo for them, only you see it">
             <Avatar src={p.avatar_url} name={nick.trim() || name} size={96} />
             <span className="pf-pic-cam">{I.camera}</span>
           </button>
@@ -153,8 +151,8 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
         </div>
         {err && <p className="auth-err">{err}</p>}
       </div>
-      <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
-      {cropFile && <CropModal file={cropFile} title={`Your photo for ${name}`} onDone={pickPic} onClose={() => setCropFile(null)} />}
+      <input ref={picRef} type="file" accept="image/*,video/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
+      {cropFile && <CropModal file={cropFile} title={`Your photo for ${name}`} moves onDone={pickPic} onClose={() => setCropFile(null)} />}
     </Modal>
   )
 }

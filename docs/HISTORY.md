@@ -1491,3 +1491,11 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   sound untouched, and the file takes the name given (songMeta.js songFile, saveFile.js saveSong): the tile's Save, the player's Share,
   Forward's way out. OGG, bare AAC and an M4A in pieces only take the name. A Pro song over 250 MB (60 on a phone) goes straight to the
   disk with its name only. Checked with ffprobe and with RoarPlay's own reader; not on an iPhone.
+- 28 Dec 2026: photos that move, of a person and of a group (Alex: "to be like a GIF and show in the group's photo", then "51 & 52, make them").
+  51: one's own video (6 s at most, cut square, no sound, 480 px, made on the device) or one's own GIF as it is, up to 3 MB; a bigger one
+  stays a still and says so. 52: Still | Moving in the window where a photo is placed: our own slow motion in CSS, no second file.
+  53, a motion made by AI, he did not ask for: nothing of it here. The address keeps the still with ?mv= after it (livePic.jsx), so older
+  apps, notifications and the group's link page show the still. The file goes up before the jpg. Eight videos at most at a time, only in
+  sight and with RoarMe in front; still with Power Saving, reduced motion, Auto-Play GIFs off, and under 40 px. The trim strip moved out
+  of photoSend.jsx to trim.jsx so both use it. The address book's own photo of a contact (book.jsx) stays a still. Bucket roar-avatars
+  takes GIF, MP4 and WebM (supabase/live-pics.sql, applied). Checked in Chromium with made-up pictures; not on an iPhone or a Mac.

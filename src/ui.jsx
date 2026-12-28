@@ -1,10 +1,14 @@
 import { MAIL_APP } from './mailOnly.js'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic, initialsOf } from './lib.js'
 import phoneFill from './icons/phone-fill.png' // the handset, full, everywhere (Alex, 24 and 27 Dec 2026)
 import videoFill from './icons/video-fill.png' // and the camera, full
 import { FULL } from './fullIcons.jsx'
+import { part } from './part.js'
+import { LIVE_MIN, LivePic, isMoving, motionOf } from './livePic.jsx'
+
+const LivePick = part(() => import('./livePick.jsx'))
 
 /* ---------- small pieces ---------- */
 export const svg = (d, w = 20) => <svg viewBox="0 0 24 24" width={w} height={w} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -142,6 +146,7 @@ export function Avatar({ src, name, size = 44, online = false, group = false, sa
   return (
     <span className={`av${group ? ' av-group' : ''}${src ? '' : ' av-init'}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.36), ...(src ? null : inkOf(name)) }}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span>{initialsOf(name)}</span>}
+      {src && size >= LIVE_MIN && motionOf(src) && <LivePic src={src} />}
       {online && <i className={`av-on${online === 'dnd' ? ' dnd' : online === 'away' ? ' away' : ''}`} />}
     </span>
   )
@@ -481,14 +486,54 @@ export const Wordmark = ({ by = false, b = MAIL_APP ? 'MAIL' : 'ME' }) => (
 /* Adjust a new picture before it is saved (Alex, 16 Oct): drag to place it, slide or scroll to zoom,
    inside the round frame it will be shown in. Gives back a square JPEG, 400 px (Alex, 21 Oct: RoarMe lighter; the biggest circle it fills is 132 px, so 400 is sharp on any phone). */
 const FRAME = 280
-export function CropModal({ file, title = 'Adjust photo', onDone, onClose, wide = 0 }) {
+/* the frame a picture (or a video, livePick.jsx) is placed in: dragged about, zoomed by the wheel or the line under it.
+   w, h: the picture's own size, 0 until it is known. */
+export const CROP_FRAME = FRAME
+export function useCropBox(w, h, FW = FRAME, FH = FRAME) {
+  const [z, setZ] = useState(1)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const [held, setHeld] = useState(false)
+  const drag = useRef(null)
+  const base = w && h ? Math.max(FW / w, FH / h) : 1
+  const dw = w ? w * base * z : FW
+  const dh = h ? h * base * z : FH
+  const clamp = (p, cw = dw, ch = dh) => ({ x: Math.max(-(cw - FW) / 2, Math.min((cw - FW) / 2, p.x)), y: Math.max(-(ch - FH) / 2, Math.min((ch - FH) / 2, p.y)) })
+  const zoomTo = (nz) => {
+    const v = Math.max(1, Math.min(4, nz))
+    setZ(v)
+    if (w) setPos((p) => clamp(p, w * base * v, h * base * v))
+  }
+  const up = () => { drag.current = null; setHeld(false) }
+  const grab = {
+    style: { width: FW, height: FH },
+    onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { sx: e.clientX, sy: e.clientY, ...pos }; setHeld(true) },
+    onPointerMove: (e) => { if (drag.current) setPos(clamp({ x: drag.current.x + e.clientX - drag.current.sx, y: drag.current.y + e.clientY - drag.current.sy })) },
+    onPointerUp: up,
+    onPointerCancel: up,
+    onWheel: (e) => zoomTo(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)),
+  }
+  return { z, zoomTo, pos, dw, dh, held, grab, inner: { width: dw, height: dh, transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))` } }
+}
+export const CropZoom = ({ z, zoomTo }) => (
+  <label className="crop-zoom">
+    {svg(<><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M8.5 11h5" /></>, 18)}
+    <input type="range" min="1" max="4" step="0.01" value={z} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" />
+    {svg(<><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M8.5 11h5M11 8.5v5" /></>, 18)}
+  </label>
+)
+
+/* moves (a person's or a group's photo, livePic.jsx): a GIF or a video goes to its own window, and a photo may get our
+   own slow motion. onDone(file, motion): the still as a jpg, and what moves, or null. */
+export function CropModal(p) {
+  if (p.moves && !p.note && isMoving(p.file)) return <Suspense fallback={null}><LivePick {...p} /></Suspense>
+  return <CropStill {...p} />
+}
+function CropStill({ file, title = 'Adjust photo', onDone, onClose, wide = 0, moves = false, note = '' }) {
   // wide: a frame of that width to height (a project's cover, Alex, 22 Nov), with no round ring and a larger picture out
   const FW = wide ? 360 : FRAME
   const FH = wide ? Math.round(360 / wide) : FRAME
   const [img, setImg] = useState(null)
-  const [z, setZ] = useState(1)
-  const [pos, setPos] = useState({ x: 0, y: 0 })
-  const drag = useRef(null)
+  const [glide, setGlide] = useState(false)
   useEffect(() => {
     const url = URL.createObjectURL(file)
     const i = new Image()
@@ -496,18 +541,8 @@ export function CropModal({ file, title = 'Adjust photo', onDone, onClose, wide 
     i.src = url
     return () => URL.revokeObjectURL(url)
   }, [file])
-  const base = img ? Math.max(FW / img.naturalWidth, FH / img.naturalHeight) : 1
-  const dw = img ? img.naturalWidth * base * z : FW
-  const dh = img ? img.naturalHeight * base * z : FH
-  const clamp = (p, w = dw, h = dh) => ({ x: Math.max(-(w - FW) / 2, Math.min((w - FW) / 2, p.x)), y: Math.max(-(h - FH) / 2, Math.min((h - FH) / 2, p.y)) })
-  const zoomTo = (nz) => {
-    const v = Math.max(1, Math.min(4, nz))
-    setZ(v)
-    if (img) setPos((p) => clamp(p, img.naturalWidth * base * v, img.naturalHeight * base * v))
-  }
-  const down = (e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { sx: e.clientX, sy: e.clientY, ...pos } }
-  const move = (e) => { if (drag.current) setPos(clamp({ x: drag.current.x + e.clientX - drag.current.sx, y: drag.current.y + e.clientY - drag.current.sy })) }
-  const up = () => { drag.current = null }
+  const box = useCropBox(img?.naturalWidth || 0, img?.naturalHeight || 0, FW, FH)
+  const { pos, dw, dh } = box
   const save = () => {
     if (!img) return
     const OW = wide ? 1600 : 400
@@ -521,22 +556,19 @@ export function CropModal({ file, title = 'Adjust photo', onDone, onClose, wide 
     g.fillRect(0, 0, OW, OH)
     g.imageSmoothingQuality = 'high'
     g.drawImage(img, OW / 2 + pos.x * r - (dw * r) / 2, OH / 2 + pos.y * r - (dh * r) / 2, dw * r, dh * r)
-    c.toBlob((b) => b && onDone(new File([b], 'photo.jpg', { type: 'image/jpeg' })), 'image/jpeg', wide ? 0.86 : 0.9)
+    c.toBlob((b) => b && onDone(new File([b], 'photo.jpg', { type: 'image/jpeg' }), glide ? { k: 'glide' } : null), 'image/jpeg', wide ? 0.86 : 0.9)
   }
   return (
     <Modal title={title} onClose={onClose} foot={<><button type="button" className="btn" onClick={onClose}>Cancel</button><button type="button" className="btn btn-main" onClick={save} disabled={!img}>Save</button></>}>
       <div className={`crop${wide ? ' crop-wide' : ''}`}>
-        <div className="crop-frame" style={{ width: FW, height: FH }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-          onWheel={(e) => zoomTo(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))}>
-          {img && <img src={img.src} alt="" draggable={false} style={{ width: dw, height: dh, transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))` }} />}
+        <div className="crop-frame" {...box.grab}>
+          {/* while a finger places it, it stands still */}
+          <div className={`lvp-in${glide && !box.held ? ' lvp-glide' : ''}`}>{img && <img src={img.src} alt="" draggable={false} style={box.inner} />}</div>
           {!wide && <span className="crop-ring" />}
         </div>
-        <label className="crop-zoom">
-          {svg(<><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M8.5 11h5" /></>, 18)}
-          <input type="range" min="1" max="4" step="0.01" value={z} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" />
-          {svg(<><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M8.5 11h5M11 8.5v5" /></>, 18)}
-        </label>
-        <small className="muted">Drag to place it, slide or scroll to zoom</small>
+        {moves && <Lens className="seg lvp-seg" dep={glide}>{[[false, 'Still'], [true, 'Moving']].map(([v, l]) => <button key={l} type="button" className={glide === v ? 'on' : ''} aria-pressed={glide === v} onClick={() => setGlide(v)}>{l}</button>)}</Lens>}
+        <CropZoom {...box} />
+        <small className="muted">{note || 'Drag to place it, slide or scroll to zoom'}</small>
       </div>
     </Modal>
   )

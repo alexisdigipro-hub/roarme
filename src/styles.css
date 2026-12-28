@@ -1124,7 +1124,7 @@ html[data-desktop] :is(.modal-back, .call, .lkn, .viewer) { -webkit-app-region: 
 .crop { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 0 2px; }
 .crop-frame { position: relative; overflow: hidden; border-radius: 22px; background: #0c0d10; cursor: grab; touch-action: none; user-select: none; }
 .crop-frame:active { cursor: grabbing; }
-.crop-frame img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
+.crop-frame :is(img, video) { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
 .crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0, 0, 0, .55); border: 2px solid rgba(255, 255, 255, .85); pointer-events: none; }
 .crop-zoom { display: flex; align-items: center; gap: 10px; width: 280px; color: var(--muted); }
 .crop-zoom input { flex: 1; accent-color: var(--accent); }
@@ -10859,3 +10859,22 @@ html:root:root[data-guest] :is(.side .side-head > *, .side .foot, .side .search-
   .bpx .bpx-in > .bpx-artw { display: none; }
   .bpx .bpx-title { margin-top: 8px; }
 }
+
+/* a photo that moves (livePic.jsx, 28 Dec 2026): over the still, in the same round */
+.lvp { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; }
+.av > .lvp { position: absolute; }
+.lvp-hero { border-radius: inherit; }
+.lvp > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.lvp > video.on { opacity: 1; }
+.lvp-hero > video { object-position: center 30%; }
+.lvp-in { position: absolute; inset: 0; background: center / cover no-repeat; }
+.lvp-hero > .lvp-in { background-position: center 30%; }
+.lvp-glide { animation: lvp-glide 8s ease-in-out infinite alternate; }
+.lvp-wait { animation-play-state: paused; }
+@keyframes lvp-glide { 0% { transform: scale(1.03); } 55% { transform: translate(5%, -3%) scale(1.3); } 100% { transform: translate(-4%, 3%) scale(1.16); } }
+.lvp-seg { width: 280px; }
+.lvp-trim { width: 280px; }
+.lvp-trim .phx-trim-frames { background: var(--pick); }
+.lvp-trim .phx-trim-box { border-color: var(--halo-mine); }
+.lvp-trim .phx-trim-h { background: var(--halo-mine); }
+.lvp-trim :is(.phx-trim-times, .phx-trim-times b) { color: inherit; font-family: inherit; }

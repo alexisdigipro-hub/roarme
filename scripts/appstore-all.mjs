@@ -8,11 +8,18 @@ const api = async (p) => { const r = await fetch(`https://api.appstoreconnect.ap
 const apps = (await api('/v1/apps?limit=50')).data || []
 for (const a of apps) {
   console.log(`\n== ${a.attributes.name} (${a.attributes.bundleId})`)
+  // in how many countries it is offered: one setting for the iPhone's and the Mac's page together
+  const av = (await api(`/v1/apps/${a.id}/appAvailabilityV2`)).data
+  if (av) {
+    let on = 0, all = 0, next = `/v2/appAvailabilities/${av.id}/territoryAvailabilities?limit=200`
+    while (next) { const pg = await api(next); for (const t of pg.data || []) { all++; if (t.attributes.available) on++ } next = pg.links?.next?.replace('https://api.appstoreconnect.apple.com', '') }
+    console.log(`  offered in ${on} of ${all} countries, new ones ${av.attributes.availableInNewTerritories ? 'too' : 'not'}`)
+  } else console.log('  countries never set')
   const vs = await api(`/v1/apps/${a.id}/appStoreVersions?limit=8`)
   if (vs.error) console.log('  versions:', vs.error)
   for (const v of vs.data || []) {
     const x = v.attributes
-    console.log(`  ${x.platform} ${x.versionString}: ${x.appVersionState || x.appStoreState} (store ${x.appStoreState}), created ${String(x.createdDate).slice(0, 10)}`)
+    console.log(`  ${x.platform} ${x.versionString}: ${x.appVersionState || x.appStoreState} (store ${x.appStoreState}), created ${String(x.createdDate).slice(0, 10)}, release ${x.releaseType}, downloadable ${x.downloadable}`)
     // the build on this version and the icon Apple shows for it (28 Dec 2026)
     const b = (await api(`/v1/appStoreVersions/${v.id}/build`)).data
     const ic = b?.attributes.iconAssetToken

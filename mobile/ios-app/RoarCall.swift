@@ -11,6 +11,7 @@ import PushKit
 import CallKit
 import Intents
 import AVFoundation
+import AudioToolbox
 import Capacitor
 
 final class RoarCallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
@@ -248,6 +249,7 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "answered", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "log", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "arrived", returnType: CAPPluginReturnPromise),
     ]
 
     override public func load() {
@@ -306,6 +308,23 @@ public class RoarCallPlugin: CAPPlugin, CAPBridgedPlugin {
                 RoarCallCenter.soundOnSilent()
             }
             call.resolve()
+        }
+    }
+
+    // a message arrived while RoarMe is open (Alex, 28 Dec 2026): the phone's own alert, so it is heard with the ring on and
+    // felt with the silent switch, as Messages. The sounds are the notifications' own files (mobile/sounds); with no file
+    // for it (the iPhone's own) it only buzzes, and the page plays its own.
+    private static var alerts: [String: SystemSoundID] = [:]
+    @objc func arrived(_ call: CAPPluginCall) {
+        let kind = (call.getString("sound") ?? "glass").filter { $0.isLetter }
+        DispatchQueue.main.async {
+            var sound = RoarCallPlugin.alerts[kind] ?? 0
+            if sound == 0, let url = Bundle.main.url(forResource: kind, withExtension: "wav"),
+               AudioServicesCreateSystemSoundID(url as CFURL, &sound) == kAudioServicesNoError {
+                RoarCallPlugin.alerts[kind] = sound
+            }
+            if sound != 0 { AudioServicesPlayAlertSound(sound) } else { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
+            call.resolve(["played": sound != 0])
         }
     }
 

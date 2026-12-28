@@ -27,7 +27,8 @@ import { onTyping, watchTyping } from './typing.js'
 import { askPawsAgain, loadMePro, loadPaws, proShown, useMePro, usePaws } from './mePro.js'
 import { roomForAccount, accounts, addAccount, openForAccount, switchAccount } from './accounts.js'
 import { looking, onLook } from './here.js'
-import { inApp, onNotificationTap, pushFirstTap, pushSync, setBadge } from './push.js'
+import { arrive, recNow } from './arrive.js'
+import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge } from './push.js'
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { featOn, useAppConf } from './appConf.js'
@@ -737,6 +738,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
     window.addEventListener('online', beat)
     return () => {
       clearInterval(id); clearInterval(ppl); offLook()
+      // the passcode lock takes Chat away before it can say it left: said here, or the phone's notifications wait up to 35 s
+      supabase.from('roar_profiles').update({ active_until: new Date().toISOString() }).eq('id', me.id).then(() => {})
       window.removeEventListener('online', beat)
       document.removeEventListener('visibilitychange', beat)
       window.removeEventListener('focus', beat)
@@ -765,10 +768,11 @@ export default function Chat({ me, setMe, calls: callKit }) {
     if (room?.muted && !atMe) return
     // Do Not Disturb (Settings > Status, status.jsx): no sound and no banner while it is on
     if (me.presence === 'dnd') return
-    if (looking() && activeRef.current === m.room_id) return
+    const open = looking() && activeRef.current === m.room_id
+    if (open && (!onPhone() || recNow.on)) return // on a phone the open chat rings too (28 Dec), never into a recording
     const own = chatPrefs.current[m.room_id]
-    if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) chime(atMe || Number(m.file?.level) > 0 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Important / Urgent message takes its own sound (30 Nov)
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    if (prefsRef.current.sound && !own?.silent && !m.file?.quiet) arrive(atMe || Number(m.file?.level) > 0 ? prefsRef.current.urgentSound || 'roar' : own?.sound || undefined) // a mention or an Important / Urgent message takes its own sound (30 Nov)
+    if (open || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     const who = peopleRef.current[m.user_id]
     const title = room?.kind === 'group' ? `${room.title}` : nameOf(who)
     const body = !prefsRef.current.notifyPreview ? (atMe ? `${nameOf(who)} mentioned you` : 'New message') : (room?.kind === 'group' ? `${nameOf(who)}${atMe ? ' mentioned you' : ''}: ` : '') + (m.kind === 'image' ? 'Photo' : m.kind === 'voice' ? 'Voice message' : m.kind === 'file' ? 'File' : plainText(splitQuote(previewText(m.body, m.kind)).rest))

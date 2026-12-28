@@ -18,6 +18,7 @@ import { ComposeTools } from './composeTools.jsx'
 import { OursOver, besideOurs, cleanOurs, drawOurs, oursCount } from './ours.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal, useOneHand } from './prefs.js'
+import { recNow } from './arrive.js'
 import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
@@ -456,6 +457,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const [roaryCam, setRoaryCam] = useState(false)
   const [roaryUp, setRoaryUp] = useState(null) // the Roary being opened: { m, from }
   const [vrec, setVrec] = useState(null) // the round video being recorded: { started, cam, facing, locked, canFlip }
+  useEffect(() => { recNow.on = !!(rec || vrec); return () => { recNow.on = false } }, [rec, vrec]) // no message rings into a recording (arrive.js)
   const vRef = useRef(null)
   const [holdDx, setHoldDx] = useState(0)
   const stopRef = useRef({})

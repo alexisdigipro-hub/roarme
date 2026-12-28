@@ -2,6 +2,7 @@
 // (out of Chat.jsx, 22 Dec 2026)
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { appUrl, dotOf, errText, fold, foldHas, foldRx, lastSeenText, nameOf, statusOf, supabase } from './lib.js'
+import { putPic } from './livePic.jsx'
 import { Avatar, CropModal, I, Modal } from './ui.jsx'
 import { contactsAvailable, contactsConsent, phoneFriendsFound, phoneFriendsKept } from './phone.jsx'
 import { entryName } from './book.jsx'
@@ -232,6 +233,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
   const [link, setLink] = useState(false) // its Invite Link opens once it is made (by itself when nobody is picked)
   // the group's picture, chosen before the group exists (Alex, 18 Nov): adjusted as any picture, put on once it is made
   const [pic, setPic] = useState(null)
+  const picMove = useRef(null) // { f, m }: what moves with that very picture (livePic.jsx)
   const [cropFile, setCropFile] = useState(null)
   const [aiPic, setAiPic] = useState(false) // Create with AI
   const picRef = useRef(null)
@@ -260,9 +262,8 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
     if (pic) {
       // a picture that fails to go up does not hold the group back
       try {
-        const path = `${me.id}/group-${data}-${Date.now()}.jpg`
-        const up = await supabase.storage.from('roar-avatars').upload(path, pic, { contentType: 'image/jpeg' })
-        if (!up.error) await supabase.rpc('roar_set_group_photo', { r: data, url: supabase.storage.from('roar-avatars').getPublicUrl(path).data.publicUrl })
+        const url = await putPic(`${me.id}/group-${data}-${Date.now()}`, pic, picMove.current?.f === pic ? picMove.current.m : null)
+        await supabase.rpc('roar_set_group_photo', { r: data, url })
       } catch { /* the group is made; the picture can be set from its profile */ }
     }
     setBusy(false)
@@ -284,10 +285,10 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
           <button type="button" className={`ng2-go${title.trim() ? ' ready' : ''}`} onClick={create} disabled={busy}>{busy ? '…' : 'Create'}</button>
         </div>
         <div className="ng2-card ng-top">
-          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={(e) => pickPhoto(picRef, { ai: () => setAiPic(true), at: e.currentTarget })} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
+          <button type="button" className={`ng-pic${pic ? ' has' : ''}`} onClick={(e) => pickPhoto(picRef, { video: true, ai: () => setAiPic(true), at: e.currentTarget })} aria-label={pic ? 'Change the group photo' : 'Add a group photo'} title={pic ? 'Change the group photo' : 'Add a group photo'}>
             {pic ? <img src={picUrl} alt="" /> : I.camera}
           </button>
-          <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f) }} />
+          <input ref={picRef} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setCropFile(f) }} />
           <input {...marks.inputProps} className="ng2-name" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Group Name" maxLength={80} aria-label="Group name" />
         </div>
         {marks.bar}
@@ -325,7 +326,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
         </div>
       </div>
       {aiPic && <GroupPic title={title.trim()} onDone={(f) => { setAiPic(false); setPic(f) }} onClose={() => setAiPic(false)} />}
-      {cropFile && <CropModal file={cropFile} title="Group photo" onDone={(f) => { setCropFile(null); if (f) setPic(f) }} onClose={() => setCropFile(null)} />}
+      {cropFile && <CropModal file={cropFile} title="Group photo" moves onDone={(f, m) => { setCropFile(null); if (f) { picMove.current = { f, m }; setPic(f) } }} onClose={() => setCropFile(null)} />}
     </Modal>
   )
 }

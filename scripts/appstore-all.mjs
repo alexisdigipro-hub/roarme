@@ -13,6 +13,10 @@ for (const a of apps) {
   for (const v of vs.data || []) {
     const x = v.attributes
     console.log(`  ${x.platform} ${x.versionString}: ${x.appVersionState || x.appStoreState} (store ${x.appStoreState}), created ${String(x.createdDate).slice(0, 10)}`)
+    // the build on this version and the icon Apple shows for it (28 Dec 2026)
+    const b = (await api(`/v1/appStoreVersions/${v.id}/build`)).data
+    const ic = b?.attributes.iconAssetToken
+    if (b) console.log(`    build ${b.attributes.version}, icon ${ic ? ic.templateUrl.replace('{w}', ic.width).replace('{h}', ic.height).replace('{f}', 'png') : 'none'}`)
   }
   const subs = await api(`/v1/reviewSubmissions?filter[app]=${a.id}&limit=5`)
   for (const s of subs.data || []) console.log(`  submission ${s.attributes.platform}: ${s.attributes.state}, sent ${String(s.attributes.submittedDate || '').slice(0, 16)}`)

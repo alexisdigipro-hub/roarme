@@ -38,6 +38,11 @@ const rooms = [
 ]
 const msg = (id, room, by, min, body) => ({ id, room_id: room, user_id: by, kind: 'text', body, created_at: ago(min) })
 const msgs = [msg('m1', R1, u3, 30, 'Lens test went well.'), msg('m2', R1, me, 20, 'Perfect, keep it for the close-ups.'), msg('m3', R1, u3, 5, 'Batteries charged'), msg('m6', R2, me, 53, 'Coffee at nine'), msg('m5', R2, me, 52, 'Then the market'), msg('m4', R2, u2, 50, 'Bring the 85mm')]
+// a second of silence as a WAV, given a name, an artist and a cover in the chat: saved, it has them inside
+const song = Buffer.alloc(44 + 16000); song.write('RIFF', 0); song.writeUInt32LE(16036, 4); song.write('WAVEfmt ', 8); song.writeUInt32LE(16, 16); song.writeUInt16LE(1, 20); song.writeUInt16LE(1, 22); song.writeUInt32LE(8000, 24); song.writeUInt32LE(16000, 28); song.writeUInt16LE(2, 32); song.writeUInt16LE(16, 34); song.write('data', 36); song.writeUInt32LE(16000, 40)
+const cover = Buffer.from('/9j/smoke-cover')
+msgs.push({ ...msg('m7', R2, u2, 70, ''), kind: 'file', file: { path: `${R2}/take.wav`, name: 'take_final.wav', type: 'audio/wav', size: song.length } })
+const songRow = { room_id: R2, path: `${R2}/take.wav`, title: 'Maya (Ξανά & Ξανά)', artist: 'Αλέξης', cover: 'https://x.supabase.co/storage/v1/object/public/roar-avatars/cover.jpg' }
 const calls = [{ id: 'c1', caller: u2, callee: me, video: false, status: 'missed', started_at: ago(30), room_id: R2 }]
 
 const fails = []
@@ -54,6 +59,10 @@ async function road(label, { w, h, phone }) {
     if (u.includes('/rpc/roar_list')) return route.fulfill({ json: { rooms: rooms, pins: [], roles: [], mentions: [], seen: [], paused: [], drafts: [] } })
     if (u.includes('/rpc/roar_link_make')) return route.fulfill({ json: { code: 'aB3dE5gH7jK9', until: null, approve: false, joined: 2, ends_at: null, waits: [{ id: u3, name: 'Giorgos', guest: true }] } })
     if (u.includes('/rpc/') || u.includes('/functions/')) return route.fulfill({ contentType: 'application/json', body: 'null' })
+    if (u.includes('/object/sign/') && req.method() === 'POST') { const l = (req.postDataJSON()?.paths || []).map((x) => ({ path: x, signedURL: `/object/sign/roar-files/${x}?token=t`, error: null })); return route.fulfill({ json: l.length ? l : { signedURL: `/object/sign/roar-files/${R2}/take.wav?token=t` } }) }
+    if (u.includes('take.wav') && u.includes('/storage/')) return route.fulfill({ contentType: 'audio/wav', body: song })
+    if (u.includes('cover.jpg')) return route.fulfill({ contentType: 'image/jpeg', body: cover })
+    if (u.includes('roar_song_meta')) return route.fulfill({ json: one ? songRow : [songRow] })
     if (u.includes('/storage/')) return route.fulfill({ status: 404, body: '' })
     if (u.includes('roar_calls')) return route.fulfill({ json: calls })
     if (u.includes('roar_messages')) { const id = (u.match(/room_id=eq\.([\w-]+)/) || [])[1]; const l = msgs.filter((x) => !id || x.room_id === id); return route.fulfill({ json: one ? (l[0] || null) : l }) }
@@ -127,6 +136,16 @@ async function road(label, { w, h, phone }) {
     await page.locator('.compose-box .rme-in img').waitFor()
     await page.locator('.compose-box textarea').click(); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(200)
     if (await page.locator('.compose-box textarea').inputValue()) throw new Error('one Backspace does not take one of ours whole')
+  })
+  if (!phone) await step('a song saved carries the name, the artist and the cover it was given', async () => {
+    await page.locator('.rooms .room', { hasText: 'Sofia' }).first().click()
+    const tile = page.locator('.music', { hasText: 'Maya' }).first(); await tile.waitFor({ timeout: 8000 })
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), tile.locator('button[aria-label="Save"]').click()])
+    const got = fs.readFileSync(await d.path())
+    if (process.env.SMOKE_SONG) fs.copyFileSync(await d.path(), path.join(process.env.SMOKE_SONG, d.suggestedFilename()))
+    if (!/^Maya .*\.wav$/.test(d.suggestedFilename())) throw new Error(`saved as ${d.suggestedFilename()}`)
+    if (!got.includes(Buffer.from(songRow.title, 'utf16le')) || !got.includes(Buffer.from(songRow.artist, 'utf16le')) || !got.includes(cover) || !got.includes(song.subarray(36))) throw new Error('the file does not carry them, or its sound changed')
+    await page.locator('.rooms .room', { hasText: 'Camera Dept' }).first().click(); await page.locator('.msg', { hasText: 'Batteries charged' }).first().waitFor({ timeout: 8000 })
   })
   await step('Schedule Message: the sentence takes a day, a time and a repeat', async () => {
     const box = page.locator('.room-view textarea').first()

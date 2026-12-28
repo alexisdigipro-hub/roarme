@@ -18,6 +18,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Invite Link for a group: whoever opens it is in with just a name, or with Apple or Google, with nothing to download. It is in the group's profile, under Add people, and in New Group. You choose until when it works and whether you let each one in yourself.",
+        "Save a song and it keeps the name, the artist and the cover you gave it here: they are written in the file, so RoarPlay, Music and every other player show them.",
         "Someone who came as a guest keeps their place whenever they want: the same group and the same messages, in an account of their own.",
         "All your devices now ring for a new message, always, also while you use RoarMe on another one. Only what you muted stays quiet.",
         "Answer or decline a call on one device, and your others stop ringing at once.",

@@ -4,6 +4,7 @@
 import { fileLink, picNow, vidNow } from './lib.js'
 import { inApp } from './push.js'
 import { sure } from './sure.jsx'
+import { songFile, songName } from './songMeta.js'
 
 const onTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches
 
@@ -27,6 +28,21 @@ export function downBlob(f) {
   setTimeout(() => URL.revokeObjectURL(u), 6e4)
 }
 
+/* a song, with the name, the artist and the cover it was given inside it (songMeta.js songFile). One sent with RoarMe Pro may be
+   up to 2 GB: over what the page can hold it goes straight to the disk, with its name only */
+export async function saveSong(file, room, text = '') {
+  if (file?.store === 'pro') {
+    let f = null
+    if (file.size && file.size <= (onTouch() ? 6e7 : 2.5e8)) f = await songFile(file, room).catch(() => null)
+    if (!f) { const l = await fileLink(file, (await songName(file, room)).name); if (!l) throw new Error("Couldn't save it. Try again."); getLink(l); return }
+    await handFile(f, text)
+    return
+  }
+  let f
+  try { f = await songFile(file, room) } catch { throw new Error("Couldn't save it. Try again.") }
+  await handFile(f, text)
+}
+
 /* file: a message's file; or url with name and type, where only those are known. Throws when it could not be brought */
 export async function saveMedia({ file, url = '', name = '', type = '' }) {
   const kind = type || file?.type || ''
@@ -45,10 +61,14 @@ export async function saveMedia({ file, url = '', name = '', type = '' }) {
     const blob = await r.blob()
     f = new File([blob], called, { type: kind || blob.type || 'application/octet-stream' })
   } catch { throw new Error("Couldn't save it. Try again.") }
+  await handFile(f)
+}
+export async function handFile(f, text = '') {
+  const it = { files: [f], ...(text ? { text } : {}) }
   if (!onTouch() || !navigator.canShare?.({ files: [f] })) { downBlob(f); return }
-  try { await navigator.share({ files: [f] }) } catch (e) {
+  try { await navigator.share(it) } catch (e) {
     if (e?.name !== 'NotAllowedError') return // the sheet was closed
     // it took so long to come that the phone no longer counts the tap: one more, with the file ready
-    if (await sure('It is ready to save.', 'Save')) await navigator.share({ files: [f] }).catch(() => {})
+    if (await sure('It is ready to save.', 'Save')) await navigator.share(it).catch(() => {})
   }
 }

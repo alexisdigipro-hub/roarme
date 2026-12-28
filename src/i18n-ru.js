@@ -8,6 +8,7 @@ export const EL = {
   "RoarMe locks when the call ends": "RoarMe заблокируется после звонка",
   "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.": "У экрана кода новый вид: наш знак сверху, клавиши из стекла, Face ID рядом с 0. При открытии знак расходится, как ворота.",
   "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.": "Блокировка больше не обрывает звонок: она ждёт его конца. После пяти неверных кодов она ждёт 30 секунд, а «Забыл код» спрашивает, прежде чем выйти.",
+  "A call can be answered while RoarMe is locked, and you talk at once: your chats stay locked until you open them. Smaller, in a call, keeps the sound now.": "На звонок можно ответить, пока RoarMe заблокирован, и сразу говорить: чаты остаются закрытыми, пока вы их не откроете. Уменьшенное окно звонка больше не теряет звук.",
   "With a passcode on, your chats are hidden when you switch between apps on your iPhone.": "С кодом твои чаты скрыты, когда ты переключаешься между приложениями на iPhone.",
   "Calls are off for now.": "Звонки пока отключены.",
   "RoarMe is not taking new people right now. Try again another day.": "RoarMe сейчас не принимает новых людей. Попробуй в другой день.",

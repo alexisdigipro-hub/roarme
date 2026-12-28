@@ -11,7 +11,7 @@ import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setName
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
 import { chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, useOneHand, usePrefs } from './prefs.js'
 import { plainText, splitQuote } from './format.jsx'
-import { CALL_EDGE, RecentCalls, useCalls } from './calls.jsx'
+import { CALL_EDGE, RecentCalls } from './calls.jsx'
 import { callNameId, takeRedial } from './callkit.js'
 import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
@@ -42,7 +42,8 @@ import { resumeLive } from './live.js'
 import { startBattery, stopBattery } from './battery.js'
 import { taskNotice, useTasks } from './taskCore.js'
 import { POP_ROOM, wsFocus, wsWatch } from './wsPop.js'
-import { GroupCallHost, joinCall } from './groupcall.jsx'
+import { joinCall } from './groupcall.jsx'
+import { peopleRows } from './peopleRows.js'
 import { ReminderCards, reminderText } from './reminders.jsx'
 import { ReportHost } from './report.jsx'
 import { newsLab } from './newsLab.js'
@@ -84,7 +85,7 @@ function showTab(btn) {
 }
 
 const REQ_I = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{FULL.addPerson}</svg>
-export default function Chat({ me, setMe }) {
+export default function Chat({ me, setMe, calls: callKit }) {
   const prefs = usePrefs()
   // RoarMe Pro (Alex, 22 Nov): only on the website on a computer for now; the button in the bar at the foot turns it on and off
   // no Pro button any more (Alex, 22 Nov): a group made a project lives in the gold PROJECTS folder and opens its
@@ -571,26 +572,8 @@ export default function Chat({ me, setMe }) {
     if (!want.length) return
     // a hundred at a time: the ids travel in the address, and past a few hundred it is too long and nobody comes back
     if (want.length > 100) { for (let i = 0; i < want.length; i += 100) await loadPeople(want.slice(i, i + 100)); return }
-    const [{ data }, { data: mine }] = await Promise.all([
-      supabase.from('roar_people').select('*').in('id', want),
-      supabase.from('roar_contacts').select('person, photo_url, nickname, note').in('person', want),
-    ])
-    // what I set for someone, only for me (Alex, 19 Oct: "edit other people's profiles, shown only to them"):
-    // my name for them, my photo for them, my note; their own stay in real_name / real_avatar
-    const mineOf = Object.fromEntries((mine || []).map((c) => [c.person, c]))
+    const data = await peopleRows(want)
     if (data) {
-      data.forEach((x) => {
-        setNameColor(x.id, x.name_color)
-        const c = mineOf[x.id] || {}
-        x.own_photo = !!x.avatar_url
-        x.real_avatar = x.avatar_url
-        x.real_name = x.display_name
-        x.my_photo = c.photo_url || ''
-        x.nickname = (c.nickname || '').trim()
-        x.my_note = c.note || ''
-        if (x.my_photo) x.avatar_url = x.my_photo
-        if (x.nickname) x.display_name = x.nickname
-      })
       // someone who has not changed keeps the same object, and nobody changed means no re-render at all
       setPeople((p) => {
         const fresh = data.filter((x) => JSON.stringify(p[x.id]) !== JSON.stringify(x))
@@ -717,7 +700,7 @@ export default function Chat({ me, setMe }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // online: a heartbeat on one's own profile
-  const peopleRef = useRef(people)
+  const peopleRef = callKit.people // the calls read it too (callHost.jsx)
   peopleRef.current = people
   // only while RoarMe is in front of you (shown and focused) do you count as here: then your phone stays quiet for
   // new messages; hidden, in the background or closed, notifications come (Alex, 18 Oct; roar_push_targets)
@@ -1873,7 +1856,10 @@ export default function Chat({ me, setMe }) {
   chatWithRef.current = chatWith
   useEffect(() => { const f = (e) => { const id = e.detail?.id; if (id && id !== me.id) chatWithRef.current(peopleRef.current[id] || { id }) }; window.addEventListener('roarme-dm', f); return () => window.removeEventListener('roarme-dm', f) }, [me.id])
   // voice and video calls (round 3): one call at a time, two people
-  const { startCall, screen: callScreen } = useCalls({ me, people: peopleRef, loadPeople, toast })
+  // they live in callHost.jsx, so the passcode lock does not take them; this lends it the chats, the people and the notes
+  const { startCall } = callKit
+  callKit.rooms.current = rooms
+  useEffect(() => { const mine = { loadPeople, toast }; callKit.chat.current = mine; return () => { if (callKit.chat.current === mine) callKit.chat.current = null } }, [callKit, loadPeople, toast])
   const directWith = (p) => rooms.find((r) => r.kind === 'direct' && (r.members || []).includes(p.id))?.room_id || null
   // Add Person in a call (Alex, 6 Dec 2026): the share list of people over the call screen (AddToCall)
   const [callAdd, setCallAdd] = useState(null) // { peer, video }
@@ -2342,7 +2328,6 @@ export default function Chat({ me, setMe }) {
       <ReportHost me={me} people={people} blocks={[...blocks]} onBlocks={loadBlocks} toast={toast} />
       {!POP_ROOM && newsDue && <Suspense fallback={null}><WhatsNewHost /></Suspense>}
       {!POP_ROOM && mePro?.gift && proShown(me) && <Suspense fallback={null}><GiftPro me={me} until={mePro.until} /></Suspense>}
-      <GroupCallHost me={me} people={people} rooms={rooms} toast={toast} />
       <PlayerSheet onOpen={(id) => window.dispatchEvent(new CustomEvent('roarme-goroom', { detail: id }))} onShare={(file, roomId) => setSongShare({ file, roomId })} />
       {callAdd && <AddToCall me={me} rooms={rooms.filter((r) => r.kind === 'direct' && !isSavedRoom(r, me.id) && !(r.members || []).includes(callAdd.peer))} titleOf={titleOf} otherOf={otherOf} peer={callAdd.peer} video={callAdd.video} toast={toast} onClose={() => setCallAdd(null)} />}
       {songShare && <ShareSong file={songShare.file} srcRoom={songShare.roomId} pre={songShare.pre} me={me} rooms={rooms} titleOf={titleOf} toast={toast} onClose={() => setSongShare(null)}
@@ -2576,7 +2561,6 @@ export default function Chat({ me, setMe }) {
         )
       })()}
       {peek && <Peek room={peek} me={me} people={people} title={titleOf(peek)} clearedAt={cleared[peek.room_id]} onClose={() => setPeek(null)} onOpen={() => { setActiveId(peek.room_id); setPeek(null) }} />}
-      {callScreen}
       {note && <div className="toast" role="status">{note}</div>}
       <UpdateCard ask={!!conf.update} />
       <NoticeBar notice={conf.notice} />

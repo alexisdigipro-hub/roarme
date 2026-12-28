@@ -47,6 +47,10 @@ console.log(`App: ${app.attributes.name} (${app.id})`)
 // contentRights in a listing.json (27 Dec 2026): an app that shows other people's content with the right to, as Qubi
 await step('Content rights', () => api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: L.contentRights || 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } }))
 
+// an app with no version yet for this platform (28 Dec 2026, RoarMail for iPhone: only the Mac's was there): its first one
+// is made, with the listing.json's version. release MANUAL: once approved it waits, and nothing shows in the store by itself
+if (L.version && !((await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=${PLATFORM}&limit=1`)).data || []).length) await step(`First ${PLATFORM} version ${L.version}`, () => api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: PLATFORM, versionString: L.version, releaseType: L.release || 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } }))
+
 const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data || []
 const info = infos.find((i) => editable(i.attributes.state || i.attributes.appStoreState)) || infos[0]
 
@@ -88,7 +92,10 @@ await step('Price: Free', async () => {
   })
 })
 
-await step('Availability: every country', async () => {
+// availability "leave" (RoarMail): the countries are one setting for the iPhone and the Mac together, so giving them back
+// for the iPhone would put the Mac app Alex took out (4 Dec 2026) in the store again; left for him to decide
+if (L.availability === 'leave') console.log('OK    Availability left as it is')
+else await step('Availability: every country', async () => {
   const cur = await api('GET', `/v1/apps/${app.id}/appAvailabilityV2`).catch(() => null)
   if (cur?.data) return 'already set'
   const terr = (await api('GET', '/v1/territories?limit=200')).data || []
@@ -103,7 +110,7 @@ await step('Availability: every country', async () => {
   return `${terr.length} countries`
 })
 
-await step('Availability: not in mainland China (it asks for licences there)', async () => {
+if (L.availability !== 'leave') await step('Availability: not in mainland China (it asks for licences there)', async () => {
   const av = (await api('GET', `/v1/apps/${app.id}/appAvailabilityV2`)).data
   let next = `/v2/appAvailabilities/${av.id}/territoryAvailabilities?limit=200`
   while (next) {

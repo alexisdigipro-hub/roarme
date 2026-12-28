@@ -24,7 +24,8 @@ const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 
 
 /** keep the account in use, with its newest sign-in and what shows of it (name, @username, picture) */
 export function rememberAccount(session, me) {
-  if (!session?.user?.id || !session.refresh_token) return
+  // a guest (guest.jsx) is no account to switch to: its sign-in cannot be made again
+  if (!session?.user?.id || !session.refresh_token || session.user.app_metadata?.guest) return
   const l = accounts()
   const i = l.findIndex((a) => a.id === session.user.id)
   const was = i >= 0 ? l[i] : {}

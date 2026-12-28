@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { qrPath } from './qr.js'
 import { Avatar, I, Modal } from './ui.jsx'
 import { appUrl, nameOf } from './lib.js'
+import { takeGroupUrl } from './groupLink.jsx'
 
 /* Invite people (Alex, 17 Oct): everyone has a personal link (…/roarme/?u=username) and its QR code. Whoever opens it
    signs up if they have no account yet, and a chat with the person who invited them opens by itself. The QR is drawn
@@ -24,6 +25,7 @@ export function takeInviteUrl(url) {
   let u
   try { u = new URL(url) } catch { return false }
   if (u.searchParams.get('token_hash')) return false
+  if (takeGroupUrl(u)) return true
   const seg = u.pathname.replace(/^\/+|\/+$/g, '')
   const name = (u.searchParams.get('u') || u.searchParams.get('n') || (seg && !seg.includes('/') ? seg : '')).toLowerCase()
   if (!NAME.test(name)) return false

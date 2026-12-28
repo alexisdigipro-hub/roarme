@@ -93,6 +93,7 @@ const PATTERNS = [
   [/^(.+) finished your task$/, (_, n) => `${n}: ολοκλήρωσε το task σου`],
   [/^(.+) started your task$/, (_, n) => `${n}: ξεκίνησε το task σου`],
   [/^Sent to (.+): waiting for an answer$/, (_, n) => `Στάλθηκε σε ${n}: περιμένει απάντηση`],
+  [/^(\d+) people joined$/, (_, n) => `Μπήκαν ${n} άτομα`],
   [/^(\d+) members$/, (_, n) => `${n} μέλη`],
   [/^(\d+) hours later$/, (_, n) => `${n} ώρες μετά`],
   [/^Their name: (.+)$/, (_, n) => `Το όνομά του/της: ${n}`],

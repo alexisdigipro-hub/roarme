@@ -13,6 +13,19 @@ import { NEWS_EL } from './whatsnew-el.js'
 
 export const NEWS = [
   {
+    id: '2026-12-28',
+    date: '28 December 2026',
+    sections: [
+      { title: 'Everywhere', items: [
+        "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.",
+        "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.",
+      ] },
+      { title: 'On a phone', items: [
+        "With a passcode on, your chats are hidden when you switch between apps on your iPhone.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-27',
     date: '27 December 2026',
     sections: [

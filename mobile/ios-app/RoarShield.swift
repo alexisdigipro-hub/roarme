@@ -15,8 +15,47 @@ public class RoarShieldPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cover", returnType: CAPPluginReturnPromise),
     ]
     private var asked: CAPPluginCall?
+
+    // cover({ on, dark }): with a passcode on, our mark lies over the chats as the app steps back, so the app switcher does not
+    // show them (Alex, 28 Dec 2026; src/lock.jsx says when)
+    private var covers = false
+    private var coverDark = false
+    private var coverView: UIView?
+
+    override public func load() {
+        let hear = NotificationCenter.default
+        hear.addObserver(self, selector: #selector(putCover), name: UIApplication.willResignActiveNotification, object: nil)
+        hear.addObserver(self, selector: #selector(liftCover), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc func cover(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        let dark = call.getBool("dark") ?? false
+        DispatchQueue.main.async {
+            self.covers = on
+            self.coverDark = dark
+            call.resolve()
+        }
+    }
+
+    @objc private func putCover() {
+        guard covers, coverView == nil, let window = bridge?.viewController?.view.window else { return }
+        let v = RoarCoverView(frame: window.bounds)
+        v.dress(dark: coverDark)
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        window.addSubview(v)
+        coverView = v
+    }
+
+    // a moment later, so the lock is up before the chats could be seen
+    @objc private func liftCover() {
+        guard let v = coverView else { return }
+        coverView = nil
+        UIView.animate(withDuration: 0.18, delay: 0.15, options: [], animations: { v.alpha = 0 }, completion: { _ in v.removeFromSuperview() })
+    }
 
     @objc func shot(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -52,6 +91,32 @@ public class RoarShieldPlugin: CAPPlugin, CAPBridgedPlugin {
             view.modalTransitionStyle = .crossDissolve
             host.present(view, animated: true)
         }
+    }
+}
+
+// our mark, five bars, alone on the lock's own colour
+final class RoarCoverView: UIView {
+    private let bars = CAShapeLayer()
+
+    func dress(dark: Bool) {
+        backgroundColor = dark ? UIColor(red: 0.08, green: 0.085, blue: 0.1, alpha: 1) : UIColor(red: 0.905, green: 0.93, blue: 0.965, alpha: 1)
+        bars.fillColor = (dark ? UIColor.white : UIColor(red: 0.09, green: 0.1, blue: 0.12, alpha: 1)).cgColor
+        let path = UIBezierPath()
+        for (x, y) in [(-489, -279), (-289, -488), (-92, -349), (104, -272), (304, -481)] {
+            path.append(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 192, height: 754), cornerRadius: 18))
+        }
+        path.apply(CGAffineTransform(rotationAngle: -23.6 * .pi / 180))
+        path.apply(CGAffineTransform(scaleX: 104.0 / 1290.0, y: 104.0 / 1290.0))
+        bars.path = path.cgPath
+        layer.addSublayer(bars)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        bars.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        CATransaction.commit()
     }
 }
 

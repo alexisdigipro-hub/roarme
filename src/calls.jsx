@@ -10,6 +10,7 @@ import { addReminder, remindQuick } from './reminders.jsx'
 import { locale, tr } from './i18n.js'
 import { FULL } from './fullIcons.jsx'
 import { featOn } from './appConf.js'
+import { setCallOn } from './onCall.js'
 
 /* Voice and video calls between two people (Alex, 16 Oct), straight from one computer to the other
    (WebRTC). The ringing, the answer and the network details travel through each person's private
@@ -436,6 +437,8 @@ export function useCalls({ me, people, loadPeople, toast }) {
   }, [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => cleanup(), [cleanup])
+  const onNow = !!call // the passcode lock waits for the call to end
+  useEffect(() => { setCallOn('call', onNow); return () => setCallOn('call', false) }, [onNow])
 
   // the iPhone's own call screen (CallKit, callkit.js): Answer, Decline, hang up and mute there act on the call here
   const acceptRef = useRef(null)

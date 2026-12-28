@@ -4,6 +4,7 @@ import { errText, nameOf, supabase } from './lib.js'
 import { Avatar, I, svg } from './ui.jsx'
 import { getPrefs } from './prefs.js'
 import { FULL } from './fullIcons.jsx'
+import { setCallOn } from './onCall.js'
 
 /* Video chats in groups, as Telegram's (Alex, 15 Nov; supabase/group-calls.sql). Anyone in a group starts one (the
    profile's Call or Video, a scheduled call's Join); a card goes into the chat (so everyone is told, as with any
@@ -298,7 +299,7 @@ export function GroupCallHost({ me, people, rooms, toast }) {
     window.addEventListener('roarme-gcall', f)
     return () => window.removeEventListener('roarme-gcall', f)
   }, [rooms, me.id, toast])
-  useEffect(() => { document.documentElement.classList.toggle('in-gcall', !!open) }, [open])
+  useEffect(() => { document.documentElement.classList.toggle('in-gcall', !!open); setCallOn('group', !!open); return () => setCallOn('group', false) }, [open])
   if (!open) return null
   return <GroupCallScreen key={open.id} open={open} me={me} people={people} roomTitle={open.title} canEnd={open.canEnd} onClose={() => setOpen(null)} toast={toast} />
 }

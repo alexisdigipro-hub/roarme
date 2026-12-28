@@ -18,6 +18,7 @@ import { useWalls, wallLook } from './walls.js'
 import { featOn } from './appConf.js'
 import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
+import { callIsOn } from './onCall.js'
 import { checkCode, clearLock, getLock, lockNow, setLockAfter, setLockCode, bioAvailable, bioName, bioOn, bioOff } from './lock.jsx'
 import { createPortal } from 'react-dom'
 import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
@@ -762,7 +763,7 @@ function Passcode({ toast }) {
             if (lock.bio) { bioOff(); toast(`${bioName()} off`) }
             else { try { if (await bioOn()) toast(`${bioName()} on`) } catch { toast(`${bioName()} was not turned on`) } }
           }}><span className="set-text">Unlock with {bioName()}<small>Instead of the code; the code still works</small></span><span className="set-val">{lock.bio ? 'On' : 'Off'}</span></button>}
-          <button type="button" className="set-row set-pick" onClick={lockNow}><span className="set-text">Lock Now</span></button>
+          <button type="button" className="set-row set-pick" onClick={() => { if (callIsOn()) toast('RoarMe locks when the call ends'); lockNow() }}><span className="set-text">Lock Now</span></button>
           <button type="button" className="set-row set-pick" onClick={() => setForm({ a: '', b: '', old: '' })}><span className="set-text">Change Passcode</span></button>
           {offCode === null
             ? <button type="button" className="set-row set-pick danger" onClick={() => { setForm(null); setOffCode('') }}><span className="set-text">Turn Passcode Off</span></button>

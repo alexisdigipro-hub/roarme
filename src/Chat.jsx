@@ -584,6 +584,17 @@ export default function Chat({ me, setMe, calls: callKit }) {
     }
   }, [])
 
+  // everyone known here is kept on the device, so what they changed while RoarMe was closed, asleep or off the line (a new
+  // photo, a name) is read again as it opens, comes back in front, or gets its line back (Alex, 29 Dec 2026: "the others see
+  // my previous photo"). The calls that come together make one
+  const againT = useRef(0), againAt = useRef(0)
+  const peopleAgain = useCallback((now) => {
+    if (!now && Date.now() - againAt.current < 20000) return
+    clearTimeout(againT.current)
+    againT.current = setTimeout(() => { againAt.current = Date.now(); loadPeople(Object.keys(peopleRef.current || {})) }, 700)
+  }, [loadPeople])
+  useEffect(() => { peopleAgain(true); return () => clearTimeout(againT.current) }, [peopleAgain])
+
   // the roles of one's groups, for @mentions (src/roles.jsx)
   const [roles, setRoles] = useState([])
   const rolesRef = useRef([])
@@ -646,7 +657,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
       for (const x of cd) window.dispatchEvent(new CustomEvent('roarme-cloud-draft', { detail: x }))
       supabase.from('roar_drafts').delete().in('room_id', cd.map((x) => x.room_id)).then(() => {})
     }
-    // only people not known yet; the others are refreshed every 90 seconds
+    // only people not known yet; the others come again with peopleAgain
     const known = peopleRef.current || {}
     loadPeople(list.flatMap((r) => r.members || []).filter((id) => !known[id]))
   }, [loadPeople, proKit.reload]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -933,7 +944,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     let up = 0, redoLine = 0, line = null
     const openLine = () => {
       line = joinLine(me.id, (ev) => take(ev, 'direct'), (on) => {
-        if (on) { up += 1; if (up > 1 || liveTry) { reloadSoon(); window.dispatchEvent(new Event('roarme-wake')) } return }
+        if (on) { up += 1; peopleAgain(true); if (up > 1 || liveTry) { reloadSoon(); window.dispatchEvent(new Event('roarme-wake')) } return }
         clearTimeout(redoLine)
         redoLine = setTimeout(() => { if (gone) return; if (!up) up = 1; line.leave(); openLine() }, 3000 + Math.random() * 3000)
       })
@@ -1032,10 +1043,10 @@ export default function Chat({ me, setMe, calls: callKit }) {
   // the list too, when the app comes back from the background
   useEffect(() => {
     let last = 0
-    const back = () => { if (document.hidden || Date.now() - last < 1500) return; last = Date.now(); loadRooms() }
+    const back = () => { if (document.hidden || Date.now() - last < 1500) return; last = Date.now(); loadRooms(); peopleAgain() }
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
-  }, [loadRooms])
+  }, [loadRooms, peopleAgain])
   // no paw in the menu bar any more (Alex, 18 Oct: "I don't need it"); an app that still shows it puts it away
   useEffect(() => {
     const d = window.roarDesktop

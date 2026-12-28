@@ -696,6 +696,7 @@ export const EL = {
   "This video did not work here. Try another one.": "Это видео здесь не сработало. Попробуй другое.",
   "This video cannot be opened here.": "Это видео здесь не открывается.",
   "Your profile photo and a group's photo can move. Choose a photo and tap Moving for a slow, gentle motion, or choose a short video or a GIF of your own: up to 6 seconds, with no sound. It stays still with Power Saving Mode, or with Auto-Play GIFs off.": "Фото профиля и фото группы могут двигаться. Выбери фото и нажми «С движением» для медленного, мягкого движения, или выбери своё короткое видео или GIF: до 6 секунд, без звука. Фото неподвижно в режиме энергосбережения и при выключенном автовоспроизведении GIF.",
+  "A new photo or name of someone shows as soon as you open RoarMe, not minutes later.": "Новое фото или имя человека видно сразу, как открываешь RoarMe, а не через несколько минут.",
   "Drag to widen, double-click to reset": "Перетащи, чтобы расширить; двойной клик — сброс",
   "Dutch": "Нидерландский",
   "Edit": "Изменить",

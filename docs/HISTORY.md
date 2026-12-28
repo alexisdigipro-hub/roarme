@@ -1509,3 +1509,9 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   neurons, it knew "My Tracks" is music where DeepSeek drew footprints), FLUX.2 klein 4B draws it at 512 (104 neurons, the same up to 1024,
   so a smaller one saves nothing). Cloudflare gives 10,000 neurons a day free: roar_pic_use() (supabase/group-pic.sql) stops at 85 pictures a
   day for everyone together, 10 for one person, guests none. Gemini has no free pictures in its API. In the Privacy Policy, both languages.
+- 29 Dec 2026: "I put a video in my profile photo but the others see the previous one" (Alex). The photo and the video were stored and the
+  live line told the people he shares chats with; but everyone known is kept on the device and only people not known yet were read at the
+  start or on coming back, so who had RoarMe closed kept the old photo: until 90 s in front for private chats, 15 minutes for people
+  known from groups alone. Now all of them are read again as RoarMe opens, comes back in front (every 20 s at most) and when its line
+  is up again (peopleAgain in Chat.jsx). Also the still of a profile video or a GIF is taken from the frames themselves (videoEdit.js):
+  his was 4 KB, which may be a black picture (not opened, being his). Checked in Chromium; not on an iPhone.

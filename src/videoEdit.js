@@ -59,7 +59,7 @@ export async function exportEdited(h, recipe, { hd = false, gif = false, from = 
     // the still the chat shows for it (Alex, 21 Nov: an edited video came with no picture): its first edited frame
     const pk = Math.min(1, 640 / Math.max(W, H)), pc = document.createElement('canvas')
     pc.width = Math.round(W * pk); pc.height = Math.round(H * pk); pc.getContext('2d').drawImage(out, 0, 0, pc.width, pc.height)
-    const poster = await new Promise((ok) => pc.toBlob((x) => ok(x), 'image/jpeg', 0.72))
+    let poster = await new Promise((ok) => pc.toBlob((x) => ok(x), 'image/jpeg', 0.72))
     // a long part gets fewer bits a second, so it still fits the chat (videoCompress.js)
     const bps = gif ? 900_000 : hd ? 8_000_000 : bpsFor(b - a)
     const base = (file.name || 'video').replace(/\.[^.]+$/, '')
@@ -69,6 +69,20 @@ export async function exportEdited(h, recipe, { hd = false, gif = false, from = 
       if (poster) nf.poster = new File([poster], `${base}-still.jpg`, { type: 'image/jpeg' })
       return nf
     }
+    // an iPhone may hand over a black picture for a video that has not played yet: of a GIF or a profile photo the still is taken
+    // again from the frames themselves, the first that shows something (29 Dec 2026)
+    let seen = !gif, tries = 0
+    const tiny = document.createElement('canvas'); tiny.width = 8; tiny.height = 8
+    const takeStill = () => {
+      if (seen || tries++ > 45) return
+      const t = tiny.getContext('2d', { willReadFrequently: true }); t.drawImage(out, 0, 0, 8, 8)
+      const px = t.getImageData(0, 0, 8, 8).data
+      let lo = 255, hi = 0
+      for (let i = 0; i < px.length; i += 4) { const y = (px[i] + px[i + 1] + px[i + 2]) / 3; lo = Math.min(lo, y); hi = Math.max(hi, y) }
+      if (hi - lo < 24) return
+      seen = true
+      pc.getContext('2d').drawImage(out, 0, 0, pc.width, pc.height)
+    }
     const raw = { w: even(src.width), h: even(src.height) }
     const quick = await quickVideo(h, {
       w: W, h: H, bps, ...(recipe.trim ? { from: a, to: b } : {}),
@@ -77,10 +91,12 @@ export async function exportEdited(h, recipe, { hd = false, gif = false, from = 
       draw: (sample) => {
         sample.draw(src.getContext('2d'), 0, 0, src.width, src.height)
         g.drawImage(applySteps(src, recipe.steps || [], gl, pool), 0, 0, W, H)
+        takeStill()
         return out
       },
     })
     if (stopped?.() || h.done) return null
+    if (gif && seen) poster = await new Promise((ok) => pc.toBlob((x) => ok(x || poster), 'image/jpeg', 0.72))
     if (quick) return made(quick, 'video/mp4')
     g.drawImage(first, 0, 0, W, H)
     const perFrame = !!v.requestVideoFrameCallback && !!window.CanvasCaptureMediaStreamTrack && 'requestFrame' in window.CanvasCaptureMediaStreamTrack.prototype

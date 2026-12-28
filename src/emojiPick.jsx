@@ -5,7 +5,8 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { haptic } from './lib.js'
 import { REACTIONS, getPrefs, setPrefs } from './prefs.js'
 import { lang } from './i18n.js'
-import { PACKS, rxLive, rxPic } from './rx.jsx'
+import { PACKS, rxPic } from './rx.jsx'
+import { rxGrid } from './rxGrid.js'
 import { ourWord } from './ours.jsx'
 import ALL from './assets/emoji/all.json'
 
@@ -72,12 +73,14 @@ export const PACK_CHIPS = PACKS.map(([, l]) => l)
 export const packAt = () => { const p = getPrefs(); return PACKS.some(([k]) => k === p.emoPack) ? p.emoPack : PACKS.some(([k]) => k === p.rxPack) ? p.rxPack : PACKS[0][0] }
 export const packSet = (l) => { const k = PACKS.find(([, x]) => x === l)?.[0]; if (k) setPrefs({ emoPack: k }); return k }
 export const packName = (k) => PACKS.find(([x]) => x === k)?.[1]
-// each one moves as it will in a message (Alex, 27 Dec 2026), only while it is in sight
-function Ours({ e, pack }) {
-  const ref = useRef(null)
-  useEffect(() => rxLive(ref.current, e, pack), [e, pack])
-  return <img ref={ref} src={rxPic(e, pack)} alt="" draggable="false" />
-}
+// each one moves as it will in a message (Alex, 27 Dec 2026), all of them drawn on the one canvas over them (rxGrid.js)
 export function OursTab({ pack, onPick }) {
-  return <div className="emo-r">{REACTIONS.map((e) => <button key={pack + e} type="button" aria-label={e} onClick={() => { haptic(6); onPick(ourWord(e, pack)) }}><Ours e={e} pack={pack} /></button>)}</div>
+  const box = useRef(null)
+  useEffect(() => rxGrid(box.current, REACTIONS, pack), [pack])
+  return (
+    <div ref={box} className="emo-r" key={pack}>
+      {REACTIONS.map((e) => <button key={e} type="button" aria-label={e} onClick={() => { haptic(6); onPick(ourWord(e, pack)) }}><img src={rxPic(e, pack)} alt="" draggable="false" /></button>)}
+      <canvas aria-hidden="true" />
+    </div>
+  )
 }

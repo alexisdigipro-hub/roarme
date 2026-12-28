@@ -278,8 +278,14 @@ async function attSmall(key: string, projectId: string) {
   return true
 }
 async function deleteKeys(keys: string[], project: string) {
-  for (const k of keys) if (k && isId(project) && k.startsWith(`studio/${project}/`) && !k.includes('..')) { try { await r2.fetch(at(k), { method: 'DELETE' }) } catch (e) { console.error('delete', k, e) } }
+  // the light copy beside it goes too (28 Dec 2026); deleting one that is not there does nothing
+  for (const k of keys) if (k && isId(project) && k.startsWith(`studio/${project}/`) && !k.includes('..')) { try { await Promise.all([k, lightKey(k)].map((x) => r2.fetch(at(x), { method: 'DELETE' }))) } catch (e) { console.error('delete', k, e) } }
 }
+// "No download" (Alex, 28 Dec 2026): someone with such a link plays and sees a light copy, never the original. The browser of
+// whoever uploads or shares makes it (light-put, light-done); until there is one the original plays, as before.
+const lightKey = (k: string) => `${k}.light`
+const LIGHT = { 'audio/mp4': 1, 'audio/wav': 1, 'image/jpeg': 1 } as Record<string, number>
+const LIGHT_MAX = 80 * 1024 * 1024
 
 async function handle(req: Request): Promise<Response> {
   let b: Record<string, any> = {}
@@ -406,15 +412,21 @@ async function handle(req: Request): Promise<Response> {
     if (b.action === 'share-url') {
       const v = await inShare(b.version)
       if (!v) return json({ error: 'not found' }, 404)
-      if (b.download && !s.can_download && s.kind !== 'finals') return json({ error: 'not allowed' }, 403)
-      // a selection's PIN is asked here too, not only by the page
-      if (b.download && s.kind === 'select' && !mine) {
+      // may they have the original: the link says so; on a selection its folder does, with its PIN when it has one
+      let orig = mine || s.can_download || s.kind === 'finals'
+      if (s.kind === 'select' && !mine) {
         const { data: fo } = await sb.from('roarstudio_folders').select('sel').eq('id', s.folder_id).maybeSingle()
-        if (fo?.sel?.pin && String(b.pin || '') !== String(fo.sel.pin)) return json({ error: 'pin' }, 401)
+        const pin = String(fo?.sel?.pin || '')
+        orig = !!fo?.sel?.dl
+        if (orig && pin) {
+          if (b.download && String(b.pin || '') !== pin) return json({ error: 'pin' }, 401)
+          orig = !!b.download
+        }
       }
+      if (b.download && !orig) return json({ error: 'not allowed' }, 403)
       if (!mine) await logEvent(s.project_id, b.download ? 'download' : 'stream', v, String(b.name || '').slice(0, 60) || 'Someone with the link')
       const q: Record<string, string> = b.download ? { 'response-content-disposition': `attachment; filename="${safeName(v.file_name)}"` } : {}
-      return json({ url: await presign('GET', v.file_key, q, 6 * 3600) })
+      return json({ url: await presign('GET', !orig && v.light ? lightKey(v.file_key) : v.file_key, q, 6 * 3600) })
     }
     if (b.action === 'share-comment') {
       if (!s.can_comment || s.kind === 'finals') return json({ error: 'not allowed' }, 403)
@@ -542,7 +554,8 @@ async function handle(req: Request): Promise<Response> {
     if (b.action === 'share-stems') {
       const v = await inShare(b.version)
       if (!v) return json({ error: 'not found' }, 404)
-      return json({ stems: await stemsOf(v.id) })
+      // the stems are the originals themselves: only with a link that may download
+      return json({ stems: mine || s.can_download || s.kind === 'finals' ? await stemsOf(v.id) : [] })
     }
     if (b.action === 'share-stills') {
       if (s.kind === 'finals') return json({ stills: [] })
@@ -681,6 +694,25 @@ async function handle(req: Request): Promise<Response> {
     if (b.download) await logEvent(v.project_id, 'download', v, null, uid)
     const q: Record<string, string> = b.download ? { 'response-content-disposition': `attachment; filename="${safeName(v.file_name)}"` } : {}
     return json({ url: await presign('GET', v.file_key, q, 6 * 3600) })
+  }
+
+  // the light copy of a file, for links without download: an address to put it at, then a look at what came
+  if (b.action === 'light-put' || b.action === 'light-done') {
+    if (!isId(b.version)) return json({ error: 'not found' }, 404)
+    const { data: v } = await sb.from('roarstudio_versions').select('id, file_key, project_id').eq('id', b.version).maybeSingle()
+    if (!v || !can(await roleOf(uid, v.project_id), 'editor')) return json({ error: 'not found' }, 404)
+    const type = String(b.type || '')
+    if (!Object.hasOwn(LIGHT, type)) return json({ error: 'bad type' }, 400)
+    if (b.action === 'light-put') {
+      if (!(Number(b.size) > 0) || Number(b.size) > LIGHT_MAX) return json({ error: 'too big' }, 400)
+      return json({ url: await presign('PUT', lightKey(v.file_key), {}, 900) })
+    }
+    const h = await r2.fetch(at(lightKey(v.file_key)), { method: 'HEAD' })
+    const n = Number(h.headers.get('content-length'))
+    if (!h.ok || !n) return json({ error: 'not there' }, 404)
+    if (n > LIGHT_MAX) { await r2.fetch(at(lightKey(v.file_key)), { method: 'DELETE' }); return json({ error: 'too big' }, 400) }
+    const { error } = await sb.from('roarstudio_versions').update({ light: type }).eq('id', v.id)
+    return error ? json({ error: error.message }, 500) : json({ ok: true })
   }
 
   if (b.action === 'pick') {
@@ -1079,7 +1111,7 @@ async function endingSweep() {
     for (const [project, k] of keys) {
       if (!isId(project) || !String(k).startsWith(`studio/${project}/`) || String(k).includes('..')) continue
       let ok = false
-      try { ok = (await r2.fetch(at(k), { method: 'DELETE' })).ok } catch (e) { console.error('delete', k, e) }
+      try { ok = (await Promise.all([String(k), lightKey(String(k))].map((x) => r2.fetch(at(x), { method: 'DELETE' })))).every((x) => x.ok) } catch (e) { console.error('delete', k, e) }
       if (!ok) left.push([project, k])
     }
     await sb.from('roarstudio_ending').update({ trash: left.length ? left : null }).eq('user_id', p.user_id)

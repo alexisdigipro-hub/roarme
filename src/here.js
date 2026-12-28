@@ -4,7 +4,10 @@
 const AWAY = 120e3
 const back = new Set()
 let last = Date.now()
-const computer = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches && !window.Capacitor?.isNativePlatform?.()
+// a computer with a touch screen may say its first pointer is the finger: Windows, a Chromebook and a Mac (an iPad says Mac too,
+// but with touch) are computers by name
+const byName = typeof navigator !== 'undefined' && (/Windows NT|CrOS/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)))
+const computer = () => (byName || window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) && !window.Capacitor?.isNativePlatform?.()
 export const looking = () => !document.hidden && (!computer() || (document.hasFocus() && Date.now() - last < AWAY))
 let told = typeof document !== 'undefined' && looking()
 const check = () => {

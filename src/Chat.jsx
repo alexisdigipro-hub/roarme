@@ -703,8 +703,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
   // online: a heartbeat on one's own profile
   const peopleRef = callKit.people // the calls read it too (callHost.jsx)
   peopleRef.current = people
-  // only while RoarMe is in front of you (shown and focused) do you count as here: then your phone stays quiet for
-  // new messages; hidden, in the background or closed, notifications come (Alex, 18 Oct; roar_push_targets)
+  // only while RoarMe is in front of you (shown and focused) do you count as here. It keeps no device quiet any more: they
+  // all ring, always (Alex, 28 Dec 2026; supabase/push-always.sql)
   useEffect(() => {
     const beat = () => {
       const here = looking() && document.hasFocus()
@@ -1010,7 +1010,10 @@ export default function Chat({ me, setMe, calls: callKit }) {
   useEffect(() => {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
     if (!sw) return undefined
-    const on = (e) => { if (e.data?.roarOpen) { if (openMailNote(e.data.roarOpen, e.data.to)) return; if (openForAccount(e.data.to, e.data.roarOpen, me.id)) return; setTab('chats'); setActiveId(e.data.roarOpen) } }
+    const on = (e) => {
+      // public/sw.js asks: does this page tell of messages itself?
+      if (e.data?.roarAsk !== undefined) { e.ports[0]?.postMessage(!POP_ROOM && lineUp() && (!e.data.roarAsk || e.data.roarAsk === me.id)); return }
+      if (e.data?.roarOpen) { if (openMailNote(e.data.roarOpen, e.data.to)) return; if (openForAccount(e.data.to, e.data.roarOpen, me.id)) return; setTab('chats'); setActiveId(e.data.roarOpen) } }
     sw.addEventListener('message', on)
     return () => sw.removeEventListener('message', on)
   }, [])

@@ -11,7 +11,7 @@
 //                               tell the callee's devices at once, with the ring sound and Apple's time-sensitive level
 //   POST {callEnd} + x-roar-hook   the caller gave up (supabase/callkit.sql): the call on the callee's lock screen goes
 //   POST {reaction: {message, by}} + x-roar-hook   someone reacted to a message (supabase/reaction-push.sql, Alex,
-//                               18 Dec 2026): tell its author, unless the chat is muted, they block the reactor or RoarMe is in front of them
+//                               18 Dec 2026): tell its author, unless the chat is muted or they block the reactor
 //   POST {mail} + x-live-key   a new mail seen by RoarMail Live's Inbox watch: tell its owner's devices
 //   POST {test: true} + the user's sign-in   Settings > Send Test: after 5 seconds (time to close RoarMe) a test
 //                                            notification to each of that person's devices, and what each push service said
@@ -303,17 +303,16 @@ async function notify(id: string) {
   return { sent, gone: gone.length }
 }
 
-// a reminder that is due: to each device of the one who set it, unless RoarMe is in front of them (it shows it there)
+// a reminder that is due: to each device of the one who set it (always: no device is quiet because another is used, 28 Dec 2026)
 async function remind(id: string) {
   const { data: r } = await sb.from('roar_reminders').select('id, user_id, room_id, message_id').eq('id', id).maybeSingle()
   if (!r) return { sent: 0 }
-  const [{ data: m }, { data: room }, { data: me }, { data: subs }] = await Promise.all([
+  const [{ data: m }, { data: room }, { data: subs }] = await Promise.all([
     sb.from('roar_messages').select('user_id, kind, body, file, deleted_at').eq('id', r.message_id).maybeSingle(),
     sb.from('roar_rooms').select('kind, title').eq('id', r.room_id).maybeSingle(),
-    sb.from('roar_profiles').select('active_until').eq('id', r.user_id).maybeSingle(),
     sb.from('roar_push_subs').select('*').eq('user_id', r.user_id),
   ])
-  if (!subs?.length || (me?.active_until && new Date(me.active_until).getTime() > Date.now())) return { sent: 0 }
+  if (!subs?.length) return { sent: 0 }
   let where = room?.title || ''
   if (room?.kind !== 'group') {
     const { data: w } = await sb.from('roar_profiles').select('display_name, username').eq('id', m?.user_id || '').maybeSingle()
@@ -334,8 +333,7 @@ async function remind(id: string) {
   return { sent }
 }
 
-// a Locked Message that opened: at its time, to the chat's other members (not muted, not blocking the sender, unless
-// RoarMe is in front of them); reached at its place, to the sender, saying who opened it
+// a Locked Message that opened: at its time, to the chat's other members (not muted, not blocking the sender); reached at its place, to the sender, saying who opened it
 async function capsule(id: string, by: string | null) {
   const { data: c } = await sb.from('roar_capsules').select('message_id, room_id, user_id').eq('message_id', id).maybeSingle()
   if (!c) return { sent: 0 }
@@ -366,14 +364,11 @@ async function capsule(id: string, by: string | null) {
     sb.from('roar_push_subs').select('*').in('user_id', people),
     sb.from('roar_profiles').select('*').in('id', people),
   ])
-  const inApp = new Set<string>(), dnd = new Set<string>()
-  for (const x of profs || []) {
-    if (x.active_until && new Date(x.active_until).getTime() > Date.now()) inApp.add(x.id)
-    if (x.presence === 'dnd') dnd.add(x.id)
-  }
+  const dnd = new Set<string>()
+  for (const x of profs || []) if (x.presence === 'dnd') dnd.add(x.id)
   let sent = 0
   const gone: string[] = []
-  await Promise.all((subs || []).filter((t) => !inApp.has(t.user_id)).map(async (t) => {
+  await Promise.all((subs || []).map(async (t) => {
     try {
       const quiet = dnd.has(t.user_id)
       const x = await push({ ...t, sound: quiet ? 'off' : t.sound }, { ...note, silent: quiet, passive: quiet })
@@ -477,7 +472,7 @@ async function callEnd(id: string) {
 
 // a reaction (Alex, 18 Dec 2026: "when someone reacts to a message, a notification"): to the message's author, as
 // "Name reacted ❤️ to: words" (in a group "Name reacted ❤️: words" under the group's name); not in a muted chat, not
-// from someone they block, not while RoarMe is in front of them; quiet on Do Not Disturb. One per message and person,
+// from someone they block; quiet on Do Not Disturb. One per message and person,
 // so a changed reaction replaces the one before.
 async function reaction(mid: string, by: string) {
   const { data: m } = await sb.from('roar_messages').select('id, room_id, user_id, kind, body, file, deleted_at').eq('id', mid).maybeSingle()
@@ -495,7 +490,6 @@ async function reaction(mid: string, by: string) {
   ])
   if (!rx?.emoji || !mem || block || !subs?.length) return { sent: 0 }
   if (mem.muted && (!mem.muted_until || new Date(mem.muted_until).getTime() > Date.now())) return { sent: 0 }
-  if (prof?.active_until && new Date(prof.active_until).getTime() > Date.now()) return { sent: 0 }
   { const { data: paused } = await sb.rpc('roar_proj_paused', { r: m.room_id }); if (paused === true) return { sent: 0 } }
   const nm = mine?.nickname?.trim() || who?.display_name || (who?.username ? `@${who.username}` : 'Someone')
   const pic = mine?.photo_url || (who?.privacy?.photo && who.privacy.photo !== 'everybody' ? '' : who?.avatar_url || '')

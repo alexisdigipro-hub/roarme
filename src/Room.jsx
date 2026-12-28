@@ -3250,7 +3250,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   <div className="menu-seen">
                     <i className="ticks seen">{I.ticks}</i>
                     <span>{room.kind === 'direct' ? (seenBy(menu.m).length ? 'Seen' : 'Not seen yet') : `${seenBy(menu.m).length} Seen`}</span>
-                    <span className="menu-faces">{seenBy(menu.m).slice(0, 3).map((u) => <Avatar key={u} src={people[u]?.avatar_url} name={nameOf(people[u])} size={22} />)}</span>
+                    <span className="menu-faces">{seenBy(menu.m).slice(0, 3).map((u) => <Avatar key={u} src={people[u]?.avatar_url} name={nameOf(people[u])} size={28} />)}</span>
                   </div>
                 </>
               )}

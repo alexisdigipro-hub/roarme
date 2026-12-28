@@ -307,7 +307,7 @@ html[data-mode='light'] .sel-bar button:not(.on) { color: #10203a; }
 .menu-seen { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; font-size: 14.5px; color: var(--muted); }
 .menu-seen > span:nth-child(2) { flex: 1; color: var(--text); }
 .menu-faces { display: flex; }
-.menu-faces .av { margin-left: -6px; border: 2px solid #18202e; }
+.menu-faces .av { margin-left: -9px; border: 2px solid #18202e; }
 .menu-faces .av:first-child { margin-left: 0; }
 
 /* ---------- a short note at the foot ---------- */
@@ -3367,7 +3367,7 @@ html[data-theme='stone']:not([data-skin='halo']):not([data-skin='air']):not([dat
 .msg-menu .menu-list > button { height: 31px; gap: 10px; padding: 0 10px; font-size: 13.5px; }
 .msg-menu .menu-list > hr { margin: 2px 10px; }
 .msg-menu .menu-seen { height: 28px; gap: 10px; padding: 0 10px; font-size: 12.5px; }
-.msg-menu .menu-seen .av { width: 18px !important; height: 18px !important; }
+.msg-menu .menu-seen .av { width: 28px !important; height: 28px !important; }
 html[data-theme] .msg-menu :is(.menu-list, .rx-pick) {
   background: rgba(30, 30, 34, .42) !important; border: 1px solid rgba(255, 255, 255, .16) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 6px 16px rgba(0, 0, 0, .16) !important;

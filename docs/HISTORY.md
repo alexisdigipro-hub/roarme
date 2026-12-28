@@ -1457,3 +1457,15 @@ Holding: Room.jsx's long press skips pictures but for a list of them, and .rme w
 
 **28 Dec 2026, a message's sound and vibration with RoarMe open** (Alex, from his iPhone: "no message sound, nor the vibration on silent", "nothing, not even a notification", "in the app"). The server and Apple had taken his last notifications (roar-push sent 13); while RoarMe is in front none is sent, by design, and there the page had only its WebAudio chime, silent in the open chat, and no buzz anywhere. src/arrive.js arrive() asks RoarCall.swift `arrived`: AudioServicesPlayAlertSound with the notification's own wav, heard with the ring on, a buzz on silent (this takes the place of 6 Dec's "heard on silent" for an arriving message only; Send stays). On a phone the open chat rings too, not while recording (recNow); a computer's open chat stays quiet. Chat leaving the page (the passcode lock) now says it left, so notifications do not wait 35 s. Not heard on a real iPhone yet; needs a TestFlight.
 The same day, on a locked iPhone a real message came with the iPhone's own sound in place of Lion Roar, though roar-push had asked for lion.wav (iOS does that when it does not find or read the file). The cause is not proved. RoarCall.swift keepSounds() now also puts the sounds in Library/Sounds, and the five recordings lost the extra LIST chunk the drawn ones never had. Needs a TestFlight to be heard.
+- 28 Dec 2026, a computer left open never keeps the phone quiet (Alex: "when you do not use a device for 5 minutes it should not look
+  open"). It was so already, after 2 minutes and up to 35 seconds (here.js), on a Mac, on Windows and in a browser; but a computer
+  whose first pointer is the finger (a touch screen) was taken for a phone and stayed "here" for as long as the window was in front.
+  Now Windows, a Chromebook and a Mac count as computers by name. Others see the green dot for 3 minutes after the last sign.
+  Tried with ten idle minutes on a made-up clock in Chromium, not on a real touch screen computer.
+- 28 Dec 2026, every device rings, always (Alex: "yes, let it always ring", "and in general all of them, always"). Until now no notification
+  left while RoarMe was in front of the person on any device. supabase/push-always.sql takes that out of roar_push_targets, and roar-push
+  out of reminders, Locked Messages and reactions. Muted chats, Disable Sound, Do Not Disturb, blocks and notifications off stay as
+  they were. In the iPhone app the notification itself rings (presentationOptions), so arrive() plays only where notifications are
+  off; iPhone 444 and older may ring twice with the chat list open, until the next TestFlight. In a browser the page in front rings
+  itself: sw.js asks it (roarAsk) and shows nothing more; Safari's is shown and closed. A computer's own open chat, in front and
+  in use, stays quiet on that computer.

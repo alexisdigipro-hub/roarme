@@ -85,7 +85,11 @@ const keepNative = async (token, preview) => {
 }
 // a new pick in Settings reaches this iPhone's notifications at once
 export async function syncPushSound() {
-  const t = native() && savedToken()
+  if (!native()) {
+    try { const sub = await current(); if (sub) await supabase.from(SUBS).update({ sound: pushSound(), badge: getPrefs().badge !== false }).eq('endpoint', sub.endpoint) } catch { /* next time */ }
+    return
+  }
+  const t = savedToken()
   if (!t) return
   try { await supabase.from(SUBS).update({ sound: pushSound() }).eq('endpoint', APNS + t) } catch { /* next time */ }
   // the sound for mentions and Urgent messages (supabase/sounds-more.sql, 30 Nov)
@@ -117,7 +121,9 @@ const keep = async (sub, preview) => {
   const j = sub.toJSON()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return
-  const { error } = await supabase.from(SUBS).upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, preview: !!preview, ua: navigator.userAgent.slice(0, 290) })
+  // the sound and the number, as an iPhone's: with the sound off a notification comes quietly here too (28 Dec 2026)
+  const own = MAIL_APP ? {} : { sound: pushSound(), badge: getPrefs().badge !== false }
+  const { error } = await supabase.from(SUBS).upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, preview: !!preview, ua: navigator.userAgent.slice(0, 290), ...own })
   if (error) throw error
 }
 
@@ -224,6 +230,14 @@ export function setBadge(n) {
   }
   if (!badgeSupported()) return
   try { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge() } catch { /* not here */ }
+}
+
+// messages read on a computer: the number on this person's iPhones follows (roar-push, seen), a few seconds after the last one
+let seenIn = 0
+export function tellSeen() {
+  if (onPhone()) return
+  clearTimeout(seenIn)
+  seenIn = setTimeout(() => { supabase.functions.invoke('roar-push', { body: { seen: true } }).catch(() => {}) }, 4000)
 }
 
 // Settings > Send Test: after 5 seconds a test notification to each of your devices; says what each push service answered

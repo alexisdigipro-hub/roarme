@@ -10,6 +10,9 @@
 //   POST {call} + x-roar-hook   a call to someone (supabase/call-push.sql, Alex, 30 Nov: "the call does not ring"):
 //                               tell the callee's devices at once, with the ring sound and Apple's time-sensitive level
 //   POST {callEnd} + x-roar-hook   the caller gave up (supabase/callkit.sql): the call on the callee's lock screen goes
+//   POST {taken: {call, keep}} + x-roar-hook   a call answered or declined on one device (supabase/call-taken.sql): the
+//                               callee's other iPhones stop ringing; keep is the VoIP token of the one that took it
+//   POST {seen: true} + the user's sign-in   messages were read on a computer: the number on their iPhones' icon follows
 //   POST {reaction: {message, by}} + x-roar-hook   someone reacted to a message (supabase/reaction-push.sql, Alex,
 //                               18 Dec 2026): tell its author, unless the chat is muted or they block the reactor
 //   POST {mail} + x-live-key   a new mail seen by RoarMail Live's Inbox watch: tell its owner's devices
@@ -139,7 +142,7 @@ async function apns(endpoint: string, note: { to?: string; title: string; body: 
       ...(note.tag ? { 'apns-collapse-id': note.tag.slice(0, 64) } : {}),
     },
     // Do Not Disturb (supabase/status.sql): 'passive' lands quietly in the notification list, no sound, no banner
-    body: JSON.stringify({ aps: { alert: { title: note.title, body: note.body }, ...(typeof note.badge === 'number' ? { badge: note.badge } : {}), sound: note.passive ? undefined : soundFile(sound), 'thread-id': note.room || 'roarme', ...(note.sender ? { 'mutable-content': 1 } : {}), ...(note.passive ? { 'interruption-level': 'passive' } : note.urgent ? { 'interruption-level': 'time-sensitive' } : {}) }, room: note.room || '', ...(note.to ? { to: note.to } : {}), ...(note.sender ? { sender: note.sender } : {}) }),
+    body: JSON.stringify({ aps: { alert: { title: note.title, body: note.body }, ...(typeof note.badge === 'number' ? { badge: note.badge } : {}), sound: note.passive ? undefined : soundFile(sound), 'thread-id': note.room || 'roarme', ...(note.sender ? { 'mutable-content': 1 } : {}), ...(note.passive ? { 'interruption-level': 'passive' } : note.urgent ? { 'interruption-level': 'time-sensitive' } : {}) }, room: note.room || '', ...(note.passive || !soundFile(sound) ? {} : { tone: soundFile(sound) }), ...(note.to ? { to: note.to } : {}), ...(note.sender ? { sender: note.sender } : {}) }),
   })
   if (r.status === 403) apnsJwt = null // a token Apple no longer takes: a fresh one next time
   // a token for an app that is gone: treated as gone, like Web Push's 410
@@ -161,11 +164,11 @@ async function voip(token: string, data: Record<string, unknown>) {
   if (r.status === 400) { const t = await r.text(); return new Response(t, { status: /BadDeviceToken|DeviceTokenNotForTopic/.test(t) ? 410 : 400 }) }
   return r
 }
-async function voipAll(user: string, data: Record<string, unknown>) {
+async function voipAll(user: string, data: Record<string, unknown>, keep = '') {
   const { data: rows } = await sb.from('roar_voip_tokens').select('token').eq('user_id', user)
   let ok = 0
   const gone: string[] = []
-  await Promise.all((rows || []).map(async (x) => {
+  await Promise.all((rows || []).filter((x) => x.token !== keep).map(async (x) => {
     try {
       const r = await voip(x.token, data)
       if (r.ok) ok++
@@ -179,7 +182,8 @@ async function voipAll(user: string, data: Record<string, unknown>) {
 
 async function push(t: { endpoint: string; p256dh: string; auth: string; sound?: string | null; user_id?: string }, note0: { title: string; body: string; room?: string; tag?: string; silent?: boolean; passive?: boolean; urgent?: boolean; badge?: number; sender?: { id: string; name: string; avatar: string; group?: string } }, topic = TOPIC) {
   // the account it is for: one device can hold several RoarMe accounts (26 Nov), and a tap opens the right one
-  const note = { ...note0, to: t.user_id || '' }
+  // Sound When a Message Arrives off on a computer or a browser too: shown, with no sound
+  const note = { ...note0, to: t.user_id || '', silent: !!note0.silent || t.sound === 'off' }
   if (t.endpoint.startsWith(APNS)) return apns(t.endpoint, note, t.sound, topic)
   const r = await fetch(t.endpoint, {
     method: 'POST',
@@ -202,7 +206,7 @@ async function test(req: Request, app = '') {
   for (const t of subs) {
     const device = t.endpoint.startsWith(APNS) ? 'iPhone app' : /iPhone|iPad/.test(t.ua) ? 'iPhone' : /Android/.test(t.ua) ? 'Android' : /Mac/.test(t.ua) ? 'Mac' : /Windows/.test(t.ua) ? 'Windows' : 'Browser'
     try {
-      const r = await push(t, { title: app === 'mail' ? 'RoarMail' : 'RoarMe', body: 'Notifications work on this device ✓', room: '', tag: `test-${Date.now()}` }, app === 'mail' ? MAIL_TOPIC : TOPIC)
+      const r = await push(t, { title: app === 'mail' ? 'RoarMail' : 'RoarMe', body: 'Notifications work on this device ✓', room: '', tag: `test-${Date.now()}`, ...(app === 'mail' ? {} : { sender: { id: user.id, name: 'RoarMe', avatar: '' } }) }, app === 'mail' ? MAIL_TOPIC : TOPIC)
       results.push({ device, status: r.status, said: r.ok ? 'ok' : (await r.text()).slice(0, 160) })
       if (r.status === 404 || r.status === 410) await sb.from(table).delete().eq('endpoint', t.endpoint)
     } catch (e) { results.push({ device, status: 0, said: String(e).slice(0, 160) }) }
@@ -220,13 +224,14 @@ async function notify(id: string) {
     sb.from('roar_rooms').select('kind, title').eq('id', m.room_id).maybeSingle(),
     sb.from('roar_profiles').select('display_name, username, avatar_url, privacy').eq('id', m.user_id).maybeSingle(),
   ])
-  // each iPhone's sound (select * keeps working before supabase/push-sound.sql adds the column)
-  const phones = (targets as { endpoint: string }[]).filter((t) => t.endpoint.startsWith(APNS)).map((t) => t.endpoint)
+  // each device's sound (select * keeps working before supabase/push-sound.sql adds the column)
+  const devices = (targets as { endpoint: string }[]).map((t) => t.endpoint)
   const sounds = new Map<string, string | null>()
-  const noBadge = new Set<string>() // iPhones with Unread Count on the App Icon off (supabase/badge.sql)
+  const noBadge = new Set<string>() // devices with Unread Count on the App Icon off (supabase/badge.sql)
   const urgents = new Map<string, string>() // each iPhone's sound for mentions and Urgent messages (supabase/sounds-more.sql)
-  if (phones.length) {
-    const { data: rows } = await sb.from('roar_push_subs').select('*').in('endpoint', phones)
+  // fifty at a time: the addresses travel in the request's own, which has a limit
+  for (let i = 0; i < devices.length; i += 50) {
+    const { data: rows } = await sb.from('roar_push_subs').select('*').in('endpoint', devices.slice(i, i + 50))
     for (const x of rows || []) { sounds.set(x.endpoint, x.sound ?? null); if (x.badge === false) noBadge.add(x.endpoint); if (x.urgent) urgents.set(x.endpoint, x.urgent) }
   }
   // each person's own settings for this chat (supabase/mute-more.sql; select * keeps working before it is run):
@@ -281,7 +286,7 @@ async function notify(id: string) {
       body: t.preview ? (group ? `${nm}${t.mention ? ' mentioned you' : ''}: ${text}` : text).slice(0, 180) : t.mention ? `${nm} mentioned you` : 'New message',
       room: m.room_id,
       tag: `msg-${m.id}`, // one per message: the same tag for a whole chat made each new message wipe the one before it (17 Dec)
-      count: t.unread,
+      count: noBadge.has(t.endpoint) ? undefined : t.unread,
       badge: noBadge.has(t.endpoint) ? 0 : badges.has(t.user_id) ? Math.max(1, badges.get(t.user_id) || 0) : undefined,
       silent: !!own?.silent || dnd.has(t.user_id) || quiet,
       passive: dnd.has(t.user_id) || quiet,
@@ -344,6 +349,7 @@ async function capsule(id: string, by: string | null) {
     return w?.display_name || (w?.username ? `@${w.username}` : 'Someone')
   }
   let people: string[] = []
+  const chat = new Map<string, { silent?: boolean; sound?: string | null }>() // each one's own settings for this chat
   let note: { title: string; body: string; room: string; tag: string }
   if (by) {
     people = [c.user_id]
@@ -353,6 +359,7 @@ async function capsule(id: string, by: string | null) {
       sb.from('roar_members').select('*').eq('room_id', c.room_id).neq('user_id', c.user_id),
       sb.from('roar_blocks').select('blocker').eq('blocked', c.user_id),
     ])
+    for (const x of mem || []) chat.set(x.user_id, x)
     const blocking = new Set((blocks || []).map((b) => b.blocker))
     const now = Date.now()
     people = (mem || []).filter((x) => !blocking.has(x.user_id) && !(x.muted && (!x.muted_until || new Date(x.muted_until).getTime() > now))).map((x) => x.user_id)
@@ -370,8 +377,9 @@ async function capsule(id: string, by: string | null) {
   const gone: string[] = []
   await Promise.all((subs || []).map(async (t) => {
     try {
+      const own = chat.get(t.user_id)
       const quiet = dnd.has(t.user_id)
-      const x = await push({ ...t, sound: quiet ? 'off' : t.sound }, { ...note, silent: quiet, passive: quiet })
+      const x = await push({ ...t, sound: quiet || own?.silent || t.sound === 'off' ? 'off' : own?.sound || t.sound }, { ...note, silent: quiet, passive: quiet })
       if (x.ok) sent++
       else if (x.status === 404 || x.status === 410) gone.push(t.endpoint)
     } catch (e) { console.log('push failed', String(e)) }
@@ -470,6 +478,33 @@ async function callEnd(id: string) {
   return { sent: await voipAll(c.callee, { callId: c.id, cancel: true }) }
 }
 
+// a call taken on one device (28 Dec 2026): the callee's other iPhones stop ringing
+async function taken(id: string, keep: string) {
+  const { data: c } = await sb.from('roar_calls').select('id, callee').eq('id', id).maybeSingle()
+  if (!c?.callee) return { sent: 0 }
+  return { sent: await voipAll(c.callee, { callId: c.id, cancel: true }, keep) }
+}
+
+// messages read on a computer (28 Dec 2026: every device is always told, so the iPhone's icon counted them too): its number
+// follows, with nothing shown and no sound
+async function seen(req: Request) {
+  const { data: { user } } = await sb.auth.getUser((req.headers.get('Authorization') || '').replace(/^Bearer /, ''))
+  if (!user) return json({ error: 'Sign in first' }, 401)
+  const [{ data: subs }, { data: rows, error }, jwt] = await Promise.all([
+    sb.from('roar_push_subs').select('endpoint, badge').eq('user_id', user.id).like('endpoint', `${APNS}%`),
+    sb.rpc('roar_badge_counts', { ids: [user.id] }),
+    apnsToken(),
+  ])
+  if (error || !jwt) return json({ sent: 0 })
+  const badge = ((rows || []) as { n: number }[])[0]?.n || 0
+  const done = await Promise.all((subs || []).filter((t) => t.badge !== false).map((t) => fetch(t.endpoint, {
+    method: 'POST',
+    headers: { authorization: `bearer ${jwt}`, 'apns-topic': TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5', 'apns-collapse-id': 'badge', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 86400) },
+    body: JSON.stringify({ aps: { badge } }),
+  }).then(async (r) => { await r.body?.cancel(); return r.ok }).catch(() => false)))
+  return json({ sent: done.filter(Boolean).length })
+}
+
 // a reaction (Alex, 18 Dec 2026: "when someone reacts to a message, a notification"): to the message's author, as
 // "Name reacted ❤️ to: words" (in a group "Name reacted ❤️: words" under the group's name); not in a muted chat, not
 // from someone they block; quiet on Do Not Disturb. One per message and person,
@@ -507,7 +542,7 @@ async function reaction(mid: string, by: string) {
       sender: { id: by, name: nm, avatar: pic, ...(group ? { group: room?.title || 'Group' } : {}) },
     }
     try {
-      const x = await push({ ...t, sound: quiet ? 'off' : mem.sound || t.sound }, note)
+      const x = await push({ ...t, sound: quiet || t.sound === 'off' ? 'off' : mem.sound || t.sound }, note)
       if (x.ok) sent++
       else if (x.status === 404 || x.status === 410) gone.push(t.endpoint)
     } catch (e) { console.log('push failed', String(e)) }
@@ -522,6 +557,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
   const body = await req.json().catch(() => ({}))
   if (body?.test === true) return test(req, body.app === 'mail' ? 'mail' : '')
+  if (body?.seen === true) return seen(req)
   // a new mail from RoarMail Live's Inbox watch (26 Nov), with the key it shares with roarmail-creds
   if (body?.mail && typeof body.mail === 'object') {
     const { data: k } = await sb.rpc('roarmail_live_key')
@@ -531,6 +567,9 @@ Deno.serve(async (req) => {
   const c = await getConf()
   if (req.headers.get('x-roar-hook') !== String(c.hook_token)) return json({ error: 'not allowed' }, 403)
   if (typeof body?.callEnd === 'string') return /^[0-9a-f-]{36}$/i.test(body.callEnd) ? json(await callEnd(body.callEnd)) : json({ error: 'no call' }, 400)
+  if (body?.taken && typeof body.taken === 'object') {
+    return /^[0-9a-f-]{36}$/i.test(String(body.taken.call)) ? json(await taken(String(body.taken.call), String(body.taken.keep || ''))) : json({ error: 'no call' }, 400)
+  }
   if (body?.reaction && typeof body.reaction === 'object') {
     const ok = (v: unknown) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
     return ok(body.reaction.message) && ok(body.reaction.by) ? json(await reaction(body.reaction.message, body.reaction.by)) : json({ error: 'no reaction' }, 400)

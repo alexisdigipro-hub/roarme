@@ -18,6 +18,8 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "All your devices now ring for a new message, always, also while you use RoarMe on another one. Only what you muted stays quiet.",
+        "Answer or decline a call on one device, and your others stop ringing at once.",
+        "With the message sound off, or a chat set to Without Sound, notifications on a computer come quietly too, and no message sounds twice there.",
         "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.",
         "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.",
         "A call can be answered while RoarMe is locked, and you talk at once: your chats stay locked until you open them. Smaller, in a call, keeps the sound now.",

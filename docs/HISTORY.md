@@ -1469,3 +1469,14 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   off; iPhone 444 and older may ring twice with the chat list open, until the next TestFlight. In a browser the page in front rings
   itself: sw.js asks it (roarAsk) and shows nothing more; Safari's is shown and closed. A computer's own open chat, in front and
   in use, stays quiet on that computer.
+- 28 Dec 2026, a check of everything about notifications and sounds (Alex: "so that they work very right, it is the most important").
+  Found and put right: (1) a real message passes through the iPhone's NotificationService, Send Test did not: updating(from:) can
+  bring the iPhone's own sound and ours was put back only when there was none, the likely reason the roar was not heard (28 Dec, not
+  proved). Now always ours, by the name roar-push sends (tone); needs a TestFlight. Send Test goes the same way as a message. (2) A call
+  answered or declined on one device rang on on the others: supabase/call-taken.sql, 'taken' in calls.jsx. (3) On a computer a message
+  sounded twice (our sound and the system's), and with the sound off or Without Sound the system's still played: Notification's
+  silent, canChime(). (4) Two messages in one chat: the second showed no new banner there (tag per chat); now msg-<id>. (5) Browsers keep their
+  sound and number switch in roar_push_subs too. (6) Important took the Urgent sound in the app only. (7) A reaction and a Locked
+  Message now follow the chat's and the device's sound off. (8) A sound picked on another device reaches this one's notifications
+  at once. (9) Reading on a computer takes the number on the iPhone's icon down (roar-push seen, tellSeen). All 27 sound files are there,
+  readable, close in loudness (peak 0.79 to 0.90), and named the same in the app, the server and the iPhone. Not heard on a real device.

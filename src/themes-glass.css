@@ -1326,12 +1326,6 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .toast.mo-out {
   html[data-glass]:not([data-still]):not([data-lite]) .cx-pick { animation: mo-win .26s cubic-bezier(.2, .85, .25, 1) backwards; }
   html[data-glass]:not([data-still]):not([data-lite]) .gc-bar, html[data-glass]:not([data-still]):not([data-lite]) .ch-np { animation: mo-drop .24s cubic-bezier(.2, .85, .25, 1) backwards; }
   html[data-glass]:not([data-still]):not([data-lite]) .gc-card, html[data-glass]:not([data-still]):not([data-lite]) .gc-grid > * { animation: mo-pop .26s cubic-bezier(.2, .85, .25, 1) backwards; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > * { animation: mo-pop .24s cubic-bezier(.2, .85, .25, 1) backwards; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(3n + 2) { animation-delay: .03s; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(3n) { animation-delay: .06s; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 4) { animation-duration: .28s; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 7) { animation-duration: .32s; }
-  html[data-glass]:not([data-still]):not([data-lite]) .lock-pad > :nth-child(n + 10) { animation-duration: .36s; }
   html[data-glass]:not([data-still]):not([data-lite]) :is(.pdfv, .pay-win) { animation: mo-win .28s cubic-bezier(.2, .85, .25, 1) backwards; }
   html[data-glass]:not([data-still]):not([data-lite]) :is(.qrs, .prv) { animation: mo-through .26s cubic-bezier(.2, .85, .25, 1) backwards; }
   html[data-glass]:not([data-still]):not([data-lite]) .rmx.rmx-rd { animation: mo-push .28s cubic-bezier(.2, .85, .25, 1) backwards; }

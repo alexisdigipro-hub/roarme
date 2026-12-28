@@ -1056,21 +1056,6 @@ html[data-mode='light'] :is(.fmt-code, .fmt-pre) { background: rgba(16, 32, 58, 
 .load-tap svg { width: 28px; height: 28px; }
 
 /* Passcode Lock */
-.lock { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; }
-.lock-card { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(340px, 100%); padding: 30px 24px 22px; border-radius: 30px; background: var(--panel); border: 1px solid var(--edge); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--shadow); animation: rise .6s var(--ease) both; }
-.lock-card p { margin: 0; color: var(--muted); }
-.lock-card form { position: absolute; opacity: 0; pointer-events: none; }
-.lock-input { width: 1px; height: 1px; }
-.lock-dots { display: flex; gap: 12px; height: 16px; }
-.lock-dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--muted); transition: background .15s, border-color .15s; }
-.lock-dots i.on { background: var(--accent); border-color: var(--accent); }
-.lock-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; margin: 6px 0 4px; }
-.lock-pad button { height: 68px; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass); color: var(--text); font-size: 24px; font-weight: 500; }
-.lock-pad button:hover { background: var(--glass-2); }
-.lock-pad .lock-ghost { background: none; border-color: transparent; font-size: 20px; }
-.lock-pad .lock-go { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-size: 16px; font-weight: 700; }
-.lock-pad .lock-go:disabled { opacity: .4; }
-.lock-card.shake { animation: shake .45s ease; }
 @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
 /* Two-step verification */
@@ -1129,7 +1114,7 @@ html[data-desktop='win32'] { --bar: 32px; }
 html[data-desktop], html[data-desktop] body { overflow: hidden; overscroll-behavior: none; }
 html[data-desktop] #root { height: 100% !important; margin-top: 0 !important; padding-top: var(--bar) !important; }
 html[data-desktop] body::after { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--bar); z-index: 999; -webkit-app-region: drag; }
-html[data-desktop] :is(.modal-back, .call, .lock, .viewer) { -webkit-app-region: no-drag; }
+html[data-desktop] :is(.modal-back, .call, .lkn, .viewer) { -webkit-app-region: no-drag; }
 
 /* pictures always round, never stretched (16 Oct) */
 .av img { position: absolute; inset: 0; }
@@ -4415,8 +4400,7 @@ html.kb-native:root:root .bw { top: 0 !important; bottom: 0 !important; height: 
 html.kb-native:root:root .as-back > .as-sheet { box-sizing: border-box; height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)) !important; max-height: none !important; padding-bottom: var(--kbh, 0px) !important; }
 html.kb-native:root:root .as-sheet .as-send { bottom: calc(var(--kbh, 0px) + 8px) !important; transition: bottom .28s cubic-bezier(.2, .8, .2, 1); }
 html.kb-native:root:root .te-back > .te-sheet { box-sizing: border-box; max-height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(var(--kbh, 0px) + 14px) !important; }
-html.kb-native:root:root .lock { padding-bottom: calc(var(--kbh, 0px) + 24px) !important; }
-html.in-shell :is(.modal-back, .bw, .as-sheet, .te-sheet, .lock) { transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
+html.in-shell :is(.modal-back, .bw, .as-sheet, .te-sheet) { transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
 /* a chat with a wallpaper of its own: the same wallpaper also lies behind the whole screen, so under the keyboard it is
    the chat's wallpaper that shows, not the app's (a phone only: on a wide screen the chat is one column of two) */
 @media (max-width: 760px) {
@@ -4849,7 +4833,6 @@ html:root:root .apx-name .accents .acc small { display: none; }
 }
 
 /* Face ID / Touch ID on the lock (19 Nov 2026) */
-.lock-bio { min-width: 160px; }
 
 /* The round arrow back to the newest messages (Alex, 19 Nov): over the microphone, its size, 10px above the writing
    box; it rises in like a drop when one has scrolled up far enough */
@@ -4862,12 +4845,6 @@ html:is([data-lite], [data-still]) .compose-wrap > .to-latest { animation: none;
 /* The lock fills the phone's screen (Alex, 19 Nov: "fill the screen, no gaps left and right, a little room all
    round"): the card runs to 10px from every edge (past the clock and the home line), its keys grow with the width */
 @media (max-width: 760px) {
-  html:root:root .lock { padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px); place-items: stretch; }
-  html:root:root .lock-card { width: 100%; height: 100%; box-sizing: border-box; justify-content: center; gap: 18px; padding: 24px 16px; }
-  html:root:root .lock-pad { grid-template-columns: repeat(3, min(84px, 24vw)); gap: 16px 22px; margin: 10px 0 6px; }
-  html:root:root .lock-pad button { width: min(84px, 24vw); height: min(84px, 24vw); font-size: 30px; }
-  html:root:root .lock-pad .lock-go { font-size: 18px; }
-  html:root:root .lock-dots { gap: 16px; }
 }
 
 /* The contact card keeps every piece whole when the window is short (Alex, 19 Nov: with the keyboard up for Notes the
@@ -4886,7 +4863,6 @@ html:root:root:root:root .compose-wrap > .round.to-latest { left: auto !importan
 
 /* The lock on a phone is one surface: no card on the wallpaper, its contents straight on the whole screen (Alex, 19 Nov) */
 @media (max-width: 760px) {
-  html:root:root .lock-card { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 
 /* The attach sheet's inside ends above its tab bar (Alex, 20 Nov: Transfer's button stayed under the bar): room for the
@@ -10755,3 +10731,41 @@ html:root em.mrk-u { text-decoration: underline; text-underline-offset: .14em; }
 html:root em.mrk-s { text-decoration: line-through; }
 html:root em.mrk-u.mrk-s { text-decoration: underline line-through; }
 html:root .gname em.mrk { text-decoration-color: var(--gn2); }
+
+/* The passcode lock (Alex, 28 Dec 2026, no. 25; lock.jsx). --lku is one pixel of the drawing, 956 high, smaller on a shorter screen. */
+.lkn { position: fixed; inset: 0; z-index: 100; overflow: hidden; color: var(--text); --lku: min(1px, calc(100dvh / 956)); --lkey: rgba(255, 255, 255, .62); --lrim: rgba(255, 255, 255, .9); --ldown: #fff; --lbad: #c62f2f; background: radial-gradient(120% 60% at 50% 0, #cfe3f5, transparent 70%), linear-gradient(170deg, #e4eef7, #e9ebf5 60%, #efeef2); }
+html[data-mode='dark'] .lkn { --lkey: rgba(255, 255, 255, .09); --lrim: rgba(255, 255, 255, .13); --ldown: rgba(255, 255, 255, .26); --lbad: #ff7a70; background: radial-gradient(120% 55% at 50% 0, #27323d, transparent 70%), linear-gradient(170deg, #1b1d21, #0f0f12); }
+.lkn-in { height: 100%; box-sizing: border-box; padding-top: max(calc(172 * var(--lku)), calc(var(--sat, env(safe-area-inset-top, 0px)) + 20px)); display: flex; flex-direction: column; align-items: center; }
+.lkn-id { display: flex; flex-direction: column; align-items: center; flex: none; }
+.lkn-hero { height: calc(176 * var(--lku)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(18 * var(--lku)); }
+.lkn-hero .rm-mark { width: calc(104 * var(--lku)); height: calc(104 * var(--lku)); overflow: visible; }
+html[data-theme] .lkn-hero .wordmark b.wm { font-size: calc(22 * var(--lku)); line-height: 1; }
+.lkn-say { margin: calc(24 * var(--lku)) 0 0; font-size: max(14px, calc(17 * var(--lku))); line-height: 22px; font-weight: 500; text-align: center; color: var(--text); }
+.lkn-say.lkn-no { color: var(--lbad); }
+.lkn-dots { display: flex; gap: calc(18 * var(--lku)); margin-top: calc(16 * var(--lku)); }
+.lkn-dots i { width: calc(14 * var(--lku)); height: calc(14 * var(--lku)); border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .55; transition: transform .16s; }
+.lkn-dots i.lkn-on { background: currentColor; opacity: 1; transform: scale(1.12); }
+.lkn-pad { flex: none; display: grid; grid-template-columns: repeat(3, calc(80 * var(--lku))); gap: calc(14 * var(--lku)) calc(24 * var(--lku)); margin-top: calc(34 * var(--lku)); }
+html:root:root .lkn-pad button { width: calc(80 * var(--lku)); height: calc(80 * var(--lku)); padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; font-size: calc(34 * var(--lku)); font-weight: 400; line-height: 1; color: var(--text); background: var(--lkey); box-shadow: inset 0 0 0 1px var(--lrim); -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform .16s, opacity .2s; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+html:root:root .lkn-pad button:active { transform: scale(.92); background: var(--ldown); }
+html:root:root .lkn-pad button.lkn-k { background: none; box-shadow: none; }
+.lkn-k svg { width: calc(34 * var(--lku)); height: calc(34 * var(--lku)); }
+html:root:root .lkn-pad button.lkn-off { opacity: 0; pointer-events: none; }
+html:root:root .lkn-wait .lkn-n { opacity: .35; pointer-events: none; }
+html:root:root .lkn-forgot { flex: none; margin-top: max(12px, calc(38 * var(--lku))); height: max(36px, calc(44 * var(--lku))); padding: 0 22px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--lkey); box-shadow: inset 0 0 0 1px var(--lrim); }
+.lkn-bad :is(.lkn-hero, .lkn-dots) { animation: lkn-shake .42s; }
+@keyframes lkn-shake { 20% { transform: translateX(-11px); } 45% { transform: translateX(9px); } 70% { transform: translateX(-6px); } 88% { transform: translateX(3px); } }
+.lkn-out { pointer-events: none; transition: opacity .36s .22s; }
+.lkn-out .rm-mark rect { transition: transform .5s cubic-bezier(.3, .9, .3, 1), opacity .4s; }
+.lkn-gone { opacity: 0; }
+.lkn-gone .rm-mark rect { opacity: 0; transform: translateY(-420px); }
+.lkn-gone .rm-mark rect:nth-child(even) { transform: translateY(420px); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .lkn { --lku: min(1px, calc(100dvh / 470)); }
+  .lkn-in { padding: 0 24px; display: grid; grid-template-columns: auto auto; place-content: center; place-items: center; column-gap: 64px; }
+  .lkn-pad { grid-row: 1 / 3; grid-column: 2; margin: 0; }
+  .lkn-id { align-self: end; }
+  html:root:root .lkn-forgot { align-self: start; }
+}
+html:is([data-still], [data-lite]) .lkn :is(*, *::before) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .lkn * { animation: none; transition: none; } }

@@ -1,5 +1,14 @@
 /* RoarMe in German (Alex, 1 Dec): English interface text -> German, exact matches of whole texts (What's New lines too), and PAT for the texts with names and numbers. */
 export const EL = {
+  "Enter Passcode": "Code eingeben",
+  "Wrong passcode": "Falscher Code",
+  "Forgot Passcode": "Code vergessen",
+  "Sign out?": "Abmelden?",
+  "You sign in again and set a new passcode. Your chats stay.": "Du meldest dich neu an und legst einen neuen Code fest. Deine Chats bleiben.",
+  "RoarMe locks when the call ends": "RoarMe sperrt sich nach dem Anruf",
+  "The passcode screen has a new look: our mark on top, keys of glass, Face ID beside the 0. As it opens, the mark parts like a gate.": "Der Code-Bildschirm sieht neu aus: unser Zeichen oben, Tasten aus Glas, Face ID neben der 0. Beim Öffnen teilt sich das Zeichen wie ein Tor.",
+  "The passcode lock no longer cuts a call: it waits for the end of it. After five wrong codes it waits 30 seconds, and Forgot Passcode asks before it signs you out.": "Die Code-Sperre beendet keinen Anruf mehr: Sie wartet, bis er vorbei ist. Nach fünf falschen Codes wartet sie 30 Sekunden, und „Code vergessen“ fragt, bevor es dich abmeldet.",
+  "With a passcode on, your chats are hidden when you switch between apps on your iPhone.": "Mit Code sind deine Chats verborgen, wenn du auf dem iPhone zwischen Apps wechselst.",
   "Calls are off for now.": "Anrufe sind zurzeit aus.",
   "RoarMe is not taking new people right now. Try again another day.": "RoarMe nimmt gerade keine neuen Leute auf. Versuch es an einem anderen Tag.",
   "Hold to record video · Tap for voice": "Halten für Video · Tippen für Sprache",
@@ -624,7 +633,6 @@ export const EL = {
   "End": "Beenden",
   "End call": "Anruf beenden",
   "English": "Englisch",
-  "Enter your passcode": "Gib deinen Code ein",
   "Everybody": "Alle",
   "Export Chat History…": "Export",
   "Export Chat History": "Export",
@@ -648,7 +656,6 @@ export const EL = {
   "For this chat only, on this computer.": "Nur für diesen Chat, auf diesem Computer.",
   "For this computer.": "Für diesen Computer.",
   "Forever": "Für immer",
-  "Forgot it? Sign out": "Vergessen? Abmelden",
   "Forgot password?": "Passwort vergessen?",
   "Forgot your password?": "Passwort vergessen?",
   "Forward": "Weiterleiten",
@@ -3473,4 +3480,7 @@ export const PAT = [
   ["^(\\d+) files are over (\\d+) MB, the most a chat takes\\.$", "$1 Dateien sind größer als $2 MB, das Limit im Chat."],
   ["^Over (\\d+) MB, the most a chat takes\\.$", "Über $1 MB, das Limit im Chat."],
   ["^(.+) is over (\\d+) MB, the most a chat takes\\.$", "$1 ist größer als $2 MB, das Limit im Chat."],
+  ["^Try again in (\\d+) sec$", "Neuer Versuch in $1 s"],
+  ["^Wrong passcode, 2 tries left$", "Falscher Code, noch 2 Versuche"],
+  ["^Wrong passcode, 1 try left$", "Falscher Code, noch 1 Versuch"],
 ]

@@ -1,0 +1,24 @@
+{
+  "bundleId": "com.themadlions.roarmail",
+  "version": "1.0.0",
+  "release": "MANUAL",
+  "availability": "leave",
+  "subtitle": "All your mail, one calm inbox",
+  "privacyPolicyUrl": "https://themadlions.com/legal/roarmail/#privacy",
+  "primaryCategory": "PRODUCTIVITY",
+  "secondaryCategory": "BUSINESS",
+  "copyright": "2026 The Mad Lions",
+  "supportUrl": "https://themadlions.com/lab/roarmail/",
+  "promotionalText": "Gmail, iCloud, Outlook, Yahoo and any IMAP account in one calm inbox, by Day and by Night.",
+  "keywords": "email,mail,inbox,gmail,outlook,icloud,yahoo,imap,smtp,client,accounts,unified,compose,attachments",
+  "description": "RoarMail brings all your mail accounts together in one calm, clear app.\n\nAll your accounts\nGmail, iCloud, Outlook, Yahoo, AOL or any other account with IMAP. See every Inbox at once, or each account on its own.\n\nRead\nStarred, with attachments, conversations, the mail of one day or of one sender: one tap on the bar above the list. Swipe a mail to act on it.\n\nWrite\nA clean page for a new mail, a reply or a forward, with your files attached and the account you choose.\n\nNotifications\nHear about a new mail the moment it arrives, and choose which accounts may tell you.\n\nContacts\nThe people you write to, with their names and pictures.\n\nYour look\nDay and Night, twenty-four colours, wallpapers, text size and One-Hand Mode, which brings the buttons down by your thumb.\n\nPrivate\nLock RoarMail with a passcode and Face ID. Your mail stays with your own mail provider: we do not keep it, we show no ads and we do not track you.\n\nRoarMail opens with a free Roar Account. Made by The Mad Lions, a film production company.",
+  "demoAccountRequired": true,
+  "reviewFrom": "com.themadlions.roarme",
+  "ageRating": {
+    "messagingAndChat": true,
+    "userGeneratedContent": false,
+    "sharedLocation": false,
+    "socialMedia": false
+  },
+  "reviewNotes": "1. PURPOSE AND AUDIENCE\nRoarMail is a mail app for iPhone: it shows the mail of the accounts a person already has (Gmail, iCloud, Outlook, Yahoo, AOL, any IMAP account) in one place. It is for anyone with one or more mail accounts. Made by The Mad Lions.\n\n2. HOW TO USE IT\nSign in with the demo account in the review details (a Roar Account, email and password).\n- Mail: All Inboxes and each account. Open a mail, then reply, forward, star, archive or delete it. + writes a new mail, the magnifier searches.\n- Add Account, on the Mail screen: choose the provider. Gmail, iCloud, Yahoo and AOL ask for an app password, which the person makes on the provider's own page (the button there opens it). Outlook signs in on Microsoft's own page with a short code. Other Mail takes any IMAP and SMTP server.\n- Contacts: the person's own address book. Settings: accounts, look, notifications, passcode and Face ID.\nAny mail account of your own can be added to the demo account in the same way, and removed in Settings > ROARMAIL.\n\n3. WHY THERE IS AN ACCOUNT\nThe Roar Account keeps the person's mail accounts and settings, so they are the same on every device, and the passwords of those mail accounts encrypted. Without it the app cannot connect to a mailbox or send notifications.\n\n4. HOW MAIL IS HANDLED\nThe password of a mail account is checked once with its mail server and kept encrypted in Supabase Vault. Mail is read from the person's own mail server when they look, through our mail server, and is not stored by us; the newest mails are kept on the iPhone so they open at once. With notifications on, our server watches the Inbox and sends the sender, subject and first line of a new mail through Apple Push Notification service. This is written in the Privacy Policy, under RoarMail for iPhone.\n\n5. ACCOUNT DELETION\nSettings > Account > Delete My Account. The Roar Account is deleted at once, with its mail accounts and their passwords.\n\n6. PERMISSIONS\nPhotos, camera and microphone: only to attach a picture or a video to a mail. Notifications: new mail. Face ID: only to unlock the app when the person turns it on.\n\n7. EXTERNAL SERVICES\nSupabase (accounts and database), Cloudflare (the mail server that connects to the person's own IMAP and SMTP servers), Apple Push Notification service. No ads, no tracking, no AI, no payments.\n\n8. REGIONS\nThe app works the same in every country.\n\n9. CONTACT\ninfo@themadlions.com"
+}

@@ -1,12 +1,12 @@
-name: RoarRef and Roardino App Store listing
+name: RoarRef, Roardino and RoarMail App Store listing
 
-# Fills the App Store page of RoarRef or Roardino through the App Store Connect API, with the key the TestFlight builds
+# Fills the App Store page of RoarRef, Roardino or RoarMail (mail-ios, for iPhone only) through the App Store Connect API, with the key the TestFlight builds
 # use (the same scripts as RoarMe's, given that app's texts and bundle id). Nothing of it touches RoarMe.
 #  - listing: subtitle, categories, age rating, free price, countries, description, keywords, support and privacy links,
 #    copyright, the build (give its number) and the notes for App Review, from <app>-ios/appstore/listing.json.
 #  - submit: the same, then sends the version to App Review.
 #  - screenshots: takes the iPhone 6.9" and iPad 13" pictures (<app>-ios/appstore/shots.mjs: the live site with a made-up
-#    account) and puts them on the branch appstore-screens-<app> to be looked at. Nothing goes to Apple.
+#    account; RoarMail's own build, with made-up mail) and puts them on the branch appstore-screens-<app> to be looked at. Nothing goes to Apple.
 #  - upload-screenshots: the same pictures, sent to the version (the old ones replaced).
 #  - status: reads what the version still lacks, changes nothing.
 # App Privacy stays for App Store Connect itself.
@@ -16,7 +16,7 @@ on:
       app:
         description: which app
         type: choice
-        options: [roarref, roardino]
+        options: [roarref, roardino, roarmail]
       mode:
         description: listing, submit, screenshots, upload-screenshots or status
         default: status
@@ -36,6 +36,7 @@ env:
   ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
   BUNDLE: com.themadlions.${{ inputs.app }}
   PLATFORM: IOS
+  FOLDER: ${{ inputs.app == 'roarmail' && 'mail' || inputs.app }}-ios
 
 jobs:
   listing:
@@ -48,7 +49,7 @@ jobs:
           node-version: 20
       - run: node scripts/${{ inputs.mode == 'status' && 'appstore-status.mjs' || 'appstore.mjs' }}
         env:
-          LISTING: ${{ inputs.app }}-ios/appstore/listing.json
+          LISTING: ${{ env.FOLDER }}/appstore/listing.json
           BUILD: ${{ inputs.build }}
           SUBMIT: ${{ inputs.mode == 'submit' && '1' || '' }}
 
@@ -56,13 +57,15 @@ jobs:
     if: inputs.mode == 'screenshots' || inputs.mode == 'upload-screenshots'
     runs-on: ubuntu-latest
     env:
-      DIR: ${{ inputs.app }}-ios/appstore
+      DIR: ${{ inputs.app == 'roarmail' && 'mail' || inputs.app }}-ios/appstore
       BRANCH: appstore-screens-${{ inputs.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - if: inputs.app == 'roarmail'
+        run: npm ci --no-audit --no-fund && npm run build:mail
       # Inter, the letters Roardino shows where the phone's own are missing
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
       - run: cd "$DIR" && npm install --no-save --no-audit --no-fund playwright@1.48.2 && npx playwright install --with-deps chromium && node shots.mjs
@@ -76,4 +79,4 @@ jobs:
       - if: inputs.mode == 'upload-screenshots'
         run: node scripts/appstore-shots.mjs
         env:
-          SHOTS_DIR: ${{ github.workspace }}/${{ inputs.app }}-ios/appstore/shots/
+          SHOTS_DIR: ${{ github.workspace }}/${{ env.FOLDER }}/appstore/shots/

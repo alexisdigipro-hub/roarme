@@ -39,7 +39,8 @@ function smear(to, from, w, h) {
 }
 // a copied canvas is empty: the copy of a message or a page takes what the first one shows
 export function copyDrawn(from, to) {
-  const a = from.querySelectorAll('.bmv canvas'), b = to.querySelectorAll('.bmv canvas')
+  const ALL = '.bmv canvas, canvas.vsilk' // the blur over a picture, a voice message's wave
+  const a = from.querySelectorAll(ALL), b = to.querySelectorAll(ALL)
   a.forEach((c, n) => { if (b[n] && c.width) { b[n].width = c.width; b[n].height = c.height; b[n].getContext('2d').drawImage(c, 0, 0) } })
 }
 

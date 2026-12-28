@@ -1481,6 +1481,10 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   Message now follow the chat's and the device's sound off. (8) A sound picked on another device reaches this one's notifications
   at once. (9) Reading on a computer takes the number on the iPhone's icon down (roar-push seen, tellSeen). All 27 sound files are there,
   readable, close in loudness (peak 0.79 to 0.90), and named the same in the app, the server and the iPhone. Not heard on a real device.
+- 28 Dec 2026, the big player on a computer (Alex, a screenshot where the songs were cut at the foot: "the top steady, the songs in a
+  scroll, not the whole player"). player.jsx: notes and songs are in .bpx-low (data-roll), which alone scrolls from 761px up; the cover gives
+  up its size (300 to 110px) so 3 to 4 songs show, the window grows to 860px, a window under 760px high gets smaller buttons and one under
+  640px no cover. useSwipeClose does not close from a list that is scrolled. On a phone .bpx-low is display: contents, the page scrolls whole as before.
 - 28 Dec 2026, a saved song carries what it was given in RoarMe (Alex: "I gave a song a photo and another title; when I saved it, it did
   not take them", and he plays the file in RoarPlay after). They lived only in roar_song_meta; the download gave the file as sent. Now
   src/songTags.js writes the name, artist and cover inside it (ID3 in MP3, WAV and AIFF, atoms in M4A, Vorbis comments in FLAC), the

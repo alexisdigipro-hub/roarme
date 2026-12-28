@@ -31,6 +31,9 @@ export const NEWS = [
         "With a passcode on, your chats are hidden when you switch between apps on your iPhone.",
         "A message that arrives while RoarMe is open on your iPhone now rings, and vibrates when the phone is on silent, also inside the chat you have open.",
       ] },
+      { title: 'On a computer', items: [
+        "The big player is whole in its window: the cover and the buttons stay in place, and only the songs under them scroll.",
+      ] },
     ],
   },
   {

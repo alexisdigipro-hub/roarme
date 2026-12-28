@@ -530,7 +530,7 @@ export function PlayerSheet({ onOpen, onShare }) {
   const sentBy = item ? [item.byName && `Sent by ${item.byName}`, item.at && dayOf(item.at)].filter(Boolean).join(' · ') : ''
   const sleepLeft = typeof p.sleep === 'number' ? Math.max(1, Math.ceil((p.sleep - Date.now()) / 60000)) : 0
   const openNote = () => { setNoteAt(Math.floor(p.at)); setNoteText(''); setPop(pop === 'note' ? '' : 'note') }
-  const sendNote = async () => { if (sending || !noteText.trim()) return; setSending(true); const ok = await player.note(noteText, noteAt); setSending(false); if (ok) { setNoteText(''); setPop('') } }
+  const sendNote = async () => { if (sending || !noteText.trim()) return; setSending(true); const ok = await player.note(noteText, noteAt); setSending(false); if (ok) { setNoteText(''); setPop(''); box.current?.querySelector('.bpx-low')?.scrollTo(0, 0) } }
   const canEdit = !!(p.roomId && nowFile?.path)
   const title = meta?.title || p.title
   const edit = () => { setMenu(false); if (canEdit) setEditing(true) }
@@ -590,29 +590,34 @@ export function PlayerSheet({ onOpen, onShare }) {
               <button type="submit" className="rpl-note-send" disabled={sending || !noteText.trim()} aria-label="Send Note">{RPL_I.send}</button>
             </form>
           )}
-          {p.notes.length > 0 && (
-            <div className="rpl-notes">
-              <small className="rpl-label">Notes</small>
-              {p.notes.map((n) => (
-                <button type="button" key={n.id} className="rpl-nrow" onClick={() => player.jump(n.t)}>
-                  <span className="rpl-at">{mmss(n.t)}</span>
-                  <span className="rpl-ntext"><b>{n.text}</b>{n.by && <small>{n.by}</small>}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {many && (
-            <div className="rpl-list">
-              <small className="rpl-label">Songs in this chat</small>
-              {p.queue.map((q) => {
-                const qm = songMeta(p.roomId, q.file?.path)
-                return (
-                  <button type="button" key={q.key} className={`rpl-row${q.key === p.key ? ' on' : ''}`} onClick={() => player.play(q)}>
-                    <i className={`rpl-dot${qm?.cover ? ' cov' : ''}`} key={q.key === p.key ? 'on' : 'off'} style={qm?.cover ? { backgroundImage: `url("${qm.cover}")` } : undefined}>{q.key === p.key && p.playing ? <span className="rpl-eq"><i /><i /><i /></span> : I.play}</i>
-                    <span className="rpl-name"><b>{qm?.title || q.title}</b><small>{qm?.artist || `${(((q.file?.name || '').match(AUDIO_EXT) || [])[1] || 'audio').toUpperCase()} · ${fmtBytes(q.file?.size)}`}</small></span>
-                  </button>
-                )
-              })}
+          {/* on a computer this part alone scrolls, everything above it stands still; on a phone the whole page scrolls */}
+          {(p.notes.length > 0 || many) && (
+            <div className="bpx-low" data-roll="">
+              {p.notes.length > 0 && (
+                <div className="rpl-notes">
+                  <small className="rpl-label">Notes</small>
+                  {p.notes.map((n) => (
+                    <button type="button" key={n.id} className="rpl-nrow" onClick={() => player.jump(n.t)}>
+                      <span className="rpl-at">{mmss(n.t)}</span>
+                      <span className="rpl-ntext"><b>{n.text}</b>{n.by && <small>{n.by}</small>}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {many && (
+                <div className="rpl-list">
+                  <small className="rpl-label">Songs in this chat</small>
+                  {p.queue.map((q) => {
+                    const qm = songMeta(p.roomId, q.file?.path)
+                    return (
+                      <button type="button" key={q.key} className={`rpl-row${q.key === p.key ? ' on' : ''}`} onClick={() => player.play(q)}>
+                        <i className={`rpl-dot${qm?.cover ? ' cov' : ''}`} key={q.key === p.key ? 'on' : 'off'} style={qm?.cover ? { backgroundImage: `url("${qm.cover}")` } : undefined}>{q.key === p.key && p.playing ? <span className="rpl-eq"><i /><i /><i /></span> : I.play}</i>
+                        <span className="rpl-name"><b>{qm?.title || q.title}</b><small>{qm?.artist || `${(((q.file?.name || '').match(AUDIO_EXT) || [])[1] || 'audio').toUpperCase()} · ${fmtBytes(q.file?.size)}`}</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

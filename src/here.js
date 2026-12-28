@@ -9,6 +9,8 @@ let last = Date.now()
 const byName = typeof navigator !== 'undefined' && (/Windows NT|CrOS/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)))
 const computer = () => (byName || window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) && !window.Capacitor?.isNativePlatform?.()
 export const looking = () => !document.hidden && (!computer() || (document.hasFocus() && Date.now() - last < AWAY))
+// in front, however long ago the mouse moved: what plays by itself goes on (livePic.jsx)
+export const inFront = () => !document.hidden && (!computer() || document.hasFocus())
 let told = typeof document !== 'undefined' && looking()
 const check = () => {
   const now = looking()

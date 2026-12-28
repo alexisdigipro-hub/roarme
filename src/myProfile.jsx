@@ -1,6 +1,7 @@
 // One's own profile (My Profile).
 // (out of Chat.jsx, 22 Dec 2026)
 import { sure } from './sure.jsx'
+import { putPic } from './livePic.jsx'
 import { pickPhoto } from './photoPick.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { USERNAME_RE, cleanUsername, errText, nameOf, supabase } from './lib.js'
@@ -50,21 +51,17 @@ export function Settings({ me, setMe, onClose, inline = false }) {
     setBusy(false)
   }
   const [cropFile, setCropFile] = useState(null) // a picture being adjusted before it is saved
-  const pickPic = async (file) => {
+  const pickPic = async (file, motion) => {
     setCropFile(null)
     if (!file) return
-    const path = `${me.id}/avatar-${Date.now()}.jpg`
-    const up = await supabase.storage.from('roar-avatars').upload(path, file, { contentType: file.type || 'image/jpeg' })
-    if (up.error) { setErr(errText(up.error)); return }
-    const { data } = supabase.storage.from('roar-avatars').getPublicUrl(path)
-    save({ avatar_url: data.publicUrl })
+    try { save({ avatar_url: await putPic(`${me.id}/avatar-${Date.now()}`, file, motion) }) } catch (e) { setErr(errText(e)) }
   }
   const fields = (
     <>
       <div className="info-top">
-        <button type="button" className="pic-pick" onClick={() => pickPhoto(picRef)} title="Change your picture"><Avatar src={me.avatar_url} name={nameOf(me)} size={96} /><span>Change</span></button>
-        <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
-        {cropFile && <CropModal file={cropFile} title="Your photo" onDone={pickPic} onClose={() => setCropFile(null)} />}
+        <button type="button" className="pic-pick" onClick={() => pickPhoto(picRef, { video: true })} title="Change your picture"><Avatar src={me.avatar_url} name={nameOf(me)} size={96} /><span>Change</span></button>
+        <input ref={picRef} type="file" accept="image/*,video/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
+        {cropFile && <CropModal file={cropFile} title="Your photo" moves onDone={pickPic} onClose={() => setCropFile(null)} />}
         {me.avatar_url && <button type="button" className="link danger-link pic-remove" onClick={async () => { if ((await sure('Remove your profile photo?'))) save({ avatar_url: '' }) }}>Remove photo</button>}
       </div>
       <label className="field"><span>Name</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on your messages" /></label>
@@ -98,14 +95,14 @@ export function Settings({ me, setMe, onClose, inline = false }) {
       <div className="side-settings mpf">
         <div className={`mpf-card${me.avatar_url ? '' : ' plain'}`} style={me.avatar_url ? undefined : inkOf(nameOf(me))}>
           {me.avatar_url && <img className="mpf-bg" src={me.avatar_url} alt="" aria-hidden="true" decoding="async" />}
-          <button type="button" className="mpf-ava" onClick={() => pickPhoto(picRef)} aria-label="Change Photo"><Avatar src={me.avatar_url} name={nameOf(me)} size={112} /></button>
+          <button type="button" className="mpf-ava" onClick={() => pickPhoto(picRef, { video: true })} aria-label="Change Photo"><Avatar src={me.avatar_url} name={nameOf(me)} size={112} /></button>
           <b data-raw="">{name.trim() || nameOf(me)}</b>
           <span data-raw="">@{username}</span>
-          <button type="button" className="mpf-rb cam" onClick={() => pickPhoto(picRef)} aria-label="Change Photo" title="Change Photo">{CAM_I}</button>
+          <button type="button" className="mpf-rb cam" onClick={() => pickPhoto(picRef, { video: true })} aria-label="Change Photo" title="Change Photo">{CAM_I}</button>
           {me.avatar_url && <button type="button" className="mpf-rb bin" aria-label="Remove photo" title="Remove photo" onClick={async () => { if ((await sure('Remove your profile photo?'))) save({ avatar_url: '' }) }}>{BIN_I}</button>}
-          <input ref={picRef} type="file" accept="image/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
+          <input ref={picRef} type="file" accept="image/*,video/*" hidden onChange={(e) => { setCropFile(e.target.files?.[0] || null); e.target.value = '' }} />
         </div>
-        {cropFile && <CropModal file={cropFile} title="Your photo" onDone={pickPic} onClose={() => setCropFile(null)} />}
+        {cropFile && <CropModal file={cropFile} title="Your photo" moves onDone={pickPic} onClose={() => setCropFile(null)} />}
         <div className="mpf-box">
           <label className="mpf-f"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on your messages" /></label>
           <label className="mpf-f"><span>Username</span><i>@</i><input value={username} onChange={(e) => setUsername(cleanUsername(e.target.value))} autoCapitalize="none" autoCorrect="off" spellCheck={false} /></label>

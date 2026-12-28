@@ -48,7 +48,7 @@ export const NEWS = [
         'RoarTransfer in a chat has one rule wherever you send from, Full Quality too. Free: up to 1 GB at a time, for 1 or 3 days.',
         'Sending with RoarTransfer: the days of the link stand in one bar, all in one row, and on a computer the window is bigger.',
         'Voice messages have a new wave: soft and low, and it swells with the voice while it plays. Slide your finger along it to go where you like. A dot shows the ones you have not heard on this device.',
-        'The little photos beside Seen, in the menu of a message, show whole.',
+        'The photos beside Seen, in the menu of a message, are bigger and show whole.',
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'The name of who has RoarMe Pro is gold, and a light passes over it. It takes the place of the paw.',

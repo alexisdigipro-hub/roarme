@@ -264,6 +264,6 @@ export const NEWS_EL = {
   "B&W: a black and white look with no colour at all. Find it in Settings > Appearance > Colour.": "B&W: μια ασπρόμαυρη όψη χωρίς κανένα χρώμα. Θα τη βρεις στις Ρυθμίσεις > Εμφάνιση > Χρώμα.",
   "Photos and videos you drop or paste into a chat open in the editor first, and the editor stands in the middle of the screen as on the phone.": "Οι φωτογραφίες και τα βίντεο που σέρνεις ή επικολλάς σε ένα chat ανοίγουν πρώτα στον editor, και ο editor στέκεται στη μέση της οθόνης όπως στο κινητό.",
   "Any photo or video opened full screen has Edit: the pen beside Share. Your own is changed in its place, someone else's goes back as your edited copy.": "Κάθε φωτογραφία ή βίντεο που ανοίγεις σε πλήρη οθόνη έχει Edit: το μολύβι δίπλα στο Share. Η δική σου αλλάζει στη θέση της, του άλλου πάει πίσω ως δικό σου επεξεργασμένο αντίγραφο.",
-  "The little photos beside Seen, in the menu of a message, show whole.": "Οι μικρές φωτογραφίες δίπλα στο «Το είδε», στο μενού ενός μηνύματος, φαίνονται ολόκληρες.",
+  "The photos beside Seen, in the menu of a message, are bigger and show whole.": "Οι φωτογραφίες δίπλα στο «Το είδε», στο μενού ενός μηνύματος, είναι μεγαλύτερες και φαίνονται ολόκληρες.",
   "Drag files into a chat and drop them on Uncompressed, Compressed or RoarTransfer, to choose how they go.": "Σύρε αρχεία σε ένα chat και άφησέ τα στο Χωρίς συμπίεση, Με συμπίεση ή RoarTransfer, για να διαλέξεις πώς θα σταλούν.",
 }

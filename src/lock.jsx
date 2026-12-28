@@ -278,7 +278,7 @@ export function LockScreen({ onUnlock, onSignOut }) {
   // the keypad; a computer's keys still type, Backspace takes one off and Enter tries a code of unknown length
   const keyRef = useRef(null)
   keyRef.current = (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.sure-back')) return
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.sure-back, .cx, .gc-screen:not(.small)')) return
     if (/^\d$/.test(e.key)) { e.preventDefault(); press(e.key) }
     else if (e.key === 'Backspace') { e.preventDefault(); del() }
     else if (e.key === 'Enter' && !len && codeRef.current.length >= 4 && !busy.current && !waitLeft()) { e.preventDefault(); try1(codeRef.current, true) }

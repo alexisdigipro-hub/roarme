@@ -10772,3 +10772,7 @@ html:root:root .lkn-forgot { flex: none; margin-top: max(12px, calc(38 * var(--l
 }
 html:is([data-still], [data-lite]) .lkn :is(*, *::before) { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .lkn * { animation: none; transition: none; } }
+
+/* A call over the passcode lock (Alex, 28 Dec 2026; callHost.jsx): it goes on there, with the lock under it */
+html.lkn-shut :is(.cx, .cx-ban, .cx-pill, .gc-screen) { z-index: 101; }
+html.lkn-shut .toast { z-index: 102; }

@@ -8,8 +8,9 @@ import { Auth, MfaGate, NewPassword, Onboarding } from './Auth.jsx'
 // the app itself comes in its own file, fetched at once beside the sign-in check (2 Dec: the sign-in page no longer
 // waits for the whole app's 1.3 MB of code before it can show)
 // (in the RoarMail app the same frame round the mail alone: mailApp.jsx, mailOnly.js)
-const chatFile = import.meta.env.MODE === 'mail' ? import('./mailApp.jsx') : import('./Chat.jsx')
+const chatFile = import.meta.env.MODE === 'mail' ? import('./mailApp.jsx') : import('./callHost.jsx')
 const Chat = lazy(() => chatFile)
+const CALLS = import.meta.env.MODE !== 'mail' // the chats come with the calls, which go on over the lock (callHost.jsx)
 import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { wearStart } from './appConf.js'
@@ -143,7 +144,18 @@ export default function App() {
   if (!session) return <Auth />
   if (!aal) return <Splash />
   if (aal === 'need') return <MfaGate onDone={() => setAal('ok')} />
-  if (locked) return <LockScreen onUnlock={unlock} onSignOut={() => { clearLock(); supabase.auth.signOut({ scope: 'local' }) }} />
+  // locked or not, the same two places: the lock over the calls, which stay as the chats come and go
+  const ready = !!profile && !recovering && !blocked
+  if (ready) bindLocal(uid) // this account's own folders, pins and the rest on the device (acctLocal.js)
+  const home = ready && (CALLS || !locked) ? <Suspense fallback={locked ? null : <Splash />}><Chat me={profile} setMe={setProfile} locked={locked} /></Suspense> : null
+  if (locked || ready) {
+    return (
+      <>
+        {locked && <LockScreen onUnlock={unlock} onSignOut={() => { clearLock(); supabase.auth.signOut({ scope: 'local' }) }} />}
+        {home}
+      </>
+    )
+  }
   if (recovering) return <NewPassword onDone={() => setRecovering(false)} />
   if (blocked) {
     return (
@@ -155,7 +167,5 @@ export default function App() {
       </div>
     )
   }
-  if (!profile) return <Onboarding user={session.user} onDone={setProfile} />
-  bindLocal(uid) // this account's own folders, pins and the rest on the device (acctLocal.js)
-  return <Suspense fallback={<Splash />}><Chat me={profile} setMe={setProfile} /></Suspense>
+  return <Onboarding user={session.user} onDone={setProfile} />
 }

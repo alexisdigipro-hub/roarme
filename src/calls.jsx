@@ -78,7 +78,7 @@ function ringer(kind) {
 
 const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 
-export function useCalls({ me, people, loadPeople, toast }) {
+export function useCalls({ me, people, loadPeople, toast, locked }) {
   const [call, setCall] = useState(null) // { id, peer, roomId, video, lk, dir, stage, liveAt, muted, camOff }
   const callRef = useRef(null)
   callRef.current = call
@@ -489,7 +489,7 @@ export function useCalls({ me, people, loadPeople, toast }) {
   }), [me.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const screen = call && (
-    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} onFlip={flipCam} onVideoOn={videoOn} onSpeaker={toggleSpeaker} speakerOk={hasSpeaker()} meId={me.id} />
+    <CallScreen call={call} local={local.current} remote={remote.current} onAccept={accept} onDecline={decline} onHangup={hangup} onMute={toggleMute} onCam={toggleCam} onFlip={flipCam} onVideoOn={videoOn} onSpeaker={toggleSpeaker} speakerOk={hasSpeaker()} meId={me.id} locked={locked} />
   )
   return { startCall, screen, inCall: !!call }
 }
@@ -583,7 +583,7 @@ function IncomingPick({ kind, peer, roomId, meId, onDecline, onClose, onCustom }
   )
 }
 
-function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam, onFlip, onVideoOn, onSpeaker, speakerOk, meId }) {
+function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute, onCam, onFlip, onVideoOn, onSpeaker, speakerOk, meId, locked }) {
   const [small, setSmall] = useState(false)
   const [pick, setPick] = useState('') // '' | 'msg' | 'remind': the choices over an incoming call (Alex, 6 Dec 2026)
   const ringingIn = call.dir === 'in' && call.stage === 'ringing'
@@ -628,6 +628,7 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
     return (
       <OnTop>
         <div className="cx-pill" style={{ '--cx-h': hue }} onClick={() => setSmall(false)} role="button" tabIndex={0}>
+          {remote && <Video stream={remote} className="call-audio" />}
           <Avatar src={peer.avatar_url} name={nameOf(peer)} size={34} />
           <div className="cx-ban-t"><b>{nameOf(peer)}</b><span>{tr(status)}</span></div>
           <div className="cx-ban-a" onClick={(e) => e.stopPropagation()}>
@@ -656,12 +657,12 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
         {call.video && local && (call.stage !== 'ringing' || call.dir === 'out') && <Video stream={local} muted className={`cx-local${call.camOff ? ' off' : ''}${call.stage === 'ringing' ? ' full' : ''}`} />}
         {ringingIn ? (
           <>
-            {!pick && <div className="cx-pair">
+            {!pick && !locked && <div className="cx-pair">
               <CxBtn icon={CX.msg} label="Message" onClick={() => setPick('msg')} />
               <CxBtn icon={CX.alarm} label="Remind Me" onClick={() => setPick('remind')} />
             </div>}
             {!pick && <div className="cx-two">{answerBtns}</div>}
-            {pick && <IncomingPick kind={pick} peer={peer} roomId={call.roomId} meId={meId} onDecline={onDecline} onClose={() => setPick('')} onCustom={() => { setPick(''); onDecline(); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }} />}
+            {pick && !locked && <IncomingPick kind={pick} peer={peer} roomId={call.roomId} meId={meId} onDecline={onDecline} onClose={() => setPick('')} onCustom={() => { setPick(''); onDecline(); window.dispatchEvent(new CustomEvent('roarme-dm', { detail: { id: peer.id } })) }} />}
           </>
         ) : videoMode ? (
           <div className="cx-vbar">
@@ -676,7 +677,8 @@ function CallScreen({ call, local, remote, onAccept, onDecline, onHangup, onMute
             <div className="cx-row3">
               {speakerOk ? <CxBtn icon={CX.speaker} label="Speaker" cls={call.speaker ? 'on' : ''} onClick={onSpeaker} /> : <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} />}
               <CxBtn icon={call.muted ? CX.micOff : CX.mic} label="Mute" cls={call.muted ? 'on' : ''} onClick={onMute} />
-              <CxBtn icon={CX.add} label="Add Person" onClick={() => window.dispatchEvent(new CustomEvent('roarme-call-add', { detail: { peer: peer.id, video: !!call.video } }))} />
+              {/* locked, the people stay behind the lock; Smaller uncovers its keys */}
+              {locked ? speakerOk && <CxBtn icon={CX.smaller} label="Smaller" onClick={() => setSmall(true)} /> : <CxBtn icon={CX.add} label="Add Person" onClick={() => window.dispatchEvent(new CustomEvent('roarme-call-add', { detail: { peer: peer.id, video: !!call.video } }))} />}
             </div>
             <div className="cx-end"><CxBtn icon={CX.phone} hang label="End" cls="red" onClick={onHangup} /></div>
           </>

@@ -253,7 +253,7 @@ function GroupCallScreen({ open, me, people, roomTitle, canEnd, onClose, toast }
             <span className="gc-title"><b>{roomTitle}</b><small>{stage === 'live' ? `${count} ${count === 1 ? 'person' : 'people'} · Video Chat` : 'Connecting…'}</small></span>
             {canEnd ? <button type="button" className="gc-endall" onClick={() => leave(true)}>End for All</button> : <span className="gc-top-gap" />}
           </div>
-          <div className="gc-grid">{tiles.map((p) => <Tile key={p.id} p={p} me={me} people={people} />)}</div>
+          <div className="gc-grid">{tiles.map((p) => <Tile key={p.id} p={p} me={me} people={people.current} />)}</div>
           <div className="gc-acts">
             <button type="button" className={`gc-btn${!mic ? ' off' : ''}`} onClick={toggleMic} aria-label={mic ? 'Mute' : 'Unmute'}>{mic ? I.mic : MIC_OFF}<small>{mic ? 'Mute' : 'Unmute'}</small></button>
             <button type="button" className={`gc-btn${!cam ? ' off' : ''}`} onClick={toggleCam} aria-label={cam ? 'Camera off' : 'Camera on'}>{cam ? CAM : CAM_OFF}<small>{cam ? 'Camera' : 'Camera off'}</small></button>
@@ -268,7 +268,8 @@ function GroupCallScreen({ open, me, people, roomTitle, canEnd, onClose, toast }
   return createPortal(ui, document.body)
 }
 
-// once in the app: answers roarme-gcall (start or join), shows the call
+// once in the app (callHost.jsx): answers roarme-gcall (start or join), shows the call. people and rooms are refs: what the
+// chats last knew, there under the lock too
 export function GroupCallHost({ me, people, rooms, toast }) {
   const [open, setOpen] = useState(null) // { id, room, video, title, canEnd }
   const openRef = useRef(null)
@@ -278,7 +279,7 @@ export function GroupCallHost({ me, people, rooms, toast }) {
       const { room = null, video = true, id, title } = e.detail || {}
       if (!room && !id) return
       if (openRef.current) { if (openRef.current.id === id || (room && openRef.current.room === room)) return; toast('You are already in a video chat'); return }
-      const r = rooms.find((x) => x.room_id === room)
+      const r = rooms.current.find((x) => x.room_id === room)
       let cid = id
       let startedBy = null
       if (!cid && room) {

@@ -84,6 +84,9 @@ export function callKitLog(callId, name, video, startedAt, liveAt) {
   call('log', { callId, name: name || 'RoarMe', video: !!video, started: startedAt || Date.now(), connected: liveAt || 0 }).catch(() => {})
 }
 
+// this phone's own VoIP token, '' off the iPhone app: the device that takes a call is the one not told to stop ringing
+export const callToken = () => kept
+
 // this account leaves this phone (Sign Out): its calls stop ringing here
 export async function callKitForget(me) {
   if (!hasCallKit() || !me) return

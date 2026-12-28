@@ -30,16 +30,18 @@ self.addEventListener('fetch', (e) => {
 })
 
 const SAFARI = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg/.test(navigator.userAgent)
-// asks the RoarMe page in front (Chat.jsx, roarAsk) if it tells of messages itself: signed in as the one this is for, not
-// locked, its live line up. No answer in 400 ms is a no
+// asks the open RoarMe pages (Chat.jsx, roarAsk) if one tells of messages itself: signed in as the one this is for, not
+// locked, its live line up. No answer in 800 ms is a no
 async function pageTells(to) {
-  const front = (await self.clients.matchAll({ type: 'window' })).find((c) => c.focused && c.visibilityState === 'visible' && c.url.startsWith(APP))
-  if (!front) return false
+  const pages = (await self.clients.matchAll({ type: 'window' })).filter((c) => c.url.startsWith(APP))
+  if (!pages.length) return false
   return new Promise((ok) => {
-    const line = new MessageChannel()
-    line.port1.onmessage = (m) => ok(m.data === true)
-    setTimeout(() => ok(false), 400)
-    front.postMessage({ roarAsk: to }, [line.port2])
+    setTimeout(() => ok(false), 800)
+    for (const p of pages) {
+      const line = new MessageChannel()
+      line.port1.onmessage = (m) => { if (m.data === true) ok(true) }
+      p.postMessage({ roarAsk: to }, [line.port2])
+    }
   })
 }
 
@@ -50,7 +52,7 @@ self.addEventListener('push', (e) => {
     if (typeof d.count === 'number' && self.navigator && 'setAppBadge' in self.navigator) {
       try { if (d.count > 0) await self.navigator.setAppBadge(d.count); else await self.navigator.clearAppBadge() } catch { /* no badge here */ }
     }
-    // every device is always told (28 Dec 2026), so also a page that is in front: it rings and shows it itself, not twice.
+    // every device is always told (28 Dec 2026), so also an open page: it rings and shows it itself, not twice.
     // Safari wants a notification shown for each push, so there it is shown and taken away
     const told = /^(msg|reminder)-/.test(d.tag || '') && await pageTells(d.to || '')
     if (told && !SAFARI) return

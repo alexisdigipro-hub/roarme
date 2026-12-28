@@ -4,7 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL, errText, haptic, nameOf, supabase } from '.
 import { Avatar, I, OnTop } from './ui.jsx'
 import { audioCtx, getPrefs } from './prefs.js'
 import { SPEC, synth } from './sounds.js'
-import { callAudio, callKitAnswered, callKitEnd, callKitLog, callKitOn, callSpeaker, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
+import { callAudio, callKitAnswered, callKitEnd, callKitLog, callKitOn, callSpeaker, callToken, hasCallKit, hasSpeaker, rememberCallName, startCallKit } from './callkit.js'
 import { useTint } from './look.jsx'
 import { addReminder, remindQuick } from './reminders.jsx'
 import { locale, tr } from './i18n.js'
@@ -109,6 +109,8 @@ export function useCalls({ me, people, loadPeople, toast, locked }) {
     pending.current = []
   }, [])
 
+  // taken here: my other devices stop ringing (supabase/call-taken.sql)
+  const taken = (id) => (hasCallKit() && !callToken()) || supabase.rpc('roar_call_taken', { call: id, keep: callToken() }).then(() => {}, () => {})
   const log = (id, patch) => supabase.from('roar_calls').update(patch).eq('id', id).then(() => {})
 
   const lastCall = useRef(null) // the call that just ended: a 'move' that arrives a moment after still takes me along
@@ -241,6 +243,7 @@ export function useCalls({ me, people, loadPeople, toast, locked }) {
     const c = callRef.current
     if (!c || c.dir !== 'in') return
     stopRing.current(); stopRing.current = () => {}
+    taken(c.id)
     if (kitCall.current !== c.id) callKitAnswered(c.id) // kept as an answered call in the Phone app's Recents
     setCall({ ...c, stage: 'connecting', video: withVideo })
     try {
@@ -272,6 +275,7 @@ export function useCalls({ me, people, loadPeople, toast, locked }) {
     if (!c) return
     signal(c.peer.id, 'decline', { callId: c.id, from: me.id }).catch(() => {})
     log(c.id, { status: 'declined', ended_at: new Date().toISOString() })
+    taken(c.id)
     finish()
   }, [me.id, finish]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -408,6 +412,8 @@ export function useCalls({ me, people, loadPeople, toast, locked }) {
           return
         }
         if (!cur || cur.id !== payload.callId) return
+        // answered or declined on another device of mine
+        if (event === 'taken') { if (cur.dir === 'in' && cur.stage === 'ringing') finish(); return }
         if (event === 'answer' && cur.lk) {
           stopRing.current(); stopRing.current = () => {}
           clearTimeout(ringTimer.current)
@@ -477,6 +483,7 @@ export function useCalls({ me, people, loadPeople, toast, locked }) {
       if (row && !row.ended_at) {
         signal(row.caller, 'decline', { callId: id, from: me.id }).catch(() => {})
         log(id, { status: 'declined', ended_at: new Date().toISOString() })
+        taken(id)
       }
     },
     hangup: (id) => { if (callRef.current?.id === id) hangupRef.current?.() },

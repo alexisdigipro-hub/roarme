@@ -248,6 +248,8 @@ if (typeof window !== 'undefined') {
 // An iPhone puts the sound engine to sleep (suspended or interrupted) when RoarMe goes to the back or the keyboard
 // comes up; a sound scheduled on a sleeping engine is lost. So it is woken first and the sound plays once it runs
 // (Alex, 6 Dec: "the send sound still does not play").
+// can a sound be heard now? Not before the first tap or key: then a notification keeps the computer's own sound
+export const canChime = () => audioCtx()?.state === 'running'
 export function chime(kind) {
   try {
     const c = audioCtx()

@@ -42,7 +42,12 @@ final class NotificationService: UNNotificationServiceExtension {
             // from the intent can come without it (Alex, 30 Nov: "the messages did not take the iPhone's sound")
             if #available(iOS 15.0, *), let updated = try? content.updating(from: intent) {
                 let out = (updated.mutableCopy() as? UNMutableNotificationContent) ?? content
-                if out.sound == nil { out.sound = content.sound }
+                // and always, not only when it has none: it can carry the iPhone's own in place of ours (Alex, 28 Dec 2026: "it
+                // came with the iPhone's sound, not the roar"); by its name when roar-push gives it (tone)
+                out.sound = content.sound
+                if content.sound != nil, let tone = content.userInfo["tone"] as? String, tone.hasSuffix(".wav") {
+                    out.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: tone))
+                }
                 if content.interruptionLevel != .active { out.interruptionLevel = content.interruptionLevel }
                 self.finish(out)
             } else { self.finish(content) }

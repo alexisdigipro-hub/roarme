@@ -284,8 +284,8 @@ async function deleteKeys(keys: string[], project: string) {
 // "No download" (Alex, 28 Dec 2026): someone with such a link plays and sees a light copy, never the original. The browser of
 // whoever uploads or shares makes it (light-put, light-done); until there is one the original plays, as before.
 const lightKey = (k: string) => `${k}.light`
-const LIGHT = { 'audio/mp4': 1, 'audio/wav': 1, 'image/jpeg': 1 } as Record<string, number>
-const LIGHT_MAX = 80 * 1024 * 1024
+// the most each kind may weigh: a film is 720p at 2.5 Mbps (light-video.js), so 3 GB is more than two hours
+const LIGHT = { 'audio/mp4': 80 * 1024 ** 2, 'audio/wav': 80 * 1024 ** 2, 'image/jpeg': 80 * 1024 ** 2, 'video/mp4': 3 * GB } as Record<string, number>
 
 async function handle(req: Request): Promise<Response> {
   let b: Record<string, any> = {}
@@ -704,13 +704,13 @@ async function handle(req: Request): Promise<Response> {
     const type = String(b.type || '')
     if (!Object.hasOwn(LIGHT, type)) return json({ error: 'bad type' }, 400)
     if (b.action === 'light-put') {
-      if (!(Number(b.size) > 0) || Number(b.size) > LIGHT_MAX) return json({ error: 'too big' }, 400)
+      if (!(Number(b.size) > 0) || Number(b.size) > LIGHT[type]) return json({ error: 'too big' }, 400)
       return json({ url: await presign('PUT', lightKey(v.file_key), {}, 900) })
     }
     const h = await r2.fetch(at(lightKey(v.file_key)), { method: 'HEAD' })
     const n = Number(h.headers.get('content-length'))
     if (!h.ok || !n) return json({ error: 'not there' }, 404)
-    if (n > LIGHT_MAX) { await r2.fetch(at(lightKey(v.file_key)), { method: 'DELETE' }); return json({ error: 'too big' }, 400) }
+    if (n > LIGHT[type]) { await r2.fetch(at(lightKey(v.file_key)), { method: 'DELETE' }); return json({ error: 'too big' }, 400) }
     const { error } = await sb.from('roarstudio_versions').update({ light: type }).eq('id', v.id)
     return error ? json({ error: error.message }, 500) : json({ ok: true })
   }

@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   check:
-    runs-on: macos-latest
+    # the same macOS and Xcode as macos-latest on an Intel Mac: on 29 Dec 2026 GitHub had no free arm64 one for an hour
+    runs-on: macos-26-intel
     defaults:
       run:
         working-directory: roarscout-ios

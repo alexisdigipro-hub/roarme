@@ -1515,3 +1515,6 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   known from groups alone. Now all of them are read again as RoarMe opens, comes back in front (every 20 s at most) and when its line
   is up again (peopleAgain in Chat.jsx). Also the still of a profile video or a GIF is taken from the frames themselves (videoEdit.js):
   his was 4 KB, which may be a black picture (not opened, being his). Checked in Chromium; not on an iPhone.
+- RoarScout for iPhone (Alex, 29 Dec 2026: "an app for the phone like Cadrage", iPhone first; the name is his, and TestFlight his yes): a
+  director's viewfinder in SwiftUI in roarscout-ios/ (its README), built by roarscout-ios.yml. It lives here only for the App Store key;
+  nothing of it touches RoarMe. Built and seen in the simulator, which has no camera; not on an iPhone yet.

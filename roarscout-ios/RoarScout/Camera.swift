@@ -66,6 +66,7 @@ final class Camera: NSObject, ObservableObject {
     }
 
     private func open(_ found: [AVCaptureDevice]) {
+        guard state != .ready else { return }   // the answer to the question and the app coming to the front both lead here
         lenses = found.map { d in
             let name = d.deviceType == .builtInUltraWideCamera ? L("Ultra wide", "Υπερευρυγώνιος")
                 : d.deviceType == .builtInTelephotoCamera ? L("Tele", "Τηλεφακός") : L("Main", "Κύριος")

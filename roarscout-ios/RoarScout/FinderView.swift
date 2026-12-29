@@ -7,12 +7,15 @@ struct Preview: UIViewRepresentable {
     final class Box: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+        weak var camera: Camera?
+        // which way is up is only known once the layer is on the screen
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { camera?.attach(preview) } }
     }
     func makeUIView(context: Context) -> Box {
         let v = Box()
         v.preview.session = camera.session
         v.preview.videoGravity = .resize   // its box is given the picture's own shape
-        camera.attach(v.preview)
+        v.camera = camera
         return v
     }
     func updateUIView(_ v: Box, context: Context) {}

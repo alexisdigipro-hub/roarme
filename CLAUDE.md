@@ -32,7 +32,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   its Russian and German in i18n-ru.js / i18n-de.js. Lab things in a `lab: true` section.
 - Every change: a dated note at the end of docs/HISTORY.md; if it changes something written here, change it here too.
 - Workflows: pages.yml (site + web app), ios.yml (testflight), desktop.yml (.dmg / Windows), appstore.yml (listing, submit,
-  screenshots, status), mail-ios.yml (RoarMail), transfer-ios.yml, roardino-ios.yml, qubi-ios.yml. The last three live here only for the App Store key.
+  screenshots, status), mail-ios.yml (RoarMail), transfer-ios.yml, roardino-ios.yml, qubi-ios.yml, roarscout-ios.yml. The last four live here only for the App Store key.
 - A deploy keeps the js and css of the week's versions before (scripts/keep-old.mjs), so an app left open never asks for a piece that is gone; part.js loads the page again only if one is.
 - Addresses: roarme.app is the public page (landing/), the web app is roarme.app/app/. A person's link is roarme.app/u/?n=name.
   lib.js appUrl() gives the site's address inside the apps, never location.

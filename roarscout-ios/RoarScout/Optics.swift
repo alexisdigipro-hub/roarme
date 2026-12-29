@@ -36,12 +36,14 @@ enum Optics {
         return portrait ? e.turned : e
     }
 
-    // the longest lens of the phone that still sees the whole frame; if none does, the widest
-    static func pick(_ lenses: [Extent], for target: Extent) -> (index: Int, covers: Bool)? {
+    // the longest lens of the phone that still sees the whole sensor; if none does, the widest, which covers if it sees
+    // at least the frame drawn in the sensor
+    static func pick(_ lenses: [Extent], for target: Extent, frame: Extent? = nil) -> (index: Int, covers: Bool)? {
         guard !lenses.isEmpty else { return nil }
         let fit = lenses.indices.filter { lenses[$0].holds(target) }
         if let i = fit.min(by: { lenses[$0].w < lenses[$1].w }) { return (i, true) }
-        return (lenses.indices.max(by: { lenses[$0].w < lenses[$1].w })!, false)
+        let i = lenses.indices.max(by: { lenses[$0].w < lenses[$1].w })!
+        return (i, lenses[i].holds(frame ?? target))
     }
 
     // the zoom that keeps the frame and some room round it (sharper than enlarging the whole picture on the screen)

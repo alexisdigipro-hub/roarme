@@ -31,6 +31,11 @@ yes("18 mm takes the ultra wide", lens(18).index == 0 && lens(18).covers)
 yes("35 mm takes the main lens", lens(35).index == 1 && lens(35).covers)
 yes("135 mm takes the tele", lens(135).index == 2 && lens(135).covers)
 yes("8 mm is wider than the phone", lens(8).index == 0 && !lens(8).covers)
+let t12 = Optics.target(sensor: a35, focal: 10), f12 = Optics.inside(2.39, of: t12)
+yes("a frame the phone sees inside a sensor it does not see whole", {
+    let p = [Extent(w: 2.9, h: 1.5)]
+    return Optics.pick(p, for: t12)!.covers == false && Optics.pick(p, for: t12, frame: f12)!.covers
+}())
 let up = [105.0, 70, 17].map { Optics.phone(degrees: $0, portrait: true) }
 yes("held upright 25 mm needs the ultra wide", lens(25, up).index == 0 && lens(25).index == 1)
 for f in [18.0, 25, 35, 50, 85, 135, 300] {

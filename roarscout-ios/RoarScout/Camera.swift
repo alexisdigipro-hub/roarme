@@ -32,7 +32,7 @@ final class Camera: NSObject, ObservableObject {
     private var watch: NSKeyValueObservation?
     private var angle: CGFloat = 90
     private var switching = false
-    private var last: (target: Extent, portrait: Bool, factors: [String: Double])?
+    private var last: (target: Extent, frame: Extent, portrait: Bool, factors: [String: Double])?
     private var done: ((UIImage?) -> Void)?
 
     var lensName: String { lenses.first { $0.id == lensID }?.name ?? "" }
@@ -62,7 +62,7 @@ final class Camera: NSObject, ObservableObject {
                   Lens(id: "w", name: L("Main", "Κύριος"), device: nil, degrees: 70),
                   Lens(id: "t", name: L("Tele", "Τηλεφακός"), device: nil, degrees: 17)]
         state = .ready
-        if let l = last { aim(l.target, portrait: l.portrait, factors: l.factors) }
+        if let l = last { aim(l.target, frame: l.frame, portrait: l.portrait, factors: l.factors) }
     }
 
     private func open(_ found: [AVCaptureDevice]) {
@@ -79,7 +79,7 @@ final class Camera: NSObject, ObservableObject {
             return Lens(id: d.deviceType.rawValue, name: name, device: d, degrees: deg)
         }
         state = .ready
-        if let l = last { aim(l.target, portrait: l.portrait, factors: l.factors) }
+        if let l = last { aim(l.target, frame: l.frame, portrait: l.portrait, factors: l.factors) }
         queue.async { if !self.session.isRunning { self.session.startRunning() } }
     }
 
@@ -98,11 +98,11 @@ final class Camera: NSObject, ObservableObject {
 
     // MARK: the right lens and zoom for a frame
 
-    func aim(_ target: Extent, portrait: Bool, factors: [String: Double]) {
-        last = (target, portrait, factors)
+    func aim(_ target: Extent, frame: Extent, portrait: Bool, factors: [String: Double]) {
+        last = (target, frame, portrait, factors)
         guard state == .ready, !switching else { return }
         let views = lenses.map { Optics.phone(degrees: $0.degrees, factor: factors[$0.id] ?? 1, portrait: portrait) }
-        guard let best = Optics.pick(views, for: target) else { return }
+        guard let best = Optics.pick(views, for: target, frame: frame) else { return }
         let lens = lenses[best.index]
         if covers != best.covers { covers = best.covers }
         if let demo {
@@ -154,7 +154,7 @@ final class Camera: NSObject, ObservableObject {
             }
         }
     }
-    private func again() { if let l = last { aim(l.target, portrait: l.portrait, factors: l.factors) } }
+    private func again() { if let l = last { aim(l.target, frame: l.frame, portrait: l.portrait, factors: l.factors) } }
 
     // MARK: the picture upright
 

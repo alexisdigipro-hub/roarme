@@ -16,7 +16,7 @@ struct Sheet<C: View>: View {
 }
 struct CloseButton: View {
     let act: () -> Void
-    var body: some View { Button(action: act) { Image(systemName: "xmark") }.accessibilityLabel(L("Close", "Κλείσιμο")) }
+    var body: some View { Button(action: act) { Image(systemName: "xmark") }.tint(Theme.text).accessibilityLabel(L("Close", "Κλείσιμο")) }
 }
 
 struct Row: View {

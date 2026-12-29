@@ -87,7 +87,7 @@ struct FinderView: View {
         .task { await demo() }
     }
 
-    private func aim() { camera.aim(finder.target, portrait: upright, factors: finder.s.factors) }
+    private func aim() { camera.aim(finder.target, frame: finder.frame, portrait: upright, factors: finder.s.factors) }
 
     // MARK: the two ways to hold it
 
@@ -293,13 +293,14 @@ struct FinderView: View {
     // for the screenshots
     private func demo() async {
         guard let p = Demo.page else { return }
+        finder.s = Setup()
         try? await Task.sleep(for: .seconds(1))
         if p == "wide" || p == "ana", let w = UIApplication.shared.connectedScenes.first as? UIWindowScene {
             w.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
         }
         if p == "ana" { finder.s.camera = "minilf"; finder.s.mode = "2.8K LF 1:1"; finder.s.squeeze = 2; finder.s.focal = 50; finder.s.thirds = true }
-        if p == "ultra" { finder.s.focal = 12 }
-        if p == "vertical" { finder.s.vertical = true; finder.s.ratio = 9.0 / 16 }
+        if p == "ultra" { finder.s.focal = 8 }
+        if p == "vertical" { finder.s.focal = 28; finder.s.vertical = true; finder.s.ratio = 9.0 / 16 }
         if p == "shots" || p == "pdf" {
             for (f, r, n) in [(25.0, 2.39, "1A"), (35, 2.39, "1B"), (50, 1.85, "2"), (75, 2.39, "3A"), (100, 1.85, "3B")] where shots.here.count < 5 {
                 finder.s.focal = f; finder.s.ratio = r

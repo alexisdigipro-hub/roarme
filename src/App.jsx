@@ -16,6 +16,7 @@ import { LockScreen, clearLock, useAutoLock } from './lock.jsx'
 import { useWalls, wallLook } from './walls.js'
 import { wearStart } from './appConf.js'
 import { LinkIn, linkWork } from './groupLink.jsx'
+import { onLook } from './here.js'
 
 // Starting with no connection (Alex, 13 Dec 2026, from a colleague on a plane: "it stays on this screen and says nothing").
 // The sign-in kept on the device and the profile kept from last time open RoarMe at once, with the chats kept on the
@@ -128,7 +129,16 @@ export default function App() {
       if (data) { keepMe(data); supabase.auth.getSession().then(({ data: d }) => rememberAccount(d.session, data)) }
     }, () => { if (alive && n++ < 40) setTimeout(() => { if (alive) ask() }, kept ? 15000 : 4000) })
     ask()
-    return () => { alive = false }
+    // one profile for every Roar app: changed on the account page or in another app, it is here when someone looks again
+    let asked = Date.now()
+    const off = onLook(() => {
+      if (Date.now() - asked < 20000) return
+      asked = Date.now()
+      supabase.from('roar_people').select('*').eq('id', uid).maybeSingle().then(({ data }) => {
+        if (alive && data) setProfile((cur) => (cur && cur.id === data.id && ['display_name', 'username', 'bio', 'avatar_url', 'birth_day', 'birth_month', 'birth_year', 'birthday_vis'].some((k) => (cur[k] ?? '') !== (data[k] ?? '')) ? { ...cur, ...data } : cur))
+      }, () => {})
+    })
+    return () => { alive = false; off() }
   }, [uid])
   useEffect(() => { if (profile?.id && profile.id === uid) keepMe(profile) }, [profile, uid])
   // an account an admin blocked (supabase/suspend.sql) sees why RoarMe is empty, and can only sign out

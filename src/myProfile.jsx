@@ -3,7 +3,7 @@
 import { sure } from './sure.jsx'
 import { putPic } from './livePic.jsx'
 import { pickPhoto } from './photoPick.jsx'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { USERNAME_RE, cleanUsername, errText, nameOf, supabase } from './lib.js'
 import { Avatar, CropModal, Lens, Modal, inkOf } from './ui.jsx'
 
@@ -18,6 +18,18 @@ export function Settings({ me, setMe, onClose, inline = false }) {
   const [bio, setBio] = useState(me.bio || '')
   // Birthday (Alex, 20 Nov): day and month, the year only if one wants (shown to nobody else), seen by My Contacts or Nobody
   const [bd, setBd] = useState(() => ({ d: me.birth_day || '', m: me.birth_month || '', y: me.birth_year || '', vis: me.birthday_vis || 'contacts' }))
+  // changed elsewhere (the Roar Account's page, another app) while this is open: what is not being typed follows it
+  const wasRef = useRef(me)
+  useEffect(() => {
+    const was = wasRef.current
+    wasRef.current = me
+    if (was === me || was.id !== me.id) return
+    setName((v) => (v === (was.display_name || '') ? me.display_name || '' : v))
+    setUsername((v) => (v === (was.username || '') ? me.username || '' : v))
+    setBio((v) => (v === (was.bio || '') ? me.bio || '' : v))
+    setBd((v) => (String(v.d) === String(was.birth_day || '') && String(v.m) === String(was.birth_month || '') && String(v.y) === String(was.birth_year || '') && v.vis === (was.birthday_vis || 'contacts')
+      ? { d: me.birth_day || '', m: me.birth_month || '', y: me.birth_year || '', vis: me.birthday_vis || 'contacts' } : v))
+  }, [me])
   const [err, setErr] = useState('')
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)

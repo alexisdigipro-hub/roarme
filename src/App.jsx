@@ -3,6 +3,7 @@ import { bindLocal } from './acctLocal.js'
 import { supabase } from './lib.js'
 import { rememberAccount } from './accounts.js'
 import { watchEmailLinks } from './emailLink.js'
+import { oneIn } from './oneIn.js'
 import { applyLook, applyMode, haloish, setPrefs, themeFor, usePrefs, wearTheme, dressTheme } from './prefs.js'
 import { Auth, MfaGate, NewPassword, Onboarding } from './Auth.jsx'
 // the app itself comes in its own file, fetched at once beside the sign-in check (2 Dec: the sign-in page no longer
@@ -83,8 +84,10 @@ export default function App() {
   useEffect(() => {
     watchEmailLinks()
     // with no connection the kept sign-in cannot be renewed: it is used as it is (a real sign-out removes it first)
-    const settle = (s) => setSession(s || keptSession() || null)
-    supabase.auth.getSession().then(({ data }) => settle(data.session), () => settle(null))
+    // opened from the Roar Account's home: "nobody" waits until that sign-in has had its chance (oneIn.js)
+    let wait = !!oneIn
+    const settle = (s) => { const v = s || keptSession() || null; if (v || !wait) setSession(v) }
+    ;(oneIn || Promise.resolve()).then(() => { wait = false; return supabase.auth.getSession() }).then(({ data }) => settle(data.session), () => settle(null))
     const slow = setTimeout(() => setSession((cur) => (cur === undefined ? keptSession() || undefined : cur)), 1500)
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true)

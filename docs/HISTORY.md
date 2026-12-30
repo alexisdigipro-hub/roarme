@@ -1520,3 +1520,5 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
   nothing of it touches RoarMe. Built and seen in the simulator, which has no camera; not on an iPhone yet.
 
 **30 Dec 2026, a release mode for an approved app** (Alex: "yes, put RoarMail out too"). roarapps-appstore.yml mode `release` (scripts/appstore-release.mjs) sets the countries if they were never set (all but mainland China) and releases the version that waits for us. RoarMail for iPhone was approved on 29 Dec; its countries are shared with the Mac's 0.38.1, taken out on 4 Dec, which shows again with them, so he is asked about that first.
+
+**30 Dec 2026, one sign-in from the Roar Account** (Alex: "once you are in there, you should not have to sign in to the apps again; this is the centre"). The account's home (themadlions.com/account/os/) opens RoarMe with #roar-in; src/oneIn.js signs it in through roar-connect's web way (a one-time ticket in the address plus a secret kept in the tab), with nothing to press. Someone already signed in to RoarMe is never changed; if anything fails the usual sign-in shows. Two-step still asks for its code here.

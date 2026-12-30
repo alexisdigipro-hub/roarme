@@ -1518,3 +1518,5 @@ The same day, on a locked iPhone a real message came with the iPhone's own sound
 - RoarScout for iPhone (Alex, 29 Dec 2026: "an app for the phone like Cadrage", iPhone first; the name is his, and TestFlight his yes): a
   director's viewfinder in SwiftUI in roarscout-ios/ (its README), built by roarscout-ios.yml. It lives here only for the App Store key;
   nothing of it touches RoarMe. Built and seen in the simulator, which has no camera; not on an iPhone yet.
+
+**30 Dec 2026, a release mode for an approved app** (Alex: "yes, put RoarMail out too"). roarapps-appstore.yml mode `release` (scripts/appstore-release.mjs) sets the countries if they were never set (all but mainland China) and releases the version that waits for us. RoarMail for iPhone was approved on 29 Dec; its countries are shared with the Mac's 0.38.1, taken out on 4 Dec, which shows again with them, so he is asked about that first.

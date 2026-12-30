@@ -9,6 +9,7 @@ name: RoarRef, Roardino and RoarMail App Store listing
 #    account; RoarMail's own build, with made-up mail) and puts them on the branch appstore-screens-<app> to be looked at. Nothing goes to Apple.
 #  - upload-screenshots: the same pictures, sent to the version (the old ones replaced).
 #  - status: reads what the version still lacks, changes nothing.
+#  - release: puts an approved version that waits for us in the App Store (scripts/appstore-release.mjs). Only when Alex says so.
 # App Privacy stays for App Store Connect itself.
 on:
   workflow_dispatch:
@@ -18,10 +19,10 @@ on:
         type: choice
         options: [roarref, roardino, roarmail]
       mode:
-        description: listing, submit, screenshots, upload-screenshots or status
+        description: listing, submit, screenshots, upload-screenshots, status or release
         default: status
         type: choice
-        options: [listing, submit, screenshots, upload-screenshots, status]
+        options: [listing, submit, screenshots, upload-screenshots, status, release]
       build:
         description: TestFlight build number to put on the version (listing / submit; empty = leave it)
         default: ''
@@ -40,14 +41,14 @@ env:
 
 jobs:
   listing:
-    if: inputs.mode == 'listing' || inputs.mode == 'submit' || inputs.mode == 'status'
+    if: inputs.mode == 'listing' || inputs.mode == 'submit' || inputs.mode == 'status' || inputs.mode == 'release'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/${{ inputs.mode == 'status' && 'appstore-status.mjs' || 'appstore.mjs' }}
+      - run: node scripts/${{ inputs.mode == 'status' && 'appstore-status.mjs' || inputs.mode == 'release' && 'appstore-release.mjs' || 'appstore.mjs' }}
         env:
           LISTING: ${{ env.FOLDER }}/appstore/listing.json
           BUILD: ${{ inputs.build }}

@@ -140,4 +140,4 @@ ROARMAIL, Tasks, Remind Me. Claws (the torn paper look, Settings > Appearance > 
 
 ## Taken out: never bring back unless he asks
 Articles, hashtags, the pinned bar (only the round pin), automatic "N hours later" lines, unread-message emails, Frost and the
-older themes, the Gummy and Balloon looks (their app icons stay), the first set of our own emoji (RoarMoji), Roardino inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.
+older themes, the Gummy and Balloon looks (their app icons stay), the first set of our own emoji (RoarMoji), RoarSheet (the call sheet, once Roardino) inside the chat, any link with the hub's chat, buttons with a word under them on a slid chat.

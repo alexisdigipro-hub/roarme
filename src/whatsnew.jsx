@@ -17,6 +17,7 @@ export const NEWS = [
     date: '28 December 2026',
     sections: [
       { title: 'Everywhere', items: [
+        "The call sheets in PROjects are now made in RoarSheet: it is Roardino's call sheet with a new name, in English and Greek. The ones you made and the links you sent stay as they were.",
         "Create with AI for a group's picture: it is made from the group's name, and if you do not like it you ask for another or write what you want. Tap the picture in the group's profile or in New Group.",
         "Your profile photo and a group's photo can move. Choose a photo and tap Moving for a slow, gentle motion, or choose a short video or a GIF of your own: up to 6 seconds, with no sound. It stays still with Power Saving Mode, or with Auto-Play GIFs off.",
         "A new photo or name of someone shows as soon as you open RoarMe, not minutes later.",

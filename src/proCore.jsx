@@ -125,7 +125,8 @@ export const FWD_I = tsv(FULL.forward)
 // an ordino message in the chat: sent with file.ordino, or (sent before that) the text "📋 Label: Title / when / link"
 // the ordino's name with its artist (Alex, 22 Nov: "we want the name too: Ιουλία Καλλιμάνη – INTRO VIDEO")
 export const ordName = (o, artist = '') => [o.artist || artist, o.title].filter(Boolean).join(' – ') || 'Ordino'
-export const ORD_URL = /https:\/\/themadlions\.com\/roardino\/\?t=[\w-]+/
+// RoarSheet's links, and the ones from when it was Roardino
+export const ORD_URL = /https:\/\/themadlions\.com\/(?:roarsheet|roardino)\/\?t=[\w-]+/
 export function ordinoOf(m) {
   if (m.file?.ordino?.url) return m.file.ordino
   if (m.kind !== 'text' || !String(m.body || '').startsWith('📋')) return null

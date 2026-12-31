@@ -813,8 +813,8 @@ function DocView({ m, onClose }) {
   )
 }
 
-/* ---------- Roardino inside RoarMe (Alex, 22 Nov: "tap there, the ordino app pops up, you make it and it stays here"):
-   themadlions.com/roardino/?embed=1 in a window; it asks, RoarMe hands it this account's short-lived access token (never
+/* ---------- RoarSheet (Roardino until 31 Dec 2026, so its messages keep that word) inside RoarMe (Alex, 22 Nov: "tap there, the ordino app pops up, you make it and it stays here"):
+   themadlions.com/roarsheet/?embed=1 in a window; it asks, RoarMe hands it this account's short-lived access token (never
    the refresh token), and its Send hands back the ordino's link and details, kept in the project (ordinos). ---------- */
 const ROARDINO = 'https://themadlions.com'
 function OrdinoWindow({ onClose, onSent }) {
@@ -843,10 +843,10 @@ function OrdinoWindow({ onClose, onSent }) {
     <div className="prd" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="prd-card prw-ordwin">
         <div className="prd-head">
-          <span className="prj-ftext"><b>Roardino</b><small>Make the ordino, then press Send to keep it in this project</small></span>
+          <span className="prj-ftext"><b>RoarSheet</b><small>Make the ordino, then press Send to keep it in this project</small></span>
           <button type="button" className="round" onClick={onClose} aria-label="Close">{I.x}</button>
         </div>
-        <iframe ref={frame} className="prw-ordframe" src={`${ROARDINO}/roardino/?embed=1`} title="Roardino" allow="clipboard-write" />
+        <iframe ref={frame} className="prw-ordframe" src={`${ROARDINO}/roarsheet/?embed=1`} title="RoarSheet" allow="clipboard-write" />
       </div>
     </div>,
     document.body,
@@ -1912,7 +1912,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
                     <button type="button" className="pill-btn" onClick={() => setOrdView({ ...o, artist: o.artist || artistOf() })}>{TAB_I.files}<span>View</span></button>
                     <button type="button" className="pill-btn" onClick={onShare({ ordino: o })}>{FWD_I}<span>Send to…</span></button>
                     {o.hub ? null : <>
-                      {!o.linked && <button type="button" className="round prw-ibtn" onClick={() => setOrdinoOpen(true)} title="Edit in Roardino" aria-label="Edit in Roardino">{I.edit}</button>}
+                      {!o.linked && <button type="button" className="round prw-ibtn" onClick={() => setOrdinoOpen(true)} title="Edit in RoarSheet" aria-label="Edit in RoarSheet">{I.edit}</button>}
                       <Trash className="prw-ibtn" onClick={async () => { if ((await sure('Take this ordino out of the project?')) && (await sure('Are you sure? The call sheet itself stays where it was made.'))) save({ ordinos: ownOrdinos.filter((x) => x !== o) }) }} />
                     </>}
                   </span>
@@ -1920,7 +1920,7 @@ function Work({ room, project, kit, me, people = {}, toast, title, onJump, onCha
               )) : (
                 // one row: its + opens a small menu, Make the Ordino or Add Ordino Link (an ordino made anywhere else, by its
                 // link), so the link takes no line of its own (Alex, 25 Nov)
-                <button type="button" className="prw-ordmake" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrdMenu({ top: r.bottom + 6, right: Math.max(10, window.innerWidth - r.right) }) }}><i className="prw-ordino-cal"><b>{TAB_I.files}</b></i><span><b>Make the Ordino</b><small>The call sheet, in Roardino; it stays here and can be sent to any chat</small></span>{I.plus}</button>
+                <button type="button" className="prw-ordmake" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrdMenu({ top: r.bottom + 6, right: Math.max(10, window.innerWidth - r.right) }) }}><i className="prw-ordino-cal"><b>{TAB_I.files}</b></i><span><b>Make the Ordino</b><small>The call sheet, in RoarSheet; it stays here and can be sent to any chat</small></span>{I.plus}</button>
               )}
               {ordMenu && createPortal(<>
                 <button type="button" className="scrim prw-ordveil" aria-label="Close" onClick={() => setOrdMenu(null)} />

@@ -137,6 +137,14 @@ async function road(label, { w, h, phone }) {
     await page.locator('.compose-box textarea').click(); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await page.waitForTimeout(200)
     if (await page.locator('.compose-box textarea').inputValue()) throw new Error('one Backspace does not take one of ours whole')
   })
+  await step('an ordinary emoji brings up ours in a row, and the one tapped takes its place', async () => {
+    const box = page.locator('.compose-box textarea'), row = page.locator('.esg button')
+    await box.click(); await page.keyboard.insertText('Ok 👍🏽'); await row.nth(9).waitFor({ state: 'attached', timeout: 4000 })
+    await page.keyboard.insertText(' '); await page.waitForTimeout(200); if (await row.count()) throw new Error('the row stays while one writes on')
+    await page.keyboard.press('Backspace'); await row.nth(2).click(); await page.keyboard.insertText('!'); await page.waitForTimeout(200)
+    if ((await box.inputValue()) !== 'Ok 👍\u2061!' || await row.count()) throw new Error(`the box has ${JSON.stringify(await box.inputValue())}`)
+    await box.fill('')
+  })
   if (!phone) await step('a song saved carries the name, the artist and the cover it was given', async () => {
     await page.locator('.rooms .room', { hasText: 'Sofia' }).first().click()
     const tile = page.locator('.music', { hasText: 'Maya' }).first(); await tile.waitFor({ timeout: 8000 })

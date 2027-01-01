@@ -13,6 +13,15 @@ import { NEWS_EL } from './whatsnew-el.js'
 
 export const NEWS = [
   {
+    id: '2027-01-02',
+    date: '2 January 2027',
+    sections: [
+      { title: 'Everywhere', items: [
+        "Type an emoji and ours come up over it: the same one in all ten packs of RoarMoji. Tap one and it takes its place.",
+      ] },
+    ],
+  },
+  {
     id: '2026-12-28',
     date: '28 December 2026',
     sections: [

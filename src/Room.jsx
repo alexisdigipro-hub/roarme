@@ -16,6 +16,7 @@ import { GifTile, gifRow, isGifMsg, keepMyGif, klipyOf, myGifRow } from './gif.j
 import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
 import { ComposeTools } from './composeTools.jsx'
 import { OursOver, besideOurs, cleanOurs, drawOurs, oursCount } from './ours.jsx'
+import { EmojiRow, emojiAt } from './emojiRow.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal, useOneHand } from './prefs.js'
 import { recNow } from './arrive.js'
@@ -1909,6 +1910,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
      own height more at its foot, and a chat at its newest stays at its newest, so the last message is just over the bar. */
   const barUp = !sealOn && (fmtOpen || !!(text && barOn && boxIn && !barOff))
   const fmtShown = barUp || !!(text && !sealOn && sel)
+  // ours for the emoji just written, in a row over the box (emojiRow.jsx)
+  const ourHit = !sealOn && !sel && (gifOpen ? onPhone() || window.innerWidth <= 760 : boxIn) && featOn('moji') ? emojiAt(text, Math.min(emoAt.current ?? caret, text.length)) : null
+  const putOurs = (w, h) => {
+    const el = inputRef.current, at = h.from + w.length
+    if (emoAt.current != null || document.activeElement !== el) emoAt.current = at
+    setText(text.slice(0, h.from) + w + text.slice(h.to)); setCaret(at)
+    if (document.activeElement === el) requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = at })
+  }
   const flipBar = () => { setFmtOpen(!barUp); setBarOff(barUp); inputRef.current?.focus() }
   useLayoutEffect(() => {
     const sc = scrollRef.current
@@ -3098,6 +3107,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                   <button type="button" className="compose-ref-x" onClick={() => { setReplyTo(null); if (editing) { setEditing(null); setText('') } }} aria-label="Cancel">{I.x}</button>
                 </span>
               )}
+              {ourHit && <EmojiRow box={inputRef} text={text} hit={ourHit} high={fmtShown} onPick={putOurs} />}
               <OursOver box={inputRef} text={text} />
               <textarea ref={inputRef} rows={1} value={text} style={boxAlign !== 'left' ? { textAlign: boxAlign } : undefined} enterKeyHint={onPhone() && !prefs.enterSendsPhone ? 'enter' : 'send'} spellCheck={prefs.spell} autoCorrect={prefs.spell ? 'on' : 'off'}
                 onChange={(e) => { setPasteUp(false); spellAsk.current++; setFix(null); typeIn(e.target, e.target.value); setCaret(e.target.selectionStart); if (e.target.value.trim()) sendTyping(room.room_id, me.id) }} onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => { setCaret(e.currentTarget.selectionStart); if (ownMenu && Date.now() - focusAt.current > 350 && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) setPasteUp((v) => !v); if (e.currentTarget.selectionStart === e.currentTarget.selectionEnd) spellAt(e.currentTarget.selectionStart, e.currentTarget.selectionEnd) }} onKeyDown={onKey}

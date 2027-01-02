@@ -36,6 +36,7 @@ const pageOfHex = (hex) => pageOf(...rgbHsl(...hexRgb(hex)))
 const TINT_KEY = 'roarme-tint'
 let tints = null
 const readTints = () => { if (tints) return tints; try { tints = JSON.parse(localStorage.getItem(TINT_KEY) || '{}') } catch { tints = {} } return tints }
+window.addEventListener('roarme-owner', () => { tints = null }) // another account signed in (acctLocal.js)
 const keepTint = (url, v) => {
   const t = readTints(); t[url] = v
   const ks = Object.keys(t); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete t[k]

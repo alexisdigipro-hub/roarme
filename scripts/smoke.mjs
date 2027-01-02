@@ -332,6 +332,19 @@ async function road(label, { w, h, phone }) {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 2) throw new Error(`the page is ${wide}px wider than the screen`)
   })
+  await step('another account comes with its own look from the first frame, and the last one\'s steps aside', async () => {
+    await page.evaluate(([mine, other]) => {
+      const L = localStorage
+      L.setItem(`roarme-acct-${mine}:roarme-prefs`, JSON.stringify({ ...JSON.parse(L.getItem('roarme-prefs')), mode: 'dark', accent: 'h-forest' }))
+      L.setItem('roarme-draft-other', 'theirs'); L.setItem('roarme-local-owner', other)
+    }, [me, u2])
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForFunction(() => document.querySelector('.splash'), null, { polling: 'raf' })
+    if (await page.evaluate(() => document.documentElement.dataset.splash)) throw new Error('the first page is in the other account\'s light')
+    await page.waitForFunction(() => document.documentElement.dataset.mode && !document.querySelector('.splash'), null, { timeout: 8000 })
+    const got = await page.evaluate((other) => [document.documentElement.dataset.mode, document.documentElement.style.getPropertyValue('--halo-l'), localStorage.getItem(`roarme-acct-${other}:roarme-draft-other`), localStorage.getItem('roarme-draft-other')].join(' ').trim(), u2)
+    if (got !== 'dark #1F9D61 theirs') throw new Error(`the look is ${got}`)
+  })
   await ctx.close()
   console.log(`${label}: walked`)
 }

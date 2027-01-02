@@ -16,6 +16,7 @@ function load() {
   loaded = true
   try { for (const [u, d] of JSON.parse(localStorage.getItem(KEY) || '[]')) if (!plainRt(u, d)) mem.set(u, d) } catch { /* nothing kept */ }
 }
+window.addEventListener('roarme-owner', () => { mem.clear(); loaded = false }) // another account signed in (acctLocal.js)
 // a RoarTransfer link that still shows the site's plain picture is not kept: its own picture comes a little later
 const plainRt = (u, d) => /^https?:\/\/(www\.)?roartransfer\.com\//i.test(u) && /\/og\.jpg$/.test((d && d.image) || '')
 function keep(u, d) {

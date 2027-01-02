@@ -332,7 +332,7 @@ export const rxSix = (p) => [...new Set([...(Array.isArray(p?.rxSix) ? p.rxSix :
 /* dark or light on the page: 'auto' follows the computer's own setting */
 export function applyMode(mode) {
   const mq = window.matchMedia?.('(prefers-color-scheme: light)')
-  const set = () => { const r = document.documentElement; r.dataset.mode = (mode === 'auto' ? (mq?.matches ? 'light' : 'dark') : mode === 'glass' ? 'light' : mode) } // glass (Alex, 12 Nov): Halo's light with the glass capsule bars, to be made right later
+  const set = () => { const r = document.documentElement; r.dataset.mode = (mode === 'auto' ? (mq?.matches ? 'light' : 'dark') : mode === 'glass' ? 'light' : mode); if (r.dataset.mode === 'light') r.dataset.splash = 'light'; else delete r.dataset.splash } // glass (Alex, 12 Nov): Halo's light with the glass capsule bars, to be made right later
   set()
   if (mode !== 'auto' || !mq) return () => {}
   mq.addEventListener?.('change', set)

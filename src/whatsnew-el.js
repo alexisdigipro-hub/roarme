@@ -303,4 +303,5 @@ export const NEWS_EL = {
   "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.": "Η επαλήθευση σε δύο βήματα ανοίγει πιο εύκολα: ένα κουμπί βάζει το κλειδί στους Κωδικούς του iPhone σου, γράφεις τα 6 ψηφία και είναι έτοιμη. Θα τη βρεις στις Ρυθμίσεις > Λογαριασμός.",
   "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.": "Όταν αλλάζεις σελίδα ή φάκελο η δόνηση είναι πιο γεμάτη, ίδια με του RoarTransfer.",
   "Every page starts higher on the iPhone, closer to the clock, and the gap over its bar is now the same everywhere: chats, calls, settings, photos, windows.": "Κάθε σελίδα ξεκινάει πιο ψηλά στο iPhone, πιο κοντά στην ώρα, και το κενό πάνω από την μπάρα της είναι πια παντού το ίδιο: συνομιλίες, κλήσεις, ρυθμίσεις, φωτογραφίες, παράθυρα.",
+  "Settings ends just over the bar on a phone, without the empty space that was there, and its foot says the version alone.": "Το Settings τελειώνει λίγο πάνω από την μπάρα στο κινητό, χωρίς το κενό που είχε, και στο τέλος του γράφει μόνο την έκδοση.",
 }

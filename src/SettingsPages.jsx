@@ -1026,11 +1026,18 @@ const DEV_LAPTOP = (
     <path d="M10 88h150l-8 14H18z" fill="#c7c7cc" /><rect x="70" y="90" width="30" height="4" rx="2" fill="#a8a8ad" />
   </svg>
 )
+// Every Roar app and site signs in to the same Roar Account by itself, so the list has all of them (Alex, 2 Jan 2027).
+// What a sign-in does not say of itself is called an app, never guessed.
 const deviceOf = (u = navigator.userAgent) => {
   u = u || ''
+  if (/^Roar Connector for Claude/.test(u)) return { os: 'Claude', br: 'Roar connector', kind: 'web' }
+  const own = /^(Roar[A-Za-z]+)\/.*CFNetwork/.exec(u) // an iPhone app of ours written in Swift
+  if (own) return { os: 'iPhone', br: own[1], kind: 'phone' }
+  if (/^(node|undici|Python)/i.test(u)) return { os: 'Computer', br: 'App', kind: 'mac' }
   const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac OS X|Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'Device'
-  const br = /Electron\//.test(u) ? 'RoarMe app' : /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser'
-  return { os, br }
+  const desk = /Electron\//.test(u) && (/RoarFxMask\//.test(u) ? 'RoarFx Mask' : 'RoarMe app')
+  const br = desk || (/Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /^(iPhone|iPad)$/.test(os) && /Mobile\/\w+$/.test(u) ? 'Roar app' : 'Browser')
+  return { os, br, kind: /iPhone|Android/.test(os) ? 'phone' : desk ? 'mac' : 'web' }
 }
 const ago = (iso) => {
   const m = (Date.now() - new Date(iso).getTime()) / 60000
@@ -1099,10 +1106,9 @@ function Sessions({ me, setMe, toast }) {
   const setDays = async (v) => { const e = await saveMe(me, setMe, { privacy: { ...(me.privacy || {}), session_days: v } }); toast(e || 'Saved') }
   const row = (x, mine) => {
     const d = deviceOf(x?.user_agent)
-    const phone = /iPhone|Android/.test(d.os)
     return (
       <div key={x?.id || 'here'} className="set-row set-dev">
-        <span className="nav-ico dev-ico" style={{ '--c': phone ? '#0a84ff' : d.br === 'RoarMe app' ? '#30d158' : '#5e5ce6' }}>{phone ? DEV_PHONE : d.br === 'RoarMe app' ? DEV_MAC : DEV_WEB}</span>
+        <span className="nav-ico dev-ico" style={{ '--c': d.kind === 'phone' ? '#0a84ff' : d.kind === 'mac' ? '#30d158' : '#5e5ce6' }}>{d.kind === 'phone' ? DEV_PHONE : d.kind === 'mac' ? DEV_MAC : DEV_WEB}</span>
         <span className="set-text"><b>{d.os} · {d.br}</b><small>{[x?.ip, x && !mine ? `active ${ago(x.last_active)}` : ''].filter(Boolean).join(' · ') || ' '}</small></span>
         {mine ? <small className="set-online">online</small> : <button type="button" className="btn btn-sm btn-danger" onClick={() => endOne(x)}>Sign out</button>}
       </div>

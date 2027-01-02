@@ -1173,7 +1173,9 @@ export async function peaksOf(data, n = PEAKS) {
   return out.map((v) => Math.round(Math.max(0.1, Math.sqrt(v / top)) * 100) / 100)
 }
 const PEAKS_KEY = 'roarme-peaks'
-const peakCache = (() => { try { return JSON.parse(localStorage.getItem(PEAKS_KEY) || '{}') } catch { return {} } })()
+const keptPeaks = () => { try { return JSON.parse(localStorage.getItem(PEAKS_KEY) || '{}') } catch { return {} } }
+let peakCache = keptPeaks()
+window.addEventListener('roarme-owner', () => { peakCache = keptPeaks() }) // another account signed in (acctLocal.js)
 const keepPeaks = (k, v) => {
   peakCache[k] = v
   try {

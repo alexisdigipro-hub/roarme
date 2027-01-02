@@ -1,9 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { bindLocal } from './acctLocal.js'
 import { supabase } from './lib.js'
 import { rememberAccount } from './accounts.js'
 import { watchEmailLinks } from './emailLink.js'
 import { oneIn } from './oneIn.js'
+import { lang } from './i18n.js'
 import { applyLook, applyMode, haloish, setPrefs, themeFor, usePrefs, wearTheme, dressTheme } from './prefs.js'
 import { Auth, MfaGate, NewPassword, Onboarding } from './Auth.jsx'
 // the app itself comes in its own file, fetched at once beside the sign-in check (2 Dec: the sign-in page no longer
@@ -21,6 +22,7 @@ import { onLook } from './here.js'
 // Starting with no connection (Alex, 13 Dec 2026, from a colleague on a plane: "it stays on this screen and says nothing").
 // The sign-in kept on the device and the profile kept from last time open RoarMe at once, with the chats kept on the
 // device; nothing here waits for the network. Where there is nothing kept to show, the first screen says so after a moment.
+const RECOVERY = /type=recovery/.test(window.location.href) // came by the link for a new password: the page must not start again
 const keptSession = () => { try { const v = JSON.parse(localStorage.getItem('roarme-auth-2') || 'null'); return v?.access_token && v?.user?.id ? v : null } catch { return null } }
 const meKey = (uid) => `rm-me-${uid}`
 const keptMe = (uid) => { try { return JSON.parse(localStorage.getItem(meKey(uid)) || 'null') || undefined } catch { return undefined } }
@@ -52,13 +54,14 @@ export default function App() {
   const prefs = usePrefs()
   const { lite, theme } = prefs
   const mode = prefs.mode
-  useEffect(() => applyLook(prefs), [prefs.theme, prefs.accent, prefs.accentHex, prefs.myBubble, prefs.theirBubble, prefs.bubbleR, prefs.font, prefs.density, prefs.radius, prefs.motion, prefs.focusRings, prefs.glassBubbles, prefs.mode, prefs.accentOpacity, prefs.uiText, prefs.listPanel, prefs.listPanelOp, prefs.listPanelFill, prefs.listPanelGrain, prefs.contactShape, prefs.listShape, prefs.frost, prefs.footWords, prefs.oneHand]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => applyMode(mode), [mode])
+  // on the page before it is seen: no first frame in another look
+  useLayoutEffect(() => applyLook(prefs), [prefs.theme, prefs.accent, prefs.accentHex, prefs.myBubble, prefs.theirBubble, prefs.bubbleR, prefs.font, prefs.density, prefs.radius, prefs.motion, prefs.focusRings, prefs.glassBubbles, prefs.mode, prefs.accentOpacity, prefs.uiText, prefs.listPanel, prefs.listPanelOp, prefs.listPanelFill, prefs.listPanelGrain, prefs.contactShape, prefs.listShape, prefs.frost, prefs.footWords, prefs.oneHand]) // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => applyMode(mode), [mode])
   // in Halo the whole app sits on the wallpaper chosen for the chats (Alex, 12 Nov: "the overall background follows the
   // one we chose", then: chosen apart in Settings, prefs.appBackground): the body wears what a chat wears (class app-wall, data-bg and the rest), themes-halo.css draws it
   const walls = useWalls(true)
   const appStrength = prefs.appBackground ? prefs.appWallStrength ?? prefs.wallStrength : prefs.wallStrength
-  useEffect(() => {
+  useLayoutEffect(() => {
     const b = document.body
     // Frost draws its own taupe wall (themes-frost.css, data-bg 'frost'); the chosen wallpapers wait for Glass
     const look = prefs.frost ? { 'data-bg': 'frost', style: {} } : haloish(theme) ? wallLook(prefs.appBackground || prefs.background, walls, appStrength) : null
@@ -87,7 +90,13 @@ export default function App() {
     // with no connection the kept sign-in cannot be renewed: it is used as it is (a real sign-out removes it first)
     // opened from the Roar Account's home: "nobody" waits until that sign-in has had its chance (oneIn.js)
     let wait = !!oneIn
-    const settle = (s) => { const v = s || keptSession() || null; if (v || !wait) setSession(v) }
+    // the device's things are this account's before anything of it is drawn (acctLocal.js); the words of the page are put
+    // in a language once, as it loads, so an account that reads RoarMe in another starts it again
+    const come = (v) => {
+      if (bindLocal(v?.user?.id) && lang() !== document.documentElement.lang && keptSession() && !RECOVERY) { window.location.reload(); return }
+      setSession(v)
+    }
+    const settle = (s) => { const v = s || keptSession() || null; if (v || !wait) come(v) }
     ;(oneIn || Promise.resolve()).then(() => { wait = false; return supabase.auth.getSession() }).then(({ data }) => settle(data.session), () => settle(null))
     const slow = setTimeout(() => setSession((cur) => (cur === undefined ? keptSession() || undefined : cur)), 1500)
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
@@ -164,7 +173,6 @@ export default function App() {
   if (!linked && !locked && !recovering && !blocked) return <><Splash /><LinkIn user={session.user} profile={profile} onDone={(p) => { if (p) setProfile(p); setLinked(true) }} /></>
   // locked or not, the same two places: the lock over the calls, which stay as the chats come and go
   const ready = !!profile && !recovering && !blocked
-  if (ready) bindLocal(uid) // this account's own folders, pins and the rest on the device (acctLocal.js)
   const home = ready && (CALLS || !locked) ? <Suspense fallback={locked ? null : <Splash />}><Chat me={profile} setMe={setProfile} locked={locked} /></Suspense> : null
   if (locked || ready) {
     return (

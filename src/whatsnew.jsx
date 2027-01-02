@@ -31,6 +31,7 @@ export const NEWS = [
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'RoarMe Pro has up to 10 topics in a chat.',
+        "With two accounts on a device, each comes with its own look at once: Day or Night, colour, wallpaper and language. Nothing of the other one stays until a refresh.",
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',

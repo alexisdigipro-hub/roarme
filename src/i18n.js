@@ -47,6 +47,7 @@ const PATTERNS = [
   [/^(.+) is over (\d+) MB, the most a chat takes\.$/, (_, a, b) => `Το ${a} είναι πάνω από ${b} MB, το όριο της συνομιλίας.`],
   [/^(.+) wants to message you\. They will not know you have read this until you accept\.$/, (_, n) => `Θέλει να σου γράψει: ${n}. Δεν θα δει ότι το διάβασες, μέχρι να αποδεχτείς.`],
   [/^(.+) goes into your phone's contacts too\.$/, (_, n) => `Η επαφή ${n} θα μπει και στις επαφές του κινητού σου.`],
+  [/^(\d+) delivered$/, (_, n) => `${n} ${n === '1' ? 'παραδόθηκε' : 'παραδόθηκαν'}`],
   [/^Call (\d+) People$/, (_, n) => `Κλήση σε ${n} άτομα`],
   [/^Calling (\d+) more people$/, (_, n) => `Καλούνται ${n} ακόμα άτομα`],
   [/^We sent a code to (.+)\. Type it here, or tap the link in the email\.$/, (_, e) => `Στείλαμε έναν κωδικό στο ${e}. Γράψ' τον εδώ ή πάτα τον σύνδεσμο στο email.`],

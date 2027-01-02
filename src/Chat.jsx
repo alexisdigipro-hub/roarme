@@ -8,6 +8,7 @@ import { tmlWord } from './tml.jsx'
 import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, menuTap, nameOf, onlineNow, statusOf, supabase, thumbOf, timeOf } from './lib.js'
 import { BlurZone, copyDrawn } from './blurMedia.jsx'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
+import { ProjectFolder, ShutFolder } from './projectFolder.jsx'
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
 import { canChime, chime, folderTint, getPrefs, haloish, inThemeLab, setPrefs, useLocal, useOneHand, usePrefs } from './prefs.js'
 import { plainText, splitQuote } from './format.jsx'
@@ -1993,7 +1994,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
       <button key={r.room_id} type="button" data-rid={r.room_id} className={`room${r.room_id === activeId && !picking ? ' on' : ''}${isPicked ? ' picked' : ''}${roomMenu?.r.room_id === r.room_id ? ' menu-on' : ''}`} onClick={() => { if (pressed.current) { pressed.current = false; return } if (Date.now() - rowSkip.current < 450) return; if (Date.now() - closedAt.current < 500) return; if (picking) setPicked((l) => (isPicked ? l.filter((x) => x !== r.room_id) : [...l, r.room_id])); else setActiveId(r.room_id) }} onContextMenu={(e) => !picking && openRoomMenu(e, r)}
         onTouchStart={(e) => { if (picking) { pressed.current = false; return } pressStart(e, r) }} onTouchMove={pressMove} onTouchEnd={pressEnd} onTouchCancel={pressEnd}>
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
-        <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
+        {r.kind === 'group' && proOn && proKit.map[r.room_id] ? <ProjectFolder src={r.avatar_url} name={titleOf(r)} size={prefs.listPreview ? 54 : 48} />
+          : <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />}
         <span className="room-main">
           <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
           <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
@@ -2164,8 +2166,8 @@ export default function Chat({ me, setMe, calls: callKit }) {
                 if (!done.length) return null
                 return (
                   <>
-                    <button type="button" className={`proj-arch${archOpen ? ' open' : ''}`} onClick={() => setArchOpen((v) => { try { localStorage.setItem('roarme-proj-arch', v ? '0' : '1') } catch { /* private */ } return !v })} aria-expanded={archOpen}>
-                      <i className="proj-arch-ico">{I.archive}</i><span>Archived Projects</span><small>{done.length}</small><i className="proj-arch-chev">{I.right}</i>
+                    <button type="button" className={`proj-arch pja${archOpen ? ' open' : ''}`} onClick={() => setArchOpen((v) => { try { localStorage.setItem('roarme-proj-arch', v ? '0' : '1') } catch { /* private */ } return !v })} aria-expanded={archOpen}>
+                      <ShutFolder /><span className="pja-t"><b>Archived Projects</b><small>{`${done.length} delivered`}</small></span><i className="proj-arch-chev">{I.right}</i>
                     </button>
                     {archOpen && <div className="proj-arch-list">{done.map((r) => roomRow(r))}</div>}
                   </>

@@ -7922,8 +7922,6 @@ html:root:root:root:root .wn-seg { align-self: center; margin-left: auto; margin
 html[data-mode='dark']:root:root:root:root:root .set-page :is(.set-row.danger, .set-pick.danger) .set-text, html.dark:root:root:root:root:root .set-page :is(.set-row.danger, .set-pick.danger) .set-text { color: #ff6961; }
 html[data-mode='dark']:root:root:root:root:root .set-page .seg.lens::before, html.dark:root:root:root:root:root .set-page .seg.lens::before { background: var(--lg-chip) !important; }
 html[data-mode='dark']:root:root:root:root:root .set-page .seg > button.on, html.dark:root:root:root:root:root .set-page .seg > button.on { color: #fff !important; }
-/* 8: the brand at the foot of Settings stands whole above the bar at the foot */
-@media (max-width: 760px) { html:root:root:root:root .set-version { margin-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } }
 html:root:root:root:root .lib-empty { text-align: center; }
 /* the account's unread count stands in the middle of the row's height, just left of the arrow, the same place on every
    account (Alex, 25 Nov: "one up, one down, nothing lined up") */
@@ -10267,6 +10265,12 @@ html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .roo
 html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls) { margin-bottom: calc(0px - var(--barroom)); }
 html:root:root:root:root[data-skin][data-theme] .app > .side:not(.mail-env) .rooms-area:not(.bottom) > .rooms-pager .rooms::after { content: ''; flex: none; height: calc(var(--barroom) + 6px); }
 html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll:is(.contacts, .calls)::after { height: calc(var(--barroom) + 6px); }
+/* Settings ends over the bar as the lists do (Alex, 2 Jan 2027: "why do we have so much gap here"): the bar's room was kept twice, here and under the brand */
+@media (max-width: 760px) {
+  html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll.set-menu { margin-bottom: calc(0px - var(--barroom)); }
+  html:root:root:root:root[data-skin][data-theme] .app > .side .side-scroll.set-menu::after { height: calc(var(--barroom) + 6px); }
+  html:root:root:root:root .set-version { margin-bottom: 0; }
+}
 
 /* the Mac app's own window buttons (Alex, 24 Dec; src/winButtons.js): in the middle of the 40px strip, a grey of the strip's own
    tone until the pointer is over any of the three. The strip that drags the window starts after them. */

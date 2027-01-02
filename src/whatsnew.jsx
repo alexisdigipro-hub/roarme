@@ -39,6 +39,7 @@ export const NEWS = [
         "Slide from folder to folder and the page that comes in is already as it will be: projects in their folders, Archived Projects, the times and the ticks.",
         "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.",
         "Every page starts higher on the iPhone, closer to the clock, and the gap over its bar is now the same everywhere: chats, calls, settings, photos, windows.",
+        "Settings ends just over the bar on a phone, without the empty space that was there, and its foot says the version alone.",
       ] },
     ],
   },

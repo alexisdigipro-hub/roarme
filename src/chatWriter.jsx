@@ -7,6 +7,7 @@ import { I, svg } from './ui.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, UNI_MARK, selHas } from './chatCommon.jsx'
 import { toggleMark } from './format.jsx'
 import { OursOver, cleanOurs } from './ours.jsx'
+import { typedTo } from './emojiRow.jsx'
 
 
 /* the format bar's buttons: the mark, its name, what the button shows, its keys */
@@ -114,9 +115,9 @@ export function BigWriter({ text, setText, onClose, onSend, onAttach, align = 'l
   const composing = useRef(null) // the text as it was when a keyboard composition (Greek accents) began
   const typed = (el, v) => {
     const c = composing.current != null ? null : cleanOurs(text, v, el.selectionStart)
-    if (c) { put(c.t, c.at); return }
-    const r = composing.current != null ? null : markTypedText(text, v, marks)
-    if (r) put(r.t, r.caret); else put(v)
+    const r = c ? { t: c.t, caret: c.at } : composing.current != null ? null : markTypedText(text, v, marks)
+    const k = composing.current != null ? null : typedTo(text, r ? r.t : v, r ? r.caret : el.selectionStart)
+    if (k) put(k.t, k.at); else if (r) put(r.t, r.caret); else put(v)
   }
   const readSel = (el) => setSel(el.selectionEnd > el.selectionStart ? { a: el.selectionStart, b: el.selectionEnd } : null)
   const on = (m) => (sel ? selHas(text, sel.a, sel.b, m) : marks.includes(UNI_MARK[m]))

@@ -143,6 +143,12 @@ async function road(label, { w, h, phone }) {
     await page.keyboard.insertText(' '); await page.waitForTimeout(200); if (await row.count()) throw new Error('the row stays while one writes on')
     await page.keyboard.press('Backspace'); await row.nth(2).click(); await page.keyboard.insertText('!'); await page.waitForTimeout(200)
     if ((await box.inputValue()) !== 'Ok 👍\u2061!' || await row.count()) throw new Error(`the box has ${JSON.stringify(await box.inputValue())}`)
+    const has = async (want, what) => { await page.waitForTimeout(200); const v = await box.inputValue(); if (v !== want) throw new Error(`${what}: ${JSON.stringify(v)}`) }
+    await box.fill(''); await page.keyboard.insertText('😂😂 🍕 😁 😂'); await row.nth(2).click()
+    await has('😂\u2061😂\u2061 🍕 😁 😂\u2061', 'one of ours does not take the others with it')
+    await page.keyboard.insertText('🔥'); await page.keyboard.insertText('a')
+    await has('😂\u2061😂\u2061 🍕 😁 😂\u2061🔥\u2061a', 'the next one does not come in the same pack')
+    await box.fill(''); await page.keyboard.insertText('😂'); await has('😂', 'with all of them deleted the ordinary one is not back')
     await box.fill('')
   })
   if (!phone) await step('a song saved carries the name, the artist and the cover it was given', async () => {

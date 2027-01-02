@@ -6,7 +6,7 @@ import { calm } from './ui.jsx'
 import { haptic } from './lib.js'
 import { REACTIONS } from './prefs.js'
 import { PACKS, rxPic, rxPlay } from './rx.jsx'
-import { ourWord } from './ours.jsx'
+import { ourWord, packIn, packOfSign } from './ours.jsx'
 
 // the ones we have not drawn bring the closest we have; what is in neither brings nothing
 const NEAR = {
@@ -23,6 +23,32 @@ export function emojiAt(text, at) {
   if (!cut || !text || !at) return null
   const g = [...cut.segment(text.slice(Math.max(0, at - 24), at))].pop()?.segment, e = g && OURS.get(bare(g))
   return e ? { e, from: at - g.length, to: at } : null
+}
+
+/* One of ours chosen, the whole message goes to its pack (Alex, 2 Jan 2027: "from the moment I choose one of ours they should
+   all become the same; if I delete them all, they are ordinary again, as they were"). Nothing is kept for it: the words
+   themselves say it, while there is one of ours in them. Only what we have drawn changes; a close one stays as typed, unless
+   it is the very one that was chosen for (`near`, a Set of them). */
+export function allTo(text, pack, near, signs = true) {
+  if (!cut || !text || !pack) return text
+  const l = [...cut.segment(text)].map((x) => x.segment)
+  return l.map((g, i) => {
+    if (packOfSign(g)) return signs && i && OURS.has(bare(l[i - 1])) ? ourWord('', pack) : g
+    const e = packOfSign(l[i + 1]) ? null : OURS.get(bare(g))
+    return e && (bare(e) === bare(g) || near?.has(bare(g))) ? ourWord(e, pack) : g
+  }).join('')
+}
+export const nearOf = (text, hit) => { const g = bare(text.slice(hit.from, hit.to)); return g === bare(hit.e) ? null : g }
+/* what was just typed, while there is one of ours before it in the message: { t, at } when it changed, at = the caret */
+export function typedTo(prev, next, at, near) {
+  const pack = packIn(prev)
+  if (!pack || at == null || !packIn(next)) return null
+  const rest = next.length - at
+  let a = 0
+  while (a < at && a < prev.length - rest && prev[a] === next[a]) a++
+  if (/[\udc00-\udfff]/.test(next[a] || '')) a-- // never half an emoji
+  const old = next.slice(Math.max(0, a), at), now = allTo(old, pack, near, false)
+  return now === old ? null : { t: next.slice(0, Math.max(0, a)) + now + next.slice(at), at: Math.max(0, a) + now.length }
 }
 
 // where the emoji is drawn in the box: the same words in the same letters, out of sight

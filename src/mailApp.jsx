@@ -1,7 +1,7 @@
 // The RoarMail app for iPhone (Alex, 27 Dec 2026: "make RoarMail for the phone, exactly as the mail inside RoarMe"). The frame
 // is the one Chat.jsx puts round ROARMAIL, piece by piece with the same classes, and inside it is the very same mail
 // (mail.jsx), so both look and work alike and a change there is a change here. Only this frame is of its own: the bar at
-// the foot has Contacts, Mail and Settings, since there are no chats and no calls. Built with `vite build --mode mail`
+// the foot has New Message, Mail, Contacts and Settings (Alex, 2 Jan 2027), since there are no chats and no calls. Built with `vite build --mode mail`
 // (mailOnly.js, scripts/mail-app.mjs); RoarMe's own build never holds this file.
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { accounts, switchAccount } from './accounts.js'
@@ -25,7 +25,7 @@ if (typeof window !== 'undefined') setTimeout(() => { import('./SettingsPages.js
 
 const cmd = (what) => window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what } }))
 const HOLD = <i className="round" style={{ visibility: 'hidden' }} aria-hidden="true" /> // keeps the head as tall, and the name in the middle, where it has no button
-const STOPS = ['contacts', 'mail', 'settings']
+const STOPS = ['mail', 'contacts', 'settings'] // in the bar's order; New Message, its first button, opens a window and is no screen
 
 export default function MailApp({ me, setMe }) {
   const prefs = usePrefs()
@@ -90,6 +90,8 @@ export default function MailApp({ me, setMe }) {
     if (to === 'contacts') { if (tab === 'mail') cmd('contacts'); else { nextStep.contacts = true; setTab('mail') } return }
     mailHomeNext(); setTab('mail')
   }
+  // New Message opens over the mail, from Settings too
+  const write = () => { if (tab === 'mail') cmd('new'); else { nextStep.compose = true; setTab('mail') } }
   const goStop = (dir) => { const next = STOPS[STOPS.indexOf(at) + dir]; if (next) { haptic(8); go(next) } }
   const stopRef = useRef(goStop)
   stopRef.current = goStop
@@ -130,7 +132,6 @@ export default function MailApp({ me, setMe }) {
             <span className="side-acts"><span className="plus-wrap">
               {tab === 'mail' && <>
                 <button type="button" className="round head-mailsearch" aria-label="Search Mail" title="Search Mail" onClick={() => cmd('search')}>{I.search}</button>
-                <button type="button" className="round head-newmail" aria-label="New Message" title="New Message" onClick={() => cmd('new')}>{I.plus}</button>
               </>}
               {tab !== 'mail' && HOLD}
             </span></span>
@@ -147,8 +148,9 @@ export default function MailApp({ me, setMe }) {
           {tab === 'settings' && <a className="foot-bar-empty" href="https://www.themadlions.com" target="_blank" rel="noopener noreferrer" aria-label="THEMADLIONS website"><span>THE<b>MAD</b>LIONS</span></a>}
         </div>
         <nav ref={lens} className="foot lens" data-travel="">
-          <button type="button" className={`foot-contacts${at === 'contacts' ? ' on' : ''}`} onClick={() => go('contacts')}>{FOOT_I.contacts}<span>Contacts</span></button>
+          <button type="button" className="foot-newmail" onClick={write}>{MAIL_I.compose}<span>New Message</span></button>
           <button type="button" className={`foot-mail${at === 'mail' ? ' on' : ''}`} onClick={() => go('mail')}><span className="foot-ico">{FOOT_I.mail}{unread > 0 && <i>{unread > 99 ? '99+' : unread}</i>}</span><span>Mail</span></button>
+          <button type="button" className={`foot-contacts${at === 'contacts' ? ' on' : ''}`} onClick={() => go('contacts')}>{FOOT_I.contacts}<span>Contacts</span></button>
           <button type="button" className={`foot-settings${at === 'settings' ? ' on' : ''}`} onClick={() => go('settings')}>{FOOT_I.settings}<span>Settings</span></button>
         </nav>
       </aside>

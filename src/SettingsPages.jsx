@@ -25,7 +25,7 @@ import { LANGS as UI_LANGS, lang, langName, locale, tr } from './i18n.js'
 import { Admin, adminTitle } from './admin.jsx'
 import { phoneBookOn, removeUploaded, setSync, syncFromPhone, syncState } from './book.jsx'
 import { ProjectsPage } from './hub.jsx'
-import { MAIL_I, MailWord, mailHere } from './mailCore.jsx'
+import { MAIL_I, MailWord, mailBackNow, mailCanBack, mailHere } from './mailCore.jsx'
 import { MyTransfers } from './transfer.jsx'
 import { useNameMarks } from './fancy.jsx'
 import { PhoneField, showPhone, smsErr, toE164, usePhoneAuth } from './phone.jsx'
@@ -317,7 +317,7 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         {/* back goes one step up: a page reached from inside another returns to that one, not to the menu (Alex, 12 Nov) */}
         {parentOf(page)
           ? <button type="button" className="round" onClick={() => onPage(parentOf(page))} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>
-          : <button type="button" className="round back" onClick={onBack} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>}
+          : <button type="button" className="round back" onClick={() => (page === 'mail' && mailCanBack() ? mailBackNow() : onBack())} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>}
         <strong>{page === 'projects' || page === 'hub' ? <span className="tab-gold"><b>PRO</b><i>JECTS</i></span> : page === 'mail' ? <MailWord /> : page === 'tasks' ? <TasksWord /> : title}</strong>
         {/* the folder is kept as it is typed; the tick takes you out (Alex, 21 Oct) */}
         {page.startsWith('folder:') && <button type="button" className="round set-done" onClick={() => (onFolderDone ? onFolderDone() : onPage('folders'))} aria-label="Done" title="Done">{svg(<path d="M5 12.5l4.5 4.5L19 7.5" />)}</button>}

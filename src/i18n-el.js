@@ -2257,7 +2257,7 @@ export const EL = {
   "In All Inboxes and Unread": "Σε όλα τα εισερχόμενα και στα μη αναγνωσμένα",
   "Send again": "Ξανά",
   "No accounts yet.": "Κανένας λογαριασμός ακόμα.",
-  "The switch puts an account in All Inboxes and in the app's Unread. Add an account at the foot of Mailboxes in ROARMAIL, or bring it from RoarMail on your computer.": "Ο διακόπτης βάζει τον λογαριασμό σε όλα τα εισερχόμενα και στα μη αναγνωσμένα. Πρόσθεσε λογαριασμό στο κάτω μέρος του ROARMAIL ή φέρ' τον από το RoarMail στον υπολογιστή.",
+  "The switch puts an account in All Inboxes and in the app's Unread. Add Account also brings the ones from RoarMail on your computer.": "Ο διακόπτης βάζει τον λογαριασμό σε όλα τα εισερχόμενα και στα μη αναγνωσμένα. Ο νέος λογαριασμός μπορεί να έρθει και από το RoarMail στον υπολογιστή.",
   "A notification the moment a mail arrives, even with RoarMe closed.": "Ειδοποίηση μόλις έρθει mail, ακόμα και με κλειστό το RoarMe.",
   "Only the Inbox. Blocked senders and Junk never notify.": "Μόνο τα εισερχόμενα. Μπλοκαρισμένοι και ανεπιθύμητα δεν ειδοποιούν ποτέ.",
   "Reading": "Ανάγνωση",

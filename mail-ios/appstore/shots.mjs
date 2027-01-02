@@ -107,7 +107,7 @@ await Promise.all([
     await page.getByText('Call sheet for Thursday').first().click(); await page.locator('.rmx-rd .rmx-mh').waitFor(); await shot('2-mail')
   }),
   phone('light', async (page, shot) => {
-    await page.locator('.head-newmail').click(); await page.waitForTimeout(1200)
+    await page.locator('.foot .foot-newmail').click(); await page.waitForTimeout(1200)
     await page.locator('.rmx-c2-row').filter({ hasText: 'To:' }).locator('input').fill('sofia@example.net')
     await page.locator('.rmx-c2-row').filter({ hasText: 'Subject:' }).locator('input[type=text], input:not([type])').first().fill('Dinner on Sunday')
     await page.locator('.rmx-c2-body').fill('Hi Sofia,\n\nWe are two, and I bring the dessert. Is eight all right?\n\nThe small table by the window would be lovely, if it is free. I come from the studio, so do not wait for me with the wine.\n\nSee you on Sunday,\nNina')

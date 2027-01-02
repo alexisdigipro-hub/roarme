@@ -1291,7 +1291,14 @@ export default function Chat({ me, setMe, calls: callKit }) {
   useLayoutEffect(() => {
     const t = trackRef.current
     if (t) { t.style.transition = 'none'; t.style.transform = '' }
-  }, [folder])
+    // the page that slid in is already whole: its unread numbers do not pop in again as it lands
+    // (.slid-in has that first pop already over; taken off later it does not play again, and a new number still pops)
+    const page = swipedTo === folder && t?.querySelector('.rooms:not(.rooms-ghost)')
+    if (!page) return undefined
+    page.classList.add('slid-in')
+    const off = setTimeout(() => page.classList.remove('slid-in'), 700)
+    return () => clearTimeout(off)
+  }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = pagerRef.current
     if (!el) return
@@ -1969,7 +1976,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     const other = otherOf(r)
     const key = [r, other, dotOf(other), other?.status_text, other?.status_emoji, titleOf(r), picked.includes(r.room_id), picking, r.room_id === activeId, roomMenu?.r.room_id === r.room_id, prefs,
       drafts[r.room_id], cleared[r.room_id], people[r.last_user] ? nameOf(people[r.last_user]) : '', officialIds.includes(other?.id), paws.includes(other?.id),
-      marked.includes(r.room_id), pins.includes(r.room_id), tagsOf(r).join('\n'), typingIn[r.room_id] || '']
+      marked.includes(r.room_id), pins.includes(r.room_id), tagsOf(r).join('\n'), typingIn[r.room_id] || '', proOn, proKit.list[r.room_id]]
     const id = `${r.room_id}${ghost ? ' ghost' : ''}`
     const had = roomRows.current.get(id)
     if (had && key.every((x, j) => x === had.key[j])) return had.el
@@ -1980,19 +1987,9 @@ export default function Chat({ me, setMe, calls: callKit }) {
   const drawRoom = (r, ghost) => {
     const other = otherOf(r)
     const isPicked = picked.includes(r.room_id)
-    if (ghost) {
-      return (
-        <div key={r.room_id} className="room" aria-hidden="true">
-          <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />
-          <span className="room-main">
-            <span className="room-top"><strong>{tmlWord(titleOf(r))}</strong></span>
-            <span className="room-bottom"><span className="room-prev">{preview(r)}</span>{r.unread > 0 && <span className={`badge${r.muted ? ' quiet' : ''}`}>{r.unread}</span>}</span>
-          </span>
-        </div>
-      )
-    }
+    // ghost: the same row on the page that slides in beside the list, which no finger or key reaches
     return (
-      <button key={r.room_id} type="button" data-rid={r.room_id} className={`room${r.room_id === activeId && !picking ? ' on' : ''}${isPicked ? ' picked' : ''}${roomMenu?.r.room_id === r.room_id ? ' menu-on' : ''}`} onClick={() => { if (pressed.current) { pressed.current = false; return } if (Date.now() - rowSkip.current < 450) return; if (Date.now() - closedAt.current < 500) return; if (picking) setPicked((l) => (isPicked ? l.filter((x) => x !== r.room_id) : [...l, r.room_id])); else setActiveId(r.room_id) }} onContextMenu={(e) => !picking && openRoomMenu(e, r)}
+      <button key={r.room_id} type="button" data-rid={ghost ? undefined : r.room_id} tabIndex={ghost ? -1 : undefined} className={`room${r.room_id === activeId && !picking ? ' on' : ''}${isPicked ? ' picked' : ''}${roomMenu?.r.room_id === r.room_id ? ' menu-on' : ''}`} onClick={() => { if (pressed.current) { pressed.current = false; return } if (Date.now() - rowSkip.current < 450) return; if (Date.now() - closedAt.current < 500) return; if (picking) setPicked((l) => (isPicked ? l.filter((x) => x !== r.room_id) : [...l, r.room_id])); else setActiveId(r.room_id) }} onContextMenu={(e) => !picking && openRoomMenu(e, r)}
         onTouchStart={(e) => { if (picking) { pressed.current = false; return } pressStart(e, r) }} onTouchMove={pressMove} onTouchEnd={pressEnd} onTouchCancel={pressEnd}>
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
         {r.kind === 'group' && proOn && proKit.list[r.room_id] ? <ProjectFolder src={r.avatar_url} name={titleOf(r)} size={prefs.listPreview ? 54 : 48} />
@@ -2003,6 +2000,47 @@ export default function Chat({ me, setMe, calls: callKit }) {
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
       </button>
+    )
+  }
+
+  /* What a folder's page holds, the same for the page one is on and for the one that slides in beside it (ghost), so
+     nothing changes as it lands (Alex, 2 Jan 2027: a slide to PROjects showed every project, then Archived Projects).
+     The sliding one is only as long as the screen; ROARMAIL is never opened twice. */
+  const folderPage = (fid, list, ghost = false) => {
+    const most = ghost ? Math.ceil(window.innerHeight / 50) : Infinity
+    // delivered projects fold away at the foot of PROjects (Alex, 22 Nov, "B"); kept open or shut on the device
+    const split = fid === 'projects' && !q.trim()
+    const rows = split ? list.filter((r) => !isDelivered(proKit.list[r.room_id])) : list
+    const done = split ? list.filter((r) => isDelivered(proKit.list[r.room_id])) : []
+    return (
+      <>
+        {fid !== 'mail' && rooms.length > 0 && !list.length && !(hits.length && !ghost) && (!q.trim() && myFolders.some((f) => f.id === fid)
+          // an empty folder of one's own (Alex, 24 Nov, C of https://claude.ai/artifact/GAKLEmbkT2TYJx7eEF8nFP)
+          ? <div className="fold-empty">
+              <p>This folder is empty.</p>
+              <div className="fold-empty-acts">
+                <button type="button" className="pill-btn fe-add" onClick={() => editFolder(fid, [], true)}>{I.plus}<span>Add Chats</span></button>
+              </div>
+            </div>
+          : <p className="muted rooms-none">{q.trim() ? 'Nothing found.' : proOn && visible.some(proKit.unsure) ? 'Loading…' : fid === 'archived' ? 'Nothing here in Archived.' : 'Nothing here.'}</p>)}
+        {fid === 'all' && !q.trim() && requests.length > 0 && (
+          <>
+            <button type="button" className={`proj-arch req-row${reqOpen ? ' open' : ''}`} onClick={() => setReqOpen((v) => !v)} aria-expanded={reqOpen}>
+              <i className="proj-arch-ico">{REQ_I}</i><span>Message Requests</span><small>{requests.length}</small><i className="proj-arch-chev">{I.right}</i>
+            </button>
+            {reqOpen && <div className="req-list">{requests.map((r) => roomRow(r, ghost))}</div>}
+          </>
+        )}
+        {rows.slice(0, most).map((r) => roomRow(r, ghost))}
+        {done.length > 0 && rows.length < most && (
+          <>
+            <button type="button" className={`proj-arch pja${archOpen ? ' open' : ''}`} onClick={() => setArchOpen((v) => { try { localStorage.setItem('roarme-proj-arch', v ? '0' : '1') } catch { /* private */ } return !v })} aria-expanded={archOpen}>
+              <ShutFolder /><span className="pja-t"><b>Archived Projects</b><small>{`${done.length} delivered`}</small></span><i className="proj-arch-chev">{I.right}</i>
+            </button>
+            {archOpen && <div className="proj-arch-list">{done.slice(0, most).map((r) => roomRow(r, ghost))}</div>}
+          </>
+        )}
+      </>
     )
   }
 
@@ -2143,37 +2181,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                 </div>
               )}
               {folder === 'mail' && <Suspense fallback={null}><MailView me={me} people={people} book={book} /></Suspense>}
-              {folder !== 'mail' && rooms.length > 0 && !shown.length && !hits.length && (!q.trim() && myFolders.some((f) => f.id === folder)
-                // an empty folder of one's own (Alex, 24 Nov, C of https://claude.ai/artifact/GAKLEmbkT2TYJx7eEF8nFP)
-                ? <div className="fold-empty">
-                    <p>This folder is empty.</p>
-                    <div className="fold-empty-acts">
-                      <button type="button" className="pill-btn fe-add" onClick={() => editFolder(folder, [], true)}>{I.plus}<span>Add Chats</span></button>
-                    </div>
-                  </div>
-                : <p className="muted rooms-none">{q.trim() ? 'Nothing found.' : proOn && visible.some(proKit.unsure) ? 'Loading…' : folder === 'archived' ? 'Nothing here in Archived.' : 'Nothing here.'}</p>)}
-              {folder === 'all' && !q.trim() && requests.length > 0 && (
-                <>
-                  <button type="button" className={`proj-arch req-row${reqOpen ? ' open' : ''}`} onClick={() => setReqOpen((v) => !v)} aria-expanded={reqOpen}>
-                    <i className="proj-arch-ico">{REQ_I}</i><span>Message Requests</span><small>{requests.length}</small><i className="proj-arch-chev">{I.right}</i>
-                  </button>
-                  {reqOpen && <div className="req-list">{requests.map((r) => roomRow(r))}</div>}
-                </>
-              )}
-              {(folder === 'projects' && !q.trim() ? shown.filter((r) => !isDelivered(proKit.list[r.room_id])) : shown).map((r) => roomRow(r))}
-              {folder === 'projects' && !q.trim() && (() => {
-                // delivered projects fold away at the foot of PROjects (Alex, 22 Nov, "B"); kept open or shut on the device
-                const done = shown.filter((r) => isDelivered(proKit.list[r.room_id]))
-                if (!done.length) return null
-                return (
-                  <>
-                    <button type="button" className={`proj-arch pja${archOpen ? ' open' : ''}`} onClick={() => setArchOpen((v) => { try { localStorage.setItem('roarme-proj-arch', v ? '0' : '1') } catch { /* private */ } return !v })} aria-expanded={archOpen}>
-                      <ShutFolder /><span className="pja-t"><b>Archived Projects</b><small>{`${done.length} delivered`}</small></span><i className="proj-arch-chev">{I.right}</i>
-                    </button>
-                    {archOpen && <div className="proj-arch-list">{done.map((r) => roomRow(r))}</div>}
-                  </>
-                )
-              })()}
+              {folderPage(folder, shown)}
               {rowActs && (() => {
                 const r = rooms.find((x) => x.room_id === rowActs.id)
                 if (!r) return null
@@ -2213,7 +2221,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
             </div>
             {pageDrag && (
               <div className={`rooms rooms-ghost ${pageDrag.dir > 0 ? 'next' : 'prev'}${prefs.listPreview ? '' : ' no-prev'}`} aria-hidden="true">
-                {listFor(pageDrag.id).slice(0, 16).map((r) => roomRow(r, true))}
+                {folderPage(pageDrag.id, listFor(pageDrag.id), true)}
               </div>
             )}
             </div>

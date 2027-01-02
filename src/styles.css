@@ -1059,9 +1059,6 @@ html[data-mode='light'] :is(.fmt-code, .fmt-pre) { background: rgba(16, 32, 58, 
 @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
 /* Two-step verification */
-.mfa-setup { align-items: flex-start; }
-.mfa-qr { width: 190px; height: 190px; padding: 10px; border-radius: 16px; background: #fff; align-self: center; }
-.mfa-secret { align-self: center; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .22); font: 13px/1.3 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; word-break: break-all; user-select: all; }
 .mfa-code { text-align: center; font-size: 22px; letter-spacing: .4em; }
 
 /* round 3 (16 Oct): the call screen */
@@ -10908,3 +10905,24 @@ html:is([data-lite], [data-still]) .gpa-pic span { animation: none; }
 .gpa-ask { text-wrap: balance; margin: 4px 0 2px; text-align: center; font-size: 15px; line-height: 1.5; }
 .gpa .auth-err { margin: 0; text-align: center; }
 .modal-back:has(> .modal .gpa), .modal-back:has(> .modal .gpa-ask) { z-index: 80; }
+
+/* Two-Step Verification, its window (twoStep.jsx, Alex, 2 Jan 2027): one thing at a time, all of it centred */
+.tfs { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 4px 0 6px; text-align: center; }
+.tfs > * { flex-shrink: 0; }
+.tfs h5 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.tfs p { margin: -8px 0 0; max-width: 32ch; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.tfs p.auth-err { margin: 0; color: var(--danger, #ff6b6b); }
+.tfs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 330px; }
+.tfs-two.one { grid-template-columns: 160px; justify-content: center; }
+.tfs :is(.tfs-two .btn, .tfs-big) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 4px 8px; line-height: 1.15; text-align: center; text-decoration: none; }
+.tfs .tfs-big { max-width: 330px; }
+.tfs-qr { width: 190px; height: 190px; padding: 10px; box-sizing: border-box; border-radius: 20px; background: #fff; }
+.tfs-hero { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 9%, transparent); }
+.tfs-cells { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 330px; }
+.tfs-cells i { height: 54px; border-radius: 15px; display: grid; place-items: center; font-style: normal; font-size: 24px; font-weight: 600; background: color-mix(in srgb, currentColor 9%, transparent); }
+.tfs-cells:focus-within i.at { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent); }
+.tfs-cells.busy { opacity: .55; }
+.tfs-cells input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; font-size: 24px; cursor: text; }
+.tfs-dots { display: flex; gap: 7px; }
+.tfs-dots b { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .22; }
+.tfs-dots b.on { opacity: .9; }

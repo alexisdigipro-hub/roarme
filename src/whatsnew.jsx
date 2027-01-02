@@ -19,6 +19,7 @@ export const NEWS = [
       { title: 'Everywhere', items: [
         "Type an emoji and ours come up over it: the same one in all ten packs of RoarMoji. Tap one and it takes its place.",
         "Settings > Devices says what each sign-in is: a Roar app, RoarTransfer, RoarFx Mask or your connection with Claude, where it used to say Browser.",
+        "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.",
       ] },
     ],
   },

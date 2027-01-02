@@ -92,5 +92,10 @@
         ]
       }
     ]
+  },
+  "webcredentials": {
+    "apps": [
+      "U56B8UZ9SQ.com.themadlions.roarme"
+    ]
   }
 }

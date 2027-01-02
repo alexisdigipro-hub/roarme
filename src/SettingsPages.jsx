@@ -33,6 +33,7 @@ import { badgeSupported, inApp, isIOS, isStandalone, onPhone, pushIsOn, pushOff,
 import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate } from './update.jsx'
 import { FULL } from './fullIcons.jsx'
 import { MAIL_APP } from './mailOnly.js'
+import { TwoStep } from './twoStep.jsx'
 
 const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.LegalDoc })))
 const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
@@ -666,64 +667,6 @@ function AutoReply({ toast }) {
   )
 }
 
-
-/* Two-Step Verification: an authenticator app (Google Authenticator, 1Password, Authy…) gives a code after the password */
-function TwoStep({ toast }) {
-  const [state, setState] = useState(null) // null loading · { on, factorId } · { setup: { id, qr, secret } }
-  const [code, setCode] = useState('')
-  const [err, setErr] = useState('')
-  const load = async () => {
-    const { data } = await supabase.auth.mfa.listFactors()
-    const f = (data?.totp || []).find((x) => x.status === 'verified')
-    setState(f ? { on: true, factorId: f.id } : { on: false })
-  }
-  useEffect(() => { load() }, [])
-  const start = async () => {
-    setErr('')
-    // leftovers from a setup that was not finished
-    const { data: all } = await supabase.auth.mfa.listFactors()
-    for (const f of (all?.all || []).filter((x) => x.status !== 'verified')) await supabase.auth.mfa.unenroll({ factorId: f.id })
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `RoarMe ${new Date().toISOString().slice(0, 16)}` })
-    if (error) { setErr(errText(error)); return }
-    setState({ setup: { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret } })
-  }
-  const confirm = async () => {
-    setErr('')
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: state.setup.id, code: code.trim() })
-    if (error) { setErr(errText(error)); return }
-    setCode(''); toast('Two-step verification is on'); load()
-  }
-  const turnOff = async () => {
-    if (!(await sure('Turn off two-step verification? Signing in will need only your password.'))) return
-    const { error } = await supabase.auth.mfa.unenroll({ factorId: state.factorId })
-    if (error) { toast(errText(error)); return }
-    await supabase.auth.refreshSession()
-    toast('Two-step verification is off'); load()
-  }
-  return (
-    <Box title="Two-step verification" note="After your password, RoarMe also asks for a 6-digit code from an authenticator app on your phone.">
-      {state === null && <div className="set-row"><span className="set-text muted">Loading…</span></div>}
-      {state?.on === true && (
-        <div className="set-row">
-          <span className="set-text">Two-Step Verification<small>On · an authenticator app is linked</small></span>
-          <button type="button" className="btn btn-sm btn-danger" onClick={turnOff}>Turn off</button>
-        </div>
-      )}
-      {state?.on === false && <Nav onClick={start} value="Off">Two-Step Verification</Nav>}
-      {state?.setup && (
-        <div className="set-row set-col mfa-setup">
-          <span className="set-text">1. Scan this with your authenticator app<small>Or type the key by hand</small></span>
-          <img className="mfa-qr" src={state.setup.qr} alt="QR code for your authenticator app" />
-          <code className="mfa-secret">{state.setup.secret}</code>
-          <span className="set-text">2. Type the 6-digit code it shows</span>
-          <input className="input mfa-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" />
-          <span className="set-acts"><button type="button" className="btn" onClick={() => { setState({ on: false }); setCode('') }}>Cancel</button><button type="button" className="btn btn-main" disabled={code.length !== 6} onClick={confirm}>Turn on</button></span>
-        </div>
-      )}
-      {err && <div className="set-row"><p className="auth-err">{err}</p></div>}
-    </Box>
-  )
-}
 
 /* Passcode Lock: a code on this device; RoarMe locks itself after a while away */
 function Passcode({ toast }) {

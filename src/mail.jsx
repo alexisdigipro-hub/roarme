@@ -6,16 +6,17 @@
 // RoarMail on the computer keeps); the mail itself is read through RoarMe's Edge Function roarmail-cloud, for the
 // accounts sent there with RoarMail's Send to RoarMe (their passwords locked in Supabase Vault).
 import { stayGet, staySet } from './stay.js'
-import { sure } from './sure.jsx'
+import { choose, sure } from './sure.jsx'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { SUPABASE_KEY, SUPABASE_URL, haptic, supabase } from './lib.js'
 import { Avatar, I, Modal } from './ui.jsx'
-import { entryName, keptBook } from './book.jsx'
+import { entryName, keptBook, loadBook } from './book.jsx'
 import { KEY, MAIL_I, MailWord, backs, mailSwitchNow, nextStep, s } from './mailCore.jsx'
 import { dropKv, keepKv, keptKv, lsGet, lsSet, readKv } from './cache.js'
 import { FULL } from './fullIcons.jsx'
 import { MAIL_APP } from './mailOnly.js'
+import { dangers, unsubOf } from './mailShield.js'
 
 export const mailSwitchSet = (v) => {
   try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* private window */ }
@@ -86,7 +87,9 @@ async function loadSetup() {
   const signature = {}
   for (const i of T.identities || []) { if (i.signature_id && (i.is_default || !signature[i.account_id])) signature[String(i.account_id)] = sigs[String(i.signature_id)] || '' }
   const settings = Object.fromEntries((T.settings || []).map((x) => [x.key, x.value]))
-  return { accounts, folders, contacts, signature, settings, blockedCount: block.list.length, block }
+  // the ready texts written on the computer (Templates)
+  const templates = (T.templates || []).map((x) => ({ id: String(x.id), name: x.name || '', subject: x.subject || '', html: x.html || '' })).filter((x) => x.name)
+  return { accounts, folders, contacts, signature, settings, templates, blockedCount: block.list.length, block }
 }
 
 // a mail from someone on the block list (the same test as RoarMail on the computer: the address, a whole domain, or the
@@ -536,7 +539,7 @@ export function MailView({ me, people, book }) {
   const [foldEdit, setFoldEdit] = useState(false) // an account's folders moved up or down, from the head's ⋯
   useEffect(() => { tellEdit(editHome || foldEdit) }, [editHome, foldEdit])
   useEffect(() => { if (step.s !== 'accs') setEditHome(false); if (step.s !== 'folders') setFoldEdit(false) }, [step.s, step.acc])
-  const [compose, setCompose] = useState(() => { const go = nextStep.compose; nextStep.compose = false; return go && setup?.accounts?.length ? { mode: 'new', account: '' } : null }) // { mode: 'new' | 'reply' | 'replyAll' | 'forward', m?, account? }
+  const [compose, setCompose] = useState(() => { const go = nextStep.compose; nextStep.compose = null; return go && setup?.accounts?.length ? { mode: 'new', account: '', to: go.to || '' } : null }) // { mode: 'new' | 'reply' | 'replyAll' | 'forward', m?, account? }
   const back = (to) => { setFwd(step); setStep(to) }
   // inside ROARMAIL the bar at the foot is Contacts · New Mail · Settings (Alex, 25 Nov); its buttons speak through
   // roarme-mail-cmd, and the step is told back so Contacts can be lit
@@ -1056,6 +1059,12 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     document.addEventListener('visibilitychange', again); window.addEventListener('focus', again)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again) }
   }, [])
+  // a draft saved, sent or left for a newer one: Drafts is read again, and the old one goes at once
+  useEffect(() => {
+    const f = (e) => { const m = e.detail?.gone; if (m) { setRows((r) => r && r.filter((x) => !sameM(x, m))) } if (!offline) loadRef.current(0, true) }
+    window.addEventListener('roarme-mail-drafts', f)
+    return () => window.removeEventListener('roarme-mail-drafts', f)
+  }, [])
   useEffect(() => {
     if (offline) return
     if (!rows) readKv(`ml:${ck}`).then((v) => { if (v?.rows) setRows((r) => r || (emptying(ck) ? [] : withLocal(notGone(v.rows)))) })
@@ -1169,6 +1178,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
         const at = (rows || []).filter((r) => sameM(r, m) || String(r.from?.address || '').toLowerCase().endsWith(`@${d}`))
         away(at, 'move', (x) => { const to = folderOf(x, 'spam'); return to && to !== x.path ? { to } : null }, `Everyone at @${d} is blocked`)
       } else if (k === 'reply' || k === 'replyAll' || k === 'forward') onCompose({ mode: k, m })
+      else if (k === 'unsub') { const u = unsubOf(m.unsub); if (u?.to) onCompose({ mode: 'new', account: m.account, to: u.to, subject: u.subject, body: 'unsubscribe' }) }
       else if (k === 'sender') { setOpen(null); setThread(''); setSender(m.from); setFilter('sender') }
       else if (k === 'select') { setOpen(null); setSel(new Set([keyM(m)])) }
     } catch (e) { say(e.message || 'Not done'); load(0) }
@@ -1206,6 +1216,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     if (sel) { const k = keyM(m); setSel((s0) => { const n = new Set(s0); if (n.has(k)) n.delete(k); else n.add(k); return n }); return }
     if (filter === 'sender' && !sender) { setSender(m.from); return } // Same sender: the mail tapped picks whose mail to show
     if (conv && !thread && m._n > 1) { setThread(reSubj(m.subject)); return }
+    if (m.path && folderOf(m, 'drafts') === m.path) { onCompose({ mode: 'draft', m }); return } // a draft goes on being written
     lastOpen.current = m; setOpen(m)
     if (!m.seen && prefs.markRead === 'open') patch(m, { seen: true })
     else if (!m.seen && prefs.markRead === 'delay') setTimeout(() => { if (lastOpen.current === m) patch(m, { seen: true }) }, 3000)
@@ -1300,7 +1311,7 @@ function MailList({ acc, step, targets, accounts, folders, who, setup, offline, 
     const nx = nextOf(open)
     return <>
       <MailRead key={keyM(open)} m={open} accounts={accounts} who={who} prefs={prefs} onBack={() => setOpen(null)} onNext={nx ? () => openMail(nx) : null}
-        onAct={(k) => { if (k === 'read' && open.seen) { act('read', open); setOpen(null); return } act(k, open) }} onMore={(at) => setMenu({ m: open, at })} />
+        onAct={(k, more) => { if (k === 'unsub') { act(k, { ...open, unsub: more }); return } if (k === 'read' && open.seen) { act('read', open); setOpen(null); return } act(k, open) }} onMore={(at) => setMenu({ m: open, at })} />
       {sheets}
     </>
   }
@@ -1443,6 +1454,15 @@ function MailRead({ m, accounts, who, prefs, onBack, onNext, onAct, onMore }) {
   const actsRef = useRef(null)
   const readSlide = useSlide(onBack, onNext)
   const acc = accounts.find((a) => a.id === m.account)
+  // the computer's shield: what looks dangerous is said over the mail, and its pictures wait for Show Images
+  const warns = useMemo(() => {
+    if (!mail) return []
+    const f = mail.from || m.from, mine = accounts.some((a) => String(a.email).toLowerCase() === String(f?.address || '').toLowerCase())
+    return dangers(mail, m, { known: who(f).book, mine, text: mail.text ? '' : htmlText(mail.html) })
+  }, [mail])
+  const [asked, setAsked] = useState(false)
+  const shown = warns.length ? asked : pics
+  const unsub = useMemo(() => (mail && !warns.length ? unsubOf(mail.unsub) : null), [mail, warns])
   useEffect(() => {
     let gone = false
     // kept on the phone: shown at once (and marked read on the server quietly); else fetched and kept
@@ -1464,7 +1484,7 @@ function MailRead({ m, accounts, who, prefs, onBack, onNext, onAct, onMore }) {
     const host = bodyRef.current
     if (!host || !mail) return
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' })
-    root.innerHTML = sealMail(mail, prefs, pics)
+    root.innerHTML = sealMail(mail, prefs, shown)
     const box = root.querySelector('.mb')
     // a mail wider than the screen (tables of a fixed 600 or 700 px) is drawn smaller to fit whole, as Apple's Mail does
     const fit = () => {
@@ -1484,7 +1504,7 @@ function MailRead({ m, accounts, who, prefs, onBack, onNext, onAct, onMore }) {
     }
     root.addEventListener('click', click, true)
     return () => root.removeEventListener('click', click, true)
-  }, [mail, pics])
+  }, [mail, shown])
   const getFile = async (f) => {
     setBusy(`f${f.i}`)
     try {
@@ -1510,9 +1530,12 @@ function MailRead({ m, accounts, who, prefs, onBack, onNext, onAct, onMore }) {
           <em>{when(mail?.date || m.date)}</em>
         </div>
         {!mail && !err && <p className="muted">Opening…</p>}
-        {mail && mail.html && !pics && /<img[^>]+src=["']?https?:/i.test(mail.html) && (
-          <button type="button" className="pill-btn rmx-pics" onClick={() => setPics(true)}>{MAIL_I.img}Show Images</button>
-        )}
+        {warns.length > 0 && <div className="rmx-warn" role="alert"><i>{s(FULL.warn)}</i><b>Careful</b>{warns.map((t) => <p key={t}>{t}</p>)}<p>Do not open links or files, and give no passwords, before you check another way.</p></div>}
+        {mail && ((mail.html && !shown && /<img[^>]+src=["']?https?:/i.test(mail.html)) || unsub) && <div className="rmx-tools">
+          {mail.html && !shown && /<img[^>]+src=["']?https?:/i.test(mail.html) && <button type="button" className="pill-btn rmx-pics" onClick={() => { setPics(true); setAsked(true) }}>{MAIL_I.img}Show Images</button>}
+          {unsub?.url && <a className="pill-btn rmx-pics" href={unsub.url} target="_blank" rel="noopener noreferrer">{MAIL_I.block}Unsubscribe</a>}
+          {unsub?.to && <button type="button" className="pill-btn rmx-pics" onClick={() => onAct('unsub', mail.unsub)}>{MAIL_I.block}Unsubscribe</button>}
+        </div>}
         {mail && <div ref={bodyRef} className="rmx-frame rmx-body" />}
         {mail?.files?.length > 0 && (
           <div className="rmx-files">
@@ -1787,6 +1810,15 @@ function AddAccount({ setup, on, onBack, onDone }) {
   return <div className="rmx rma" key={view.v + (view.k || '')}>{body}</div>
 }
 
+/** Contacts as a page of RoarMail's own Settings (Alex, 2 Jan 2027: "put the contacts somewhere in Settings"); a tap writes to them */
+export function MailContactsPage({ me }) {
+  const [book, setBook] = useState(() => keptBook(me?.id))
+  const [setup] = useState(() => lsGet('mail-setup') || {})
+  useEffect(() => { let gone = false; loadBook(me?.id).then((b) => { if (!gone) setBook(b) }, () => {}); return () => { gone = true } }, [me?.id])
+  const who = useWho(me, null, book, setup)
+  return <div className="hb-page rmx-set"><MailContacts who={who} setup={setup} me={me} book={book} onWrite={(to) => tell('roarme-mail-write', { to })} /></div>
+}
+
 function MailContacts({ who, setup, me, book, onBack, onWrite }) {
   const [q, setQ] = useState('')
   const [extra, setExtra] = useState([])
@@ -1805,7 +1837,7 @@ function MailContacts({ who, setup, me, book, onBack, onWrite }) {
   const shown = ql ? list.filter((c) => c.name.toLowerCase().includes(ql) || c.email.includes(ql)) : list
   return (
     <div className="rmx rmx-ct">
-      <Crumb title="Contacts" onBack={onBack} end={<span className="rmx-ct-n">{list.length}</span>} />
+      {onBack && <Crumb title="Contacts" onBack={onBack} end={<span className="rmx-ct-n">{list.length}</span>} />}
       <label className="search rmx-ct-search">{I.search}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>
       {!shown.length && <p className="rmx-ct-empty">{ql ? 'Nobody found.' : 'No email contacts yet.'}</p>}
       <div className="rooms rmx-ct-list">
@@ -1823,12 +1855,12 @@ function MailContacts({ who, setup, me, book, onBack, onWrite }) {
 
 // a mail waiting for its Undo, and the bar that shows it (mounted once by MailView)
 let pendingSend = null
-function laterSend(job, secs, again) {
+function laterSend(job, secs, again, sent) {
   const p = { job, again, until: Date.now() + secs * 1000, t: 0 }
   p.t = setTimeout(async () => {
     if (pendingSend === p) pendingSend = null
     tell('roarme-mail-undo', null)
-    try { await cloud(job); tell('roarme-mail-sent', job.account); tell('roarme-mail-toast', 'Sent') }
+    try { await cloud(job); sent?.(); tell('roarme-mail-sent', job.account); tell('roarme-mail-toast', 'Sent') }
     catch (e) { tell('roarme-mail-toast', e.message || 'Not sent'); tell('roarme-mail-reopen', again) }
   }, secs * 1000)
   pendingSend = p
@@ -1853,13 +1885,29 @@ function UndoBar() {
     document.body)
 }
 
+// a draft that was sent, or saved again, leaves Drafts for the Trash, never for good
+function draftGone(m, setup) {
+  const trash = setup.folders.find((f) => f.account === m.account && f.role === 'trash')?.path || ''
+  if (!trash || trash === m.path) { tell('roarme-mail-drafts', {}); return }
+  markGone([m]); tell('roarme-mail-drafts', { gone: m })
+  const end = () => { markGone([m], false); tell('roarme-mail-drafts', {}) }
+  cloud({ action: 'move', account: m.account, path: m.path, uid: m.uid, to: trash }).then(end, end)
+}
+// {name} {first} {date} of a ready text, as the computer fills them; what is not known stays as it is
+function fillTpl(t, to) {
+  const a = parseAddrs(to)[0]
+  const name = a ? a.name || a.address.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : ''
+  const v = { name, first: name.split(/\s+/)[0] || '', date: new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) }
+  return String(t || '').replace(/\{(name|first|date)\}/gi, (w, k) => v[k.toLowerCase()] || w)
+}
+
 function Compose({ init, accounts, on, setup, who, abook, onClose }) {
   const prefs = usePrefs()
   const usable = accounts.filter((a) => on?.has(a.id))
   const m = init.m
   const pickFrom = () => (m && on?.has(m.account) ? m.account : init.account && on?.has(init.account) ? init.account : prefs.defAcc && on?.has(prefs.defAcc) ? prefs.defAcc : usable[0]?.id || '')
   const [from, setFrom] = useState(pickFrom)
-  const [mail, setMail] = useState(() => (m ? keptKv(mailKey(m)) || null : null))
+  const [mail, setMail] = useState(() => { const k = m ? keptKv(mailKey(m)) || null : null; return init.mode === 'draft' && k && !k.bcc ? null : k }) // a draft kept before its Bcc came is asked again
   const [to, setTo] = useState('')
   const [cc, setCc] = useState('')
   const [bcc, setBcc] = useState('')
@@ -1872,15 +1920,23 @@ function Compose({ init, accounts, on, setup, who, abook, onClose }) {
   const [err, setErr] = useState('')
   const filled = useRef(false)
   const typed = useRef(false)
+  const caret = useRef(0) // where a ready text goes in
+  const [tplOpen, setTplOpen] = useState(false)
+  const isDraft = init.mode === 'draft'
   const sigOf = (id) => (prefs.signature ? htmlText(setup.signature?.[id] || '').trim() : '')
   useEffect(() => { if (m && !mail) cloud({ action: 'get', account: m.account, path: m.path, uid: m.uid, seen: false }).then((j) => { keepMail(m, j); setMail(j) }, (e) => setErr(e.message || 'Could not read the mail')) }, [])
   // the fields of a reply or a forward, once the mail is here
   useEffect(() => {
     if (filled.current) return
     if (init.draft) { const d = init.draft; filled.current = true; typed.current = true; setTo(d.to); setCc(d.cc); setBcc(d.bcc); setSubject(d.subject); setBody(d.body); setFiles(d.files || []); if (d.from) setFrom(d.from); if (d.cc || d.bcc) setMoreFields(true); return }
-    if (init.mode === 'new') { filled.current = true; if (init.to) setTo(init.to); const sg = sigOf(from); setBody(sg ? `\n\n${sg}` : ''); return }
+    if (init.mode === 'new') { filled.current = true; if (init.to) setTo(init.to); if (init.subject) setSubject(init.subject); const sg = sigOf(from); setBody(init.body || (sg ? `\n\n${sg}` : '')); return }
     if (!mail) return
     filled.current = true
+    if (isDraft) {
+      setTo(fmtAddrs(mail.to)); setCc(fmtAddrs(mail.cc)); setBcc(fmtAddrs(mail.bcc)); setSubject(mail.subject || ''); setBody((mail.text || htmlText(mail.html)).replace(/\s+$/, ''))
+      if (mail.cc?.length || mail.bcc?.length) setMoreFields(true)
+      return
+    }
     const mine = new Set(accounts.map((a) => String(a.email).toLowerCase()))
     const sg = sigOf(from)
     const plain = (mail.text || htmlText(mail.html)).trim()
@@ -1916,42 +1972,74 @@ function Compose({ init, accounts, on, setup, who, abook, onClose }) {
     for (const [e, n] of Object.entries(setup.contacts || {})) if (!l.has(e)) l.set(e, n)
     return [...l.entries()].sort((a, b) => String(a[1] || a[0]).localeCompare(String(b[1] || b[0]))).slice(0, 800)
   }, [setup, abook])
-  const send = async () => {
+  // the mail as it stands, for sending and for Drafts; null (and the reason on the page) when it cannot go
+  const jobOf = (action) => {
     const T = parseAddrs(to), C = parseAddrs(cc), B = parseAddrs(bcc)
     const bad = [...T, ...C, ...B].find((a) => !okAddr(a))
-    if (bad) { setErr(`“${bad.address}” is not an address.`); return }
-    if (!T.length && !C.length && !B.length) { setErr('Add who it goes to.'); return }
-    if (total > 18e6) { setErr('The files are too big together (18 MB at most).'); return }
+    if (bad) { setErr(`“${bad.address}” is not an address.`); return null }
+    if (action === 'send' && !T.length && !C.length && !B.length) { setErr('Add who it goes to.'); return null }
+    if (total > 18e6) { setErr('The files are too big together (18 MB at most).'); return null }
     const acc = accounts.find((a) => a.id === from)
-    if (!acc) { setErr('Choose the account it goes from.'); return }
+    if (!acc) { setErr('Choose the account it goes from.'); return null }
     const reply = (init.mode === 'reply' || init.mode === 'replyAll') && mail
-    const job = {
-        action: 'send', account: from, fromName: acc.display || '', to: T, cc: C, bcc: B, subject, text: body,
+    return {
+        action, account: from, fromName: acc.display || '', to: T, cc: C, bcc: B, subject, text: body,
         html: `<div style="white-space:pre-wrap">${esc(body)}</div>`,
-        inReplyTo: reply ? mail.msgid || '' : '', references: reply ? mail.msgid || '' : '',
+        inReplyTo: reply ? mail.msgid || '' : isDraft ? mail?.inReplyTo || '' : '', references: reply ? mail.msgid || '' : isDraft ? mail?.references || '' : '',
         sent: setup.folders.find((f) => f.account === from && f.role === 'sent')?.path || '',
+        drafts: setup.folders.find((f) => f.account === from && f.role === 'drafts')?.path || '',
         replyOf: reply && m.account === from ? { path: m.path, uid: m.uid } : null,
-        forwardOf: init.mode === 'forward' && m ? { account: m.account, path: m.path, uid: m.uid } : null,
+        // a forward takes the mail's files along, a draft its own
+        forwardOf: m && (init.mode === 'forward' || (isDraft && mail?.files?.length)) ? { account: m.account, path: m.path, uid: m.uid } : null,
         files: files.map(({ name, mime, b64 }) => ({ name, mime, b64 })),
     }
+  }
+  const saveDraft = async () => {
+    const job = jobOf('draft'); if (!job) return
+    setBusy(true); setErr('')
+    try {
+      await cloud(job)
+      onClose(true)
+      if (isDraft) draftGone(m, setup); else tell('roarme-mail-drafts', {})
+      tell('roarme-mail-toast', 'Saved in Drafts')
+    } catch (e) { setErr(e.message || 'Not saved'); setBusy(false) }
+  }
+  const send = async () => {
+    const job = jobOf('send'); if (!job) return
+    const sent = isDraft ? () => draftGone(m, setup) : null
     // Undo Send (the desktop's own, Settings > ROARMAIL > Writing): the window goes at once, the mail waits a few
     // seconds with Undo, which brings the window back as it was
     const secs = Number(prefs.undoSend) || 0
     if (secs > 0) {
       onClose(true)
-      laterSend(job, secs, { ...init, draft: { to, cc, bcc, subject, body, files, from } })
+      laterSend(job, secs, { ...init, draft: { to, cc, bcc, subject, body, files, from } }, sent)
       return
     }
     setBusy(true); setErr('')
     try {
       await cloud(job)
       onClose(true)
+      sent?.()
       tell('roarme-mail-sent', from)
     } catch (e) { setErr(e.message || 'Not sent') }
     setBusy(false)
   }
-  const close = async () => { if (typed.current && !(await sure('Discard this mail?'))) return; onClose() }
-  const title = init.mode === 'forward' ? 'Forward' : init.mode === 'reply' || init.mode === 'replyAll' ? 'Reply' : 'New Mail'
+  const close = async () => {
+    if (busy) return
+    if (typed.current) {
+      const v = await choose({ title: 'Save this mail in Drafts?', choices: [{ v: 'no', label: 'Don’t Save' }, { v: 'save', label: 'Save Draft', main: true }] })
+      if (!v) return
+      if (v === 'save') { saveDraft(); return }
+    }
+    onClose()
+  }
+  const putTpl = (x) => {
+    const words = fillTpl(htmlText(x.html), to).trim()
+    typed.current = true; setTplOpen(false)
+    if (!subject.trim() && x.subject) setSubject(fillTpl(x.subject, to))
+    setBody((b) => { const i = Math.min(caret.current, b.length); return b.slice(0, i) + words + b.slice(i) })
+  }
+  const title = isDraft ? 'Draft' : init.mode === 'forward' ? 'Forward' : init.mode === 'reply' || init.mode === 'replyAll' ? 'Reply' : 'New Mail'
   const t = (set) => (e) => { typed.current = true; set(e.target.value) }
   const ready = !busy && usable.length && (to.trim() || cc.trim() || bcc.trim())
   const fromAcc = usable.find((a) => a.id === from)
@@ -1987,14 +2075,17 @@ function Compose({ init, accounts, on, setup, who, abook, onClose }) {
                 <select value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From">{usable.map((a) => <option key={a.id} value={a.id}>{a.display ? `${a.display} <${a.email}>` : a.email}</option>)}</select></label>
             </>}
           <label className="rmx-c2-row"><span>Subject:</span><input value={subject} onChange={t(setSubject)} />
+            {setup.templates?.length > 0 && <button type="button" className="round rmx-c2-plus" onClick={(e) => { e.preventDefault(); setTplOpen((v) => !v) }} aria-label="Templates" title="Templates">{s(FULL.fileLines)}</button>}
             <label className="round rmx-c2-clip" aria-label="Add files" title="Add files" onClick={(e) => e.stopPropagation()}>{MAIL_I.clip}<input type="file" multiple onChange={(e) => { typed.current = true; addFiles([...e.target.files]); e.target.value = '' }} /></label>
           </label>
+          {tplOpen && <div className="rmx-c2-picks">{setup.templates.map((x) => <button key={x.id} type="button" onClick={() => putTpl(x)}><b>{x.name}</b>{x.subject && <small>{x.subject}</small>}</button>)}</div>}
           {files.length > 0 && <div className="rmx-cfiles">{files.map((f, i) => (
             <span key={i} className="rmx-cfile"><b>{f.name}</b><small>{sizeOf(f.size)}</small><button type="button" className="round" aria-label={`Remove ${f.name}`} onClick={() => setFiles((x) => x.filter((_, k) => k !== i))}>{MAIL_I.x}</button></span>
           ))}</div>}
-          {init.mode === 'forward' && mail?.files?.length > 0 && <p className="rmx-hint">The mail's {mail.files.length === 1 ? 'file goes' : `${mail.files.length} files go`} with it.</p>}
+          {isDraft && mail?.html && /<(img|table|b|strong|i|em|u|ul|ol|h[1-6]|font)\b/i.test(mail.html) && <p className="rmx-hint">Its bold, pictures and colours become plain text here.</p>}
+          {(init.mode === 'forward' || isDraft) && mail?.files?.length > 0 && <p className="rmx-hint">The mail's {mail.files.length === 1 ? 'file goes' : `${mail.files.length} files go`} with it.</p>}
           {err && <p className="rmx-note">{err}</p>}
-          <textarea className="rmx-c2-body" value={body} onChange={t(setBody)} placeholder={init.m && !mail ? 'Getting the mail…' : ''} />
+          <textarea onSelect={(e) => { caret.current = e.target.selectionStart }} className="rmx-c2-body" value={body} onChange={t(setBody)} placeholder={init.m && !mail ? 'Getting the mail…' : ''} />
         </>}
       </div>
     </Modal>
@@ -2035,7 +2126,10 @@ function useWatch(on) {
   return [w || { enabled: true, muted: [] }, save]
 }
 
-export function MailPage() {
+// RoarMe has all of it on one page; the RoarMail app splits it in pages by what they are for, as the computer's Settings
+// (`only`: the parts to show; SettingsPages.jsx MAIL_PARTS)
+export function MailPage({ only }) {
+  const has = (k) => !only || only.includes(k)
   const [on, setOn] = useState(mailSwitchNow)
   const prefs = usePrefs()
   const [setup, setSetup] = useState(() => lsGet('mail-setup'))
@@ -2061,7 +2155,7 @@ export function MailPage() {
       <span className="switch"><input type="checkbox" checked={!!prefs[k]} onChange={(e) => setMailPref(k, e.target.checked)} /><span /></span></label>
   )
   const seg = (k, label, opts) => (
-    <div className="set-row rmx-setrow"><span className="rmx-st"><b>{label}</b></span>
+    <div className="set-row rmx-setrow rmx-segrow"><span className="rmx-st"><b>{label}</b></span>
       <span className="seg rmx-seg">{opts.map(([v, t]) => <button key={String(v)} type="button" className={prefs[k] === v ? 'on' : ''} onClick={() => setMailPref(k, v)}>{t}</button>)}</span></div>
   )
   const [watch, saveWatch] = useWatch(on)
@@ -2097,6 +2191,7 @@ export function MailPage() {
         <span className="switch"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); mailSwitchSet(e.target.checked) }} /><span /></span>
       </label>}
       {on && <>
+        {has('accounts') && <>
         <div className="set-title">Accounts</div>
         <div className="set-box rmx-accset">
           {(setup?.accounts || []).map((a) => {
@@ -2116,6 +2211,8 @@ export function MailPage() {
           <button type="button" className="set-row rmx-setacc rma-addset" onClick={() => setAdding(true)}><span className="rma-plus">{ADD_I.plus}</span><b>Add Account</b></button>
         </div>
         <p className="hb-hint">The switch puts an account in All Inboxes and in the app's Unread. Add Account also brings the ones from RoarMail on your computer.</p>
+        </>}
+        {has('notes') && <>
         <div className="set-title">Notifications</div>
         <div className="set-box">
           <label className="set-row rmx-setrow"><span className="rmx-st"><b>New Mail</b><small>A notification the moment a mail arrives, even with RoarMe closed.</small></span>
@@ -2126,32 +2223,43 @@ export function MailPage() {
           ))}
         </div>
         <p className="hb-hint">Only the Inbox. Blocked senders and Junk never notify.</p>
-        <div className="set-title">Reading</div>
+        </>}
+        {has('reading') && <>
+        <div className="set-title">Opened Mail</div>
         <div className="set-box">
           {seg('markRead', 'Mark as Read', [['open', 'On Open'], ['delay', 'After 3 s'], ['never', 'Never']])}
           {sw('images', 'Load Images', prefs.privacy ? 'Off while Privacy Mode is on.' : 'Pictures from the web in every mail, without asking.')}
-          {seg('show', 'Show', [['both', 'Both'], ['from', 'Sender'], ['subject', 'Subject']])}
-          {seg('lines', 'Preview Lines', [[0, 'None'], [1, '1'], [2, '2']])}
-          {sw('pics', 'Sender Pictures', 'The round picture beside each mail.')}
-          {sw('oldest', 'Oldest First', 'The order a folder opens in.')}
           {seg('threadOrder', 'In a Conversation', [['newest', 'Newest'], ['oldest', 'Oldest']])}
-          {sw('accColours', 'Account Colours', 'A line of each account’s colour in All Inboxes.')}
-          {sw('counts', 'Unread Counts', 'The numbers beside accounts and folders.')}
           {sw('detectLinks', 'Detect Links', 'Links and addresses in plain mail can be tapped.')}
           {sw('plainMono', 'Plain Text in Fixed Width')}
           {sw('quoteColors', 'Quotes in Colours', 'Each level of a quoted mail in its own colour.')}
         </div>
+        <div className="set-title">List</div>
+        <div className="set-box">
+          {seg('show', 'Show', [['both', 'Both'], ['from', 'Sender'], ['subject', 'Subject']])}
+          {seg('lines', 'Preview Lines', [[0, 'None'], [1, '1'], [2, '2']])}
+          {sw('pics', 'Sender Pictures', 'The round picture beside each mail.')}
+          {sw('counts', 'Unread Counts', 'The numbers beside accounts and folders.')}
+          {sw('accColours', 'Account Colours', 'A line of each account’s colour in All Inboxes.')}
+          {sw('oldest', 'Oldest First', 'The order a folder opens in.')}
+        </div>
+        </>}
+        {has('privacy') && <>
         <div className="set-title">Privacy</div>
         <div className="set-box">
           {sw('privacy', 'Privacy Mode', 'No pictures from the web, trackers blocked, clean links, always.')}
           {sw('trackers', 'Block Trackers', 'Tracking pixels taken out, even when pictures show.')}
           {sw('cleanLinks', 'Clean Links', 'utm_ and other tracking tags taken off a link before it opens.')}
         </div>
+        </>}
+        {has('newmail') && <>
         <div className="set-title">New Mail</div>
         <div className="set-box">
           {sw('countUnread', 'Count on Mail', 'The number of unread mail on Mail in the bar at the foot.')}
           {seg('every', 'Check Every', [[1, '1 min'], [3, '3 min'], [10, '10 min']])}
         </div>
+        </>}
+        {has('writing') && <>
         <div className="set-title">Writing</div>
         <div className="set-box">
           {sw('signature', 'Add My Signature', 'Each account’s signature from RoarMail.')}
@@ -2164,13 +2272,17 @@ export function MailPage() {
               {(setup?.accounts || []).filter((a) => state?.get(a.id)?.status === 'ok').map((a) => <option key={a.id} value={a.id}>{a.email}</option>)}
             </select></label>
         </div>
+        </>}
+        {has('actions') && <>
         <div className="set-title">Actions</div>
         <div className="set-box">
-          {seg('swipeFull', 'Full Slide', [['trash', 'Trash'], ['archive', 'Archive'], ['read', 'Read'], ['none', 'Off']])}
+          {seg('swipeFull', 'Full Slide', [['trash', 'Delete'], ['archive', 'Archive'], ['read', 'Read'], ['none', 'None']])}
           {sw('askDelete', 'Ask Before Deleting')}
           {sw('askBlock', 'Ask Before Blocking')}
         </div>
         <p className="hb-hint">A slide from the right edge of a mail brings out Read, Star, Move, Block and Trash; slide all the way for the Full Slide’s action. A long press gives Reply, Forward, Move to Junk, Block and more.</p>
+        </>}
+        {has('junk') && <>
         <div className="set-title">Junk</div>
         <div className="set-box">
           {sw('autoJunk', 'Blocked Senders to Junk', 'Mail from anyone you blocked leaves the Inbox by itself, here and while RoarMail on the computer is shut.')}
@@ -2183,12 +2295,15 @@ export function MailPage() {
           ))}
         </div>
         <p className="hb-hint">In Junk, hold a mail and choose Not Junk to bring it back to the Inbox and unblock its sender. Block @domain blocks everyone at a company’s address, never Gmail, Outlook or iCloud.</p>
+        </>}
+        {has('phone') && <>
         <div className="set-title">On This Phone</div>
         <div className="set-box">
           <div className="set-row rmx-setrow"><span className="rmx-st"><b>Kept Mail</b><small>{kept ? `${kept} mails open at once, without the network.` : 'Nothing kept yet.'}</small></span>
             <button type="button" className="pill-btn" disabled={!kept} onClick={clearKept}>Clear</button></div>
           {seg('keep', 'Keep Up To', [[50, '50'], [150, '150'], [500, '500']])}
         </div>
+        </>}
       </>}
       {!on && <p className="hb-hint">Turn it on and Mail joins the bar at the foot. Add Gmail, iCloud, Outlook or any mail there, or bring the accounts you set up in RoarMail on your computer.</p>}
     </div>

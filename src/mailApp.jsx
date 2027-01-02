@@ -1,7 +1,7 @@
 // The RoarMail app for iPhone (Alex, 27 Dec 2026: "make RoarMail for the phone, exactly as the mail inside RoarMe"). The frame
 // is the one Chat.jsx puts round ROARMAIL, piece by piece with the same classes, and inside it is the very same mail
 // (mail.jsx), so both look and work alike and a change there is a change here. Only this frame is of its own: the bar at
-// the foot has New Message, Mail, Contacts and Settings (Alex, 2 Jan 2027), since there are no chats and no calls. Built with `vite build --mode mail`
+// the foot has New Message, Mail and Settings, its words always there (Alex, 2 Jan 2027); Contacts is in Settings. Built with `vite build --mode mail`
 // (mailOnly.js, scripts/mail-app.mjs); RoarMe's own build never holds this file.
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { accounts, switchAccount } from './accounts.js'
@@ -25,14 +25,14 @@ if (typeof window !== 'undefined') setTimeout(() => { import('./SettingsPages.js
 
 const cmd = (what) => window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what } }))
 const HOLD = <i className="round" style={{ visibility: 'hidden' }} aria-hidden="true" /> // keeps the head as tall, and the name in the middle, where it has no button
-const STOPS = ['mail', 'contacts', 'settings'] // in the bar's order; New Message, its first button, opens a window and is no screen
+const STOPS = ['mail', 'settings'] // in the bar's order; New Message, its first button, opens a window and is no screen
 
 export default function MailApp({ me, setMe }) {
   const prefs = usePrefs()
   usePrefSync(me.id) // the same settings as in RoarMe, on every device
-  const [tab, setTab] = useState(() => { const t = stayGet('mailtab', 'mail'); return t === 'settings' ? t : 'mail' }) // mail | settings; Contacts is a step of the mail
+  const [tab, setTab] = useState(() => { const t = stayGet('mailtab', 'mail'); return t === 'settings' ? t : 'mail' }) // mail | settings
   useEffect(() => { staySet('mailtab', tab) }, [tab])
-  const [setPage, setSetPage] = useState(() => stayGet('mailset', ''))
+  const [setPage, setSetPage] = useState(() => { const p = stayGet('mailset', ''); return p === 'mail' ? '' : p })
   useEffect(() => { staySet('mailset', setPage) }, [setPage])
 
   // where the mail stands, as it tells it (mail.jsx)
@@ -44,7 +44,7 @@ export default function MailApp({ me, setMe }) {
     on.forEach(([k, f]) => window.addEventListener(k, f))
     return () => on.forEach(([k, f]) => window.removeEventListener(k, f))
   }, [])
-  const at = tab === 'settings' ? 'settings' : step === 'contacts' ? 'contacts' : 'mail'
+  const at = tab
 
   // the names and pictures of the address book, and of the people on RoarMe its contacts are linked to
   const [book, setBook] = useState(() => keptBook(me.id))
@@ -87,11 +87,11 @@ export default function MailApp({ me, setMe }) {
   // the bar at the foot, and a slide sideways from one of its screens to the next, as in RoarMe
   const go = (to) => {
     if (to === 'settings') { setTab('settings'); return }
-    if (to === 'contacts') { if (tab === 'mail') cmd('contacts'); else { nextStep.contacts = true; setTab('mail') } return }
     mailHomeNext(); setTab('mail')
   }
   // New Message opens over the mail, from Settings too
-  const write = () => { if (tab === 'mail') cmd('new'); else { nextStep.compose = true; setTab('mail') } }
+  const write = () => { if (tab === 'mail') cmd('new'); else { nextStep.compose = {}; setTab('mail') } }
+  useEffect(() => { const f = (e) => { nextStep.compose = e.detail || {}; setTab('mail') }; window.addEventListener('roarme-mail-write', f); return () => window.removeEventListener('roarme-mail-write', f) }, [])
   const goStop = (dir) => { const next = STOPS[STOPS.indexOf(at) + dir]; if (next) { haptic(8); go(next) } }
   const stopRef = useRef(goStop)
   stopRef.current = goStop
@@ -110,7 +110,7 @@ export default function MailApp({ me, setMe }) {
     onTouchEnd: (e) => slideEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY),
     onTouchCancel: () => slideEnd(slide.current?.lx, slide.current?.ly),
   }
-  const lens = useLens(`${at}|${prefs.footWords}`)
+  const lens = useLens(at)
   useLiquid(lens, at)
   const pagePull = usePagePull(true)
   const ohm = useOneHand() && tab === 'settings'
@@ -122,7 +122,7 @@ export default function MailApp({ me, setMe }) {
         <div className="side-col" {...onSlide}>
           {ohm && <div className="ohm-top"><Wordmark /></div>}
           <div className="side-head">
-            {tab === 'mail' && at !== 'contacts' ? (
+            {tab === 'mail' ? (
               <span className="mail-hl">
                 {(back || (step && step !== 'accs')) && <button type="button" className="round mail-hback" aria-label="Back" title="Back" data-back="" onClick={() => (mailCanBack() ? mailBackNow() : cmd('up'))}>{MAIL_I.back}</button>}
                 <button type="button" className={`pill-btn head-edit${edit ? ' on' : ''}`} aria-label={edit ? 'Done' : 'Edit Mailboxes'} title={edit ? 'Done' : 'Edit Mailboxes'} onClick={() => cmd('edit')}><span className="he-word">{edit ? 'Done' : 'Edit'}</span><span className="he-ico">{edit ? I.check : DOTS3}</span></button>
@@ -148,9 +148,8 @@ export default function MailApp({ me, setMe }) {
           {tab === 'settings' && <a className="foot-bar-empty" href="https://www.themadlions.com" target="_blank" rel="noopener noreferrer" aria-label="THEMADLIONS website"><span>THE<b>MAD</b>LIONS</span></a>}
         </div>
         <nav ref={lens} className="foot lens" data-travel="">
-          <button type="button" className="foot-newmail" onClick={write}>{MAIL_I.compose}<span>New Message</span></button>
+          <button type="button" className="foot-newmail" onClick={write}>{FOOT_I.newmail}<span>New Message</span></button>
           <button type="button" className={`foot-mail${at === 'mail' ? ' on' : ''}`} onClick={() => go('mail')}><span className="foot-ico">{FOOT_I.mail}{unread > 0 && <i>{unread > 99 ? '99+' : unread}</i>}</span><span>Mail</span></button>
-          <button type="button" className={`foot-contacts${at === 'contacts' ? ' on' : ''}`} onClick={() => go('contacts')}>{FOOT_I.contacts}<span>Contacts</span></button>
           <button type="button" className={`foot-settings${at === 'settings' ? ' on' : ''}`} onClick={() => go('settings')}>{FOOT_I.settings}<span>Settings</span></button>
         </nav>
       </aside>

@@ -43,13 +43,20 @@ const mails = [
   mail('a1', 12, 30, 'Marta Klein', 'marta@example.net', 'Colour notes, second cut', 'I warmed the kitchen a little and left the street as it was', true, 2),
   mail('a2', 8, 52, 'City Library', 'hello@library.example', 'Your book is ready', 'Pick it up until Friday', true),
 ]
+// a draft written on the computer, a mail that plays the bank, and a ready text (2 Jan 2027)
+mails.push({ ...mail('a1', 31, 20, 'Nina Rossi', 'nina@example.com', 'Lenses for Monday', 'Could we keep the 35 and the 50', true), path: 'Drafts', to: [{ address: 'leo@example.net', name: 'Leo Martin' }], bcc: [{ address: 'desk@studio.example', name: '' }] })
+mails.push({ ...mail('a2', 7, 70, 'PayPal Support', 'help@paypa1-secure.example', 'Your account is locked', 'Confirm it today', true), auth: 'mx.example; dmarc=fail' })
+mails.push({ ...mail('a2', 6, 80, 'The Weekly Frame', 'hello@frame.example', 'Ten films for the weekend', 'The list is long this time', true), auth: 'mx.example; dmarc=pass', unsub: '<https://frame.example/off>' })
+tables.templates = [{ id: 't1', name: 'Call sheet', subject: 'Call sheet {date}', html: '<p>Hi {first},</p><p>the call sheet is attached. See you on set.</p>' }]
+const asked = []
 const fn = (body) => {
+  asked.push(body)
   const has = (m) => (body.items || []).some((x) => x.account === m.account && x.path === m.path)
   switch (body?.action) {
     case 'state': return { accounts: ACC.map(([account_id, email]) => ({ account_id, email, status: 'ok' })) }
     case 'counts': return { counts: Object.fromEntries((body.items || []).map((x) => [`${x.account}|${x.path}`, { unseen: mails.filter((m) => m.account === x.account && m.path === x.path && !m.seen).length }])) }
     case 'list': return { items: mails.filter((m) => has(m) && (!body.unseen || !m.seen)), totals: {}, errors: {} }
-    case 'get': { const m = mails.find((x) => x.uid === body.uid && x.account === body.account); return { ...m, cc: [], text: `Hello Nina,\n\n${m?.snippet}.\n\nSee you there,\n${m?.from.name}`, html: '', attachments: m?.files ? [{ id: '1', filename: 'Call sheet.pdf', size: 184000, type: 'application/pdf' }] : [] } }
+    case 'get': { const m = mails.find((x) => x.uid === body.uid && x.account === body.account); return { ...m, cc: [], text: `Hello Nina,\n\n${m?.snippet}.\n\nSee you there,\n${m?.from.name}`, html: '', files: m?.files ? [{ i: 0, name: 'Call sheet.pdf', size: 184000, mime: 'application/pdf' }] : [] } }
     default: return { ok: true }
   }
 }
@@ -81,6 +88,7 @@ async function road(dir, label, mode, like) {
   })
   const page = await ctx.newPage()
   page.setDefaultTimeout(6000)
+  if (process.env.DBG) page.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600)))
   page.on('pageerror', (e) => fails.push(`${label}: page error: ${e.message}`))
   const shot = async (name) => {
     await page.waitForTimeout(900)
@@ -102,13 +110,14 @@ async function road(dir, label, mode, like) {
   if (!like) {
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500)
     await step('7-search', async () => { await page.locator('.head-mailsearch').click(); await page.locator('.rmx input').first().waitFor({ timeout: 5000 }) })
-    await step('8-contacts', async () => { await foot('foot-contacts').click(); await page.getByText('leo@example.net').waitFor({ timeout: 5000 }); await page.locator('.foot-contacts.on').waitFor({ timeout: 3000 }) })
+    await step('8-contacts', async () => { await foot('foot-settings').click(); await page.locator('.set-menu .set-nav').filter({ hasText: 'Contacts' }).first().click(); await page.locator('.set-body').getByText('leo@example.net').waitFor({ timeout: 5000 }) })
+    await page.locator('.set-page .set-head [data-back]').first().click().catch(() => {}); await page.waitForTimeout(500)
     await step('9-settings', async () => {
       await foot('foot-settings').click(); await page.locator('.set-menu').waitFor({ timeout: 5000 }); await page.waitForTimeout(500)
       const words = await page.locator('.side').innerText()
       if (/RoarMe\b/.test(words) || /Chat Folders|Calls|PROjects/.test(words)) throw new Error('something of the chat is still in Settings')
     })
-    for (const [n, name, has] of [['a-mail', 'ROARMAIL', 'Swipe|Full Slide'], ['b-appearance', 'Appearance', 'Menu Labels'], ['c-notifications', 'Notifications and Sounds', 'App Icon'], ['d-privacy', 'Privacy and Security', 'Passcode Lock'], ['e-general', 'General', 'Power Saving Mode'], ['f-account', 'Account', 'Delete My Account']]) {
+    for (const [n, name, has] of [['a-mail', 'Reading', 'Full Slide'], ['a2-writing', 'Writing', 'Undo Send'], ['a3-junk', 'Junk and Blocked', 'Blocked Senders'], ['b-appearance', 'Appearance', 'One-Hand Mode'], ['c-notifications', 'Notifications and Sounds', 'Check Every'], ['d-privacy', 'Privacy and Security', 'Block Trackers'], ['e-general', 'General', 'Kept Mail'], ['f-account', 'Roar Account', 'Delete My Account']]) {
       await step(`9${n}`, async () => {
         await page.locator('.set-menu .set-nav').filter({ hasText: name }).first().click(); await page.waitForTimeout(700)
         const t = await page.locator('.set-body').innerText()
@@ -117,9 +126,9 @@ async function road(dir, label, mode, like) {
       })
       await page.locator('.set-page .set-head [data-back]').first().click().catch(() => {}); await page.waitForTimeout(500)
     }
-    // Add Account lives in Settings > ROARMAIL, and the head's back leaves it for that page
+    // Add Account lives in Settings > Mail Accounts, and the head's back leaves it for that page
     await step('9g-add-account', async () => {
-      await page.locator('.set-menu .set-nav').filter({ hasText: 'ROARMAIL' }).first().click(); await page.locator('.rma-addset').click()
+      await page.locator('.set-menu .set-nav').filter({ hasText: 'Mail Accounts' }).first().click(); await page.locator('.rma-addset').click()
       await page.locator('.set-body .rma').getByText('Gmail', { exact: true }).click(); await page.getByText('Open Google App Passwords').waitFor()
       const back = page.locator('.set-page .set-head [data-back]').first()
       await back.click(); await page.locator('.set-body .rma').getByText('iCloud Mail').waitFor()
@@ -128,6 +137,32 @@ async function road(dir, label, mode, like) {
     })
     await page.locator('.set-page .set-head [data-back]').first().click().catch(() => {}); await page.waitForTimeout(500)
     await step('9h-write-from-settings', async () => { await foot('foot-newmail').click(); await page.locator('.rmx-c2-title').waitFor() })
+    // a ready text goes in with the name filled, and the X asks before it keeps the mail in Drafts
+    await step('a1-template', async () => {
+      await page.locator('.rmx-c2-row input').first().fill('Leo Martin <leo@example.net>'); await page.getByRole('button', { name: 'Templates' }).click(); await page.locator('.rmx-c2-picks').getByText('Call sheet', { exact: true }).click()
+      const t = await page.locator('.rmx-c2-body').inputValue(); if (!t.startsWith('Hi Leo,')) throw new Error(`the ready text went in as: ${t.slice(0, 60)}`)
+    })
+    await step('a2-save-draft', async () => { await page.locator('.rmx-c2-top .round').first().click(); await page.locator('.sure-go').waitFor() })
+    await step('a3-saved', async () => {
+      const n = asked.length; await page.locator('.sure-go').click(); await page.waitForTimeout(800)
+      const d = asked.slice(n).find((x) => x?.action === 'draft'); if (!d || d.to[0]?.address !== 'leo@example.net' || !d.text.startsWith('Hi Leo,')) throw new Error('the draft was not saved as written')
+      if (await page.locator('.rmx-c2-title').count()) throw new Error('the window stayed after the draft was saved')
+    })
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500); await foot('foot-mail').click()
+    await step('a4-draft', async () => {
+      await page.locator('.rmx-accl').getByText('Studio').first().click(); await page.locator('.rmx').getByText('Drafts', { exact: true }).first().click(); await page.getByText('Lenses for Monday').first().click()
+      await page.locator('.rmx-c2-body').waitFor(); await page.waitForTimeout(500)
+      const v = await page.locator('.rmx-c2-row input').evaluateAll((l) => l.map((x) => x.value).join('|')); if (!/leo@example\.net/.test(v) || !/desk@studio\.example/.test(v) || !/Lenses for Monday/.test(v)) throw new Error(`the draft opened with ${v}`)
+    })
+    await step('a5-draft-sent', async () => {
+      const n = asked.length; await page.locator('.rmx-c2-send').click(); await page.waitForTimeout(7000)
+      const got = asked.slice(n), sent = got.find((x) => x?.action === 'send'), left = got.find((x) => x?.action === 'move' && x.uid === 31)
+      if (!sent || sent.bcc[0]?.address !== 'desk@studio.example') throw new Error('the draft was not sent whole'); if (left?.to !== 'Trash') throw new Error('the sent draft did not go to the Trash')
+    })
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500); await foot('foot-mail').click()
+    await step('a6-careful', async () => { await page.locator('.rmx-accl').getByText('Personal').first().click(); await page.locator('.rmx').getByText('Inbox', { exact: true }).first().click(); await page.getByText('Your account is locked').first().click(); await page.locator('.rmx-warn').getByText('PayPal').first().waitFor() })
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500); await foot('foot-mail').click()
+    await step('a7-unsubscribe', async () => { await page.locator('.rmx-accl').getByText('Personal').first().click(); await page.locator('.rmx').getByText('Inbox', { exact: true }).first().click(); await page.getByText('Ten films for the weekend').first().click(); await page.locator('.rmx-tools').getByText('Unsubscribe').waitFor(); if (await page.locator('.rmx-warn').count()) throw new Error('a list was called dangerous') })
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500)
     await step('5b-mail-again', async () => { await foot('foot-mail').click(); await page.locator('.rmx-accl').getByText('Studio').first().waitFor({ timeout: 5000 }); if (await page.locator('.rmx').getByText('Add Account').count()) throw new Error('Add Account shows although there are accounts') })
   }

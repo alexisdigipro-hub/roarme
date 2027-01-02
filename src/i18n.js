@@ -27,6 +27,11 @@ const ago = (s) => s.replace(/^now$/, 'τώρα').replace(/^(\d+) min ago$/, 'π
 
 // texts with names and numbers in them
 const PATTERNS = [
+  // what the mail's shield says (2 Jan 2027)
+  [/^It says it is (.+), but it does not come from a \1 address\.$/, (_, a) => `Λέει ότι είναι ${a}, αλλά δεν έρχεται από διεύθυνση της ${a}.`],
+  [/^The sender’s address is made to look like (.+)\.$/, (_, a) => `Η διεύθυνση του αποστολέα είναι φτιαγμένη να μοιάζει με της ${a}.`],
+  [/^Replies go to another address: (.+)$/, (_, a) => `Οι απαντήσεις πάνε σε άλλη διεύθυνση: ${a}`],
+  [/^A file that can run something or hide what it is: (.+)$/, (_, a) => `Αρχείο που μπορεί να τρέξει κάτι ή να κρύβει τι είναι: ${a}`],
   // RoarMe Pro (26 Dec 2026)
   [/^([\d.]+ GB) of ([\d.]+ GB)$/, (_, a, b) => `${a} από ${b}`],
   [/^([\d.]+ GB) left$/, (_, a) => `Μένουν ${a}`],

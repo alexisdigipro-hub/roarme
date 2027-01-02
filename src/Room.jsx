@@ -1636,7 +1636,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     if (!menu || !el) return
     const safe = (() => {
       const p = document.createElement('div')
-      p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
+      p.style.cssText = 'position:fixed;visibility:hidden;padding:var(--topin) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
       document.body.appendChild(p)
       const c = getComputedStyle(p)
       const v = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 }
@@ -1648,7 +1648,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
     const w = Math.max(el.offsetWidth, el.scrollWidth, ...[...el.children].map((c) => c.offsetWidth))
     const h = el.offsetHeight
     let left = Math.max(8 + safe.l, Math.min(menu.x, vw - w - 8 - safe.r))
-    let top = Math.max(8 + safe.t, Math.min(menu.y, vh - h - 8 - safe.b))
+    let top = Math.max(10 + safe.t, Math.min(menu.y, vh - h - 8 - safe.b))
     // As Telegram's (Alex, 21 Nov): the pressed message stays sharp over the blurred chat (a copy of its row laid over
     // the veil, under the menu, taking no touches), the reactions stand right over it and the menu right under it, on
     // the message's own side; when they would not fit, the message moves up or down with them. A message too tall
@@ -1699,14 +1699,14 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       // measured on the copy, which stands still at the very same place: the real message is sunk or mid-pop under the
       // finger just then (scaled), and its size read small, so the menu rode over the message's foot (Alex, 22 Nov)
       const b = (c.querySelector('.bubble') || c).getBoundingClientRect()
-      const room = vh - 24 - safe.t - safe.b
+      const room = vh - 26 - safe.t - safe.b
       if (!mouse && rx && h + b.height + 8 <= room) {
         rx.style.marginBottom = `${b.height + 8}px`
         const mine = row.classList.contains('mine')
         el.dataset.side = mine ? 'r' : 'l'
         left = Math.max(8 + safe.l, Math.min(mine ? b.right - w : b.left, vw - w - 8 - safe.r))
         const want = b.top - rx.offsetHeight - 8
-        top = Math.max(8 + safe.t, Math.min(want, vh - (h + b.height + 8) - 8 - safe.b))
+        top = Math.max(10 + safe.t, Math.min(want, vh - (h + b.height + 8) - 8 - safe.b))
         // the message glides to its new place (Telegram's way), it does not jump
         if (top !== want) {
           const dy = top - want

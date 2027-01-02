@@ -1184,6 +1184,7 @@ export const EL = {
   "Add Account is in Settings > ROARMAIL now, under your accounts. On the mail's own page it shows only while there is no account.": "«Добавить аккаунт» теперь в Настройки > ROARMAIL, под твоими аккаунтами. На странице почты кнопка видна, только пока нет ни одного аккаунта.",
   "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.": "Двухэтапную проверку проще включить: одна кнопка сохраняет ключ в Пароли на iPhone, вводишь 6 цифр, и готово. Ищи в Настройки > Аккаунт.",
   "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.": "При смене страницы или папки отклик стал плотнее, как в RoarTransfer.",
+  "Every page starts higher on the iPhone, closer to the clock, and the gap over its bar is now the same everywhere: chats, calls, settings, photos, windows.": "Каждая страница на iPhone начинается выше, ближе к часам, и отступ над её панелью теперь везде одинаковый: чаты, звонки, настройки, фото, окна.",
   "Two-Step Verification": "Двухэтапная проверка",
   "Two-step verification": "Двухэтапная проверка",
   "Two-step verification is off": "Двухэтапная проверка выключена",

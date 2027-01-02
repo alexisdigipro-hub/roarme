@@ -549,9 +549,9 @@ html[data-skin='halo'] .bubble .voice small { font-size: 12.5px; }
 /* the profile, our own way (Alex, 12 Nov: "smaller, our own layout, not the same as Telegram, our signs, centred,
    smaller letters"): a shorter smoked head with the round picture in the middle (the photo, if any, dimmed behind it),
    the name and the line under it centred, the actions as small round glass signs with a word under each */
-html[data-skin='halo'] .pf-head { min-height: 0; justify-content: flex-start; align-items: center; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 60px) 16px 18px; }
+html[data-skin='halo'] .pf-head { min-height: 0; justify-content: flex-start; align-items: center; gap: 16px; padding: calc(var(--topin) + 60px) 16px 18px; }
 html[data-skin='halo'] .pf-head::after { background: linear-gradient(180deg, rgba(10, 10, 14, .55), rgba(10, 10, 14, .78)); }
-html[data-skin='halo'] .pf-head :is(.pf-back, .pf-edit) { height: 38px; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+html[data-skin='halo'] .pf-head :is(.pf-back, .pf-edit) { height: 38px; top: calc(var(--topin) + var(--bargap, 12px)); }
 html[data-skin='halo'] .pf-back { width: 38px; }
 html[data-skin='halo'] .pf-back svg { width: 20px; height: 20px; }
 html[data-skin='halo'] .pf-edit { padding: 0 15px; border-radius: 19px; font-size: 14px; }

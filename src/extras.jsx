@@ -713,7 +713,7 @@ function FileCard({ m, on, onPick }) {
    up by its head (or by the list while it is at two thirds) it fills the screen under the clock, pulled down it goes back
    to two thirds, and on down it closes. The list pulled down from its top does the same as the head. Its height moves,
    so the bar, the caption and Send at its foot always stay in sight. A field that takes the focus fills the screen. */
-const topInset = () => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.appendChild(p); const h = p.offsetHeight; p.remove(); return h }
+const topInset = () => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;top:0;height:var(--topin);visibility:hidden'; document.body.appendChild(p); const h = p.offsetHeight; p.remove(); return h }
 function useSnapSheet(sheetRef, bodyRef, onClose, on) {
   const [snap, setSnap] = useState('half')
   const st = useRef('half')
@@ -722,7 +722,7 @@ function useSnapSheet(sheetRef, bodyRef, onClose, on) {
     const el = sheetRef.current
     if (!el || !on) return undefined
     const safe = topInset()
-    const full = () => Math.round((window.visualViewport?.height || window.innerHeight) - safe - 8)
+    const full = () => Math.round((window.visualViewport?.height || window.innerHeight) - safe - 10)
     const half = () => Math.round(full() * 0.68)
     const put = (h, anim) => { el.classList.toggle('asn-drag', !anim); el.style.setProperty('--ash', `${h}px`) }
     go.current = (s) => { st.current = s; put(s === 'full' ? full() : half(), true); setSnap(s) }

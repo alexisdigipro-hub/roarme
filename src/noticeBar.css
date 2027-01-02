@@ -1,5 +1,5 @@
 /* the line Admin sends to everyone (noticeBar.jsx): over the top of the app, under the clock and the window buttons */
-.ntb { position: fixed; z-index: 45; left: 0; right: 0; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); width: min(560px, calc(100vw - 24px)); box-sizing: border-box; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 26px; color: #15181d; background: #fff; box-shadow: 0 12px 34px rgba(20, 30, 60, .2), inset 0 0 0 1px rgba(20, 30, 60, .06); }
+.ntb { position: fixed; z-index: 45; left: 0; right: 0; top: calc(var(--sat, var(--topin)) + var(--bargap, 8px)); width: min(560px, calc(100vw - 24px)); box-sizing: border-box; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 26px; color: #15181d; background: #fff; box-shadow: 0 12px 34px rgba(20, 30, 60, .2), inset 0 0 0 1px rgba(20, 30, 60, .06); }
 html[data-mode='dark'] .ntb { color: #f2f3f5; background: #2a2c32; box-shadow: 0 14px 38px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .09); }
 .ntb > i { flex: none; display: grid; color: var(--halo-l, var(--accent)); }
 html[data-mode='dark'] .ntb > i { color: var(--halo-d, var(--accent)); }

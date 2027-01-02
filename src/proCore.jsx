@@ -1,7 +1,8 @@
 // PROjects, the small part every chat needs (24 Dec 2026, a lighter start): stages, the chip in the list, the live list of
 // projects, what goes to the Workspace and the ordino's card. The Workspace itself is pro.jsx, fetched when one is open.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { lsGet, lsSet } from './cache.js'
 import { hubCall, hubSoon, hubState } from './hub.jsx'
 import { supabase } from './lib.js'
 import { I } from './ui.jsx'
@@ -30,11 +31,29 @@ export const ProChip = ({ p }) => { const s = stageOf(p); return <span className
 export const WSALL_KEY = 'roarme-wsbg-all'
 export const wsAllNow = () => { try { return JSON.parse(localStorage.getItem(WSALL_KEY) || 'null') } catch { return null } }
 export const wsAllPatch = () => { const v = wsAllNow(); return v?.url ? { ws_bg: v.url, ws_bg_op: v.op ?? 40 } : {} }
+/* map is the cloud's copy, whole: the Workspace and every change work on it alone. list is what the chat list asks (its
+   stage and the stages' names), kept on the device beside the chats, so a delivered project is in Archived Projects from
+   the first frame and with no internet (Alex, 2 Jan 2027: "first it shows all the projects, then the folder with the
+   archived"). unsure(r): a project whose stage nobody has said yet, only the first time on a device; four seconds at most. */
+const lightOf = (p) => ({ room_id: p.room_id, status: p.status, ...(Array.isArray(p.stages) && p.stages.length ? { stages: p.stages.map(({ id, name, c }) => ({ id, name, c })) } : {}) })
 export function useProjects(me, on) {
   const [map, setMap] = useState({})
+  const [kept] = useState(() => lsGet(`projects-${me.id}`) || {})
+  const [loaded, setLoaded] = useState(false) // the cloud has answered once
+  const [waiting, setWaiting] = useState(true)
+  useEffect(() => { const t = setTimeout(() => setWaiting(false), 4000); return () => clearTimeout(t) }, [])
+  useEffect(() => { if (loaded) lsSet(`projects-${me.id}`, Object.fromEntries(Object.values(map).map((p) => [p.room_id, lightOf(p)]))) }, [loaded, map, me.id])
+  const list = useMemo(() => {
+    if (loaded) return map
+    const l = { ...kept }
+    for (const id in map) l[id] = { ...l[id], ...map[id] }
+    return l
+  }, [loaded, map, kept])
+  const unsure = useCallback((r) => waiting && !!r.project && !list[r.room_id], [waiting, list])
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('roar_pro_projects').select('*')
-    if (!error) setMap(Object.fromEntries((data || []).map((p) => [p.room_id, p])))
+    if (!error) { setMap(Object.fromEntries((data || []).map((p) => [p.room_id, p]))); setLoaded(true) }
+    setWaiting(false)
   }, [])
   useEffect(() => {
     if (!on) return undefined
@@ -67,7 +86,7 @@ export function useProjects(me, on) {
     if (error) throw error
     setMap((m) => { const n = { ...m }; delete n[roomId]; return n })
   }, [])
-  return { map, save, remove, reload: load }
+  return { map, list, unsure, save, remove, reload: load }
 }
 /* ---------- files in folders ---------- */
 export const EXT = (f) => ((f?.name || '').match(/\.(\w+)$/) || [])[1]?.toLowerCase() || ''

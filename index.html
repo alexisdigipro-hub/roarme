@@ -30,7 +30,27 @@
       html[data-splash='light'] .splash { background: linear-gradient(180deg, #e2e2e3 0%, #d4d4d5 100%); }
       .splash img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
     </style>
+    <!-- whose things these are on this device, settled before anything of RoarMe reads them (src/acctLocal.js says why): what an
+         account keeps in localStorage steps aside when another comes in, and that one's own comes back. true: it changed -->
     <script>
+      window.roarBind = function (uid) {
+        var OWNER = 'roarme-local-owner', was = localStorage.getItem(OWNER)
+        if (!uid || was === uid) return false
+        // what belongs to the device and not to an account
+        var shared = ['roarme-auth-2', 'roarme-accounts', OWNER, 'roarme-lock', 'roarme-news-seen', 'roarme-olddb-gone', 'roarme-auth-bg', 'roarme-auth-bg-wide', 'roarme-appconf']
+        // out of its old place first, so a full device has room; the kept copies (roarme-c-) last, they come again from the cloud
+        var move = function (from, to) { var v = localStorage.getItem(from); localStorage.removeItem(from); try { localStorage.setItem(to, v) } catch (e) {} }
+        var late = function (k) { return k.indexOf('roarme-c-') >= 0 ? 1 : 0 }
+        if (was) {
+          var keys = Object.keys(localStorage).sort(function (a, b) { return late(a) - late(b) }), pre = 'roarme-acct-' + uid + ':'
+          keys.forEach(function (k) { if (k.indexOf('roarme-') === 0 && k.indexOf('roarme-acct-') !== 0 && shared.indexOf(k) < 0) move(k, 'roarme-acct-' + was + ':' + k) })
+          keys.forEach(function (k) { if (k.indexOf(pre) === 0) move(k, k.slice(pre.length)) })
+        }
+        // no owner yet (the first start with this): what is here is taken as this account's
+        localStorage.setItem(OWNER, uid)
+        return !!was
+      }
+      try { window.roarBind((JSON.parse(localStorage.getItem('roarme-auth-2') || 'null') || {}).user?.id) } catch (e) {}
       try { var p = JSON.parse(localStorage.getItem('roarme-prefs') || '{}'); if (!p.mode || p.mode === 'light' || (p.mode === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.splash = 'light' } catch (e) {}
     </script>
   </head>

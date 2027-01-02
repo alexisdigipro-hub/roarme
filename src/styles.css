@@ -10985,3 +10985,23 @@ html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd] > button:is([da
 html[data-mode='dark'] .ht-seg { --tpd-base: #2c2c30; }
 html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd].lens::before { transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
 html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd='lit'].lens::before { transition: none; }
+
+/* RoarMe Inbox: New Message and Message Everyone side by side, and the page of the second (Alex, 2 Jan 2027; messageAll.jsx) */
+.inbox-new { gap: 8px; }
+.inbox-newbtn { flex: 1 1 0; min-width: 0; justify-content: center; gap: 7px; padding: 0 8px; white-space: nowrap; }
+.inbox-new .inbox-newbtn { gap: 5px; padding: 0 4px; }
+.inbox-new .inbox-newbtn span { font-size: min(13px, 3.3vw); letter-spacing: 0; }
+.inbox-new .inbox-newbtn svg { flex: none; width: 15px; height: 15px; }
+.inbox-head .av { display: grid; place-items: center; }
+@media (min-width: 761px) { .inbox { grid-template-columns: 340px minmax(0, 1fr); } }
+.msa-back { width: 34px; height: 34px; flex: none; }
+.msa-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 2px; }
+.msa-body > * { flex-shrink: 0; }
+.msa-text { flex: 1 1 130px; min-height: 130px; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--edge); border-radius: 20px; background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; resize: none; outline: none; }
+.msa-last { display: flex; flex-direction: column; gap: 3px; padding: 11px 16px; border-radius: 18px; background: var(--glass-2); text-align: center; }
+.msa-last b { font-size: 13px; font-weight: 600; }
+.msa-last span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+.msa-body .sch-err { flex: none; margin: 0; text-align: center; }
+.msa-who { margin: 0; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.msa-send { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 0; border-radius: 23px; background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; }
+.msa-send:disabled { opacity: .5; cursor: default; }

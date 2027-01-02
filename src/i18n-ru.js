@@ -1177,6 +1177,7 @@ export const EL = {
   "Paste did not work here": "Вставить не получилось",
   "After your password, RoarMe also asks for a 6-digit code.": "После пароля RoarMe спросит ещё код из 6 цифр.",
   "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.": "Двухэтапную проверку проще включить: одна кнопка сохраняет ключ в Пароли на iPhone, вводишь 6 цифр, и готово. Ищи в Настройки > Аккаунт.",
+  "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.": "При смене страницы или папки отклик стал плотнее, как в RoarTransfer.",
   "Two-Step Verification": "Двухэтапная проверка",
   "Two-step verification": "Двухэтапная проверка",
   "Two-step verification is off": "Двухэтапная проверка выключена",

@@ -10,7 +10,7 @@ import './themes-halo.css'
 import './themes-glass.css'
 import { startI18n } from './i18n.js'
 import { dressTheme } from './prefs.js'
-import { nativeTap, swAt, warmKept } from './lib.js'
+import { hasMenuTap, menuTap, nativeTap, swAt, warmKept } from './lib.js'
 import { reportError, startErrLog } from './errlog.js'
 import { startHasFlags } from './hasFlags.js'
 import { startExits } from './exits.js'
@@ -88,7 +88,14 @@ if (window.matchMedia?.('(pointer: coarse)').matches) {
   if (shell) {
     // controls only: rows of lists (chats, people, messages) are touched to scroll too, so they tick only on a long press
     const TAP = '.round, .send, .btn, .switch, .tick, .foot button, .tabs button, .seg button, .lens button, .as-tabs button, .pf-acts > button, .menu > button, .menu-list > button, .head-card, .chip, .call-minus, .call-del-go'
-    document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.target.closest?.(TAP) && !e.target.closest('[disabled]')) nativeTap('LIGHT') }, { capture: true, passive: true })
+    // another page of the bar at the foot or another folder: RoarTransfer's tap, once, as it changes and not as the finger
+    // comes down (Alex, 2 Jan 2027). What the bar itself stops (the click after a drag of the lens) never gets here
+    const MENU = '.foot.lens > button:not(.on), .tabs-scroll:not(.editing) > button:not(.on)'
+    const turns = (e) => hasMenuTap() && !!e.target.closest?.(MENU)
+    let turning = false
+    document.addEventListener('click', (e) => { turning = turns(e) }, { capture: true, passive: true })
+    document.addEventListener('click', () => { if (turning) menuTap(); turning = false }, { passive: true })
+    document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !turns(e) && e.target.closest?.(TAP) && !e.target.closest('[disabled]')) nativeTap('LIGHT') }, { capture: true, passive: true })
     // more of them (Alex, 30 Nov: "haptics in many places"): a row of a list, a Settings row, a sound or a choice in a list
     // ticks when it is really tapped (a click, which a scrolling finger never makes), the rest of the buttons and links too
     const ROW = '.room, .contact, .call-row, .set-row, .set-pick, .ns-row, .rmx .room, .pill-btn, .bk-row, .cp-row, .lib-tile, button, a[href]'

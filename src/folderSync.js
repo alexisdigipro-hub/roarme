@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isMine } from './acctLocal.js'
 import { supabase } from './lib.js'
 import { getPrefs, setPrefs } from './prefs.js'
 
@@ -28,9 +29,10 @@ export function useFolderSync(uid) {
     let alive = true
     let timer = 0
     const push = async () => {
-      if (JSON.stringify(snapshot()) === last.current) return
+      if (!isMine(uid) || JSON.stringify(snapshot()) === last.current) return
       // what the other devices deleted or cleared joins ours first, so a push never brings a deleted chat back
       const { data: row } = await supabase.from('roar_folder_sync').select('data').eq('user_id', uid).maybeSingle()
+      if (!isMine(uid)) return // another account came in meanwhile (acctLocal.js)
       const theirs = row?.data?.local || {}
       let more = false
       try {
@@ -61,7 +63,7 @@ export function useFolderSync(uid) {
     }
     const pull = async () => {
       const { data: row, error } = await supabase.from('roar_folder_sync').select('data, updated_at').eq('user_id', uid).maybeSingle()
-      if (!alive || error) return
+      if (!alive || error || !isMine(uid)) return
       let localAt = null
       try { localAt = localStorage.getItem(AT) } catch { /* private window */ }
       if (!row) { push(); return }

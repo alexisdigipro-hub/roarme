@@ -9924,8 +9924,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .room-view > .r
    the head to the folders, to the pulled-down search and the search to the folders, the head to Contacts' search. */
 @media (max-width: 760px) {
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .side-head { margin-bottom: -4px !important; }
-  html:root:root:root:root:root:root:root:root:root:root:root:root .side .contacts-top { padding-top: 0 !important; }
-  html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: -3px !important; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root .side > .side-col > .side-scroll.contacts, .side > .side-scroll.contacts { margin-top: 0 !important; }
   html:root:root:root:root:root:root:root:root:root:root:root:root .side .search-wrap.open { margin-top: -1px !important; margin-bottom: -5px !important; }
 }
 /* 8px between the folders and the list's player (Alex, 19 Dec 2026: "just make the gap 8px"). */
@@ -11033,3 +11032,7 @@ html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd='lit'].lens::bef
 .msa-who { margin: 0; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .msa-send { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 0; border-radius: 23px; background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; }
 .msa-send:disabled { opacity: .5; cursor: default; }
+/* Contacts' search ends where the two round buttons over it end, on both sides (Alex, 2 Jan 2027: "it does not line up with
+   the buttons above"); on a phone its words are in the middle again and it stands where the folders do. */
+html:root:root:root:root:root:root:root:root:root:root:root:root .side .contacts-top:not(.ohm-pull) { margin-left: 2px !important; margin-right: 2px !important; }
+@media (max-width: 760px) { html:root:root:root:root:root:root:root:root:root:root:root:root .side .contacts-top:not(.ohm-pull) { margin-left: 0 !important; margin-right: 0 !important; } }

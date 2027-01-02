@@ -2,6 +2,7 @@
 // (out of Chat.jsx, 22 Dec 2026)
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { appUrl, dotOf, errText, fold, foldHas, foldRx, lastSeenText, nameOf, statusOf, supabase } from './lib.js'
+import { drawOurs } from './ours.jsx'
 import { putPic } from './livePic.jsx'
 import { Avatar, CropModal, I, Modal } from './ui.jsx'
 import { contactsAvailable, contactsConsent, phoneFriendsFound, phoneFriendsKept } from './phone.jsx'
@@ -273,7 +274,7 @@ export function NewGroup({ me, start, people = [], onClose, onOpen }) {
     <button key={p.id} type="button" className={`ng2-p${isOn(p) ? ' on' : ''}`} onClick={() => toggle(p)}>
       <span className={`tick${isOn(p) ? ' on' : ''}`} />
       <Avatar src={p.avatar_url} name={nameOf(p)} size={40} online={dotOf(p)} />
-      <span className="ng2-pt"><b>{nameOf(p)}</b><small>{statusOf(p) || lastSeenText(p) || (p.username ? `@${p.username}` : '')}</small></span>
+      <span className="ng2-pt"><b>{nameOf(p)}</b><small>{drawOurs(statusOf(p)) || lastSeenText(p) || (p.username ? `@${p.username}` : '')}</small></span>
     </button>
   )
   return (

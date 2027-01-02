@@ -4902,6 +4902,7 @@ html:root:root .av-on.dnd::after { content: ''; position: absolute; left: 22%; r
 .st-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .st-pills .pill-btn { height: 32px; padding: 0 12px; font-size: 13px; }
 html:root:root:root:root .st-pills .pill-btn.on { background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)) !important; color: var(--halo-ink, #fff) !important; box-shadow: none !important; }
+:is(.st-open .set-text small, .ng2-pt small, .cc-sub, .pf-sub, .contact .room-prev) .rme { width: 1.35em; height: 1.35em; margin-block: -.3em; vertical-align: -.3em; }
 .st-open .set-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the Status window (Alex, 26 Dec 2026): my picture in the middle, my words as a thought above it, four signs in a row */
 .sn { display: flex; flex-direction: column; gap: 14px; margin: 0; text-align: center; --sn-t: rgba(255, 255, 255, .72); --sn-b: #eceef4; --sn-sh: 0 6px 18px rgba(30, 45, 80, .09), inset 0 0 0 1px rgba(255, 255, 255, .85); }
@@ -4911,7 +4912,17 @@ html[data-mode='dark'] .sn { --sn-t: rgba(255, 255, 255, .075); --sn-b: #2a2d34;
 .sn-bub::before { width: 12px; height: 12px; margin-left: 12px; bottom: -9px; }
 .sn-bub::after { width: 6px; height: 6px; margin-left: 8px; bottom: -17px; }
 html:root:root .sn-bub input { border: 0 !important; outline: 0; box-shadow: none !important; margin: 0; color: inherit; font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; min-height: 0; }
-html:root:root .sn-bub .sn-em { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; text-align: center; font-size: 21px; background: var(--sn-t) !important; }
+.sn-bub .sn-em { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; font: 21px/40px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; background: var(--sn-t); color: inherit; cursor: pointer; transition: transform .15s; }
+.sn-em:active { transform: scale(.92); }
+.sn-em .rme { width: 30px; height: 30px; margin: 0; vertical-align: 0; }
+/* its emoji on a phone: where the keyboard lies; over the keyboard only while one searches in it */
+.sn-kb { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; animation: sn-up .3s cubic-bezier(.2, .8, .2, 1) both; }
+html.kb .sn-kb:focus-within { bottom: max(0px, 100vh - var(--vvt, 0px) - var(--vvh, 100vh)); }
+html.kb-native .sn-kb:focus-within { bottom: var(--kbh, 0px); }
+.sn-kb .gfx-kb { margin: 0; }
+@keyframes sn-up { from { transform: translateY(100%); } }
+html:is([data-lite], [data-still]) .sn-kb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sn-kb { animation: none; } }
 /* the field is as wide as its words: an unseen copy of them gives the width */
 .sn-tx { position: relative; display: block; flex: 0 1 auto; min-width: 96px; height: 40px; overflow: hidden; }
 .sn-tx i { display: block; padding: 0 12px; visibility: hidden; font-style: normal; font-size: 16px; white-space: pre; overflow: hidden; }

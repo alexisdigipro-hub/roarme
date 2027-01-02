@@ -16,6 +16,7 @@ import { ColorPick } from './themeEditor.jsx'
 import { TOYS } from './toys.js'
 import { useWalls, wallLook } from './walls.js'
 import { featOn } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 import { legalTitle } from './legalTitle.js'
 import { part } from './part.js'
 import { callIsOn } from './onCall.js'
@@ -256,7 +257,7 @@ function useDoors({ me, setMe, at, onPage, onMedia, onRoarMe, onInbox, inboxCoun
   const lab = inThemeLab(me)
   const door = (id) => {
     switch (id) {
-      case 'status': return setMe && <button key="status" type="button" className="set-row set-pick set-nav st-open" onClick={() => onStatus()}><span className="set-dotcol"><PresenceDot k={pres[0]} /></span><span className="set-text">{pres[1]}{statusOf(me) && <small>{statusOf(me)}</small>}</span><i className="set-chev">{I.right}</i></button>
+      case 'status': return setMe && <button key="status" type="button" className="set-row set-pick set-nav st-open" onClick={() => onStatus()}><span className="set-dotcol"><PresenceDot k={pres[0]} /></span><span className="set-text">{pres[1]}{statusOf(me) && <small>{drawOurs(statusOf(me))}</small>}</span><i className="set-chev">{I.right}</i></button>
       case 'media': return onMedia && nav(id, I.media, '#ff9f0a', 'AllMedia', onMedia)
       case 'inbox': return onInbox && nav(id, I.chats, '#d40000', <>Customer Service<small>Messages and feedback to RoarMe · you answer as RoarMe</small></>, onInbox, inboxCount > 0 && <i className="set-count">{inboxCount}</i>)
       case 'roarme': return onRoarMe && nav(id, I.chats, '#d40000', <>RoarMe · Feedback &amp; Help<small>Write to the RoarMe team</small></>, onRoarMe, null, ' set-roarme')

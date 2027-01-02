@@ -24,6 +24,7 @@ import { openLinkWin } from './groupLink.jsx'
 import { ContactQr, QR_I } from './contactQr.jsx'
 import { FULL } from './fullIcons.jsx'
 import { featOn } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/gi
 const monthOf = (iso) => new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }).toUpperCase()
@@ -421,7 +422,7 @@ export default function Profile({ room, me, people, title, other, rooms, titleOf
           {canName
             ? <span className="name-row pf-name-row"><input {...marks.inputProps} className="pf-name-edit" value={name} onChange={(e) => setName(e.target.value)} onBlur={(e) => { marks.inputProps.onBlur(e); rename() }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} title="Rename the group" />{marks.bar}</span>
             : <h2 className="pf-name">{goldName(!group && paws.includes(other?.id), title)}</h2>}
-          <p className="pf-sub">{group ? `${members.length} members` : [statusOf(other), lastSeenText(other), batteryText(other)].filter(Boolean).join(' · ') || ' '}</p>
+          <p className="pf-sub">{group ? `${members.length} members` : drawOurs([statusOf(other), lastSeenText(other), batteryText(other)].filter(Boolean).join(' · ')) || ' '}</p>
           {!group && other?.nickname && <p className="pf-sub pf-real">{`Their name: ${other.real_name || `@${other.username}`}`}</p>}
         </div>
 

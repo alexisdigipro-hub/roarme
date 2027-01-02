@@ -133,6 +133,7 @@ export const EL = {
   "Trending": "Популярное",
   "No recent searches": "Нет недавних поисков",
   "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.": "Поиск открывается на своей странице: недавние с кнопкой «Очистить», а над клавиатурой Чаты, Медиа, Файлы и Ссылки. Крестик очищает поле, а если оно пустое, закрывает поиск.",
+  "In Settings > Status the face opens Emoji and RoarMoji to choose from, and the words beside it open the keyboard. Your status shows the RoarMoji you chose.": "В «Настройки > Статус» смайлик открывает Emoji и RoarMoji на выбор, а слова рядом открывают клавиатуру. В статусе виден выбранный RoarMoji.",
   "Recent": "Недавние",
   "Love": "Любовь",
   "Wow": "Вау",

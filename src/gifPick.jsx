@@ -57,9 +57,15 @@ const keep = (g) => { try { localStorage.setItem(KEPT, JSON.stringify([g, ...rec
 
 const WIDE = () => window.innerWidth > 760
 
+// under its button and in the middle of the window that holds it, where there is more room below than above (status.jsx)
+const belowOf = (r) => {
+  const room = window.innerHeight - r.bottom - 26, height = Math.min(460, Math.max(320, room))
+  return { left: Math.max(10, (window.innerWidth - 400) / 2), top: room < 320 ? window.innerHeight - 336 : r.bottom + 10, height, transformOrigin: '50% 0' }
+}
+
 let lastTab = 'emoji' // it opens where it was left
 
-export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, onGif, onMine, onMake, onClose, onError }) {
+export default function GifPick({ me, btn, under = false, gifs = true, ours = true, onEmoji, onGif, onMine, onMake, onClose, onError }) {
   const [desk] = useState(WIDE)
   const [tabNow, setTab] = useState(lastTab)
   const tab = (tabNow === 'gifs' && !gifs) || (tabNow === 'roar' && !ours) ? 'emoji' : tabNow
@@ -108,7 +114,7 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
     size.current = gfxGrow(box.current, foot, body.current, back.current)
     return () => { size.current.off(); size.current = null; foot.classList.remove('gfx-on'); foot.style.removeProperty('--gfx-x'); window.dispatchEvent(new Event('roarme-kb-move')) }
   }, [desk])
-  const [spot] = useState(() => { const r = desk && btn.current?.getBoundingClientRect(); return r ? { right: Math.max(10, window.innerWidth - r.right - 100), bottom: window.innerHeight - r.top + 16, height: Math.min(460, r.top - 30) } : undefined })
+  const [spot] = useState(() => { const r = desk && btn.current?.getBoundingClientRect(); return r ? under ? belowOf(r) : { right: Math.max(10, window.innerWidth - r.right - 100), bottom: window.innerHeight - r.top + 16, height: Math.min(460, r.top - 30) } : undefined })
   const shut = useRef(onClose)
   shut.current = onClose
   useEffect(() => {

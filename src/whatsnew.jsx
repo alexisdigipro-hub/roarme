@@ -31,6 +31,7 @@ export const NEWS = [
       ] },
       { title: 'On iPhone', items: [
         "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.",
+        "Every page starts higher on the iPhone, closer to the clock, and the gap over its bar is now the same everywhere: chats, calls, settings, photos, windows.",
       ] },
     ],
   },

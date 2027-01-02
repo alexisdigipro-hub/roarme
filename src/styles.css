@@ -1,6 +1,13 @@
 /* RoarMe: the look of the THEMADLIONS chat in Glass dark (Alex, 15 Oct: "the same colours, look and
    feel"): a midnight backdrop with soft blue and teal glows, frosted glass panels, light blue for the
    accent, your own messages in deep blue, round glass buttons and pill fields. */
+/* Where every screen's bar stands under an iPhone's clock and camera (Alex, 2 Jan 2027: "as high as it can go, and every page
+   the same gap"). --topin is the line, --bargap the step from it to the bar: one place for all, never env(safe-area-inset-top)
+   nor a number of its own in another rule. Apple's line stands 11px under the Dynamic Island: the bar goes 6px under the
+   island (inset 59 to 68: 15 up), 2px under a notch's line (44 to 50: 8 up), and with no notch (20) 6 up.
+   Where there is no line (a browser) nothing changes. An iPad and a computer keep the line and the steps they had. */
+:root { --topin: env(safe-area-inset-top, 0px); }
+@media (max-width: 760px) { :root { --topin: calc(env(safe-area-inset-top, 0px) - min(6px, env(safe-area-inset-top, 0px)) - clamp(0px, env(safe-area-inset-top, 0px) - 41px, 2px) - clamp(0px, env(safe-area-inset-top, 0px) - 51px, 7px)); --bargap: 10px; } }
 :root {
   --bg: #0b1018;
   --panel: #141b27;
@@ -1470,7 +1477,7 @@ html[data-theme='stone'] .wordmark b.wm, html[data-theme='stone'] .wordmark b.wm
 .cinema > :is(video, iframe) { width: min(100vw, calc(100vh * 16 / 9)); max-height: 100vh; border: 0; background: #000; }
 .cinema > iframe { aspect-ratio: 16 / 9; height: auto; }
 .cinema > video { height: auto; }
-.cinema-x { position: absolute; top: calc(14px + var(--bar, 0px) + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; opacity: .7; cursor: pointer; transition: opacity .2s; }
+.cinema-x { position: absolute; top: calc(var(--bargap, 14px) + var(--bar, 0px) + var(--topin)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; opacity: .7; cursor: pointer; transition: opacity .2s; }
 .cinema-x:hover { opacity: 1; }
 @keyframes cinema-in { from { opacity: 0; } to { opacity: 1; } }
 /* the picture's corners follow the bubble's, one pixel in */
@@ -2425,7 +2432,7 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
   html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: 14px; }
 }
 @media (max-width: 760px) {
-  .tasks-panel { inset: 0; width: auto; border-radius: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+  .tasks-panel { inset: 0; width: auto; border: 0; border-radius: 0; padding: calc(var(--bargap, 12px) + var(--topin)) 12px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
   html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: 0; } /* the app's own frame stays as it is: the foot bar keeps its width with Tasks open (Alex, 21 Oct) */
   .task-row2 { grid-template-columns: 1fr; }
 }
@@ -2512,9 +2519,9 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
 @media (max-width: 760px) {
   /* opened from the Home Screen the app runs up under the clock (no black band) and stops above the home bar,
      so the bar at the foot is never cut; in Safari the insets are 0 and nothing moves */
-  html .app, html[data-theme] .app { padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+  html .app, html[data-theme] .app { padding-top: max(6px, var(--topin)); padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
   
-  .modal-back { padding-top: max(12px, var(--sat, env(safe-area-inset-top, 0px))); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+  .modal-back { padding-top: max(12px, var(--sat, var(--topin))); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   /* the send window has seven tiles now: four to a row, whole words */
   
   
@@ -2670,8 +2677,8 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
 @media (max-width: 760px) {
   html:not([data-theme='studio']) .app { padding: 0; gap: 0; }
   html[data-theme] .app > :is(.side, .main), html .app > :is(.side, .main) { border: 0; border-radius: 0; box-shadow: none; }
-  html:not([data-theme='studio']) .app > .side { padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
-  html:not([data-theme='studio']) .app > .main { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html:not([data-theme='studio']) .app > .side { padding: calc(var(--topin) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  html:not([data-theme='studio']) .app > .main { padding-top: var(--topin); padding-bottom: env(safe-area-inset-bottom, 0px); }
   html[data-theme] .app.h-mlib.h-mlib .side { padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 6px); }
   html[data-theme] .app.h-mlib.h-mlib .main { padding-bottom: 0; }
 }
@@ -2693,7 +2700,7 @@ html .app.tasks-open, html[data-theme] .app.tasks-open { padding-right: var(--ta
    open inside the menu */
 /* cursor: pointer, or an iPhone never sends the tap on the blurred space that closes it; a lighter blur, so it opens
    without a stutter (Alex, 19 Oct: "laggy, and a tap elsewhere did not close it") */
-.ctx { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px));
+.ctx { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, calc(var(--topin) + 10px)) 14px max(16px, env(safe-area-inset-bottom, 0px));
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   background: rgba(0, 0, 0, .42); -webkit-backdrop-filter: var(--blur-veil); backdrop-filter: var(--blur-veil); animation: fade .14s ease both; }
 .ctx-stack { cursor: default; }
@@ -2810,8 +2817,8 @@ button.cc-row:hover { background: rgba(255, 255, 255, .04); }
 /* Windows taller on a phone (Alex, 21 Oct): every window may use the whole screen's height, and a person's card or a
    chat's card fills it, its parts spread down the card rather than crowded at the top */
 @media (max-width: 760px) {
-  .modal { max-height: calc(100dvh - 24px - var(--sat, env(safe-area-inset-top, 0px)) - env(safe-area-inset-bottom, 0px)); }
-  .modal:has(.cc), .modal:has(.pf) { height: calc(100dvh - 24px - var(--sat, env(safe-area-inset-top, 0px)) - env(safe-area-inset-bottom, 0px)); }
+  .modal { max-height: calc(100dvh - 2 * var(--bargap, 12px) - var(--sat, var(--topin)) - env(safe-area-inset-bottom, 0px)); }
+  .modal:has(.cc), .modal:has(.pf) { height: calc(100dvh - 2 * var(--bargap, 12px) - var(--sat, var(--topin)) - env(safe-area-inset-bottom, 0px)); }
   .modal:has(.cc) .modal-body { padding-top: 14px; }
   .cc { gap: 12px; min-height: 100%; }
   .cc-acts { margin: 8px 0 6px; }
@@ -3151,7 +3158,7 @@ html[data-mode] :is(.room-view[data-img][data-own], .set-preview[data-img][data-
 
 /* the message menu never runs off the screen (Alex, 8 Nov): Chat.jsx moves it up to fit; if it is still taller than the
    screen, the reactions stay and the list under them scrolls */
-.msg-menu { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+.msg-menu { max-height: calc(100dvh - 24px - var(--topin) - env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
 .msg-menu .rx-pick { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .msg-menu .menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .msg-menu .rx-pick { flex: none; }
@@ -3247,8 +3254,8 @@ html[data-bubble-r] .msg.first.mine .bubble:not(.big-emoji) { border-bottom-righ
    colour field under it, Cancel and Set */
 .te-back { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(5, 8, 14, .4); -webkit-backdrop-filter: var(--blur-veil); backdrop-filter: var(--blur-veil); animation: fade .2s ease both; }
 .te-sheet { display: flex; flex-direction: column; gap: 12px; width: min(560px, 100%); max-height: 100dvh; overflow-y: auto; padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--float, var(--panel)); color: var(--text); box-shadow: 0 -20px 60px rgba(0, 0, 0, .25); animation: modal-in .3s var(--spring) both; }
-.te-preview { position: relative; display: flex; flex-direction: column; gap: 6px; margin: 0 -14px; padding: calc(64px + env(safe-area-inset-top, 0px)) 12px 14px; border-radius: 28px 28px 0 0; background: var(--bg); background-size: cover; min-height: 300px; justify-content: flex-end; }
-.te-tabs { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 80%, transparent); border: 1px solid var(--edge); box-shadow: 0 8px 22px rgba(0, 0, 0, .12); white-space: nowrap; }
+.te-preview { position: relative; display: flex; flex-direction: column; gap: 6px; margin: 0 -14px; padding: calc(64px + var(--topin)) 12px 14px; border-radius: 28px 28px 0 0; background: var(--bg); background-size: cover; min-height: 300px; justify-content: flex-end; }
+.te-tabs { position: absolute; top: calc(12px + var(--topin)); left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 80%, transparent); border: 1px solid var(--edge); box-shadow: 0 8px 22px rgba(0, 0, 0, .12); white-space: nowrap; }
 .te-tabs button, .te-who button { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; }
 .te-tabs button.on, .te-who button.on { background: var(--glass-2); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
 .te-b { align-self: flex-start; display: flex; flex-direction: column; gap: 2px; max-width: 82%; padding: 7px 12px 5px; border-radius: var(--bubble-r, 18px); font-size: 14px; line-height: 1.35; border: 1px solid rgba(255, 255, 255, .45); }
@@ -3283,7 +3290,7 @@ html[data-bubble-r] .msg.first.mine .bubble:not(.big-emoji) { border-bottom-righ
 .main .room-view { border-radius: inherit; } /* on a computer the wallpaper keeps the panel's round corners */
 @media (max-width: 760px) {
   html:not([data-theme='studio']) .app > .main.h-room { padding-top: 0; padding-bottom: 0; }
-  .main .room-view > .room-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  .main .room-view > .room-head { padding-top: calc(var(--topin) + 10px); }
   html:not(.kb) .main .room-view .compose-wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
 }
 
@@ -3391,7 +3398,9 @@ html[data-theme] .viewer.v2 { display: block; padding: 0; background: rgba(0, 0,
 .viewer.v2 .vw-stage :is(img, video) { max-width: 100vw; max-height: 100dvh; width: auto; height: auto; border-radius: 0; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; transition: transform .28s var(--ease); will-change: transform; cursor: zoom-in; }
 .viewer.v2 .vw-stage img.zoomed { cursor: grab; }
 .viewer.v2 :is(.vw-top, .vw-foot) { position: absolute; left: 0; right: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; transition: opacity .2s; }
-.viewer.v2 .vw-top { top: 0; padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px); }
+.viewer.v2 .vw-top { top: 0; padding-top: calc(var(--sat, var(--topin)) + 10px); }
+/* two lines of a title are taller than the buttons and pushed them down: the row is as tall as they are */
+@media (max-width: 760px) { .viewer.v2 .vw-top { height: calc(var(--sat, var(--topin)) + 54px); } }
 .viewer.v2 .vw-foot { bottom: 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 .viewer.v2.bare :is(.vw-top, .vw-foot, .vw-prev, .vw-next) { opacity: 0; pointer-events: none; }
 html[data-theme] .viewer.v2 .round { flex: none; width: 44px; height: 44px; border-radius: 50% !important; background: rgba(38, 38, 42, .62) !important; border: 1px solid rgba(255, 255, 255, .12) !important; color: #fff !important; box-shadow: none !important; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); text-decoration: none; }
@@ -3616,7 +3625,7 @@ html[data-skin='halo'] .ce2-row + .ce2-row { border-top-color: color-mix(in srgb
   html[data-skin='halo'] .modal-back:has(.ce2) { padding: 0; }
   html[data-skin='halo'] .modal:has(.ce2) { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; background: linear-gradient(180deg, #f6f6fb, #eeeef5); }
   html[data-skin='halo'][data-mode='dark'] .modal:has(.ce2) { background: linear-gradient(180deg, #24242b, #1b1b21); }
-  html[data-skin='halo'] .modal:has(.ce2) .modal-body { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  html[data-skin='halo'] .modal:has(.ce2) .modal-body { padding-top: calc(var(--topin) + var(--bargap, 12px)); }
 }
 
 /* sliders (Alex, 12 Nov: "smoother, easy for the fingers to catch"): a tall place to press (36px) with a fine line in it,
@@ -3660,7 +3669,7 @@ input[type='range'].slide:active::-webkit-slider-thumb { transform: scale(1.18);
 
 /* touching up a photo before it is sent (photoEdit.jsx): the picture on black, the tools at the foot */
 .pe { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: #0c0c0f; color: #fff; touch-action: none; }
-.pe-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 14px 8px; }
+.pe-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(var(--sat, var(--topin)) + 10px) 14px 8px; }
 .pe-top b { font-size: 16px; font-weight: 600; }
 .pe-top .round { width: 44px; height: 44px; }
 .pe-top .round:not(.send) { background: rgba(255, 255, 255, .14) !important; border: 0 !important; color: #fff !important; box-shadow: none !important; }
@@ -3736,7 +3745,7 @@ button, [role='button'], .tabs, .foot { -webkit-user-select: none; user-select: 
    frame in sight"): the window's backdrop takes exactly the part of the screen above the keyboard (main.jsx --vvh / --vvt)
    and the window sits in it whole, 10px clear of the keyboard; it scrolls inside if it is taller */
 @media (max-width: 760px) {
-  html.kb .modal-back { inset: auto 0 auto 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-bottom: 10px; }
+  html.kb .modal-back { inset: auto 0 auto 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); padding-top: calc(var(--topin) + 10px); padding-bottom: 10px; }
   html.kb .modal-back > .modal { max-height: 100%; }
 }
 /* the long press on a chat: one size every time (Alex, 14 Nov: "a standard size, so the menu and the preview always fit"):
@@ -3799,7 +3808,7 @@ html.kb .findfoot { padding-bottom: 8px; }
 .find-who button { display: flex; align-items: center; gap: 10px; }
 .find-who button.on { font-weight: 600; }
 @media (max-width: 820px) {
-  .main .room-view > .findtop { padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 6px; }
+  .main .room-view > .findtop { padding: calc(var(--topin) + 10px) 10px 6px; }
   .findfoot { padding: 6px 10px 10px; }
 }
 
@@ -3815,8 +3824,8 @@ html.kb .findfoot { padding-bottom: 8px; }
 .pf-dock-title small { font-size: 13.5px; color: var(--muted); }
 .pf-tabs { position: sticky; top: 66px; z-index: 39; }
 @media (max-width: 820px) {
-  .pf-dock { height: calc(64px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); margin-bottom: calc(-78px - env(safe-area-inset-top, 0px)); }
-  .pf-tabs { top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .pf-dock { height: calc(64px + var(--topin)); padding-top: var(--topin); margin-bottom: calc(-78px - var(--topin)); }
+  .pf-tabs { top: calc(66px + var(--topin)); }
 }
 
 /* the profile's Mute menu (Alex, 15 Nov, from Telegram's): under the buttons, in the middle, the menus' own glass */
@@ -3849,7 +3858,7 @@ html.kb .findfoot { padding-bottom: 8px; }
 .gc-card-text small { font-size: 12.5px; opacity: .7; }
 
 .gc-screen { position: fixed; inset: 0; z-index: 96; display: flex; flex-direction: column; background: #0d0d11; color: #fff;
-  padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px); animation: gl-morph-in .3s cubic-bezier(.25, 1.2, .45, 1) both; }
+  padding: calc(var(--sat, var(--topin)) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px); animation: gl-morph-in .3s cubic-bezier(.25, 1.2, .45, 1) both; }
 @keyframes gl-morph-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 .gc-screen.small { inset: auto 12px calc(env(safe-area-inset-bottom, 0px) + 86px) 12px; padding: 0; background: none; animation: none; }
 .gc-pill { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto; padding: 8px 8px 8px 12px; border: 0; border-radius: 26px; background: rgba(22, 22, 28, .92); color: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); text-align: left; font: inherit; }
@@ -3905,7 +3914,7 @@ html.kb .findfoot { padding-bottom: 8px; }
 
 /* Writing in full screen (Chat.jsx BigWriter; Alex, 15 Nov, from Telegram's) */
 .bw { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg, #f2f2f6); color: var(--text);
-  padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); animation: drop-in .26s var(--ease) both; }
+  padding: calc(var(--sat, var(--topin)) + var(--bargap, 12px)) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); animation: drop-in .26s var(--ease) both; }
 html.kb .bw { bottom: auto; height: var(--vvh, 100dvh); top: var(--vvt, 0px); padding-bottom: 8px; }
 .bw-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
@@ -3940,7 +3949,7 @@ html.in-shell #root { height: calc(100% - var(--kbh, 0px)); overflow-y: auto; tr
 
 /* Friends From Your Contacts (phone.jsx PhoneFriends; Alex, 15 Nov): full size from the start, rows waiting while it
    looks, the list fading in, and light rows (no glass, no grain) since there can be hundreds */
-.modal:has(.pfr) { height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); max-height: 820px; }
+.modal:has(.pfr) { height: calc(100dvh - 2 * var(--bargap, 12px) - var(--topin) - env(safe-area-inset-bottom, 0px)); max-height: 820px; }
 .pfr { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .pfr-wait { display: flex; flex-direction: column; gap: 14px; }
 .pfr-ghost { display: flex; align-items: center; gap: 12px; padding: 4px 6px; }
@@ -4269,9 +4278,9 @@ html:root:root:root:root .msg.mine .bubble.loc-b > .rx.rx-in { margin-right: 10p
 
 /* a PDF inside RoarMe (Alex, 15 Nov, as Telegram's; pdfview.jsx): full screen, the name in a pill on top, "1 of N"
    floating at the top left, the pages on a soft grey, Save and Share in a glass bar at the foot */
-.pdfv { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; background: var(--bg, #f2f2f7); color: var(--text); padding-top: var(--sat, env(safe-area-inset-top, 0px)); }
+.pdfv { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; background: var(--bg, #f2f2f7); color: var(--text); padding-top: var(--sat, var(--topin)); }
 html[data-mode='dark'] .pdfv { background: #111114; }
-.pdfv-head { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; padding: 8px 14px; }
+.pdfv-head { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; padding: var(--bargap, 8px) 14px 8px; }
 .pdfv-name { justify-self: stretch; text-align: center; height: 44px; line-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--lg, rgba(255, 255, 255, .8)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .6)); font-size: 16px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pdfv-body { position: relative; flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 12px 110px; }
 .pdfv-count { position: sticky; top: 0; align-self: flex-start; z-index: 2; padding: 6px 14px; border-radius: 999px; background: var(--lg, rgba(255, 255, 255, .85)); border: 1px solid var(--lg-rim, rgba(255, 255, 255, .6)); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -4381,7 +4390,7 @@ html:root:root:root:root:root:not([data-frost])[data-mode='dark'] .as-sheet.as-l
    screen in Glass, so its own foot is lifted by the keyboard's height (--kbh). If a small phone has no room for all of
    it, the top stays reachable by scrolling (margin-top auto, not a centred grid). The mark is a
    little smaller there so the card clears the clock */
-html.kb .auth, html:root:root[data-glass][data-theme].kb .auth { display: flex; flex-direction: column; align-items: center; min-height: 0; box-sizing: border-box; padding: calc(env(safe-area-inset-top, 0px) + 6px) 24px 12px; padding-bottom: calc(var(--kbh, 0px) + 12px); transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
+html.kb .auth, html:root:root[data-glass][data-theme].kb .auth { display: flex; flex-direction: column; align-items: center; min-height: 0; box-sizing: border-box; padding: calc(var(--topin) + 6px) 24px 12px; padding-bottom: calc(var(--kbh, 0px) + 12px); transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
 html.kb .auth .auth-card { margin-top: auto; margin-bottom: 0; flex: none; }
 html.kb .auth .wordmark.with-by .rm-mark { width: 48px; height: 48px; }
 /* a regular iPhone has about 430px between the clock and the keyboard and the card is 484: only there, a little less
@@ -4401,13 +4410,13 @@ html.kb .auth .wordmark.with-by .rm-mark { width: 48px; height: 48px; }
    height (--kbh), on the keyboard's own curve. The page keeps its wallpaper while a field has the focus (the
    html.kb body rule above no longer flattens it in the app). */
 html.kb-native:root:root .modal-back { inset: 0 !important; top: 0 !important; height: auto !important; padding-bottom: calc(var(--kbh, 0px) + 10px) !important; }
-html.kb-native:root:root .modal-back > .modal { max-height: calc(100dvh - var(--kbh, 0px) - 20px - env(safe-area-inset-top, 0px)) !important; }
+html.kb-native:root:root .modal-back > .modal { max-height: calc(100dvh - var(--kbh, 0px) - 20px - var(--topin)) !important; }
 html.kb-native:root:root .bw { top: 0 !important; bottom: 0 !important; height: auto !important; padding-bottom: calc(var(--kbh, 0px) + 8px) !important; }
 /* a sheet that stands on the screen's foot (attach, theme editor) keeps standing there: its own glass runs on under the
    keyboard and only what is in it steps up, so there is no edge over the keyboard at all; it is tall while one types */
-html.kb-native:root:root .as-back > .as-sheet { box-sizing: border-box; height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)) !important; max-height: none !important; padding-bottom: var(--kbh, 0px) !important; }
+html.kb-native:root:root .as-back > .as-sheet { box-sizing: border-box; height: calc(100dvh - var(--bargap, 8px) - var(--topin)) !important; max-height: none !important; padding-bottom: var(--kbh, 0px) !important; }
 html.kb-native:root:root .as-sheet .as-send { bottom: calc(var(--kbh, 0px) + 8px) !important; transition: bottom .28s cubic-bezier(.2, .8, .2, 1); }
-html.kb-native:root:root .te-back > .te-sheet { box-sizing: border-box; max-height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(var(--kbh, 0px) + 14px) !important; }
+html.kb-native:root:root .te-back > .te-sheet { box-sizing: border-box; max-height: calc(100dvh - var(--bargap, 8px) - var(--topin)) !important; padding-bottom: calc(var(--kbh, 0px) + 14px) !important; }
 html.in-shell :is(.modal-back, .bw, .as-sheet, .te-sheet) { transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
 /* a chat with a wallpaper of its own: the same wallpaper also lies behind the whole screen, so under the keyboard it is
    the chat's wallpaper that shows, not the app's (a phone only: on a wide screen the chat is one column of two) */
@@ -4503,7 +4512,7 @@ html:root:root:root .nowbar .nowbar-line { left: 40px; right: 36px; bottom: 4px;
 html:root:root:root .nowbar .nowbar-line i { background: var(--halo-mine, var(--accent)); }
 html:root:root:root .main > .nowbar { margin: 10px 14px 0; }
 @media (max-width: 760px) {
-  html:root:root:root .main > .nowbar { position: fixed; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 52px); left: 14px; right: 14px; margin: 0; }
+  html:root:root:root .main > .nowbar { position: fixed; z-index: 30; top: calc(var(--topin) + 52px); left: 14px; right: 14px; margin: 0; }
   html:root:root:root .side .nowbar.in-side { margin: 0 0 8px; }
 }
 html:root:root:root[data-mode='dark'] .nowbar { background: rgba(44, 44, 49, .96) !important; border-color: rgba(255, 255, 255, .1) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, .4) !important; color: #f3f3f6; }
@@ -4535,7 +4544,7 @@ html:root:root:root:root .side .nowbar.in-side { display: grid; }
 html:root:root:root:root .main > .nowbar { margin: 10px 14px 0; }
 /* inside a chat the bar is the chat's own (under its head); the page's bar at the top stands only where no chat is open */
 html:root:root:root:root .main.h-room > .nowbar { display: none; }
-@media (max-width: 760px) { html:root:root:root:root .main > .nowbar { position: relative !important; margin: calc(env(safe-area-inset-top, 0px) + 8px) 14px 0; } }
+@media (max-width: 760px) { html:root:root:root:root .main > .nowbar { position: relative !important; margin: calc(var(--topin) + 10px) 14px 0; } }
 
 /* one's own messages fall a little further (Alex, 18 Nov: "a little more gradient on the bubbles"): lighter at the top
    left, the colour itself through the middle, a shade deeper at the foot */
@@ -4581,7 +4590,7 @@ html:root:root:root:root .rpl .rpl-eq i:nth-child(2) { animation-delay: -.3s; }
 html:root:root:root:root .rpl .rpl-eq i:nth-child(3) { animation-delay: -.55s; }
 @media (max-width: 760px) {
   .rpl-back { padding: 0; place-items: stretch; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  html:root:root:root:root .rpl { width: 100%; max-height: none; height: 100%; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 24px calc(env(safe-area-inset-bottom, 0px) + 14px); border: 0; border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: rpl-up .32s cubic-bezier(.25, 1.1, .45, 1) both; }
+  html:root:root:root:root .rpl { width: 100%; max-height: none; height: 100%; padding: calc(var(--sat, var(--topin)) + 10px) 24px calc(env(safe-area-inset-bottom, 0px) + 14px); border: 0; border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: rpl-up .32s cubic-bezier(.25, 1.1, .45, 1) both; }
   html:root:root:root:root[data-mode='dark'] .rpl { background: #1b1b1f; }
   
   
@@ -4658,7 +4667,7 @@ html:root:root:root:root .rps .rps-send:disabled { opacity: .4; }
 @media (max-width: 760px) {
   .rps-back { padding: 0; place-items: end stretch; }
   html:root:root:root:root .rps { width: 100%; max-height: min(78dvh, calc(100dvh - 60px)); padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); border-radius: 30px 30px 0 0; border-bottom: 0; animation: rpl-up .32s cubic-bezier(.25, 1.1, .45, 1) both; transition: padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
-  html.kb-native:root:root:root:root .rps { max-height: calc(100dvh - 8px - env(safe-area-inset-top, 0px)); padding-bottom: calc(var(--kbh, 0px) + 12px); }
+  html.kb-native:root:root:root:root .rps { max-height: calc(100dvh - var(--bargap, 8px) - var(--topin)); padding-bottom: calc(var(--kbh, 0px) + 12px); }
 }
 html:is([data-lite], [data-still]) :is(.rps-back, .rps, .rps *) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .rps-back, .rps, .rps * { animation: none !important; transition: none !important; } }
@@ -4774,7 +4783,7 @@ html:root:root:root:root:root:root .modal-back.as-page > .modal { background: in
    head no longer bleeds to the screen's edges; it is a card with 26px corners, under the clock, as wide as the cards
    below it; the photo stays its full picture, clipped to the corners. */
 @media (max-width: 760px) {
-  html:root:root:root:root:root:root .as-page .pf-head { margin: calc(env(safe-area-inset-top, 0px) + 8px) 0 0 !important; padding-top: 58px !important; border-radius: 26px; }
+  html:root:root:root:root:root:root .as-page .pf-head { margin: calc(var(--topin) + 10px) 0 0 !important; padding-top: 58px !important; border-radius: 26px; }
   html:root:root:root:root:root:root .as-page .pf-head .pf-hero { clip-path: inset(0 round 26px); }
   html:root:root:root:root:root:root .as-page .pf-head::after { border-radius: inherit; }
   html:root:root:root:root:root:root .as-page .pf-head :is(.pf-back, .pf-edit) { top: 12px !important; }
@@ -5063,11 +5072,11 @@ button.phx-g:active, .phx-g button:active { transform: scale(.9); }
 .phx-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .phx-txt { height: 46px; padding: 0 18px; border-radius: 23px; font: 600 14.5px -apple-system, system-ui, sans-serif; }
 
-.phx-top { position: absolute; z-index: 5; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px); left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; animation: phx-in .3s var(--spring) both; }
+.phx-top { position: absolute; z-index: 5; top: calc(var(--sat, var(--topin)) + 10px); left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; animation: phx-in .3s var(--spring) both; }
 .phx-count { height: 34px; padding: 0 14px; border-radius: 17px; display: grid; place-items: center; font: 600 13px -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .phx-pick b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 14px -apple-system, system-ui, sans-serif; background: linear-gradient(170deg, var(--acc-top), var(--acc)); box-shadow: 0 0 0 2px #fff; }
 
-.phx-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 70px) 16px 10px; touch-action: none; }
+.phx-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: calc(var(--sat, var(--topin)) + 70px) 16px 10px; touch-action: none; }
 .phx-pic { position: relative; transition: transform .34s var(--spring); }
 .phx-pic canvas { display: block; border-radius: 14px; }
 .phx-pic > canvas:first-child { box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -5200,7 +5209,7 @@ html.kb-native .phx-foot { padding-bottom: calc(var(--kbh, 0px) + 12px); }
    Pixelate brushes, Shapes, Text with faces and styles, Revert and hold-to-compare (src/photoSend.jsx, src/photoFx.js) */
 .phx-topr { display: flex; align-items: center; gap: 8px; }
 .phx-eye.on { background: rgba(255,255,255,.3); }
-.phx-orig { position: absolute; z-index: 6; left: 50%; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 16px); transform: translateX(-50%); height: 32px; padding: 0 14px; border-radius: 16px; display: grid; place-items: center;
+.phx-orig { position: absolute; z-index: 6; left: 50%; top: calc(var(--sat, var(--topin)) + 16px); transform: translateX(-50%); height: 32px; padding: 0 14px; border-radius: 16px; display: grid; place-items: center;
   font: 700 11px -apple-system, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; animation: phx-in .22s var(--spring) both; pointer-events: none; }
 .phx-peeking .phx-count { opacity: 0; }
 .phx-busy { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(0,0,0,.35); }
@@ -5302,7 +5311,7 @@ html:root:root:root:root .rpl .rpl-ntext small { font-size: 11.5px; color: var(-
 /* The editor on videos (Alex, 21 Nov): the video in the stage (tap to play or pause, a round play while paused), with its
    edits drawn live on a canvas over it; Trim over the caption (a strip of frames, a handle at each end, the part's length);
    a card while the video is made again before it is sent */
-.phx-vid { position: absolute; z-index: 1; inset: calc(var(--sat, env(safe-area-inset-top, 0px)) + 70px) 16px 10px; display: flex; align-items: center; justify-content: center; }
+.phx-vid { position: absolute; z-index: 1; inset: calc(var(--sat, var(--topin)) + 70px) 16px 10px; display: flex; align-items: center; justify-content: center; }
 .phx-vid.off { visibility: hidden; pointer-events: none; }
 .phx-vid .phx-video { cursor: pointer; }
 .phx-vid.has-live .phx-video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
@@ -5840,7 +5849,7 @@ html:root:root:root:root .prw-goto { flex: none; height: 28px; padding: 0 10px; 
 .prv-cap small { opacity: .65; font-size: 12.5px; }
 .prv-cap p { margin: 6px 0 0; font-size: 13.5px; opacity: .85; }
 html:root:root:root:root .prv .round { position: absolute; width: 44px; height: 44px; min-width: 44px; padding: 0; background: rgba(255, 255, 255, .14); color: #fff; border: 0; box-shadow: none; }
-html:root:root:root:root .prv-x { top: calc(18px + var(--sat, 0px)); right: 18px; }
+html:root:root:root:root .prv-x { top: calc(var(--bargap, 18px) + var(--sat, var(--topin))); right: 18px; }
 html:root:root:root:root .prv-prev { left: 18px; top: 50%; margin-top: -22px; transform: scaleX(-1); }
 html:root:root:root:root .prv-next { right: 18px; top: 50%; margin-top: -22px; }
 .aside-note { display: flex; justify-content: center; margin: 6px 0; }
@@ -6298,13 +6307,13 @@ html:root:root:root:root .prs-person { grid-template-columns: 20px minmax(50px, 
 html:root:root:root:root .prw-sw2 > button { height: 30px; min-width: 84px; padding: 0 14px; border: 0; border-radius: 999px; background: none; box-shadow: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--lg-ink, inherit); opacity: .6; cursor: pointer; }
 html:root:root:root:root .prw-sw2 > button.on { opacity: 1; background: var(--lg-chip, rgba(0, 0, 0, .07)); }
 .prw-gold { font-weight: 750; background: linear-gradient(135deg, #f0c14b, #b8862b 60%, #e6b84a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.prw-sw2-float { position: absolute; z-index: 25; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 64px); display: flex; justify-content: center; pointer-events: none; }
+.prw-sw2-float { position: absolute; z-index: 25; left: 0; right: 0; top: calc(var(--topin) + 64px); display: flex; justify-content: center; pointer-events: none; }
 .prw-sw2-float > * { pointer-events: auto; }
 @media (min-width: 761px) { .prw-sw2-float { top: 70px; } }
 .prw-off, .prw { position: relative; }
 .prw-phone { inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg, #f2f5fa); border-radius: inherit; overflow: hidden; }
 html[data-mode='dark'] .prw-phone { background: #141416; }
-.prw-phone-top { flex: none; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 4px; }
+.prw-phone-top { flex: none; padding: calc(var(--topin) + 10px) 12px 4px; }
 @media (min-width: 761px) { .prw-phone-top { padding-top: 14px; } }
 @media (prefers-reduced-motion: no-preference) { html:not([data-lite]):not([data-still]) .prw-phone { animation: prw-slide .3s cubic-bezier(.25, .9, .35, 1) both; } }
 @keyframes prw-slide { from { transform: translateX(6%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -6501,7 +6510,7 @@ html:root:root:root:root:root:root .prw-phone .prw-gear-wrap > .round, html:root
 .prs2 { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--bg, #f2f5fa); border-radius: inherit; overflow: hidden; }
 html[data-mode='dark'] .prs2 { background: #141416; }
 .prs2-head { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: 12px 14px 8px; }
-.prw-phone .prs2-head { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+.prw-phone .prs2-head { padding-top: calc(var(--topin) + 10px); }
 @media (min-width: 761px) { .prw-phone .prs2-head { padding-top: 12px; } }
 .prs2-head > b { text-align: center; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html:root:root:root:root:root .prs2-back { width: 44px; height: 44px; min-width: 44px; padding: 0; }
@@ -6641,7 +6650,7 @@ html:root:root:root:root .prw-mrow:hover { background: color-mix(in srgb, curren
 .prw-phone-top { display: flex; align-items: center; gap: 8px; padding-left: 10px !important; padding-right: 62px !important; }
 html:root:root:root:root:root .prw-pback { flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; }
 .prw-pback svg { width: 20px; height: 20px; }
-html:root:root:root:root:root .prw-phone .prw-gear-wrap { top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; }
+html:root:root:root:root:root .prw-phone .prw-gear-wrap { top: calc(var(--topin) + 10px); right: 10px; }
 @media (min-width: 761px) { html:root:root:root:root:root .prw-phone .prw-gear-wrap { top: 14px; } }
 html:root:root:root:root:root .prw-phone .prw-pill.stage, html:root:root:root:root:root .prw-phone .prw-pill.date { height: 40px; min-height: 40px; }
 /* What's New with more air and the app's own letters (Alex, 22 Nov: "more spread out, nicer letters, the theme's font"):
@@ -7526,7 +7535,7 @@ html:root:root:root:root:root:root:root:root:root .rooms-area .tabs.lens.lens-on
    two thirds of the screen and is dragged up to fill it under the clock (extras.jsx useSnapSheet sets --ash); its height
    moves, so the bar, the caption and Send stay at its foot */
 @media (max-width: 760px) {
-  html:root:root:root:root .as-back > .as-sheet { height: var(--ash, 68dvh) !important; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px) !important; transition: height .42s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
+  html:root:root:root:root .as-back > .as-sheet { height: var(--ash, 68dvh) !important; max-height: calc(100dvh - var(--topin) - var(--bargap, 8px)) !important; transition: height .42s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
   html:root:root:root:root .as-back > .as-sheet.asn-drag { transition: none !important; }
   html:root:root:root:root .as-back > .as-sheet.asn-out { opacity: 0; }
 }
@@ -7985,7 +7994,7 @@ html:root:root:root:root:root .rmx-c2-picks button { display: flex; flex-directi
 .rmx-c2-picks small { font-size: 12.5px; color: var(--muted); }
 html:root:root:root:root:root .rmx-c2-body { flex: 1; min-height: 260px; margin-top: 14px; border: 0 !important; background: none !important; box-shadow: none !important; outline: none; resize: none; padding: 0; font: inherit; font-size: 16px; line-height: 1.45; color: inherit; border-radius: 0; }
 @media (max-width: 760px) {
-  html:root:root:root:root:root .modal-back:has(.rmx-c2) { padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 0 0 !important; align-items: stretch !important; }
+  html:root:root:root:root:root .modal-back:has(.rmx-c2) { padding: calc(var(--sat, var(--topin)) + 10px) 0 0 !important; align-items: stretch !important; }
   html:root:root:root:root:root .modal:has(> .modal-body > .rmx-c2) { width: 100% !important; max-width: none !important; height: 100% !important; max-height: 100% !important; margin: 0 !important; border-radius: 28px 28px 0 0 !important; }
   html:root:root:root:root:root .modal:has(> .modal-body > .rmx-c2) > .modal-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
 }
@@ -7994,7 +8003,7 @@ html[data-mode='dark']:root:root:root:root:root:root .modal:has(> .modal-body > 
 /* with the keyboard up in the iPhone app the page for the mail ends at the keyboard's top (the window's own rule, kept) */
 @media (max-width: 760px) {
   html.kb-native:root:root:root:root:root:root .modal-back:has(.rmx-c2) { padding-bottom: var(--kbh, 0px) !important; }
-  html.kb-native:root:root:root:root:root:root .modal:has(> .modal-body > .rmx-c2) { border-radius: 28px !important; height: calc(100dvh - var(--kbh, 0px) - 10px - env(safe-area-inset-top, 0px)) !important; max-height: calc(100dvh - var(--kbh, 0px) - 10px - env(safe-area-inset-top, 0px)) !important; }
+  html.kb-native:root:root:root:root:root:root .modal:has(> .modal-body > .rmx-c2) { border-radius: 28px !important; height: calc(100dvh - var(--kbh, 0px) - 10px - var(--topin)) !important; max-height: calc(100dvh - var(--kbh, 0px) - 10px - var(--topin)) !important; }
 }
 /* ALL stays blue while anything is unread, whichever folder is chosen (Alex, 25 Nov: "on THEMADLIONS the ALL loses its
    blue; it must stay until I have read them all"): on All the lens itself is blue (above); elsewhere ALL is its own blue pill */
@@ -8064,7 +8073,7 @@ html:root:root:root:root .menu.rmx-lp { inset: 0 !important; margin: auto !impor
 .side-head .plus-wrap:has(> .head-mailsearch) { display: inline-flex; align-items: center; gap: 8px; }
 .side-head .head-mailsearch { width: 44px; height: 44px; flex: none; }
 .side-head .head-mailsearch svg { width: 21px; height: 21px; }
-.ptr.ptr-fixed { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); margin: 0 0 0 -17px; z-index: 90; }
+.ptr.ptr-fixed { position: fixed; left: 50%; top: calc(var(--topin) + 64px); margin: 0 0 0 -17px; z-index: 90; }
 
 /* The mails' filter bar stays at the top while the list scrolls under it, as the head does (Alex, 25 Nov) */
 html:root:root:root:root:root:root .rmx-ml > .rmx-head { position: sticky; top: 0; z-index: 4; }
@@ -8214,7 +8223,7 @@ html:root:root:root:root:root:root:root .side-head .round > svg[fill="currentCol
 .modal:has(> .modal-body > .ccal) > .modal-head { display: none; }
 .modal:has(> .modal-body > .ccal) > .modal-body { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
 .ccal { position: relative; display: flex; flex-direction: column; min-height: 0; height: min(78vh, 720px); }
-@media (max-width: 760px) { .ccal { height: calc(var(--vvh, 100dvh) - env(safe-area-inset-top, 0px) - 60px); } }
+@media (max-width: 760px) { .ccal { height: calc(var(--vvh, 100dvh) - var(--topin) - 60px); } }
 .ccal-head { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 14px 14px 6px; flex: none; }
 .ccal-head b { text-align: center; font-size: 16px; font-weight: 700; }
 html:root:root:root:root .ccal-head .ccal-ok { color: var(--halo-ink, #fff) !important; background: linear-gradient(170deg, var(--halo-mine-top, #5cc0f2), var(--halo-mine, #3aa7e8)) !important; border: 0 !important; }
@@ -8272,7 +8281,7 @@ html[data-lite] .scroll .msg.flash .bubble { animation: mf-ring 2.3s ease-out !i
 
 /* A short ROARMAIL page (an account's folders, a few mails) reaches the foot of the screen, so a slide that starts in the
    empty space under it is the page's own slide back (Alex, 26 Nov: it took him to Messages). */
-.rooms .rmx.rmx-fl, .rooms .rmx.rmx-ml, .rooms .rmx.rmx-rd { min-height: calc(100dvh - 190px - env(safe-area-inset-top, 0px)); flex-shrink: 0; }
+.rooms .rmx.rmx-fl, .rooms .rmx.rmx-ml, .rooms .rmx.rmx-rd { min-height: calc(100dvh - 190px - var(--topin)); flex-shrink: 0; }
 /* a minimum height on a flex item takes away its own floor of 'as tall as its content', so a long list was squeezed into
    the screen with every row crushed (Alex, 26 Nov, build 256): the page and its rows never shrink */
 .rooms .rmx > * { flex-shrink: 0; }
@@ -8426,7 +8435,7 @@ html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-in { bac
 html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-up { background: rgba(255, 255, 255, .14) !important; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32), 0 8px 24px rgba(0, 0, 0, .25) !important; }
 html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-back { width: auto; padding: 0 16px; margin-top: 12px; }
 html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax.open .ax-intro { opacity: 0; transform: translateY(-30px) scale(.97); pointer-events: none; }
-html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px + var(--kbh, 0px)); overflow-y: auto; overscroll-behavior: contain; transform: translateY(105%); visibility: hidden; transition: transform .5s cubic-bezier(.22, 1.12, .36, 1), visibility 0s .5s, padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
+html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: calc(var(--topin) + 24px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px + var(--kbh, 0px)); overflow-y: auto; overscroll-behavior: contain; transform: translateY(105%); visibility: hidden; transition: transform .5s cubic-bezier(.22, 1.12, .36, 1), visibility 0s .5s, padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
 html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax.open .ax-sheet { transform: none; visibility: visible; transition: transform .5s cubic-bezier(.22, 1.12, .36, 1), visibility 0s, padding-bottom .28s cubic-bezier(.2, .8, .2, 1); }
 html.kb html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-sheet { justify-content: flex-end; }
 html:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-close { flex: none; width: 44px; height: 44px; margin: 0 0 10px; padding: 0; border-radius: 22px; display: grid; place-items: center; color: #fff; border: 0; cursor: pointer; background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
@@ -8476,7 +8485,7 @@ html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-pti
 html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-pnote { font-size: 11.5px; white-space: nowrap; }
 html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: rgba(10, 10, 12, .86); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: #fff; animation: ax-legal-in .3s cubic-bezier(.22, 1, .36, 1); }
 @keyframes ax-legal-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal-head { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 12px) 16px 10px; }
+html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal-head { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: calc(var(--sat, var(--topin)) + var(--bargap, 12px)) 16px 10px; }
 html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal-head strong { grid-column: 2; text-align: center; font-size: 17px; font-weight: 600; }
 html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal-head .ax-close { grid-column: 3; margin: 0; }
 html:root:root:root:root:root:root:root[data-glass][data-theme] .auth.ax .ax-legal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px max(20px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 30px); }
@@ -8780,7 +8789,7 @@ html:root:root:root:root .dev-top .btn.dev-link { display: flex; align-items: ce
 .qrs-veil { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, transparent 0 132px, rgba(0, 0, 0, .55) 134px); pointer-events: none; }
 .qrs-frame { position: relative; width: 250px; height: 250px; margin-top: -8vh; border-radius: 30px; border: 3px solid rgba(255, 255, 255, .92); box-shadow: 0 0 0 2px rgba(0, 0, 0, .12); }
 .qrs-hint { position: absolute; left: 24px; right: 24px; top: calc(46% + 150px); margin: 0; text-align: center; color: #fff; font-size: 15px; text-wrap: balance; }
-html:root:root:root:root .qrs .round.qrs-x { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); left: 16px; width: 44px; height: 44px; background: rgba(255, 255, 255, .16) !important; color: #fff; border: 0; }
+html:root:root:root:root .qrs .round.qrs-x { position: absolute; top: calc(var(--sat, var(--topin)) + var(--bargap, 14px)); left: 16px; width: 44px; height: 44px; background: rgba(255, 255, 255, .16) !important; color: #fff; border: 0; }
 .qrs-card { position: relative; width: min(340px, calc(100% - 40px)); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 20px 18px; border-radius: 28px; background: var(--bg, #fff); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
 .qrs-card b { font-size: 19px; }
 .qrs-card small { opacity: .65; font-size: 13px; }
@@ -8821,7 +8830,7 @@ html:root:root:root:root:root:root:root:root:root:root .contacts-list .contact .
    back to the contacts"): Modal page with no chat pane in sight (.as-full) covers the whole screen, slides in from the
    right (page-in) and a slide to the right closes it (useSwipeClose); its inside clears the clock and the home line. */
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full { position: fixed !important; inset: 0 !important; z-index: 39; border-radius: 0; }
-html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal { padding-top: var(--sat, env(safe-area-inset-top, 0px)) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; overflow: hidden !important; }
+html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal { padding-top: var(--sat, var(--topin)) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; overflow: hidden !important; }
 html:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 html.kb-native .modal-back.as-page.as-full > .modal .modal-body { padding-bottom: var(--kbh, 0px); }
 
@@ -8840,7 +8849,7 @@ html:root:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .moda
 
 /* The contact page's back arrow stands level with Edit / Cancel / Done under the clock (Alex, 30 Nov): the head lies
    over the page from its very top, so on the full-screen page it steps down by the safe area as the card's row does */
-html:root:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal > .modal-head.pg-head { top: var(--sat, env(safe-area-inset-top, 0px)) !important; }
+html:root:root:root:root:root:root:root:root .modal-back.as-page.as-full > .modal > .modal-head.pg-head { top: calc(var(--sat, var(--topin)) + var(--bargap, 12px) - 12px) !important; }
 
 /* Merge with iPhone Contact (Alex, 30 Nov): the found contact with Not Them / Merge, or the iPhone's list to pick from */
 .bk-mfound, .bk-mpick { display: flex; flex-direction: column; gap: 12px; }
@@ -9218,10 +9227,10 @@ html:root:root:root:root .bk-qrwrap > .bk-row { padding-right: 58px; }
 .bk-qr { right: 12px; }
 .pf-qr { right: 46px; }
 .modal-back.as-page.has-look .bk-qr { color: #fff; }
-.cqr { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 80px) 24px calc(env(safe-area-inset-bottom, 0px) + 100px); background: radial-gradient(120% 80% at 50% 45%, #3a3b3f 0%, #1c1d20 55%, #0e0e10 100%); animation: cqr-in .26s ease both; }
+.cqr { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: calc(var(--sat, var(--topin)) + 80px) 24px calc(env(safe-area-inset-bottom, 0px) + 100px); background: radial-gradient(120% 80% at 50% 45%, #3a3b3f 0%, #1c1d20 55%, #0e0e10 100%); animation: cqr-in .26s ease both; }
 .cqr-card { width: min(74vw, 340px); height: auto; border-radius: 30px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: cqr-pop .34s cubic-bezier(.25, 1.25, .45, 1) both; }
 html:root:root:root:root:root .cqr .round { width: 48px; height: 48px; color: #fff !important; background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
-.cqr-x { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); left: 18px; }
+.cqr-x { position: absolute; top: calc(var(--sat, var(--topin)) + var(--bargap, 14px)); left: 18px; }
 .cqr-foot { position: absolute; left: 22px; right: 22px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); display: flex; justify-content: space-between; }
 @keyframes cqr-in { from { opacity: 0; } }
 @keyframes cqr-pop { from { opacity: 0; transform: scale(.94); } }
@@ -9232,8 +9241,8 @@ html:is([data-lite], [data-still]) .cqr, html:is([data-lite], [data-still]) .cqr
    could not be pressed): the page takes the chat's pane, which starts at the very top of the screen, so it steps down
    by the safe area as the full-screen page does */
 @media (max-width: 760px) {
-  html:root:root:root:root:root:root:root .modal-back.as-page:not(.as-full) > .modal:has(> .modal-body > :is(.cc, .bk-form)) { padding-top: env(safe-area-inset-top, 0px) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
-  html:root:root:root:root:root:root:root:root .modal-back.as-page:not(.as-full) > .modal:has(> .modal-body > :is(.cc, .bk-form)) > .modal-head.pg-head { top: env(safe-area-inset-top, 0px) !important; }
+  html:root:root:root:root:root:root:root .modal-back.as-page:not(.as-full) > .modal:has(> .modal-body > :is(.cc, .bk-form)) { padding-top: var(--topin) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+  html:root:root:root:root:root:root:root:root .modal-back.as-page:not(.as-full) > .modal:has(> .modal-body > :is(.cc, .bk-form)) > .modal-head.pg-head { top: calc(var(--topin) + var(--bargap, 12px) - 12px) !important; }
 }
 
 /* Take Photo / Choose from Library before a picture is picked inside the iPhone app (Alex, 6 Dec 2026; photoPick.jsx) */
@@ -9254,7 +9263,7 @@ html:root:root:root:root .bk-pair .bk-links > button, html:root:root:root:root .
   html:root:root:root:root:root:root:root .modal-back.as-page > .modal:has(> .modal-body > .cc > .cc-top) { position: relative; }
   html:root:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body:has(> .cc > .cc-top) { position: static; }
   html:root:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc:has(> .cc-top) { position: static; padding-top: var(--cc-room, 52px); }
-  html:root:root:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc > .cc-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + var(--cc-top, 14px)); right: 16px; left: auto; width: auto; min-height: 0; margin: 0; padding: 0; z-index: 6; }
+  html:root:root:root:root:root:root:root:root .modal-back.as-page > .modal > .modal-body > .cc > .cc-top { position: absolute; top: calc(var(--topin) + var(--bargap, 14px)); right: 16px; left: auto; width: auto; min-height: 0; margin: 0; padding: 0; z-index: 6; }
 }
 
 /* RoarMe's own "are you sure?" (Alex, 6 Dec 2026, A of the sample, smaller; sure.jsx) */
@@ -9289,7 +9298,7 @@ html:root:root:root:root:root .sure-acts > button:focus-visible { outline: 2px s
    the name large at the top, filled signs in round glass, a red End, a green Answer; an incoming call as a banner first */
 .cx { position: fixed; inset: 0; z-index: 95; color: #fff; overflow: hidden; background: #1c1d22; font-family: -apple-system, system-ui, var(--font, Inter), sans-serif; -webkit-user-select: none; user-select: none; }
 .cx-wash { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 15%, hsl(var(--cx-h, 205) 36% 34%), transparent 70%), radial-gradient(90% 60% at 50% 90%, hsl(calc(var(--cx-h, 205) + 160) 20% 26%), transparent 70%), linear-gradient(180deg, hsl(var(--cx-h, 205) 28% 22%), #25262c 60%, #1c1d22); }
-.cx-top { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 54px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
+.cx-top { position: absolute; top: calc(var(--sat, var(--topin)) + 54px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; }
 .cx-ava { position: relative; display: block; margin-bottom: 18px; border-radius: 50%; line-height: 0; width: auto !important; height: auto !important; flex: none; }
 .cx-ava .av { box-shadow: 0 10px 34px rgba(0, 0, 0, .35); }
 .cx-ava.ring::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .28); animation: cx-ring 2s ease-out infinite; }
@@ -9312,10 +9321,10 @@ html:root:root:root:root:root .sure-acts > button:focus-visible { outline: 2px s
 /* video, as FaceTime: their picture fills the screen, mine in the corner, one glass bar at the foot */
 .cx.cx-vid { background: #000; }
 .cx-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cx-local { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); right: 14px; width: 104px; aspect-ratio: 3 / 4.3; object-fit: cover; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); z-index: 2; transform: scaleX(-1); background: #222; }
+.cx-local { position: absolute; top: calc(var(--sat, var(--topin)) + var(--bargap, 14px)); right: 14px; width: 104px; aspect-ratio: 3 / 4.3; object-fit: cover; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); z-index: 2; transform: scaleX(-1); background: #222; }
 .cx-local.off { opacity: .2; }
 .cx-local.full { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; z-index: 0; opacity: .55; }
-.cx-vtop { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 18px); left: 18px; right: 132px; z-index: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.cx-vtop { position: absolute; top: calc(var(--sat, var(--topin)) + var(--bargap, 18px)); left: 18px; right: 132px; z-index: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
 .cx-vtop b { display: block; font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cx-vtop span { font-size: 14px; color: rgba(255, 255, 255, .85); font-variant-numeric: tabular-nums; }
 .cx-vbar { position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 2; max-width: 460px; margin: 0 auto; display: flex; justify-content: space-around; align-items: center; padding: 12px 6px 10px; border-radius: 32px; background: rgba(30, 30, 34, .42); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
@@ -9324,7 +9333,7 @@ html:root:root:root:root:root .sure-acts > button:focus-visible { outline: 2px s
 .cx-vbar .cx-b { gap: 5px; }
 .cx-vbar .cx-b small { font-size: 11.5px; }
 /* the banner (incoming) and the pill (a call made smaller) */
-.cx-ban, .cx-pill { position: fixed; z-index: 96; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px); left: 8px; right: 8px; max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 32px; background: #0b0b0d; color: #fff; box-shadow: 0 14px 34px rgba(0, 0, 0, .38); cursor: pointer; animation: cx-drop .5s cubic-bezier(.25, 1.3, .45, 1); font-family: -apple-system, system-ui, var(--font, Inter), sans-serif; }
+.cx-ban, .cx-pill { position: fixed; z-index: 96; top: calc(var(--sat, var(--topin)) + var(--bargap, 8px)); left: 8px; right: 8px; max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 32px; background: #0b0b0d; color: #fff; box-shadow: 0 14px 34px rgba(0, 0, 0, .38); cursor: pointer; animation: cx-drop .5s cubic-bezier(.25, 1.3, .45, 1); font-family: -apple-system, system-ui, var(--font, Inter), sans-serif; }
 @keyframes cx-drop { from { transform: translateY(-120px) } }
 .cx-ban-t { flex: 1; min-width: 0; line-height: 1.25; }
 .cx-ban-t b { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -9433,7 +9442,7 @@ html[data-lite] .rvx, html[data-lite] .rvx .rvx-note, html[data-still] .rvx, htm
 .inbox-compose textarea { white-space: pre-wrap; }
 .inbox-compose .round.send { flex: none; }
 @media (max-width: 760px) {
-  .modal:has(.inbox) { height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  .modal:has(.inbox) { height: calc(100dvh - 2 * var(--bargap, 12px) - var(--topin) - env(safe-area-inset-bottom, 0px)); }
   .modal:has(.inbox) > .modal-body { overflow: hidden; padding-bottom: 14px; }
   .modal-body > .inbox { flex: 1 1 auto; min-height: 0; height: auto; }
   .inbox-room { border: 0; background: none; padding: 0; border-radius: 0; }
@@ -9530,7 +9539,7 @@ html:root:root:root:root:root:root:root:root .ch-tabs.ht-tabs .ht-seg.lens::befo
 
 /* the pins as a sheet that rises from the foot (Alex, 17 Dec; pinSheet.jsx) */
 .pns-back { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .3); animation: pns-veil .3s ease both; }
-.pns { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px); display: flex; border-radius: 30px 30px 0 0; overflow: hidden; background: var(--bg, #f2f2f6); color: var(--text); box-shadow: 0 -10px 40px rgba(0, 0, 0, .25); animation: pns-up .4s cubic-bezier(.2, .9, .25, 1) both; transition: translate .3s cubic-bezier(.2, .9, .25, 1); }
+.pns { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sat, var(--topin)) + 10px); display: flex; border-radius: 30px 30px 0 0; overflow: hidden; background: var(--bg, #f2f2f6); color: var(--text); box-shadow: 0 -10px 40px rgba(0, 0, 0, .25); animation: pns-up .4s cubic-bezier(.2, .9, .25, 1) both; transition: translate .3s cubic-bezier(.2, .9, .25, 1); }
 @media (min-width: 761px) { .pns { width: min(560px, 94vw); margin: 0 auto; top: 6vh; } }
 .pns-back.out { animation: pns-veil .24s ease reverse both; }
 .pns-back.out .pns { animation: pns-down .24s ease-in both; }
@@ -9771,7 +9780,7 @@ html:root:root:root:root:root:root:root:root:root:root[data-mode='dark'] .ch-tab
 /* The Topic window wears the app's own small card (Alex, 18 Dec 2026: "not in the look of the rest of the app"):
    sure.jsx's card (round sign, centred title and line, two even buttons) with one field; it stands in the upper part
    of the screen, so the keyboard never reaches it. */
-.sure-back.tp-back { place-items: start center; padding-top: max(18vh, calc(env(safe-area-inset-top, 0px) + 70px)); }
+.sure-back.tp-back { place-items: start center; padding-top: max(18vh, calc(var(--topin) + 70px)); }
 html:root:root:root:root:root .sure.tp-card .tp-ed-name {
   display: block; width: 100%; box-sizing: border-box; height: 42px; margin: 14px 0 0; padding: 0 14px; border-radius: 21px; text-align: center;
   font: 500 16px/1 inherit; color: inherit; background: rgba(20, 22, 30, .06); border: 1px solid transparent; outline: none; box-shadow: none;
@@ -9929,7 +9938,7 @@ html[data-mode='light'] .bpx .bpx-bg::before { opacity: .38; }
 .bpx .bpx-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, var(--bpx-dn, rgba(0, 0, 0, .45)) 100%); }
 html[data-mode='light'] .bpx .bpx-bg::after { background: linear-gradient(180deg, transparent 45%, var(--bpx-dd, rgba(255, 255, 255, .35)) 100%); }
 .bpx .bpx-in { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; padding: 14px 22px 20px; scrollbar-width: none; }
-@media (max-width: 760px) { .bpx .bpx-in { padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 8px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px); } }
+@media (max-width: 760px) { .bpx .bpx-in { padding: calc(var(--sat, var(--topin)) + 10px) 22px calc(env(safe-area-inset-bottom, 0px) + 16px); } }
 .bpx .bpx-in > * { flex: none; }
 .bpx .bpx-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; width: 100%; }
 html:root:root:root:root:root:root:root:root:root:root .bpx button.bpx-ib { position: relative; display: grid; place-items: center; width: 42px !important; height: 42px !important; min-width: 0; padding: 0; border: 0 !important; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--bpx-ink) !important; cursor: pointer; transition: transform .18s cubic-bezier(.25, 1.45, .45, 1), opacity .2s; }
@@ -9979,9 +9988,9 @@ html:root:root:root:root:root:root:root:root:root:root .bpx .rpl-row.on .rpl-dot
 /* ⋯ and the Edit Song window, inside the player */
 .bpx .bpx-veil { position: absolute; inset: 0; z-index: 5; background: rgba(0, 0, 0, .28); animation: fade .2s ease both; }
 .bpx .bpx-veil.clear { background: transparent; }
-html:root:root:root:root:root:root:root:root:root:root .bpx .menu.bpx-menu { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 58px); right: 16px; left: auto; bottom: auto; z-index: 6; width: 220px; transform-origin: top right; }
+html:root:root:root:root:root:root:root:root:root:root .bpx .menu.bpx-menu { position: absolute; top: calc(var(--sat, var(--topin)) + 58px); right: 16px; left: auto; bottom: auto; z-index: 6; width: 220px; transform-origin: top right; }
 @media (min-width: 761px) { html:root:root:root:root:root:root:root:root:root:root .bpx .menu.bpx-menu { top: 60px; } }
-.bpx .bpx-win { position: absolute; left: 14px; right: 14px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 64px); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 16px 16px; border-radius: 30px; background: rgba(250, 250, 252, .94); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); color: #16161a; animation: bpx-pop .36s cubic-bezier(.25, 1.35, .45, 1) both; --bw-ink2: rgba(22, 22, 26, .55); --bw-fld: rgba(22, 22, 26, .06); }
+.bpx .bpx-win { position: absolute; left: 14px; right: 14px; top: calc(var(--sat, var(--topin)) + 64px); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 16px 16px; border-radius: 30px; background: rgba(250, 250, 252, .94); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); color: #16161a; animation: bpx-pop .36s cubic-bezier(.25, 1.35, .45, 1) both; --bw-ink2: rgba(22, 22, 26, .55); --bw-fld: rgba(22, 22, 26, .06); }
 html[data-mode='dark'] .bpx .bpx-win { background: rgba(40, 40, 45, .96); color: #f2f2f5; --bw-ink2: rgba(242, 242, 245, .6); --bw-fld: rgba(255, 255, 255, .08); }
 @media (min-width: 761px) { .bpx .bpx-win { top: 70px; } }
 @keyframes bpx-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
@@ -10087,7 +10096,7 @@ html:root:root:root:root .req-acts .req-yes { background: linear-gradient(170deg
 @media (max-width: 820px) and (pointer: coarse) {
   html:root:root .people.pfa-on { min-height: 100dvh; align-content: start; justify-content: flex-start; }
   html:root:root .pf-tabs.pfa-tabs { position: static; opacity: 0; pointer-events: none; }
-  .pfa-on > .search { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 76px); } /* under the bar with the group's name */
+  .pfa-on > .search { scroll-margin-top: calc(var(--topin) + 76px); } /* under the bar with the group's name */
 }
 
 /* RoarTransfer's window, low enough that its Transfer button is always in sight (Alex, 24 Dec 2026) */
@@ -10356,7 +10365,7 @@ html:root:root:root:root[data-mode='light']:not([data-toy]) .msg .bubble.pic > .
 .sys-note.ry-note > span > span { overflow: visible; }
 .ry-full { position: fixed; inset: 0; z-index: 4000; background: #000; color: #fff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .ry-full .flip { transform: scaleX(-1); }
-.ry-x { position: absolute; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); left: 16px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer; }
+.ry-x { position: absolute; top: calc(var(--sat, var(--topin)) + var(--bargap, 14px)); left: 16px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer; }
 .ry-x svg { width: 20px; height: 20px; }
 .ry-cam { display: flex; flex-direction: column; align-items: center; animation: ry-in .22s ease-out; }
 .ry-stage { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; border-radius: 0 0 30px 30px; background: #0c0c0e; }
@@ -10696,7 +10705,7 @@ html[data-lite] .rtip-in, html[data-still] .rtip-in { transition: none; transfor
   html:root:root[data-ohm='left'] .side.ohm .side-head .menu.menu-left { left: auto; right: 0; transform-origin: 100% 100%; }
 
   /* a chat */
-  html[data-ohm] .main .room-view { padding-top: env(safe-area-inset-top, 0px); }
+  html[data-ohm] .main .room-view { padding-top: calc(var(--topin) + 10px); }
   html[data-ohm] .room-view > .scroll { order: 1; }
   html[data-ohm] .room-view > .scroll ~ * { order: 5; }
   html:root:root:root:root[data-ohm] .room-view > .ch-tabs { order: 2; padding-top: 4px !important; padding-bottom: 4px !important; }
@@ -10772,7 +10781,7 @@ html:root .gname em.mrk { text-decoration-color: var(--gn2); }
 /* The passcode lock (Alex, 28 Dec 2026, no. 25; lock.jsx). --lku is one pixel of the drawing, 956 high, smaller on a shorter screen. */
 .lkn { position: fixed; inset: 0; z-index: 100; overflow: hidden; color: var(--text); --lku: min(1px, calc(100dvh / 956)); --lkey: rgba(255, 255, 255, .62); --lrim: rgba(255, 255, 255, .9); --ldown: #fff; --lbad: #c62f2f; background: radial-gradient(120% 60% at 50% 0, #cfe3f5, transparent 70%), linear-gradient(170deg, #e4eef7, #e9ebf5 60%, #efeef2); }
 html[data-mode='dark'] .lkn { --lkey: rgba(255, 255, 255, .09); --lrim: rgba(255, 255, 255, .13); --ldown: rgba(255, 255, 255, .26); --lbad: #ff7a70; background: radial-gradient(120% 55% at 50% 0, #27323d, transparent 70%), linear-gradient(170deg, #1b1d21, #0f0f12); }
-.lkn-in { height: 100%; box-sizing: border-box; padding-top: max(calc(172 * var(--lku)), calc(var(--sat, env(safe-area-inset-top, 0px)) + 20px)); display: flex; flex-direction: column; align-items: center; }
+.lkn-in { height: 100%; box-sizing: border-box; padding-top: max(calc(172 * var(--lku)), calc(var(--sat, var(--topin)) + 20px)); display: flex; flex-direction: column; align-items: center; }
 .lkn-id { display: flex; flex-direction: column; align-items: center; flex: none; }
 .lkn-hero { height: calc(176 * var(--lku)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(18 * var(--lku)); }
 .lkn-hero .rm-mark { width: calc(104 * var(--lku)); height: calc(104 * var(--lku)); overflow: visible; }
@@ -10836,7 +10845,7 @@ html:root:root .sys-note .jg-ans { height: 24px; padding: 0 11px; margin: 0 2px;
 html[data-mode='dark'] .room-view > .jg-bar { background: #2a2d32; box-shadow: 0 4px 14px rgba(0, 0, 0, .34); }
 .jg-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html:root:root .jg-bar button { flex: none; height: 28px; padding: 0 13px; border: 0; border-radius: 14px; background: linear-gradient(170deg, var(--halo-mine-top), var(--halo-mine)); color: var(--halo-ink, #fff); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.jg-sheet { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 20, 30, .38); padding-top: var(--sat, env(safe-area-inset-top, 0px)); }
+.jg-sheet { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 20, 30, .38); padding-top: calc(var(--sat, var(--topin)) + 10px); }
 .jg-sheet > form { position: relative; width: 100%; max-height: 100%; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; border-radius: 30px 30px 0 0; padding: 30px 22px calc(26px + env(safe-area-inset-bottom, 0px) + var(--kbh, 0px)); background: #f3f7fb; color: var(--text); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .jg-sheet > form > * { flex-shrink: 0; }
 html[data-mode='dark'] .jg-sheet > form { background: #1d2025; }

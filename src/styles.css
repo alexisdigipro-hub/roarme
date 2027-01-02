@@ -759,6 +759,8 @@ button.set-row:disabled:hover { background: none; }
 .rooms-pager { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; margin: 0 -4px; padding: 0 4px; }
 .rooms-track { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .rooms-ghost { position: absolute; inset: 0; margin: 0; overflow: hidden; pointer-events: none; }
+.rooms-ghost .badge { animation: none !important; }
+.slid-in .badge { animation-delay: -1s !important; }
 .rooms-ghost.next { transform: translateX(calc(100% + 8px)); }
 .rooms-ghost.prev { transform: translateX(calc(-100% - 8px)); }
 .rooms-area.bottom .rooms-pager { flex: 1; min-height: 0; }

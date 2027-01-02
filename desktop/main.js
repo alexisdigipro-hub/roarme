@@ -47,7 +47,11 @@ const inApp = (url) => typeof url === 'string' && (url.startsWith(HOME) || url.s
 // only web and mail links leave the app for the browser; any other kind (file:, smb:, custom app links) is ignored,
 // so a link in a message can never start a program on the computer (security check, 17 Oct)
 // roarmail:// too (Oct 2026): a task made from an email links back to it in RoarMail, which only opens that email
-const openOutside = (url) => { if (/^(https?:|mailto:|roarmail:\/\/message\/)/i.test(String(url))) shell.openExternal(url) }
+const openOutside = (url) => {
+  if (/^(https?:|mailto:|roarmail:\/\/message\/)/i.test(String(url))) shell.openExternal(url)
+  // the two-step key into the Mac's own Passwords (2 Jan 2027): this one address, and only the page's own button makes it
+  else if (process.platform === 'darwin' && /^apple-otpauth:\/\/totp\/[^?]*\?/i.test(String(url)) && /[?&]issuer=roarme\.app(&|$)/i.test(String(url))) shell.openExternal(url)
+}
 
 /* roarme:// links (Oct 2026, for RoarMail): roarme://c/<chat> opens that chat, roarme://m/<chat>/<message> that chat at
    that message, roarme:// alone just the app. They become the page's own #c= / #m= links; nothing else in them is used. */

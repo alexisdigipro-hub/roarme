@@ -30,7 +30,7 @@ import { MyTransfers } from './transfer.jsx'
 import { useNameMarks } from './fancy.jsx'
 import { PhoneField, showPhone, smsErr, toE164, usePhoneAuth } from './phone.jsx'
 import { badgeSupported, inApp, isIOS, isStandalone, onPhone, pushIsOn, pushOff, pushOn, pushSupported, pushTest, syncPushSound } from './push.js'
-import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate } from './update.jsx'
+import { InstallGuide, appVersion, fetchLatest, startDownload, thisComputer, useAppUpdate, useVersion } from './update.jsx'
 import { FULL } from './fullIcons.jsx'
 import { MAIL_APP } from './mailOnly.js'
 import { TwoStep } from './twoStep.jsx'
@@ -277,6 +277,7 @@ const DoorBox = ({ ids, door }) => { const rows = ids.map(door).filter(Boolean);
 export function SettingsMenu({ findAt, me, setMe, page, onPage, onRoarMe, onInbox, inboxCount = 0 }) {
   const [statusOpen, setStatusOpen] = useState(false)
   const [sq, setSq] = useState('')
+  const version = useVersion()
   const pick = (id, label) => { setSq(''); onPage(id); if (label) lightRow(label) }
   const inHead = (x) => (findAt ? createPortal(x, findAt) : x) // One-Hand Mode: the search stands down, by the thumb
   const door = useDoors({ me, setMe, at: topOf(page), onPage, onRoarMe, onInbox, inboxCount, onStatus: () => setStatusOpen(true) })
@@ -297,7 +298,7 @@ export function SettingsMenu({ findAt, me, setMe, page, onPage, onRoarMe, onInbo
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(FULL.leave, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
       </>}
-      <p className="set-version"><Wordmark by /><span>{MAIL_APP ? 'RoarMail' : `RoarMe ${appVersion() ? `${appVersion()} ` : ''}· ${!navigator.userAgent.includes('Electron') ? 'web' : /Windows/.test(navigator.userAgent) ? 'Windows app' : 'Mac app'}`}</span></p>
+      <p className="set-version"><Wordmark by />{version && <span>{`Version ${version}`}</span>}</p>
     </div>
   )
 }

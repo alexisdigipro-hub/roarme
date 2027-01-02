@@ -13,9 +13,12 @@ const isVideo = (m) => /^video\//.test(m.file?.type || '')
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 const keep = (e) => e.preventDefault() // a press on a button leaves the keyboard up
 
+const kept = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : [] } catch { return [] } }
+
 /* the chats opened from the search, newest first */
 export function useRecentSearch() {
-  const [ids, setIds] = useState(() => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : [] } catch { return [] } })
+  const [ids, setIds] = useState(kept)
+  useEffect(() => { const f = () => setIds(kept()); window.addEventListener('roarme-owner', f); return () => window.removeEventListener('roarme-owner', f) }, []) // another account signed in (acctLocal.js)
   const save = (f) => setIds((l) => { const n = f(l); try { localStorage.setItem(KEY, JSON.stringify(n)) } catch { /* private window */ } return n })
   return [ids, (id) => save((l) => [id, ...l.filter((x) => x !== id)].slice(0, MOST)), () => save(() => [])]
 }

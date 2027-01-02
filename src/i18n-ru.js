@@ -131,6 +131,8 @@ export const EL = {
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIF: сделай свою из короткого видео, до 6 секунд. Она останется в «Мои GIF», чтобы отправить снова в любой чат.",
   "My GIFs": "Мои GIF",
   "Trending": "Популярное",
+  "No recent searches": "Нет недавних поисков",
+  "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.": "Поиск открывается на своей странице: недавние с кнопкой «Очистить», а над клавиатурой Чаты, Медиа, Файлы и Ссылки. Крестик очищает поле, а если оно пустое, закрывает поиск.",
   "Recent": "Недавние",
   "Love": "Любовь",
   "Wow": "Вау",

@@ -1,0 +1,46 @@
+/* The chat list's search as a page of its own (listSearch.jsx; Alex, 2 Jan 2027, number 94) */
+.side.lsr .foot, .side.lsr:not(.ohm) .side-col > .side-head, .side.lsr .side-col > :is(.rooms-area, .nowbar, .ohm-top) { display: none !important; }
+.side.lsr .search-wrap > div { display: flex; align-items: center; gap: 8px; overflow: visible; }
+.side.lsr .search-wrap .search { flex: 1; min-width: 0; }
+.lsr-x { flex: none; }
+.lsr-page { order: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lsr-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+.lsr-list > * { flex-shrink: 0; }
+.lsr-list::-webkit-scrollbar { display: none; }
+.lsr-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 0 2px 2px; margin-top: 4px; }
+.lsr-head b { font-size: 14px; font-weight: 600; color: var(--muted); }
+.lsr-head button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--lg-chip); color: var(--text); font-size: 13.5px; font-weight: 500; }
+.lsr-row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
+.lsr-row > span:last-child { position: relative; flex: 1; min-width: 0; height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.lsr-row + .lsr-row > span:last-child::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.lsr-row b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsr-row small { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsr-ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--lg-chip); color: var(--text); }
+.lsr-ico svg { width: 21px; height: 21px; }
+.side.lsr .rooms.lsr-rooms { display: block; padding: 0; margin: 0; overflow: visible; flex: none; height: auto; -webkit-mask: none; mask: none; }
+.lsr-rooms .hits-head { padding: 12px 2px 4px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.lsr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 20px; overflow: hidden; margin-top: 8px; }
+.lsr-pic { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: var(--lg-chip); overflow: hidden; }
+.lsr-pic :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lsr-pic i { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; }
+.lsr-none { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.lsr-none i { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--lg-chip); color: var(--muted); }
+.lsr-none i svg { width: 27px; height: 27px; }
+.lsr-none b { font-size: 15px; font-weight: 500; color: var(--muted); }
+/* the filters: the same glass as the folders */
+.lsr-fil { --fb: rgba(255, 255, 255, .72); position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; margin: 8px 0; border-radius: 999px; background: var(--fb); box-shadow: 0 8px 26px rgba(70, 70, 110, .12), inset 0 0 0 1px rgba(255, 255, 255, .8); }
+html[data-mode='dark'] .lsr-fil { --fb: rgba(255, 255, 255, .09); box-shadow: 0 8px 26px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.lsr-fil button { position: relative; z-index: 1; min-width: 0; height: 36px; padding: 0 2px; border: 0; border-radius: 999px; background: none; color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.lsr-fil button.on { font-weight: 600; }
+html:root:root:root:root:root:root .lsr-fil.lens::before { border: 0; border-radius: 999px; background: var(--lg-chip); box-shadow: none; }
+/* a computer: no keyboard on the screen, so the filters stand right under the box */
+@media (min-width: 761px) { .lsr-page > .lsr-fil { order: -1; margin: 2px 0 8px; } .lsr-list { padding-bottom: 12px; } }
+.lsr-none.late { animation: lsr-in .2s .45s both; }
+.lsr-wait { width: 28px; height: 28px; margin: auto; border-radius: 50%; }
+.lsr-pic { content-visibility: auto; }
+.lsr-list { animation: lsr-in .26s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lsr-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+html[data-lite] :is(.lsr-list, .lsr-none.late) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lsr-list, .lsr-none.late { animation: none; } }
+/* One-Hand Mode: the box stays at the foot, the filters over it */
+.side.lsr.ohm .side-head > .head-edit { display: none !important; }

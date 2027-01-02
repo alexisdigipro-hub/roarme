@@ -84,6 +84,7 @@ export const EL = {
   "Emoji, Formatting, Encrypted Chat": "Emoji, Μορφοποίηση, Κρυπτογράφηση",
   "My GIFs": "Δικά μου",
   "Trending": "Δημοφιλή",
+  "No recent searches": "Καμία πρόσφατη αναζήτηση",
   "Recent": "Πρόσφατα",
   "Love": "Αγάπη",
   "Wow": "Ουάου",

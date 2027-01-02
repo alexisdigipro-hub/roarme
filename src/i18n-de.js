@@ -130,6 +130,8 @@ export const EL = {
   "GIFs: make your own from a small video, up to 6 seconds. It stays in My GIFs, to send again in any chat.": "GIFs: Mach dein eigenes aus einem kurzen Video, bis zu 6 Sekunden. Es bleibt in Meine GIFs, um es in jedem Chat wieder zu schicken.",
   "My GIFs": "Meine GIFs",
   "Trending": "Beliebt",
+  "No recent searches": "Keine letzten Suchen",
+  "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.": "Die Suche öffnet eine eigene Seite: die letzten Suchen mit Leeren, und über der Tastatur Chats, Medien, Dateien und Links. Das X leert das Feld und schließt die Suche, wenn es leer ist.",
   "Recent": "Zuletzt",
   "Love": "Liebe",
   "Wow": "Wow",

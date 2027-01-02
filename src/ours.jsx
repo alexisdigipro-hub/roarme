@@ -16,6 +16,9 @@ export const ourWord = (e, pack) => e + SIGN[pack]
 export const hasOurs = (s) => ANY.test(s || '') && RX.test(s)
 export const oursCount = (s) => (ANY.test(s || '') ? Math.floor(String(s).split(RX).length / 2) : 0)
 const parts = (s) => String(s).split(RX)
+export const packOfSign = (c) => PACK[c]
+// the pack of the last one of ours in the words, or null
+export const packIn = (s) => { const l = hasOurs(s) ? parts(s) : []; return l.length > 1 ? PACK[l[l.length - 2].slice(-1)] : null }
 
 /* one of them in a message: the size of a letter; alone in it, big. Its drawing moves all the time while it is in sight
    (rxLive), and a big one leaps when it is tapped; a pack without films yet leaps as it comes too. */
@@ -40,6 +43,11 @@ export function drawOurs(s, rest = (t) => t) {
 export function cleanOurs(prev, next, caret) {
   if (!ANY.test(prev) && !ANY.test(next)) return null
   let t = next, at = caret
+  // the arrows can leave the caret between one of ours and its sign: what is typed there goes after both
+  const from = caret - (next.length - prev.length)
+  if (from > 0 && from < caret && ANY.test(next[caret] || '') && REACTIONS.some((x) => next.slice(0, from).endsWith(x))) {
+    t = next.slice(0, from) + next[caret] + next.slice(from, caret) + next.slice(caret + 1); at = caret + 1
+  }
   if (prev.length === next.length + 1) {
     let i = 0
     while (i < next.length && prev[i] === next[i]) i++

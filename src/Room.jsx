@@ -15,8 +15,8 @@ import { LinkCard, firstUrl, linkWords, unfurl } from './linkCard.jsx'
 import { GifTile, gifRow, isGifMsg, keepMyGif, klipyOf, myGifRow } from './gif.jsx'
 import { ASIDE_TABS, OrdinoCard, OrdinoView, asideTab, isAsset, ordinoOf } from './proCore.jsx'
 import { ComposeTools } from './composeTools.jsx'
-import { OursOver, besideOurs, cleanOurs, drawOurs, oursCount } from './ours.jsx'
-import { EmojiRow, emojiAt } from './emojiRow.jsx'
+import { OursOver, besideOurs, cleanOurs, drawOurs, hasOurs, oursCount, packIn } from './ours.jsx'
+import { EmojiRow, allTo, emojiAt, nearOf, typedTo } from './emojiRow.jsx'
 import { MOJI_ON, Moji, isSticker, mojiCount, mojiOf, mojiSend, mojify } from './moji.jsx'
 import { TEXT_SIZES, chime, inThemeLab, isEmojiOnly, rxSix, setPrefs, swapEmoji, useLocal, useOneHand } from './prefs.js'
 import { recNow } from './arrive.js'
@@ -921,12 +921,16 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   /* an emoji from the window goes where the words were left. The box may not have the keyboard then, and giving it a caret
      would bring it up on some phones, so the place is kept here until the box is typed in again. */
   const emoAt = useRef(null)
+  const nearPicked = useRef(new Set()) // the undrawn ones that one of ours was chosen for, in this message
   const putEmoji = (e) => {
     const el = inputRef.current
     if (emoAt.current > text.length) emoAt.current = text.length
     const a = besideOurs(text, emoAt.current ?? el?.selectionStart ?? text.length), b = Math.max(a, besideOurs(text, emoAt.current ?? el?.selectionEnd ?? text.length))
-    emoAt.current = a + e.length
-    setText(text.slice(0, a) + e + text.slice(b))
+    // one of ours takes the whole message to its pack, an ordinary one comes in the pack the message has (emojiRow.jsx)
+    const pack = packIn(e) || packIn(text)
+    const to = (s) => (pack ? allTo(s, pack, packIn(text) ? nearPicked.current : null) : s), left = to(text.slice(0, a) + e)
+    emoAt.current = left.length
+    setText(left + (hasOurs(e) ? to(text.slice(b)) : text.slice(b)))
     if (a >= text.length) requestAnimationFrame(() => { if (el) el.scrollTop = el.scrollHeight })
     sendTyping(room.room_id, me.id)
   }
@@ -1890,11 +1894,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const typeIn = (el, v) => {
     emoAt.current = null
     const c = composing.current == null ? cleanOurs(text, v, el.selectionStart) : null
-    if (c) { setText(c.t); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = c.at; setCaret(c.at) }); return }
-    const r = composing.current == null ? markTyped(text, v) : null
-    if (!r) { setText(v); return }
-    setText(r.t)
-    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = r.caret; setCaret(r.caret) })
+    const r = c ? { t: c.t, caret: c.at } : composing.current == null ? markTyped(text, v) : null
+    const k = composing.current == null ? typedTo(text, r ? r.t : v, r ? r.caret : el.selectionStart, nearPicked.current) : null
+    if (!r && !k) { setText(v); return }
+    const at = k ? k.at : r.caret
+    setText(k ? k.t : r.t)
+    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = at; setCaret(at) })
   }
   /* the Formatting Bar (Alex, 29 Nov, A of https://claude.ai/artifact/3xQPQeGekhXWzsYXnNYkBh): with Settings > Chats > Typing >
      Formatting Bar on, it rises by itself over the box with the first letter, exactly as wide as the box: Undo, Redo · B, I,
@@ -1913,9 +1918,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   // ours for the emoji just written, in a row over the box (emojiRow.jsx)
   const ourHit = !sealOn && !sel && (gifOpen ? onPhone() || window.innerWidth <= 760 : boxIn) && featOn('moji') ? emojiAt(text, Math.min(emoAt.current ?? caret, text.length)) : null
   const putOurs = (w, h) => {
-    const el = inputRef.current, at = h.from + w.length
+    const near = nearPicked.current, pack = packIn(w), g = nearOf(text, h)
+    if (!packIn(text)) near.clear()
+    if (g) near.add(g)
+    const left = allTo(text.slice(0, h.from), pack, near) + w, el = inputRef.current, at = left.length
     if (emoAt.current != null || document.activeElement !== el) emoAt.current = at
-    setText(text.slice(0, h.from) + w + text.slice(h.to)); setCaret(at)
+    setText(left + allTo(text.slice(h.to), pack, near)); setCaret(at)
     if (document.activeElement === el) requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = at })
   }
   const flipBar = () => { setFmtOpen(!barUp); setBarOff(barUp); inputRef.current?.focus() }

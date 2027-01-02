@@ -1,7 +1,7 @@
 /* The window emoji and GIFs are picked from (Alex, 27 Dec 2026: https://claude.ai/artifact/5b5fg5QJTYrrVrS7ccokig, version 2,
    then https://claude.ai/artifact/LipZcJvuatQWVJjDZMQyKr): search on top, a row of chips, and RoarMoji | Emoji | GIFs at the
    foot (the first two are emojiPick.jsx). My GIFs is the first chip of GIFs, a grid of its own. On a phone it stands where the
-   keyboard does and stays open for another; on a computer it is a small window over its button and closes once one is sent.
+   keyboard does, grows with a slide up (gfxGrow.js) and stays open for another; on a computer it is a small window over its button and closes once one is sent.
 
    Every question goes straight from the device to KLIPY (their rule), with the key roar-gif hands to someone signed in;
    nothing about the person goes with it. KLIPY's GIFs stand alone in their grid, in their order. */
@@ -11,6 +11,7 @@ import { haptic, supabase } from './lib.js'
 import { I, calm, svg } from './ui.jsx'
 import { sure } from './sure.jsx'
 import { EMO_CHIPS, EmojiTab, OursTab, PACK_CHIPS, packAt, packName, packSet } from './emojiPick.jsx'
+import { gfxGrow } from './gfxGrow.js'
 import { dropMyGif, myGifs, myGifsNow, quiet, useInView } from './gif.jsx'
 
 const API = 'https://api.klipy.com/api/v1'
@@ -74,6 +75,8 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
   const [bad, setBad] = useState(false)
   const box = useRef(null)
   const body = useRef(null)
+  const back = useRef(null) // what lies under the writing box while the window is big
+  const size = useRef(null)
   const asking = useRef('')
   const mine = tab === 'gifs' && !typed.trim() && chip === 'My GIFs'
   const want = tab !== 'gifs' || mine ? null : q || (CHIPS.find(([k]) => k === chip)?.[1] ?? null) // null: the recent ones, or not asked
@@ -102,7 +105,8 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
     foot.style.setProperty('--gfx-x', getComputedStyle(foot).paddingLeft)
     foot.classList.add('gfx-on')
     window.dispatchEvent(new Event('roarme-kb-move'))
-    return () => { foot.classList.remove('gfx-on'); foot.style.removeProperty('--gfx-x'); window.dispatchEvent(new Event('roarme-kb-move')) }
+    size.current = gfxGrow(box.current, foot, body.current, back.current)
+    return () => { size.current.off(); size.current = null; foot.classList.remove('gfx-on'); foot.style.removeProperty('--gfx-x'); window.dispatchEvent(new Event('roarme-kb-move')) }
   }, [desk])
   const [spot] = useState(() => { const r = desk && btn.current?.getBoundingClientRect(); return r ? { right: Math.max(10, window.innerWidth - r.right - 100), bottom: window.innerHeight - r.top + 16, height: Math.min(460, r.top - 30) } : undefined })
   const shut = useRef(onClose)
@@ -119,7 +123,7 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
     return () => { document.removeEventListener(desk ? 'pointerdown' : 'click', down, true); document.removeEventListener('keydown', esc, true); window.removeEventListener('resize', bye) }
   }, [desk, btn])
 
-  const send = (g) => { haptic(8); keep(g); setRec(recents()); onGif(g); if (desk) onClose() }
+  const send = (g) => { haptic(8); keep(g); setRec(recents()); onGif(g); if (desk) onClose(); else size.current?.shrink() }
   // the row of chips: groups of emoji, packs of ours, feelings
   const ask_ = tab === 'gifs' ? 'Search KLIPY' : 'Search'
   const chips = tab === 'emoji' ? EMO_CHIPS : tab === 'roar' ? PACK_CHIPS : CHIPS.map(([k]) => k).filter((k) => k !== 'Recent' || rec.length > 0)
@@ -140,7 +144,7 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
       <div ref={body} className="gfx-body" onScroll={onScroll}>
         {tab === 'emoji' ? <EmojiTab q={q} body={body} jump={jump} onAt={setEmoAt} onPick={onEmoji} />
           : tab === 'roar' ? <OursTab pack={pack} onPick={onEmoji} />
-          : mine ? <Mine me={me} onPick={(x) => { haptic(8); onMine(x); if (desk) onClose() }} onMake={onMake} onError={onError} />
+          : mine ? <Mine me={me} onPick={(x) => { haptic(8); onMine(x); if (desk) onClose(); else size.current?.shrink() }} onMake={onMake} onError={onError} />
           : bad && !list?.length ? <div className="gfx-none"><p>GIFs did not load.</p><button type="button" className="pill-btn" onClick={() => load(want, 1)}>Try Again</button></div>
             : !list ? <Grid cols={desk ? 3 : 2} list={GHOSTS} />
               : list.length ? <Grid cols={desk ? 3 : 2} list={list} onPick={send} />
@@ -149,7 +153,7 @@ export default function GifPick({ me, btn, gifs = true, ours = true, onEmoji, on
       <Seg tab={tab} gifs={gifs} ours={ours} setTab={(t) => { if (t === tab) return; setTab(t); setTyped(''); setQ(''); setEmoAt('Recent'); haptic(6); if (body.current) body.current.scrollTop = 0 }} />
     </div>
   )
-  return desk ? createPortal(panel, document.body) : panel
+  return desk ? createPortal(panel, document.body) : <><i ref={back} className="gfx-back" aria-hidden="true" />{panel}</>
 }
 
 // each goes to the shorter column; one more page never moves what is there

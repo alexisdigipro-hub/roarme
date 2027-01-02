@@ -4943,7 +4943,7 @@ html:root:root .sn-tx input { position: absolute; inset: 0; width: 100%; height:
 /* Send's long press and slide (Alex, 20 Nov): a menu above Send (Send Without Sound, Schedule Message, Send Locked Message),
    and a slide up that picks Normal, Important or Urgent; marks on the message's time row */
 .compose .round.send { touch-action: none; }
-html:root .menu.send-menu { position: fixed; right: var(--sm-r); bottom: var(--sm-b); top: auto; left: auto; z-index: 61; transform-origin: 100% 100%; }
+html:root .menu.send-menu { position: fixed; right: var(--sm-r); bottom: var(--sm-b); top: var(--sm-t, auto); left: auto; z-index: 61; transform-origin: 100% 100%; }
 .send-lvl { position: fixed; top: var(--sl-y); z-index: 61; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
 .send-lvl-step { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap;
   background: #fff; color: #1c1c1e; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); opacity: .55; transform: scale(.92); transition: transform .18s cubic-bezier(.25, 1.45, .45, 1), opacity .15s; }
@@ -10559,17 +10559,30 @@ section:first-child > .emo-h { margin-top: 2px; }
 /* ---------- GIFs (Alex, 27 Dec 2026, "2 πιο RoarMe"; gif.jsx, gifPick.jsx) ---------- */
 
 .gfx { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 12px 12px 0; overflow: hidden; color: var(--text); }
-.gfx-kb { position: relative; flex: none; height: calc(336px + env(safe-area-inset-bottom, 0px)); margin: 2px calc(-1 * var(--gfx-x, 10px)) 0; border-radius: 26px 26px 0 0; background: #1c1d21; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.gfx-kb { position: relative; flex: none; --gfx-h: calc(336px + env(safe-area-inset-bottom, 0px)); height: calc(var(--gfx-h) + var(--gfx-max, 0px)); scroll-margin-top: calc(var(--topin) + var(--bargap, 10px)); margin: 2px calc(-1 * var(--gfx-x, 10px)) 0; border-radius: 26px 26px 0 0; background: #1c1d21; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
 html[data-mode='light'] .gfx-kb { background: #eef0f5; box-shadow: inset 0 1px 0 #fff, 0 -1px 0 rgba(20, 20, 40, .06); }
 html:root:root .main .room-view .compose-wrap.gfx-on { padding-bottom: 0; }
 /* its own search has the keyboard: a shorter window over it, so the chat keeps some room */
-html.kb .gfx-kb { height: 252px; }
+html.kb .gfx-kb { --gfx-h: 252px; }
+/* grown by a slide up (gfxGrow.js; Alex, 2 Jan 2027): over the chat, which keeps its size behind it, up to the line every bar
+   stands at. --gfx-max is what it gained; the finger moves the footer, the three tabs and .gfx-back with transforms alone */
+.gfx-back { display: none; position: absolute; z-index: -1; left: 0; right: 0; top: calc(-28px - var(--topin) - var(--bargap, 10px)); bottom: 0; border-radius: 26px 26px 0 0; background: #121317; pointer-events: none; }
+html[data-mode='light'] .gfx-back { background: #dfe3ea; }
+html:root .compose-wrap.gfx-up { z-index: 30; margin-top: calc(-1 * var(--gfx-max, 0px)); }
+.gfx-up > .gfx-back { display: block; }
+.gfx-up > .compose { z-index: 2; }
+.compose-wrap.gfx-up > .to-latest { visibility: hidden; }
+/* all open there is no room over the writing box: what comes up there opens under it */
+.gfx-full .compose-box .esg { bottom: auto; top: calc(100% + 11px); transform-origin: var(--tip) -8px; }
+.gfx-full .compose-box .esg::after { bottom: auto; top: -5px; border-radius: 4px 0 0; }
+@media (max-width: 760px) { html .gfx-full .cmt .cmt-row { bottom: auto; top: calc(100% + 13px); transform-origin: 90% 0; } }
 .gfx-pop { position: fixed; z-index: 60; width: 400px; height: 460px; border-radius: 24px; background: #222328; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 20px 50px rgba(0, 0, 0, .4); transform-origin: 90% 100%; animation: gfx-in .22s cubic-bezier(.2, 1.1, .4, 1); }
 html[data-mode='light'] .gfx-pop { background: #f7f8fb; box-shadow: inset 0 0 0 1px #fff, 0 20px 50px rgba(30, 40, 70, .24); }
 @keyframes gfx-in { from { opacity: 0; transform: scale(.94) translateY(8px); } }
 .gfx > .search { flex: none; width: 100%; margin: 0; box-sizing: border-box; }
 .gfx-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(127, 127, 140, .2); color: inherit; cursor: pointer; }
 .gfx-x svg { width: 13px; height: 13px; }
+.gfx-kb .gfx-chips { touch-action: pan-x; }
 .gfx-chips { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
 .gfx-chips::-webkit-scrollbar, .gfx-body::-webkit-scrollbar { display: none; }
 .gfx-chips button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: rgba(127, 127, 140, .16); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; }

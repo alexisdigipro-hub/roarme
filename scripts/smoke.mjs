@@ -224,6 +224,22 @@ async function road(label, { w, h, phone }) {
     if ((await low.boundingBox()).y >= (await high.boundingBox()).y) throw new Error('it did not stay where it was put')
     if (phone) { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) }
   })
+  await step('the search: a page of its own, what it opens is in Recent, Clear empties it, the X closes it', async () => {
+    const box = page.locator('.side .search-wrap input'), back = async () => { if (phone) { await page.locator('.room-view [data-back]').first().click(); await page.waitForTimeout(600) } }
+    await page.keyboard.press('Control+k'); await page.waitForTimeout(500)
+    if (await page.locator('.side .foot').isVisible() || await page.locator('.rooms-area .tabs').first().isVisible()) throw new Error('the bar at the foot or the folders stay over the search')
+    if ((await page.locator('.lsr-fil button').count()) !== 4) throw new Error('the filters are not four')
+    await box.fill('Sofia'); await page.waitForTimeout(500)
+    await page.locator('.lsr-page .room', { hasText: 'Sofia Andreou' }).first().click(); await page.waitForTimeout(700); await back()
+    await page.locator('.lsr-x').click(); await page.waitForTimeout(200)
+    if (await box.inputValue()) throw new Error('the X did not empty the box')
+    if (!(await page.locator('.lsr-row', { hasText: 'Sofia Andreou' }).count())) throw new Error('the chat opened from the search is not in Recent')
+    for (const f of ['Media', 'Files', 'Links', 'Chats']) { await page.locator('.lsr-fil button', { hasText: f }).click(); await page.waitForTimeout(250) }
+    await page.locator('.lsr-head button').click(); await page.waitForTimeout(200)
+    if (await page.locator('.lsr-row').count()) throw new Error('Clear left something in Recent')
+    await page.locator('.lsr-x').click(); await page.waitForTimeout(500)
+    if (!(await page.locator('.side .foot').isVisible()) || await page.locator('.lsr-page').count()) throw new Error('the X did not close the search')
+  })
   if (phone) await step('a slide in the middle turns the folder, from the edge it opens the chat\'s buttons', async () => {
     const box = await page.locator('.rooms .room').first().boundingBox(), y = box.y + box.height / 2
     const cdp = await ctx.newCDPSession(page)

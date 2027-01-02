@@ -18,6 +18,8 @@ import { stayGet, staySet } from './stay.js'
 import { tr } from './i18n.js'
 import { E2E_OFF, E2E_ON, isSealed, myDevice, previewText } from './e2e.js'
 import { DOTS3, OFFICIAL, SubFly, arrowOpen, goldName, isSavedRoom, leaveWords } from './chatCommon.jsx'
+import { ListSearch, SearchX, useRecentSearch } from './listSearch.jsx'
+import './listSearch.css'
 import { Library, LibrarySide, useLibrary } from './media.jsx'
 import { InviteModal, clearInvite, pendingInvite } from './invite.jsx'
 import { NowPlaying, PlayerSheet, player } from './player.jsx'
@@ -337,13 +339,17 @@ export default function Chat({ me, setMe, calls: callKit }) {
   const searchRef = useRef(null)
   // the search box hides and comes out when the list is pulled down at its top (Alex, 17 Oct), as on the iPhone
   const [searchOpen, setSearchOpen] = useState(false)
-  useEffect(() => { if (folder === 'mail') { setSearchOpen(false); setQ('') } }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the search as a page of its own once one goes in to write (Alex, 2 Jan 2027, listSearch.jsx); it stays as one comes back from a chat
+  const [seek, setSeek] = useState(false)
+  const [seekKind, setSeekKind] = useState('chats')
+  const [sought, addSought, clearSought] = useRecentSearch()
+  useEffect(() => { if (folder === 'mail') { setSearchOpen(false); setSeek(false); setQ('') } }, [folder]) // eslint-disable-line react-hooks/exhaustive-deps
   // the search pulled into sight goes away by itself after 3 s unless one has gone into it to write (Alex, 18 Dec 2026)
   useEffect(() => {
-    if (!searchOpen || q.trim()) return undefined
+    if (!searchOpen || seek || q.trim()) return undefined
     const t = setTimeout(() => { if (document.activeElement !== searchRef.current) setSearchOpen(false) }, 3000)
     return () => clearTimeout(t)
-  }, [searchOpen, q])
+  }, [searchOpen, seek, q])
   // One-Hand Mode (Alex, 27 Dec 2026): the list's head, with a search always in sight, and the folders stand over the bar at the foot
   const hand = useOneHand()
   const ohm = hand && !(mailOn && folder === 'mail' && tab === 'chats') ? hand : ''
@@ -520,7 +526,11 @@ export default function Chat({ me, setMe, calls: callKit }) {
   const clearJump = useCallback(() => setJump(''), [])
   // Media from all chats: its own tab (Alex, 17 Oct); read fresh each time the tab opens
   const [libRoom, setLibRoom] = useState('')
-  const [lib, resetLib] = useLibrary(tab === 'media')
+  const seekOn = seek && tab === 'chats' && folder !== 'mail' && !picking && !tabsEdit
+  const endSeek = () => { setQ(''); setSeek(false); setSearchOpen(false); setSeekKind('chats'); searchRef.current?.blur(); if (tab !== 'media') resetLib() }
+  // a chat opened while the search is open is a recent search
+  useEffect(() => { if (activeId && seekOn) addSought(activeId) }, [activeId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [lib, resetLib] = useLibrary(tab === 'media' || (seekOn && seekKind !== 'chats'))
   useEffect(() => { if (tab !== 'media') resetLib() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const libChat = (roomId, msgId) => { setTab('chats'); setActiveId(roomId); setJump(msgId) }
   useEffect(() => { try { localStorage.removeItem('roarme-folder') } catch { /* private window */ } }, [])
@@ -1326,7 +1336,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     }
     const start = (e) => {
       const n = pagerNow.current
-      if (e.touches.length !== 1) { g = null; return }
+      if (e.touches.length !== 1 || n.seekOn) { g = null; return } // the search's page only scrolls
       if (e.target.closest?.('.row-acts')) { g = null; return } // a tap on Mute, Delete, Unread or Pin
       // inside ROARMAIL past its home a slide goes back or on (mail.jsx), never to another folder, even from the empty
       // space under a short page (Alex, 26 Nov: "on the folders a slide right takes me to Messages")
@@ -1842,7 +1852,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
   const goStopRef = useRef(null)
   goStopRef.current = goStop
   useEffect(() => { const f = (e) => goStopRef.current?.(e.detail > 0 ? 1 : -1); window.addEventListener('roarme-stop', f); return () => window.removeEventListener('roarme-stop', f) }, [])
-  pagerNow.current = { allFolders, folder, mailStep, busy: picking || tabsEdit || !!q.trim(), picking, searchOpen: searchOpen || !!q.trim(), searchBusy, pull, goStop } // what the drags on the list read
+  pagerNow.current = { seekOn, allFolders, folder, mailStep, busy: picking || tabsEdit || !!q.trim(), picking, searchOpen: searchOpen || !!q.trim(), searchBusy, pull, goStop } // what the drags on the list read
   const stopSwipe = useRef(null)
   const onStopTouch = {
     // a call's own slide to Delete (from the screen's right edge, or on a call whose Delete is out) is the call's alone:
@@ -2003,6 +2013,24 @@ export default function Chat({ me, setMe, calls: callKit }) {
     )
   }
 
+  const hitRows = (
+                <>
+                  <div className="hits-head">Messages</div>
+                  {hits.map((h) => {
+                    const r = rooms.find((x) => x.room_id === h.room_id)
+                    if (!r) return null
+                    return (
+                      <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
+                        <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
+                        <span className="room-main">
+                          <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
+                          <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </>
+              )
   /* What a folder's page holds, the same for the page one is on and for the one that slides in beside it (ghost), so
      nothing changes as it lands (Alex, 2 Jan 2027: a slide to PROjects showed every project, then Archived Projects).
      The sliding one is only as long as the screen; ROARMAIL is never opened twice. */
@@ -2061,7 +2089,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
   return (
     <div className={`app${intro ? ' intro' : ''}${tasksOpen ? ' tasks-open' : ''}`} style={{ '--side-w': `${sideW}px` }}>
       <span className="side-grip" onPointerDown={drag} onDoubleClick={() => { setSideW(370); try { localStorage.setItem('roarme-side', '370') } catch { /* private window */ } }} title="Drag to widen, double-click to reset" />
-      <aside className={`side${ohm ? ' ohm' : ''}${mailOn && folder === 'mail' ? ' mail-env' : ''}${mailSlide ? ` mail-${mailSlide}` : ''}`}>
+      <aside className={`side${seekOn ? ' lsr' : ''}${ohm ? ' ohm' : ''}${mailOn && folder === 'mail' ? ' mail-env' : ''}${mailSlide ? ` mail-${mailSlide}` : ''}`}>
         <div className="side-col" {...onStopTouch}>
         {ohm && <div className="ohm-top"><Wordmark b="ME" /></div>}
         <div className="side-head">
@@ -2095,13 +2123,13 @@ export default function Chat({ me, setMe, calls: callKit }) {
             // on Calls the head holds All | Missed in place of the name (Alex, 14 Nov, from the iPhone's Phone app)
             <Lens className="seg calls-seg" dep={callsFilter}>{[['all', 'All'], ['missed', 'Missed']].map(([k, l]) => <button key={k} type="button" className={callsFilter === k ? 'on' : ''} onClick={() => setCallsFilter(k)}>{l}</button>)}</Lens>
           ) : ohm && !tabsEdit && (tab === 'chats' || tab === 'contacts') ? (
-            <label className="search ohm-find">{I.search}<input ref={tab === 'chats' ? searchRef : undefined} value={tab === 'chats' ? q : cq} onChange={(e) => (tab === 'chats' ? setQ : setCq)(e.target.value)} placeholder="Search" enterKeyHint="search" autoCorrect="off" autoComplete="off" spellCheck={false}
-              onKeyDown={(e) => { if (e.key === 'Escape') { (tab === 'chats' ? setQ : setCq)(''); e.currentTarget.blur() } }} />{(tab === 'chats' ? q : cq) && <button type="button" className="set-search-x" onClick={() => (tab === 'chats' ? setQ : setCq)('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
+            <label className="search ohm-find">{I.search}<input ref={tab === 'chats' ? searchRef : undefined} onFocus={() => { if (tab === 'chats') setSeek(true) }} value={tab === 'chats' ? q : cq} onChange={(e) => (tab === 'chats' ? setQ : setCq)(e.target.value)} placeholder="Search" enterKeyHint="search" autoCorrect="off" autoComplete="off" spellCheck={false}
+              onKeyDown={(e) => { if (e.key === 'Escape') { if (tab === 'chats') endSeek(); else { setCq(''); e.currentTarget.blur() } } }} />{!seekOn && (tab === 'chats' ? q : cq) && <button type="button" className="set-search-x" onClick={() => (tab === 'chats' ? setQ : setCq)('')} aria-label="Clear">{svg(<path d="M7 7l10 10M17 7L7 17" />, 14)}</button>}</label>
           ) : ohm && tab === 'settings' ? <span className="ohm-slot" ref={setOhmSlot} />
           : <Wordmark b={mailOn && tab === 'chats' && folder === 'mail' ? 'MAIL' : 'ME'} />}</span>
           {picking ? (
             <button type="button" className="pill-btn" onClick={() => setPicked(picked.length === shown.length && shown.length ? [] : shown.map((r) => r.room_id))}>{picked.length === shown.length && shown.length ? 'None' : 'All'}</button>
-          ) : (
+          ) : ohm && seekOn ? <SearchX q={q} onClear={() => { setQ(''); searchRef.current?.focus() }} onClose={endSeek} /> : (
             <span className="side-acts">
             <span className="plus-wrap">
               {inMail && <button type="button" className="round head-mailsearch" aria-label="Search Mail" title="Search Mail" onClick={() => window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what: 'search' } }))}>{I.search}</button>}
@@ -2143,10 +2171,15 @@ export default function Chat({ me, setMe, calls: callKit }) {
           <>
             {/* no search over ROARMAIL: a pull down there does not bring it (Alex, 25 Nov) */}
             {!ohm && <div className={`search-wrap${(searchOpen || q.trim()) && !(mailOn && folder === 'mail') ? ' open' : ''}`}><div>
-              <label className="search">{I.search}<input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" tabIndex={searchOpen ? 0 : -1}
-                onBlur={() => { if (!q.trim()) setTimeout(() => setSearchOpen(false), 1200) }}
-                onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); e.currentTarget.blur(); setSearchOpen(false) } }} /></label>
+              <label className="search">{I.search}<input ref={searchRef} value={q} onFocus={() => { setSearchOpen(true); setSeek(true) }} enterKeyHint="search" autoCorrect="off" autoComplete="off" spellCheck={false} onChange={(e) => setQ(e.target.value)} placeholder="Search" tabIndex={searchOpen ? 0 : -1}
+                onBlur={() => { if (!q.trim() && !seek) setTimeout(() => setSearchOpen(false), 1200) }}
+                onKeyDown={(e) => { if (e.key === 'Escape') endSeek() }} /></label>
+              {seekOn && <SearchX q={q} onClear={() => { setQ(''); searchRef.current?.focus() }} onClose={endSeek} />}
             </div></div>}
+            {seekOn && <ListSearch q={q} kind={seekKind} setKind={setSeekKind} recent={sought.map((id) => visible.find((r) => r.room_id === id)).filter(Boolean)} onClear={clearSought}
+              face={(r) => <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} size={49} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />}
+              subOf={(r) => (r.kind === 'group' ? `${(r.members || []).length} members` : isSavedRoom(r, me.id) || !otherOf(r) ? '' : lastSeenText(otherOf(r)))} titleOf={titleOf} openRoom={openRoom}
+              chats={q.trim() ? shown.map((r) => roomRow(r)) : []} hits={hits.length > 0 && hitRows} lib={lib} people={people} me={me} rooms={visible} onChat={(a, b) => { setActiveId(a); setJump(b) }} onAgain={(id) => { if (id && id === activeId) addSought(id) }} />}
             <div className={`rooms-area${tabsDown && !q.trim() ? ' bottom' : ''}`} onWheel={onListWheel}>
             {!q.trim() && !(mailOn && folder === 'mail') && (
               <div className={`wheel-box${wheeling ? ' on' : ''}${uCount > 0 ? ' u-has' : ''}${folder === 'all' ? ' u-all' : ''}${uShown ? ' u-open' : ''}`}
@@ -2181,7 +2214,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                 </div>
               )}
               {folder === 'mail' && <Suspense fallback={null}><MailView me={me} people={people} book={book} /></Suspense>}
-              {folderPage(folder, shown)}
+              {!seekOn && folderPage(folder, shown)}
               {rowActs && (() => {
                 const r = rooms.find((x) => x.room_id === rowActs.id)
                 if (!r) return null
@@ -2200,24 +2233,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                   </div>
                 )
               })()}
-              {hits.length > 0 && (
-                <>
-                  <div className="hits-head">Messages</div>
-                  {hits.map((h) => {
-                    const r = rooms.find((x) => x.room_id === h.room_id)
-                    if (!r) return null
-                    return (
-                      <button key={h.id} type="button" className="room hit" onClick={() => { setActiveId(h.room_id); setJump(h.id) }}>
-                        <Avatar src={r.kind === 'group' ? r.avatar_url : otherOf(r)?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} />
-                        <span className="room-main">
-                          <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong><small>{listTime(h.created_at)}</small></span>
-                          <span className="room-bottom"><span className="room-prev">{h.user_id === me.id ? 'You: ' : r.kind === 'group' ? `${nameOf(people[h.user_id]).split(' ')[0]}: ` : ''}{mark(h.body)}</span></span>
-                        </span>
-                      </button>
-                    )
-                  })}
-                </>
-              )}
+              {!seekOn && hits.length > 0 && hitRows}
             </div>
             {pageDrag && (
               <div className={`rooms rooms-ghost ${pageDrag.dir > 0 ? 'next' : 'prev'}${prefs.listPreview ? '' : ' no-prev'}`} aria-hidden="true">

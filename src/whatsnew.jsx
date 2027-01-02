@@ -28,6 +28,7 @@ export const NEWS = [
         "Delivered projects are in Archived Projects from the first moment, with a slow connection or none: they no longer show in the list and then move.",
         "The topics of a chat change places: on a phone hold one and pull it, on a computer just pull it. General stays first, and everyone in the chat sees the same order.",
         "A chat holds up to 3 topics beside General. The ones you already have stay.",
+        "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.",
       ] },
       { title: 'RoarMe Pro', pro: true, items: [
         'RoarMe Pro has up to 10 topics in a chat.',

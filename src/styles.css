@@ -10975,3 +10975,13 @@ html:root:root:root:root .proj-arch.pja { gap: 12px; margin-top: 6px; margin-bot
 .pja-t b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .pja-t small { display: block; font-size: 13px; font-weight: 400; opacity: .6; }
 @media (max-width: 760px) { .pjf-shut { width: 49px; height: 49px; } html:root:root:root:root .proj-arch.pja { gap: 11px; } }
+
+/* A topic pulled to another place in its bar (Alex, 2 Jan 2027, topicDrag.jsx): the others step aside, the chosen one's glass
+   goes along, and the one in hand stands on a solid chip, so no name shows through it */
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd] > button[data-tpd] { transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd] > button[data-tpd='hand'] { transition: none; cursor: grabbing; }
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd] > button:is([data-tpd='hand'], [data-tpd='land']) { z-index: 3; }
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd] > button:is([data-tpd='hand'], [data-tpd='land']) { background: linear-gradient(var(--lg-chip), var(--lg-chip)), var(--tpd-base, #fff) !important; }
+html[data-mode='dark'] .ht-seg { --tpd-base: #2c2c30; }
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd].lens::before { transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+html:root:root:root:root:root .ch-tabs.tp-tabs .ht-seg[data-tpd='lit'].lens::before { transition: none; }

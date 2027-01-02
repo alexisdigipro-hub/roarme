@@ -11,7 +11,7 @@ import { legalTitle } from './legalTitle.js'
    chat needs, has no ads, no trackers and no outside analytics (its own daily count is told), and sells nothing. Greek when the app is in Greek.
    Shown in Settings > General, and as public pages: ?legal=privacy and ?legal=terms. */
 
-const UPDATED = { en: '28 December 2026', el: '28 Δεκεμβρίου 2026' }
+const UPDATED = { en: '2 January 2027', el: '2 Ιανουαρίου 2027' }
 // The company behind RoarMe, in the same words as every other text of ours (themadlions.com/legal, roarstars.com/terms)
 const FIRM = {
   en: 'MAD LIONS LTD (МАД ЛАЙЪНС ЕООД), EIK 203955731, 22 Vasil Mechkuevski Street, 2700 Blagoevgrad, Bulgaria',
@@ -223,7 +223,7 @@ const DOCS = {
           'PROjects is a tool for working together on a project in a group. A payment or expense you send to a Production Hub with the $ is a record for the production, not a payment: RoarMe does not move money. You are responsible for what you enter being correct; the hub\'s owner decides what to do with it under their own terms.',
         ]],
         ['Free and paid', [
-          'RoarMe is free. RoarMe Pro is a subscription with more room and a few extras: files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for up to 7 days, ten accounts on a device and your name in gold. It works on the web, on Mac and on Windows, not in the iPhone app. The price is shown before you pay, and nothing is ever charged without your clear order.',
+          'RoarMe is free. RoarMe Pro is a subscription with more room and a few extras: files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for up to 7 days, ten accounts on a device, ten topics in a chat and your name in gold. It works on the web, on Mac and on Windows, not in the iPhone app. The price is shown before you pay, and nothing is ever charged without your clear order.',
           'Orders are processed by Paddle.com, the reseller and Merchant of Record. The subscription renews every month or every year until you cancel it; Pro then stays until the end of what you paid. You can ask for a full refund within 14 days of the order; Pro ends with the refund. Cancel it before you delete your account: deleting the account does not cancel the subscription.',
           'When Pro ends, the files over 150 MB that you sent in chats stay for 14 days, and then they are deleted for everyone in those chats.',
         ]],
@@ -267,7 +267,7 @@ const DOCS = {
           'Τα PROjects είναι ένα εργαλείο για να δουλεύει μια ομάδα μαζί σε ένα project. Μια πληρωμή ή ένα έξοδο που στέλνεις σε ένα Production Hub με το $ είναι καταγραφή για την παραγωγή, όχι πληρωμή: το RoarMe δεν μεταφέρει χρήματα. Είσαι υπεύθυνος να είναι σωστά όσα γράφεις· ο κάτοχος του hub αποφασίζει τι θα κάνει με αυτά με τους δικούς του όρους.',
         ]],
         ['Δωρεάν και επί πληρωμή', [
-          'Το RoarMe είναι δωρεάν. Το RoarMe Pro είναι συνδρομή με περισσότερο χώρο και μερικά έξτρα: αρχεία ως 2 GB σε συζήτηση, 50 GB χώρος, σύνδεσμοι RoarTransfer ως 20 GB για ως 7 μέρες, δέκα λογαριασμοί σε μια συσκευή και το όνομά σου σε χρυσό. Δουλεύει στο web, στο Mac και στα Windows, όχι στην εφαρμογή του iPhone. Η τιμή εμφανίζεται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
+          'Το RoarMe είναι δωρεάν. Το RoarMe Pro είναι συνδρομή με περισσότερο χώρο και μερικά έξτρα: αρχεία ως 2 GB σε συζήτηση, 50 GB χώρος, σύνδεσμοι RoarTransfer ως 20 GB για ως 7 μέρες, δέκα λογαριασμοί σε μια συσκευή, δέκα θέματα σε μια συζήτηση και το όνομά σου σε χρυσό. Δουλεύει στο web, στο Mac και στα Windows, όχι στην εφαρμογή του iPhone. Η τιμή εμφανίζεται πριν πληρώσεις, και τίποτα δεν χρεώνεται ποτέ χωρίς τη ρητή εντολή σου.',
           'Οι παραγγελίες περνούν από το Paddle.com, τον μεταπωλητή και Merchant of Record. Η συνδρομή ανανεώνεται κάθε μήνα ή κάθε χρόνο μέχρι να την ακυρώσεις· το Pro μένει τότε ως το τέλος όσων πλήρωσες. Μπορείς να ζητήσεις όλα τα χρήματά σου πίσω μέσα σε 14 μέρες από την παραγγελία· με την επιστροφή τελειώνει και το Pro. Ακύρωσέ τη πριν σβήσεις τον λογαριασμό σου: η διαγραφή του λογαριασμού δεν ακυρώνει τη συνδρομή.',
           'Όταν λήξει το Pro, τα αρχεία πάνω από 150 MB που έστειλες σε συζητήσεις μένουν 14 μέρες, και μετά σβήνονται για όλους σε αυτές.',
         ]],

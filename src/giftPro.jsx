@@ -11,7 +11,7 @@ import { locale } from './i18n.js'
 import './giftPro.css'
 
 const TICK = svg(<path d="m5 12.5 4.5 4.5L19 7.5" />, 17)
-const GIVES = ['Files up to 2 GB in a chat', '50 GB of space for your files', 'Transfers up to 20 GB, for 7 days', '10 accounts on one device', 'Your name in gold']
+const GIVES = ['Files up to 2 GB in a chat', '50 GB of space for your files', 'Transfers up to 20 GB, for 7 days', '10 accounts on one device', '10 topics in a chat', 'Your name in gold']
 
 export function GiftPro({ me, until }) {
   const [open, setOpen] = useState(false)

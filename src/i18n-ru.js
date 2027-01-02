@@ -115,6 +115,7 @@ export const EL = {
   "Settings > Devices is shorter: one row for iPhone, one for Mac and one for each other kind. Tap it for the apps signed in there, and sign out one or all of them.": "Settings > Devices стал короче: одна строка для iPhone, одна для Mac и по одной для каждого другого вида. Нажмите, чтобы увидеть приложения, и выйдите из одного или из всех.",
   "A file in a chat takes half the height it did: the name on one line with its ending always in sight, and the time beside the size.": "Файл в чате занимает вдвое меньше места по высоте: имя в одну строку, его окончание всегда видно, а время стоит рядом с размером.",
   "Archived Projects stands in line with the chats over it, left and right, and so do the projects that open under it.": "Archived Projects теперь на одной линии с чатами слева и справа, как и проекты, которые открываются под ним.",
+  "A project looks like a folder in the list: its picture stands in a folder of quiet gold, in PROjects and in All, and Archived Projects is the same folder, shut.": "Проект в списке похож на папку: его фото вложено в папку спокойного золотого цвета, в PROjects и в All, а Archived Projects это такая же папка, закрытая.",
   "RoarMoji are alive: in all ten packs each one has its own motion, on and on in a message and in the window where you pick them, once in the row of reactions. Point at one there and it plays again.": "RoarMoji ожили: во всех десяти наборах у каждого своё движение, в сообщении и в окне выбора без остановки, а в ряду реакций один раз. Наведи на него там, и он сыграет снова.",
   "Our own emoji go in your words, and one sent alone is big and moves. Tap it to see it again.": "Наши эмодзи встают прямо в текст, а отправленный один большой и двигается. Нажми, чтобы увидеть ещё раз.",
   "The icons are full now, all over the app and in every theme: the menu at the bottom, Settings, the menu of a message, a person's card, the calls.": "Значки теперь залитые, во всём приложении и в любой теме: нижнее меню, настройки, меню сообщения, карточка человека, звонки.",
@@ -3393,6 +3394,7 @@ export const EL = {
 export const PAT = [
   ["^(.+) wants to message you\\. They will not know you have read this until you accept\\.$", "Вам хочет написать: $1. Прочтение не будет видно, пока вы не примете запрос."],
   ["^(\\d+) hours later$", "$1 ч спустя"],
+  ["^(\\d+) delivered$", "Сдано: $1"],
   ["^Call (\\d+) People$", "Позвонить: $1"],
   ["^Calling (\\d+) more people$", "Звоним ещё $1 людям"],
   ["^Chat with (.+)$", "Чат с $1"],

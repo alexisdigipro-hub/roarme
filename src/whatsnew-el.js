@@ -290,4 +290,5 @@ export const NEWS_EL = {
   "A new photo or name of someone shows as soon as you open RoarMe, not minutes later.": "Η νέα φωτογραφία ή το νέο όνομα κάποιου φαίνεται μόλις ανοίξεις το RoarMe, όχι λεπτά αργότερα.",
   "Add Account is in Settings > ROARMAIL now, under your accounts. On the mail's own page it shows only while there is no account.": "Το Add Account είναι πια στο Settings > ROARMAIL, κάτω από τους λογαριασμούς σου. Στη σελίδα του mail φαίνεται μόνο όταν δεν υπάρχει κανένας λογαριασμός.",
   "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.": "Η επαλήθευση σε δύο βήματα ανοίγει πιο εύκολα: ένα κουμπί βάζει το κλειδί στους Κωδικούς του iPhone σου, γράφεις τα 6 ψηφία και είναι έτοιμη. Θα τη βρεις στις Ρυθμίσεις > Λογαριασμός.",
+  "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.": "Όταν αλλάζεις σελίδα ή φάκελο η δόνηση είναι πιο γεμάτη, ίδια με του RoarTransfer.",
 }

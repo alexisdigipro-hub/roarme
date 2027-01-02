@@ -5,7 +5,7 @@ import { onQueue, startQueue } from './sendQueue.js'
 import { QrScan } from './qrLogin.jsx'
 import { QR_I } from './contactQr.jsx'
 import { tmlWord } from './tml.jsx'
-import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, nameOf, onlineNow, statusOf, supabase, thumbOf, timeOf } from './lib.js'
+import { dotOf, errText, fold, foldHas, foldKeep, foldRx, haptic, isIPhone, lastSeenText, listTime, menuTap, nameOf, onlineNow, statusOf, supabase, thumbOf, timeOf } from './lib.js'
 import { BlurZone, copyDrawn } from './blurMedia.jsx'
 import { Avatar, FOOT_I, I, Lens, Modal, OnTop, Wordmark, calm, colorOf, setNameColor, svg, useLens, useLiquid } from './ui.jsx'
 import { ProChip, isDelivered, proOk, useProjects, wsAllPatch } from './proCore.jsx'
@@ -1121,7 +1121,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
       if (gap > 2) { nav.scrollTo({ left: best.offsetLeft + best.offsetWidth / 2 - nav.clientWidth / 2, behavior: 'smooth' }); return }
       const t = toMiddleCopy(nav, best)
       lightMid(nav, t)
-      if (t.dataset.tab !== folder) { haptic(8); setFolder(t.dataset.tab) }
+      if (t.dataset.tab !== folder) { menuTap(); setFolder(t.dataset.tab) }
     }, 140)
   }
   // a tab dragged sideways in the bar: it follows the finger and swaps places as it passes a neighbour's middle
@@ -1427,7 +1427,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
           const dir = dx < 0 ? 1 : -1
           if (n.folder === 'mail') return
           const id = n.allFolders[n.allFolders.findIndex((f) => f.id === n.folder) + dir]?.id
-          if (id) { haptic(8); setSwipedTo(id); setFolder(id) } else n.goStop(dir)
+          if (id) { menuTap(); setSwipedTo(id); setFolder(id) } else n.goStop(dir)
           return
         }
         if (Math.abs(dx) > 56) {
@@ -1470,7 +1470,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
         return
       }
       if (!far) { glide(0, () => setPageDrag(null)); return }
-      haptic(8) // a light tick as the folder changes (Alex, 19 Dec)
+      menuTap() // a tap as the folder changes (Alex, 19 Dec; RoarTransfer's since 2 Jan 2027)
       glide(-dir * (w + 8), () => {
         setSwipedTo(id)
         setFolder(id)
@@ -1816,7 +1816,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     }
     const next = stops[stops.indexOf(cur) + dir]
     if (!next) return
-    haptic(8)
+    menuTap()
     if (next === 'tasks') { try { localStorage.setItem('roarme-tasks-tab', dir > 0 ? 'all' : 'done') } catch { /* private window */ } showTasks(true); return }
     if (tasksOpen) showTasks(false)
     if (next === 'mail') { setTab('chats'); setFolder('mail'); return }
@@ -2112,7 +2112,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                 onTouchStart={(e) => { const t = e.touches[0]; uTouch.current = e.touches.length === 1 && !editTabs ? { x: t.clientX, y: t.clientY, sl: tabsLens.current?.scrollLeft || 0 } : null }}
                 onTouchEnd={(e) => { const u = uTouch.current; uTouch.current = null; if (!u) return; const t = e.changedTouches[0], dx = t.clientX - u.x, dy = t.clientY - u.y; if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.4) return; if (dx > 0 && u.sl <= 2 && uCount > 0 && !uShown) { haptic(8); setUOpen(true) } else if (dx < 0 && uShown && u.x < 140) { setUOpen(false); if (folder === 'unread') setFolder('all') } }}>
               {!wheeling && <button ref={uPop} type="button" className={`round u-pop${folder === 'unread' ? ' u-on' : ''}`} aria-label={uCount > 0 ? `Unread, ${uCount}` : 'Unread'} title="Unread" tabIndex={uShown ? 0 : -1}
-                onClick={() => { if (!uShown) { setUOpen(true); return } haptic(8); setFolder(folder === 'unread' ? 'all' : 'unread') }}><i className="u-son" aria-hidden="true" /><i className="u-son" aria-hidden="true" />{uCount > 0 ? <b key={uCount}>{uCount > 99 ? '99+' : uCount}</b> : <i className="u-core" aria-hidden="true" />}</button>}
+                onClick={() => { if (!uShown) { setUOpen(true); return } menuTap(); setFolder(folder === 'unread' ? 'all' : 'unread') }}><i className="u-son" aria-hidden="true" /><i className="u-son" aria-hidden="true" />{uCount > 0 ? <b key={uCount}>{uCount > 99 ? '99+' : uCount}</b> : <i className="u-core" aria-hidden="true" />}</button>}
               {wheeling && <i ref={pillRef} className="tabs lens lens-on wheel-pill" aria-hidden="true" />}
               <nav ref={tabsLens} className={`tabs lens tabs-scroll${editTabs ? ' editing' : ''}${wheeling ? ' tabs-wheel' : ''}`} data-travel="" onScroll={onWheelScroll} onWheel={(e) => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY }}>
                 {(wheeling ? Array.from({ length: WHEEL_COPIES }, (_, k) => k) : [WHEEL_MID]).flatMap((k) => tabsShown.filter((f) => wheeling || f.id !== 'unread').map((f) => {

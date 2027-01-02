@@ -25,6 +25,9 @@ export const NEWS = [
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',
       ] },
+      { title: 'On iPhone', items: [
+        "Changing the page or the folder now gives a fuller tap, the one RoarTransfer has.",
+      ] },
     ],
   },
   {

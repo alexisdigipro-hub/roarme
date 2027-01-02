@@ -558,6 +558,13 @@ export function nativeTap(style = 'LIGHT') {
     return true
   } catch { return false }
 }
+// the menu changes (the bar at the foot, the folders over the chats): RoarTransfer's own tap, softer at the edge and fuller than
+// a light one (Alex, 2 Jan 2027; mobile/ios-app/RoarTap.swift). Anywhere without it, the light one as before
+export const hasMenuTap = () => { const C = typeof window !== 'undefined' && window.Capacitor; return !!(C?.isNativePlatform?.() && C.nativePromise && C.isPluginAvailable?.('RoarTap')) }
+export function menuTap() {
+  if (!hasMenuTap()) { haptic(8); return }
+  window.Capacitor.nativePromise('RoarTap', 'soft', {}).catch(() => {})
+}
 export function haptic(ms = 10) {
   try {
     if (nativeTap(ms > 10 ? 'MEDIUM' : 'LIGHT')) return

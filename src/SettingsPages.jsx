@@ -984,7 +984,7 @@ const deviceOf = (u = navigator.userAgent) => {
 }
 const ago = (iso) => {
   const m = (Date.now() - new Date(iso).getTime()) / 60000
-  return m < 2 ? 'now' : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
+  return m < 2 ? 'now' : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(m > 432000 ? { year: 'numeric' } : {}) }) // the year once it is ten months old
 }
 /* Settings > Contacts (Alex, 12 Dec 2026, A of https://claude.ai/artifact/DfGUZC7538dZeVSdrzxznP): the two-way contact
    sync. Only inside the iPhone app (book.jsx syncFromPhone / offerPhone / removeUploaded). */
@@ -1039,6 +1039,18 @@ function Sessions({ me, setMe, toast }) {
     const { error } = await supabase.rpc('roar_end_session', { sid: x.id })
     if (error) toast(errText(error)); else { toast('Signed out there'); load() }
   }
+  // one row for each kind (Alex, 2 Jan 2027, 71): a sign-in says only "iPhone", never which one, so two iPhones share a
+  // row and its count says how many sign-ins are in it; an address stays on each of them
+  const [openKind, setOpenKind] = useState('')
+  const kinds = [...others.reduce((m, x) => { const d = deviceOf(x.user_agent); const g = m.get(d.os) || { os: d.os, kind: d.kind, list: [] }; if (d.kind !== 'web') g.kind = d.kind; g.list.push(x); return m.set(d.os, g) }, new Map()).values()]
+  const count = (n) => (n === 1 ? '1 sign-in' : `${n} sign-ins`)
+  const endKind = async (g) => {
+    if (!(await sure(`Sign out all ${g.list.length} sign-ins on ${g.os}? This device stays signed in.`))) return
+    let bad = null
+    for (const x of g.list) { const { error } = await supabase.rpc('roar_end_session', { sid: x.id }); if (error) bad = error }
+    toast(bad ? errText(bad) : 'Signed out there')
+    load()
+  }
   const endOthers = async () => {
     if (!(await sure('Sign out on every other device? This one stays signed in.'))) return
     const { error } = await supabase.auth.signOut({ scope: 'others' })
@@ -1047,15 +1059,23 @@ function Sessions({ me, setMe, toast }) {
   }
   const days = Number(me.privacy?.session_days) || 180
   const setDays = async (v) => { const e = await saveMe(me, setMe, { privacy: { ...(me.privacy || {}), session_days: v } }); toast(e || 'Saved') }
-  const row = (x, mine) => {
+  const ico = (kind) => <span className="nav-ico dev-ico" style={{ '--c': kind === 'phone' ? '#0a84ff' : kind === 'mac' ? '#30d158' : '#5e5ce6' }}>{kind === 'phone' ? DEV_PHONE : kind === 'mac' ? DEV_MAC : DEV_WEB}</span>
+  const mine = (x) => {
     const d = deviceOf(x?.user_agent)
-    return (
-      <div key={x?.id || 'here'} className="set-row set-dev">
-        <span className="nav-ico dev-ico" style={{ '--c': d.kind === 'phone' ? '#0a84ff' : d.kind === 'mac' ? '#30d158' : '#5e5ce6' }}>{d.kind === 'phone' ? DEV_PHONE : d.kind === 'mac' ? DEV_MAC : DEV_WEB}</span>
-        <span className="set-text"><b>{d.os} · {d.br}</b><small>{[x?.ip, x && !mine ? `active ${ago(x.last_active)}` : ''].filter(Boolean).join(' · ') || ' '}</small></span>
-        {mine ? <small className="set-online">online</small> : <button type="button" className="btn btn-sm btn-danger" onClick={() => endOne(x)}>Sign out</button>}
-      </div>
-    )
+    return <div className="set-row set-dev">{ico(d.kind)}<span className="set-text"><b>{d.os} · {d.br}</b><small>{x?.ip || ' '}</small></span><small className="set-online">online</small></div>
+  }
+  const group = (g) => {
+    const on = openKind === g.os
+    return [
+      <button key={g.os} type="button" className="set-row set-pick set-dev" aria-expanded={on} onClick={() => setOpenKind(on ? '' : g.os)}>{ico(g.kind)}
+        <span className="set-text"><b>{g.os}</b><small>{`${tr(count(g.list.length))} · ${tr(`active ${ago(g.list[0].last_active)}`)}`}</small></span><span className={`dvk-arr${on ? ' on' : ''}`}>{I.down}</span></button>,
+      ...(on ? g.list.map((x) => (
+        <div key={x.id} className="set-row set-dev dvk-in mo-rise">
+          <span className="set-text"><b data-raw>{((b) => (b === 'Chrome' ? b : tr(b)))(deviceOf(x.user_agent).br)}</b><small>{[x.ip, tr(ago(x.last_active))].filter(Boolean).join(' · ')}</small></span>
+          <button type="button" className="btn btn-sm btn-danger" onClick={() => endOne(x)}>Sign out</button>
+        </div>)) : []),
+      on && g.list.length > 1 && <button key={`${g.os}-all`} type="button" className="set-row set-pick danger mo-rise" onClick={() => endKind(g)}><span className="set-text">{`Sign Out All on ${g.os}`}<small>{`${count(g.list.length)}, the ones above`}</small></span></button>,
+    ]
   }
   const [scan, setScan] = useState(false)
   return (
@@ -1069,13 +1089,13 @@ function Sessions({ me, setMe, toast }) {
       </div>}
       {scan && <QrScan onClose={() => { setScan(false); load() }} toast={toast} />}
       <Box title="This device">
-        {row(here || null, true)}
+        {mine(here)}
         {others.length > 0 && <button type="button" className="set-row set-pick danger" onClick={endOthers}><span className="set-text">Sign Out All Other Devices<small>Signs you out everywhere except here</small></span></button>}
       </Box>
       <Box title="Active devices">
         {list === null && <div className="set-row"><span className="set-text muted">Loading…</span></div>}
         {list && !others.length && <div className="set-row"><span className="set-text muted">No other devices</span></div>}
-        {others.map((x) => row(x, false))}
+        {kinds.map(group)}
       </Box>
       <Box title="Sign out old devices by itself" note="A device that has not opened RoarMe for this long is signed out by itself.">
         <div className="set-row set-col">

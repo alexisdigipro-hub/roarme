@@ -3156,7 +3156,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
                     const s = slide.current
                     if (!s) return
                     const dy = s.y - e.clientY
-                    if (!s.on && dy > 16) { s.on = true; clearTimeout(holdT.current); setLvl(0) }
+                    if (!s.on && dy > 16 && s.y > 220) { s.on = true; clearTimeout(holdT.current); setLvl(0) }
                     if (!s.on) return
                     const n = dy > 120 ? 2 : dy > 56 ? 1 : 0
                     if (n !== s.n) { s.n = n; haptic(n ? 14 : 6); setLvl(n) }
@@ -3186,7 +3186,7 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
       {sendMenu && createPortal(
         <>
           <button type="button" className="scrim" style={{ zIndex: 60 }} aria-label="Close" onClick={() => setSendMenu(null)} />
-          <div className="menu send-menu" style={{ '--sm-r': `${Math.max(8, window.innerWidth - sendMenu.right)}px`, '--sm-b': `${Math.max(8, window.innerHeight - sendMenu.top + 8)}px` }}>
+          <div className="menu send-menu" style={{ '--sm-r': `${Math.max(8, window.innerWidth - sendMenu.right)}px`, '--sm-b': sendMenu.top < 220 ? 'auto' : `${Math.max(8, window.innerHeight - sendMenu.top + 8)}px`, '--sm-t': sendMenu.top < 220 ? `${sendMenu.bottom + 8}px` : 'auto' }}>
             <button type="button" onClick={() => { setSendMenu(null); send({ quiet: true }) }}>{I.bellOff}<span>Send Without Sound</span></button>
             <button type="button" onClick={() => { setSendMenu(null); setSchedNew(true) }}>{I.timer}<span>Schedule Message</span></button>
             <button type="button" onClick={() => { setSendMenu(null); setCapOpen(true) }}>{I.lock}<span>Send Locked Message</span></button>

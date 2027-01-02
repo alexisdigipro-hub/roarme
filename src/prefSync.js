@@ -3,6 +3,8 @@ import { supabase } from './lib.js'
 import { DEFAULTS, getPrefs, setPrefs } from './prefs.js'
 import { inApp, onPhone } from './push.js'
 import { isMine } from './acctLocal.js'
+import { callIsOn } from './onCall.js'
+import { lang } from './i18n.js'
 
 /* One set of settings for every device of an account (Alex, 6 Dec 2026: "what I do on the web happens on the phone,
    and the other way round; all the settings"; supabase/pref-sync.sql). Settings, Appearance, sounds, ROARMAIL's
@@ -64,7 +66,11 @@ export function usePrefSync(uid) {
       waiting = false
       let localAt = null
       try { localAt = localStorage.getItem(AT) } catch { /* private window */ }
-      if (!localAt || stamp(row.updated_at) > stamp(localAt)) apply(row.data, row.updated_at)
+      if (!localAt || stamp(row.updated_at) > stamp(localAt)) {
+        apply(row.data, row.updated_at)
+        // an account's first time on this device: its language came just now, and the page takes one only as it loads (i18n.js)
+        if (!localAt && lang() !== document.documentElement.lang && !callIsOn()) window.location.reload()
+      }
       else push()
     }
     const changed = () => { clearTimeout(timer); timer = setTimeout(push, 800) }

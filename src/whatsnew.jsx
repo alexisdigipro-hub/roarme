@@ -33,9 +33,13 @@ export const NEWS = [
       { title: 'RoarMe Pro', pro: true, items: [
         'RoarMe Pro has up to 10 topics in a chat.',
         "With two accounts on a device, each comes with its own look at once: Day or Night, colour, wallpaper and language. Nothing of the other one stays until a refresh.",
+        "Sign in on a new device and RoarMe is in your language at once, not the next time you open it.",
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',
+      ] },
+      { title: 'On a phone', items: [
+        "Slide up on the emoji and they fill the screen, with your message still on top: RoarMoji, Emoji and GIFs. Slide down and the chat is back.",
       ] },
       { title: 'On iPhone', items: [
         "Slide from folder to folder and the page that comes in is already as it will be: projects in their folders, Archived Projects, the times and the ticks.",

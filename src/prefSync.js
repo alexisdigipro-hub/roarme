@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { supabase } from './lib.js'
 import { DEFAULTS, getPrefs, setPrefs } from './prefs.js'
 import { inApp, onPhone } from './push.js'
+import { isMine } from './acctLocal.js'
 
 /* One set of settings for every device of an account (Alex, 6 Dec 2026: "what I do on the web happens on the phone,
    and the other way round; all the settings"; supabase/pref-sync.sql). Settings, Appearance, sounds, ROARMAIL's
@@ -31,7 +32,7 @@ export function usePrefSync(uid) {
     let waiting = false // the account waits for another kind of device to give it its first settings
     const kind = deviceKind()
     const push = async () => {
-      if (waiting) return
+      if (waiting || !isMine(uid)) return // never another account's settings under this one's name
       const data = snapshot()
       const json = JSON.stringify(data)
       if (json === last.current) return
@@ -52,7 +53,7 @@ export function usePrefSync(uid) {
     }
     const pull = async () => {
       const { data: row, error } = await supabase.from('roar_pref_sync').select('data, updated_at, snaps, seed_from').eq('user_id', uid).maybeSingle()
-      if (!alive || error) return
+      if (!alive || error || !isMine(uid)) return
       if (!row?.snaps?.[kind]) supabase.rpc('roar_pref_snap', { k: kind, d: snapshot() }).then(() => {}, () => {})
       if (!row?.data) {
         // nothing shared yet: this device gives it, unless the account waits for another kind of device

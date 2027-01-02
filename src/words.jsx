@@ -11,7 +11,9 @@ import { proOn, wordsOpen } from './mePro.js'
 const AI = 'https://roarme-ai.alexisdigipro.workers.dev/'
 const KEY = 'roarme-words', KEEP = 200
 const keyOf = (m) => `${m.id}:${m.edited_at || ''}`
-let all = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } })() // [key, text], the newest last
+const kept = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
+let all = kept() // [key, text], the newest last
+window.addEventListener('roarme-owner', () => { all = kept() }) // another account signed in (acctLocal.js)
 const busy = new Set()
 const tell = () => window.dispatchEvent(new Event(KEY))
 const put = (k, text) => {

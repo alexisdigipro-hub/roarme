@@ -130,7 +130,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
 - The start stays small: mail.jsx, pro.jsx, whatsnew.jsx and legal.jsx are fetched when opened (part.js). What the frame or a chat
   needs of them is in mailCore.jsx, proCore.jsx, newsLab.js, legalTitle.js; never import the big ones statically.
 - Lists and chats show from the device first (cache.js, picLink, vidLink), then from the cloud; what did not change keeps its object.
-- A setting syncs by itself (prefSync.js) unless it is in DEVICE_ONLY. A localStorage key named roarme-… follows its account.
+- A setting syncs by itself (prefSync.js) unless it is in DEVICE_ONLY. A localStorage key named roarme-… follows its account: window.roarBind in index.html moves them before anything reads them (acctLocal.js); what keeps a copy in memory from the load hears roarme-owner.
 
 ## Privacy
 - Ask in our own words before reading the phone's contacts and before anything of them is sent (App Review 5.1.2).

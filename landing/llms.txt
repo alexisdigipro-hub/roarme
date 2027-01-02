@@ -6,7 +6,7 @@
 - Chats and groups: folders, polls, replies, reactions, voice and round video messages, link previews, YouTube in the chat, locked messages that open at a time or a place, live location, Saved Messages, formatting (bold, italic, lists, alignment), temporary groups.
 - Calls: voice and video calls that ring on the iPhone's own call screen, group video chats, call links, scheduled calls.
 - Files: up to 150 MB straight into the chat exactly as they are; bigger files with RoarTransfer, built in, up to 1 GB free. Photo and video editor, PDF viewer, music player.
-- RoarMe Pro (optional, 4.99 euro a month or 39.99 a year, VAT included; web, Mac and Windows): files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for 7 days, ten accounts, the name in gold.
+- RoarMe Pro (optional, 4.99 euro a month or 39.99 a year, VAT included; web, Mac and Windows): files up to 2 GB in a chat, 50 GB of space, RoarTransfer links up to 20 GB for 7 days, ten accounts, ten topics in a chat, the name in gold.
 - Make it yours: Day and Night, 24 colours or any colour, 15 fonts, 13 app icons, wallpapers, contacts with a poster look.
 - Everywhere: apps for Mac and Windows, the browser, two accounts on one device (ten with Pro), sign in with a QR code, passcode with Face ID or Touch ID, English, Greek, Russian and German.
 - Privacy: no ads, no tracking across apps, Encrypted Chat for one-to-one chats, report and block, delete the account inside the app.

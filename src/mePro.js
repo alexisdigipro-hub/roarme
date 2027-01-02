@@ -53,6 +53,8 @@ export function useMePro() {
 export const chatMax = (song) => (PRO_OPEN ? freeMb() * MB : song ? 500 * 1024 * 1024 : 100 * MB)
 /** one that goes there through Pro */
 export const proFile = (file, song) => proOn() && file.size > chatMax(song) && file.size <= PRO_CHAT
+/** how many topics a chat may hold beside General, for who makes one more (Alex, 2 Jan 2027); the server counts again (topic-order.sql) */
+export const topicsMax = () => (proOn() ? 10 : 3)
 export const accountsMax = (ids) => ((proOn() || (proShown() && ids.some((id) => read(id)?.pro))) ? 10 : PRO_OPEN ? 2 : 3)
 
 /* the gold name (a paw until 27 Dec 2026, so the names here say paws): who of the people on this device has it, asked for the ones not asked yet and once more every six hours */

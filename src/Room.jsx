@@ -4,7 +4,7 @@ import { looking, onLook } from './here.js'
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TRANSFER_BUCKET, dayLabel, dotOf, errText, fileLink, fmtBytes, fold, foldHas, foldRx, haptic, isIPhone, nameOf, picNow, shrinkImage, supabase, thumbOf, timeOf, tusUpload, uploadWithProgress, vidNow, videoPoster } from './lib.js'
 import { Avatar, I, Lens, Modal, OnTop, calm, colorOf, svg } from './ui.jsx'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { choose, sure } from './sure.jsx'
 import { saveMedia } from './saveFile.js'
 import { dropMsg, queueMsg, retryMsg, useQueue } from './sendQueue.js'
@@ -24,6 +24,7 @@ import { formatText, plainText, splitQuote, withQuote } from './format.jsx'
 import { tr } from './i18n.js'
 import { AskIn, GuestBar } from './groupLink.jsx'
 import { E2E_OFF, E2E_ON, endEncrypted, hasStretchKey, isSealed, openText, previewText, sealText, startEncrypted, systemText, useEncrypted, useOpened, withoutDevice } from './e2e.js'
+import { useTopicDrag } from './topicDrag.jsx'
 import { RDR_I, inPlace, lastFive, placeOf, useGlide, useReorder } from './reorder.jsx'
 import { BW_LIST, BW_NUM, BW_REDO, BW_UNDO, CHEV_L, CHEV_U, OFFICIAL, SubFly, TOPIC_GENERAL, UNI_MARK, VNOTE_I, arrowOpen, copyMessageTo, goldName, isSavedRoom, selHas } from './chatCommon.jsx'
 import { EventCard, ScheduleCall } from './events.jsx'
@@ -46,7 +47,7 @@ import { GroupCallBar, GroupCallCard, LinkCallCard, joinCall, startGroupCall, us
 import { RemindMe, addReminder } from './reminders.jsx'
 import { report } from './report.jsx'
 import { RolesWindow, mentionsMe } from './roles.jsx'
-import { PRO_OPEN, chatMax, proFile, proOn } from './mePro.js'
+import { PRO_OPEN, chatMax, proFile, proOn, proShown, topicsMax } from './mePro.js'
 import { featOn, useAppConf } from './appConf.js'
 import { chatUpload } from './r2upload.js'
 import { Words, askWords, canWord } from './words.jsx'
@@ -183,10 +184,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
      (supabase/topics.sql: roar_topics; a message's topic is roar_messages.channel 't:<id>', none = General, and a
      channel that names no topic any more reads as General). They ride on the PROjects' own tab logic below. */
   const [topics, setTopics] = useState(() => lsGet(`topics-${room.room_id}`) || [])
+  const topicTurn = useRef({ n: 0, busy: 0 }) // an answer asked for before a new order, or while it is being kept, is an old one
   const loadTopics = useCallback(async () => {
     if (room.project) return
+    const turn = topicTurn.current.n
     const { data, error } = await supabase.from('roar_topics').select('id, title, pos').eq('room_id', room.room_id).order('pos').order('created_at')
-    if (!error && data) { setTopics(data); lsSet(`topics-${room.room_id}`, data) }
+    if (!error && data && turn === topicTurn.current.n && !topicTurn.current.busy) { setTopics(data); lsSet(`topics-${room.room_id}`, data) }
   }, [room.room_id, room.project])
   useEffect(() => {
     loadTopics()
@@ -207,8 +210,17 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
   const topicsMine = room.kind !== 'group' || room.role === 'admin' // who renames and removes: a group's admins, or either of two
   const [topicEd, setTopicEd] = useState(null) // { id?, title } while the New Topic / Topic window is open
   const [topicBusy, setTopicBusy] = useState(false)
-  const topicHold = useRef({ t: 0, at: 0 })
-  const newTopic = () => { if (topics.length >= 8) toast('A chat can have up to 8 topics.'); else setTopicEd({ title: '' }) }
+  const orderTopics = async (ids) => {
+    const put = topics.slice().sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+    topicTurn.current.n += 1; topicTurn.current.busy += 1
+    flushSync(() => setTopics(put)); lsSet(`topics-${room.room_id}`, put)
+    const { error } = await supabase.rpc('roar_topic_order', { ids })
+    topicTurn.current.busy -= 1
+    if (error) toast(errText(error))
+    loadTopics()
+  }
+  const topicDrag = useTopicDrag({ may: topicsMine, ids: topics.map((t) => t.id), order: orderTopics, edit: (id) => { const t = topics.find((x) => x.id === id); if (t) setTopicEd({ id, title: t.title }) } })
+  const newTopic = () => { const most = topicsMax(); if (topics.length >= most) toast(proShown() && !proOn() ? 'Free has up to 3 topics in a chat, RoarMe Pro up to 10.' : `A chat can have up to ${most} topics.`); else setTopicEd({ title: '' }) }
   /* Move to Topic (Alex, 19 Dec 2026, from the sample): the same message goes to another topic of this chat, not a copy.
      One's own messages, or any for a group's admin (supabase/topic-move.sql roar_move_topic). */
   const moveOn = !!(tabList && !projChans)
@@ -2842,19 +2854,12 @@ export const Room = memo(function Room({ room, me, people, title, other, officia
         </div>
       )}
       {!projChans && chans && find === null && !picked && (
-        <div className="ch-tabs ht-tabs tp-tabs tp-has" role="tablist" aria-label="Topics of this chat">
+        <div className="ch-tabs ht-tabs tp-tabs tp-has" ref={topicDrag.bar} role="tablist" aria-label="Topics of this chat">
           <Lens as="nav" className="seg ch-seg ht-seg" dep={`${chan}|${chans.join()}|${topics.map((t) => t.title).join()}`}>
             {tabList.map(([k, l]) => {
               const n = chan === k ? 0 : msgs.filter((m) => chanOf(m) === k && m.user_id !== me.id && !m.deleted_at && room.last_read_at && m.created_at > room.last_read_at).length
-              const edit = () => { if (k && topicsMine) { haptic(12); topicHold.current.at = Date.now(); setTopicEd({ id: k.slice(2), title: l }) } }
-              const arm = () => { if (k && topicsMine) { haptic(12); topicHold.current.held = true; topicHold.current.at = Date.now() } }
-              const lift = () => { clearTimeout(topicHold.current.t); if (topicHold.current.held) { topicHold.current.held = false; topicHold.current.at = Date.now(); setTimeout(() => setTopicEd({ id: k.slice(2), title: l }), 60) } }
               return <button key={k || 'general'} type="button" role="tab" aria-selected={chan === k} className={`${chan === k ? 'on' : ''}${n > 0 ? ' tp-new' : ''}`}
-                onClick={() => { if (Date.now() - topicHold.current.at > 700) setChan(k) }}
-                onContextMenu={(e) => { e.preventDefault(); if (!topicHold.current.held) edit() }}
-                onPointerDown={(e) => { clearTimeout(topicHold.current.t); if (e.pointerType !== 'mouse') { const x = e.clientX, y = e.clientY; topicHold.current.x = x; topicHold.current.y = y; topicHold.current.held = false; topicHold.current.t = setTimeout(arm, 480) } }}
-                onPointerMove={(e) => { if (Math.abs(e.clientX - (topicHold.current.x || 0)) > 8 || Math.abs(e.clientY - (topicHold.current.y || 0)) > 8) clearTimeout(topicHold.current.t) }}
-                onPointerUp={lift} onPointerCancel={() => { clearTimeout(topicHold.current.t); topicHold.current.held = false }}>{k ? l : 'General'}{n > 0 && <sup>{n > 99 ? '99+' : n}</sup>}</button>
+                onClick={() => { if (!topicDrag.busy()) setChan(k) }} {...topicDrag.press(k.slice(2))}>{k ? l : 'General'}{n > 0 && <sup>{n > 99 ? '99+' : n}</sup>}</button>
             })}
           </Lens>
           {!sealOn && <button type="button" className="tp-add" aria-label={tr('New Topic')} title={tr('New Topic')} onClick={newTopic}>{I.plus}</button>}

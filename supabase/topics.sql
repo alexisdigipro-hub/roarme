@@ -4,7 +4,7 @@
 -- chats use; null = General, so every older message is in General). A new message goes into the topic its sender has
 -- open (roar_members.cur_channel, as in a PROject). A topic taken away deletes nothing: its messages read as General,
 -- since their channel then names no topic. Anyone in the chat makes one; in a group only its admins rename or remove.
--- Safe to run again.
+-- Safe to run again, but then run topic-order.sql after it (the limits since 2 Jan 2027: 3 on Free, 10 with Pro).
 
 create table if not exists public.roar_topics (
   id uuid primary key default gen_random_uuid(),

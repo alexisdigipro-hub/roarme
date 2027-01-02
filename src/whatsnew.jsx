@@ -26,6 +26,11 @@ export const NEWS = [
         "Archived Projects stands in line with the chats over it, left and right, and so do the projects that open under it.",
         "A project looks like a folder in the list: its picture stands in a folder of quiet gold, in PROjects and in All, and Archived Projects is the same folder, shut.",
         "Delivered projects are in Archived Projects from the first moment, with a slow connection or none: they no longer show in the list and then move.",
+        "The topics of a chat change places: on a phone hold one and pull it, on a computer just pull it. General stays first, and everyone in the chat sees the same order.",
+        "A chat holds up to 3 topics beside General. The ones you already have stay.",
+      ] },
+      { title: 'RoarMe Pro', pro: true, items: [
+        'RoarMe Pro has up to 10 topics in a chat.',
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',

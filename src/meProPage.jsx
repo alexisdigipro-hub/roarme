@@ -13,6 +13,7 @@ const ROWS = [
   ['#5e6ad2', svg(FULL.case, S), '50 GB of space', 'Your big files stay in the chat.'],
   ['#e8743b', svg(FULL.plane, S), '20 GB transfers', 'RoarTransfer links for up to 7 days.'],
   ['#34a56f', svg(FULL.people, S), '10 accounts', 'All on one device. Free keeps 2.'],
+  ['#8a6fd1', svg(FULL.topic, S), '10 topics in a chat', 'Chats inside one chat. Free has 3.'],
   ...(wordsOpen('voice') && wordsOpen('words') ? [['#3f8fa8', I.mic, 'Voice to text', 'Read a voice message. 300 minutes a month.'],
     ['#b0588f', I.translate, 'Translation', 'In your own language. 1,000 messages a month.']] : []),
   ['#c9902a', svg(<path d="M5 20 12 4l7 16M7.6 14h8.8" />, S), 'A gold name', 'Everyone sees yours in gold.'],

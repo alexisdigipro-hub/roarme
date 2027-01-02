@@ -22,6 +22,8 @@ export const NEWS = [
         "Settings > Devices says what each sign-in is: a Roar app, RoarTransfer, RoarFx Mask or your connection with Claude, where it used to say Browser.",
         "Settings > Devices is shorter: one row for iPhone, one for Mac and one for each other kind. Tap it for the apps signed in there, and sign out one or all of them.",
         "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.",
+        "A file in a chat takes half the height it did: the name on one line with its ending always in sight, and the time beside the size.",
+        "Archived Projects stands in line with the chats over it, left and right, and so do the projects that open under it.",
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',

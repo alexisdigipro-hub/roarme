@@ -107,7 +107,14 @@ export function Pic({ file, onOpen, auto = true, still = false, gif = false }) {
 const FT_EXT = { pdf: '#ff3b30', doc: '#2f7cf6', docx: '#2f7cf6', xls: '#34c759', xlsx: '#34c759', csv: '#34c759', ppt: '#ff9500', pptx: '#ff9500', zip: '#8e8e93', rar: '#8e8e93', '7z': '#8e8e93', mov: '#5856d6', mp4: '#5856d6', png: '#af52de', jpg: '#af52de', jpeg: '#af52de', heic: '#af52de', tif: '#af52de', tiff: '#af52de', dng: '#af52de', mp3: '#ff2d55', wav: '#ff2d55', m4a: '#ff2d55', drp: '#00a1e4' }
 const fileDone = new Map() // path -> a link to the downloaded copy, for this visit
 const FT_DOWN = <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v13M6 12.5l6 6 6-6" /></svg>
-export function FileTile({ file, onView, onPdf }) {
+// a file's name on one line: what does not fit goes from its middle, so how it ends (.pdf, .mp4) always shows
+const cutName = (name) => {
+  const n = (name || '').normalize('NFC') // a Mac's file names keep the accents apart, and a cut could part them
+  const dot = n.lastIndexOf('.')
+  const end = dot > 0 && n.length - dot <= 6 ? n.length - dot + 4 : 4
+  return n.length <= end + 4 || /[\u0590-\u08ff\ud800-\udfff]/.test(n) ? [n, ''] : [n.slice(0, -end), n.slice(-end)]
+}
+export function FileTile({ file, meta, onView, onPdf }) {
   const key = file?.path || ''
   const [thumb, setThumb] = useState('')
   const [p, setP] = useState(fileDone.has(key) ? 1 : -1) // -1 not downloaded, 0..1 downloading, 1 here
@@ -128,8 +135,10 @@ export function FileTile({ file, onView, onPdf }) {
     if (inApp()) { const u = await fileLink(file); if (u) window.open(u, '_blank', 'noopener'); return }
     const a = document.createElement('a'); a.href = url; a.download = file?.name || 'file'; document.body.appendChild(a); a.click(); a.remove()
   }
+  const [head, tail] = cutName(file?.name)
   const tap = async (e) => {
     e.stopPropagation()
+    if (e.target.closest?.('.sq-no, .sq-wait')) return // the mark of a message not sent has its own tap
     if (Date.now() - (window.roarHeldAt || 0) < 800) return // the finger lifting from a long press, which opened the menu (Alex, 16 Dec 2026)
     if (p >= 0 && p < 1) return
     if (fileDone.has(key)) { open(fileDone.get(key)); return }
@@ -169,10 +178,9 @@ export function FileTile({ file, onView, onPdf }) {
       <span className="ft-box" style={{ '--tint': FT_EXT[ext] || '#8e8e93' }}>
         {thumb ? <img src={thumb} alt="" loading="lazy" draggable={false} /> : <b className="ft-ext">{ext ? ext.slice(0, 4) : I.file}</b>}
         {thumb && <Veil k={file.path} still />}
-        {thumb && ext && <small className="ft-kind">{ext.slice(0, 4)}</small>}
       </span>
-      <span className="file-text"><b>{file?.name}</b><small>{p >= 0 && p < 1 ? `${fmtBytes(got)} of ${fmtBytes(file?.size)}` : fmtBytes(file?.size)}</small></span>
-      {/* our own way, not Telegram's (Alex, 15 Nov): the picture bigger and clear, the download a round button of its own at the end */}
+      <span className="file-text"><b className="ft-name"><i>{head}</i>{tail && <u>{tail}</u>}</b><small className="ft-line"><span>{p >= 0 && p < 1 ? (file?.size ? `${Math.round(p * 100)}% of ${fmtBytes(file.size)}` : fmtBytes(got)) : fmtBytes(file?.size)}</span>{meta}</small></span>
+      {/* our own way, not Telegram's (Alex, 15 Nov): the download a round button of its own at the end */}
       <i className={`ft-go ft-end${p === 1 ? ' here' : ''}`}>
         {p >= 0 && p < 1 ? <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r={R} fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" /><circle cx="24" cy="24" r={R} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - Math.max(0.03, p))} transform="rotate(-90 24 24)" /></svg> : p === 1 ? I.right : FT_DOWN}
       </i>

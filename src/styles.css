@@ -4221,15 +4221,26 @@ html:root:root:root:root .msg.mine .bubble > .rx.rx-in > button { background: rg
 .sc3-go { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); font-style: normal; }
 .sc3-go svg { width: 16px; height: 16px; }
 .sc-card.sc3:active { opacity: .7; }
-/* a file in a message, our own layout (Alex, 15 Nov: "not the same as Telegram, the picture bigger, the same height"):
-   the picture larger and clear with its kind in a corner, the name and size, the download a round button at the end */
-.bubble .file.ft { width: var(--media-w); max-width: 100%; gap: 12px; }
-.file.ft .ft-box { width: 76px; height: 76px; border-radius: 16px; }
-.file.ft .ft-kind { position: absolute; left: 5px; bottom: 5px; padding: 1px 6px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.file.ft .file-text { flex: 1; }
-.file.ft .ft-go.ft-end { position: static; inset: auto; margin: 0; flex: none; width: 38px; height: 38px; background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
-.file.ft .ft-go.ft-end svg { width: 20px; height: 20px; }
-.file.ft .ft-go.ft-end svg[viewBox="0 0 48 48"] { width: 38px; height: 38px; }
+/* a file in a message at half the height it had, 57 px for 114 (Alex, 2 Jan 2027, sample 81): a small square with its
+   picture or its kind, the name on one line, the size with the time beside it, the download a round button at the end */
+html:root:root:root:root .msg .bubble.file-b:not(.transfer-b):not(.gone) { box-sizing: border-box; width: calc(var(--media-w) + 24px); max-width: 100%; padding: 8px !important; }
+html:root:root:root:root .msg .bubble.file-b:not(.transfer-b) > :is(.who, .text, .quote) { margin-left: 6px; margin-right: 6px; }
+html:root:root:root:root .msg .bubble.file-b:not(.transfer-b) > .text { display: block; margin-top: 7px; margin-bottom: 2px; }
+.bubble .file.ft { width: 100%; max-width: 100%; min-height: 41px; gap: 10px; padding: 0; }
+.file.ft .ft-box { width: 41px; height: 41px; border-radius: 11px; }
+.file.ft .ft-ext { font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+.file.ft .ft-ext svg { width: 20px; height: 20px; }
+.file.ft .file-text { flex: 1 1 0; }
+.file.ft .file-text .ft-name { display: flex; max-width: none; white-space: nowrap; }
+.ft-name i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; font-style: normal; }
+.ft-name u { flex: none; white-space: pre; text-decoration: none; }
+.file.ft .file-text .ft-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; line-height: 1.25; opacity: 1; white-space: nowrap; }
+html:root:root:root:root .msg .file.ft .ft-line .meta { position: static; float: none; display: inline-flex; flex-wrap: wrap; align-items: center; min-width: 0; max-width: 100%; gap: 3px; margin: 0; padding: 0; background: none; font-size: inherit; line-height: inherit; }
+html:root:root:root:root:root:root .msg.mine .bubble .file.ft .ft-line, html:root:root:root:root:root:root .msg.mine .bubble .file.ft .ft-line :is(span, .meta, .ticks) { color: inherit !important; opacity: 1; }
+html:root:root:root:root:root:root .msg.mine .bubble .file.ft .ft-line { opacity: .92; }
+.file.ft .ft-go.ft-end { position: static; inset: auto; margin: 0 2px 0 0; flex: none; width: 36px; height: 36px; background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
+.file.ft .ft-go.ft-end svg { width: 19px; height: 19px; }
+.file.ft .ft-go.ft-end svg[viewBox="0 0 48 48"] { width: 36px; height: 36px; }
 
 /* reactions share the time's row, no extra band under a message (Alex, 15 Nov: "a huge gap under the live location"):
    on one's own the chip floats to the far right with the time beside it, on theirs to the left */
@@ -6831,13 +6842,17 @@ html:root:root:root .tabs button .tab-name .tab-gold, html:root:root:root .tabs 
 .hb-plan .hb-t small { line-height: 1.4; }
 html:root:root:root:root .hb-soon { flex: none; opacity: .55; cursor: default; }
 /* PROject > Archived Projects (Alex, 22 Nov, "B"): delivered projects fold away at the foot of the list */
-.proj-arch { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 10px 8px 4px; padding: 10px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left; }
+.proj-arch { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 4px; padding: 10px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left; }
 .proj-arch > span { flex: 1; min-width: 0; }
 .proj-arch > small { opacity: .55; font-weight: 500; }
 .proj-arch-ico { display: inline-grid; opacity: .7; } .proj-arch-ico svg { width: 18px; height: 18px; }
 .proj-arch-chev { display: inline-grid; opacity: .5; transition: transform .25s var(--spring, ease); } .proj-arch-chev svg { width: 16px; height: 16px; }
 .proj-arch.open .proj-arch-chev { transform: rotate(90deg); }
 .proj-arch-list { opacity: .78; }
+/* in line with the chats (Alex, 2 Jan 2027): from the edge of their picture to the edge of their time, which on a computer
+   is 11px inside the row's own box; the rows that open under it step out on a phone as the list's own do */
+@media (min-width: 761px) { .proj-arch:not(.req-row) { width: calc(100% - 22px); margin-left: 11px; margin-right: 11px; } }
+@media (max-width: 760px) { .proj-arch-list { margin: 0 -5px; } }
 /* Project Settings > Production Hub > Unlink (Alex, 22 Nov) */
 html:root:root:root:root .prs2-hubacts .prs2-unlink { color: #e5484d; }
 /* Settings > PROjects: the switch on top (Alex, 22 Nov) */

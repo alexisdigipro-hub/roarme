@@ -18,6 +18,7 @@ export const NEWS = [
     sections: [
       { title: 'Everywhere', items: [
         "Type an emoji and ours come up over it: the same one in all ten packs of RoarMoji. Tap one and it takes its place.",
+        "Settings > Devices says what each sign-in is: a Roar app, RoarTransfer, RoarFx Mask or your connection with Claude, where it used to say Browser.",
       ] },
     ],
   },

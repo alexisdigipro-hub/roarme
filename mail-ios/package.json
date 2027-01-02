@@ -1,7 +1,7 @@
 {
   "name": "roarmail-ios",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "RoarMail for iPhone: the mail of RoarMe in a shell of its own (Capacitor), built on GitHub",
   "author": "THEMADLIONS",
   "dependencies": {

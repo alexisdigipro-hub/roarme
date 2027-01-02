@@ -22,6 +22,9 @@ export const NEWS = [
         "Settings > Devices is shorter: one row for iPhone, one for Mac and one for each other kind. Tap it for the apps signed in there, and sign out one or all of them.",
         "Two-Step Verification is easier to turn on: one button puts the key in your iPhone's Passwords, you type the 6 digits and it is on. Find it in Settings > Account.",
       ] },
+      { title: 'RoarMail', lab: true, items: [
+        'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',
+      ] },
     ],
   },
   {

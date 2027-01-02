@@ -8178,12 +8178,12 @@ html:root:root:root:root .rma-fl input { flex: 1; min-width: 0; border: 0 !impor
 @keyframes rma-pop { from { transform: scale(.5); opacity: 0 } }
 .rma-plus { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; color: var(--halo-l, #3aa7e8); background: color-mix(in srgb, var(--halo-l, #3aa7e8) 14%, transparent); flex: none; }
 .rma-plus svg { width: 22px; height: 22px; }
-.rma-addrow strong { color: var(--halo-l, #3aa7e8); }
-.rma-addbox .rma-addrow { width: 100%; }
+.rma-addset { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.rma-addset b { font-weight: 600; }
+.rma-addset .rma-plus { width: 34px; height: 34px; }
+.rma-addset .rma-plus svg { width: 16px; height: 16px; }
 html:root:root:root:root .rma-del { width: 34px; height: 34px; min-width: 34px; flex: none; color: #e5483f; }
 html:root:root:root:root .rma-del svg { width: 17px; height: 17px; }
-html:root:root:root:root:root .rmx-accrow .rma-plus { background: color-mix(in srgb, var(--halo-l, #3aa7e8) 14%, transparent) !important; color: var(--halo-l, #3aa7e8) !important; box-shadow: none !important; border: 0 !important; }
-html:root:root:root:root:root .rmx-accrow .rma-plus::before, html:root:root:root:root:root .rmx-accrow .rma-plus::after { content: none !important; }
 /* the filters over the mails stand evenly, in from the bar's ends (Alex, 25 Nov: "centre them a little, not so much at the edges") */
 html:root:root:root:root:root:root .rmx-head .rmx-fbar { -webkit-mask: none; mask: none; }
 html:root:root:root:root:root:root .rmx-head .rmx-filters { justify-content: space-evenly; padding: 0 8px; }

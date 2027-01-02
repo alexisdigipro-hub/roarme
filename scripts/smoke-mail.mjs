@@ -98,7 +98,7 @@ async function road(dir, label, mode, like) {
   await step('3-inbox', async () => { await page.locator('.rmx').getByText('Inbox', { exact: true }).first().click(); await page.getByText('Colour notes, second cut').waitFor({ timeout: 8000 }) })
   await step('4-mail', async () => { await page.getByText('Call sheet for Thursday').first().click(); await page.locator('.rmx-rd .rmx-mh').waitFor({ timeout: 5000 }); await page.waitForTimeout(600); if (await page.locator('.rmx-rd').getByText('Opening…').count()) throw new Error('the mail stays on Opening') })
   await step('5-back-home', async () => { await foot('foot-mail').click(); await page.locator('.rmx-accl').getByText('Studio').first().waitFor({ timeout: 5000 }) })
-  await step('6-new-message', async () => { await page.locator('.head-newmail').click(); await page.getByText('Subject').first().waitFor({ timeout: 5000 }).catch(() => page.locator('input[placeholder*="ubject"]').first().waitFor({ timeout: 2000 })) })
+  await step('6-new-message', async () => { await page.locator(like ? '.head-newmail' : '.foot .foot-newmail').click(); await page.getByText('Subject').first().waitFor({ timeout: 5000 }).catch(() => page.locator('input[placeholder*="ubject"]').first().waitFor({ timeout: 2000 })) })
   if (!like) {
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500)
     await step('7-search', async () => { await page.locator('.head-mailsearch').click(); await page.locator('.rmx input').first().waitFor({ timeout: 5000 }) })
@@ -117,7 +117,19 @@ async function road(dir, label, mode, like) {
       })
       await page.locator('.set-page .set-head [data-back]').first().click().catch(() => {}); await page.waitForTimeout(500)
     }
-    await step('5b-mail-again', async () => { await foot('foot-mail').click(); await page.locator('.rmx-accl').getByText('Studio').first().waitFor({ timeout: 5000 }) })
+    // Add Account lives in Settings > ROARMAIL, and the head's back leaves it for that page
+    await step('9g-add-account', async () => {
+      await page.locator('.set-menu .set-nav').filter({ hasText: 'ROARMAIL' }).first().click(); await page.locator('.rma-addset').click()
+      await page.locator('.set-body .rma').getByText('Gmail', { exact: true }).click(); await page.getByText('Open Google App Passwords').waitFor()
+      const back = page.locator('.set-page .set-head [data-back]').first()
+      await back.click(); await page.locator('.set-body .rma').getByText('iCloud Mail').waitFor()
+      await shot('9g-add-list')
+      await back.click(); await page.locator('.rma-addset').waitFor()
+    })
+    await page.locator('.set-page .set-head [data-back]').first().click().catch(() => {}); await page.waitForTimeout(500)
+    await step('9h-write-from-settings', async () => { await foot('foot-newmail').click(); await page.locator('.rmx-c2-title').waitFor() })
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500)
+    await step('5b-mail-again', async () => { await foot('foot-mail').click(); await page.locator('.rmx-accl').getByText('Studio').first().waitFor({ timeout: 5000 }); if (await page.locator('.rmx').getByText('Add Account').count()) throw new Error('Add Account shows although there are accounts') })
   }
   await ctx.close(); s.close()
   console.log(`${label}: walked`)

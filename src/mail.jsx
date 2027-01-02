@@ -536,18 +536,20 @@ export function MailView({ me, people, book }) {
   const [foldEdit, setFoldEdit] = useState(false) // an account's folders moved up or down, from the head's ⋯
   useEffect(() => { tellEdit(editHome || foldEdit) }, [editHome, foldEdit])
   useEffect(() => { if (step.s !== 'accs') setEditHome(false); if (step.s !== 'folders') setFoldEdit(false) }, [step.s, step.acc])
-  const [compose, setCompose] = useState(null) // { mode: 'new' | 'reply' | 'replyAll' | 'forward', m?, account? }
+  const [compose, setCompose] = useState(() => { const go = nextStep.compose; nextStep.compose = false; return go && setup?.accounts?.length ? { mode: 'new', account: '' } : null }) // { mode: 'new' | 'reply' | 'replyAll' | 'forward', m?, account? }
   const back = (to) => { setFwd(step); setStep(to) }
   // inside ROARMAIL the bar at the foot is Contacts · New Mail · Settings (Alex, 25 Nov); its buttons speak through
   // roarme-mail-cmd, and the step is told back so Contacts can be lit
   const stepRef = useRef(step)
   stepRef.current = step
+  const hasRef = useRef(false)
   // Undo Send, or a send that failed: the window comes back as it was
   useEffect(() => { const f = (e) => e.detail && setCompose(e.detail); window.addEventListener('roarme-mail-reopen', f); return () => window.removeEventListener('roarme-mail-reopen', f) }, [])
   useEffect(() => {
     const f = (e) => {
       const what = e.detail?.what, st = stepRef.current
-      if (what === 'new') setCompose({ mode: 'new', account: st.acc && st.acc !== 'all' ? st.acc : '' })
+      if (what === 'new' && !hasRef.current) setStep({ s: 'add' }) // no account to write from yet
+      else if (what === 'new') setCompose({ mode: 'new', account: st.acc && st.acc !== 'all' ? st.acc : '' })
       else if (what === 'home') { nextStep.home = false; setFwd(null); setStep({ s: 'accs' }) }
       // one step up when no page has said how (the head's back and the slide right, Alex, 26 Nov: "the back arrow went,
       // and a slide right took me to Messages"): a list goes to its account's folders, folders to the home
@@ -601,6 +603,7 @@ export function MailView({ me, people, book }) {
     warmMail(true)
   }
   const accounts = setup?.accounts || []
+  hasRef.current = accounts.length > 0
   // one account: RoarMail opens straight on its folders, Inbox, Drafts, Sent… (Alex, 25 Nov); no step back to a home of one
   const single = accounts.length === 1 ? accounts[0].id : ''
   useEffect(() => { if (single && step.s === 'accs') setStep({ s: 'folders', acc: single }) }, [single, step.s]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -718,7 +721,6 @@ export function MailView({ me, people, book }) {
               <i className="rmx-chev">{MAIL_I.chev}</i>
             </button>
           ))}
-        {!editHome && <AddAccountRow onClick={() => setStep({ s: 'add', from: { s: 'accs' } })} />}
         {newBtn}{composer}
       </div>
     )
@@ -780,7 +782,6 @@ export function MailView({ me, people, book }) {
             ))}
           </div>
         </>}
-        {single && <div className="rmx-box rma-addbox"><AddAccountRow onClick={() => setStep({ s: 'add', from: { s: 'folders', acc: acc.id } })} /></div>}
         {newBtn}{composer}
       </div>
     )
@@ -1586,16 +1587,8 @@ const ADD_I = {
 const MS_LOGO = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="8.5" height="8.5" fill="#f25022" /><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7fba00" /><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00a4ef" /><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#ffb900" /></svg>
 const hostPort = (v, def) => { const m = String(v || '').trim().toLowerCase().match(/^([a-z0-9.-]+)\s*(?::\s*(\d+))?$/); return m ? { host: m[1], port: Number(m[2]) || def } : null }
 
-/** the row at the foot of Mailboxes (and of a single account's folders) */
-export function AddAccountRow({ onClick }) {
-  return (
-    <button type="button" className="room rmx-accrow rma-addrow" onClick={onClick}>
-      <span className="av rma-plus">{ADD_I.plus}</span>
-      <span className="room-main"><span className="room-top"><strong>Add Account</strong></span></span>
-    </button>
-  )
-}
-
+// Its door is in Settings > ROARMAIL > Accounts (MailPage), and on the mail's own page only while there is no account
+// (Alex, 2 Jan 2027: "Add Account out of there, only when there are no accounts, and into Settings").
 function AddAccount({ setup, on, onBack, onDone }) {
   const [view, setView] = useState({ v: 'list' }) // list · prov {k} · imp · wait {t, ask?} · done {t}
   const [form, setForm] = useState({})
@@ -2072,6 +2065,16 @@ export function MailPage() {
       <span className="seg rmx-seg">{opts.map(([v, t]) => <button key={String(v)} type="button" className={prefs[k] === v ? 'on' : ''} onClick={() => setMailPref(k, v)}>{t}</button>)}</span></div>
   )
   const [watch, saveWatch] = useWatch(on)
+  const [adding, setAdding] = useState(false)
+  const page = useRef(null)
+  useEffect(() => { page.current?.closest('.set-body')?.scrollTo(0, 0) }, [adding])
+  // an account added here: this page and the mail itself read it at once
+  const added = async () => {
+    const [x, l] = await Promise.all([loadSetup().catch(() => null), loadOn().catch(() => null)])
+    if (x) { setSetup(x); lsSet('mail-setup', x); tell('roarme-mail-setup', x) }
+    if (l) setState(new Map(l))
+    warmMail(true)
+  }
   const [showBlocked, setShowBlocked] = useState(false)
   const [busy, setBusy] = useState('')
   const [gone, setGone] = useState([])
@@ -2086,8 +2089,9 @@ export function MailPage() {
     for (const k of lsGet('mail-kept') || []) dropKv(k)
     lsSet('mail-kept', [], 0); listCache.clear(); setKept(0)
   }
+  if (adding) return <div ref={page} className="hb-page rmx-set"><AddAccount setup={setup?.accounts ? setup : null} on={state} onBack={() => setAdding(false)} onDone={added} /></div>
   return (
-    <div className="hb-page rmx-set">
+    <div ref={page} className="hb-page rmx-set">
       {!MAIL_APP && <label className="set-box hb-on hb-switch">
         <span className="hb-t"><b><MailWord /></b><small>{on ? 'The ROARMAIL folder is in your folder bar.' : 'Turn on to see your mail in a ROARMAIL folder.'}</small></span>
         <span className="switch"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); mailSwitchSet(e.target.checked) }} /><span /></span>
@@ -2109,8 +2113,9 @@ export function MailPage() {
             )
           })}
           {!setup?.accounts?.length && <p className="hb-hint">No accounts yet.</p>}
+          <button type="button" className="set-row rmx-setacc rma-addset" onClick={() => setAdding(true)}><span className="rma-plus">{ADD_I.plus}</span><b>Add Account</b></button>
         </div>
-        <p className="hb-hint">The switch puts an account in All Inboxes and in the app's Unread. Add an account at the foot of Mailboxes in ROARMAIL, or bring it from RoarMail on your computer.</p>
+        <p className="hb-hint">The switch puts an account in All Inboxes and in the app's Unread. Add Account also brings the ones from RoarMail on your computer.</p>
         <div className="set-title">Notifications</div>
         <div className="set-box">
           <label className="set-row rmx-setrow"><span className="rmx-st"><b>New Mail</b><small>A notification the moment a mail arrives, even with RoarMe closed.</small></span>

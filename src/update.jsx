@@ -35,6 +35,24 @@ export const appVersion = () => {
   if (typeof navigator === 'undefined' || !/Electron\//.test(navigator.userAgent)) return ''
   return (navigator.userAgent.match(/(?:RoarMe|roar)\/(\d+\.\d+\.\d+)/i) || [])[1] || ''
 }
+/* what the foot of Settings says (Alex, 2 Jan 2027): the number alone. A computer's app has it at once; the iPhone's is
+   asked from the shell once: the version (1.0.0), never TestFlight's own number beside it (455). A browser has none. */
+let iosV = null
+export const iosVersion = () => {
+  const C = typeof window !== 'undefined' ? window.Capacitor : null
+  if (!C?.isNativePlatform?.()) return Promise.resolve(null)
+  iosV ||= Promise.resolve(C.Plugins?.App?.getInfo?.() || C.nativePromise?.('App', 'getInfo', {})).catch(() => null)
+  return iosV
+}
+export function useVersion() {
+  const [v, setV] = useState(appVersion)
+  useEffect(() => {
+    let on = true
+    iosVersion().then((i) => { if (on && i) setV(i.version || '') })
+    return () => { on = false }
+  }, [])
+  return v
+}
 const newer = (a, b) => {
   const x = a.split('.').map(Number); const y = b.split('.').map(Number)
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) }

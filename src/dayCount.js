@@ -5,15 +5,14 @@ import { useEffect } from 'react'
 import { supabase } from './lib.js'
 import { getPrefs } from './prefs.js'
 import { deviceKind } from './prefSync.js'
-import { appVersion } from './update.jsx'
+import { appVersion, iosVersion } from './update.jsx'
 import { looking } from './here.js'
 
 const GAP = 30 * 6e4
 async function version(kind) {
   if (kind === 'desktop') return appVersion()
   if (kind !== 'ios') return ''
-  const C = window.Capacitor
-  const i = await (C?.Plugins?.App?.getInfo?.() || C?.nativePromise?.('App', 'getInfo', {}))
+  const i = await iosVersion()
   return i?.version ? `${i.version}${i.build ? ` (${i.build})` : ''}` : ''
 }
 async function count() {

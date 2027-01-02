@@ -14,6 +14,7 @@ import { choose } from './sure.jsx'
 import { contactDigits, countryOf, friendsFromContacts, keptPhoneHits, sha256hex } from './phone.jsx'
 import { FULL } from './fullIcons.jsx'
 import { featOn } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 
 /* RoarMe's address book (Alex, 22 Nov: "contacts as a real database for each user, in the cloud, to take out or join
    with another app whenever they want; a full contacts suite", from the sample https://claude.ai/artifact/DFB7sDjj3c7TyQhTTWmHnv,
@@ -355,7 +356,7 @@ export function BookCard({ me, entry: e, person, onShare, onEdit, onClose, onMes
         <LookAvatar look={look} photo={photo} name={name} size={96} />
         <h2 className="cc-name">{name}</h2>
         {(sub || e.nickname) && <p className="cc-sub">{sub || e.nickname}</p>}
-        {person ? (seen ? <p className="cc-sub">{seen}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}
+        {person ? (seen ? <p className="cc-sub">{drawOurs(seen)}</p> : <p className="bk-on"><i />On RoarMe</p>) : null}
         <div className="cc-acts">
           {person && <button type="button" onClick={onMessage} aria-label="Message">{I.chats}</button>}
           {person && featOn('calls')

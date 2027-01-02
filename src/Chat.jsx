@@ -35,6 +35,7 @@ import { inApp, onNotificationTap, onPhone, pushFirstTap, pushSync, setBadge, sy
 import { RoarMeInbox, useInboxCount } from './inbox.jsx'
 import { UpdateCard } from './update.jsx'
 import { featOn, useAppConf } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 import { useDayCount } from './dayCount.js'
 import { NoticeBar } from './noticeBar.jsx'
 import { useFolderSync } from './folderSync.js'
@@ -2279,7 +2280,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                 <span className="room-main">
                   <span className="room-top"><strong>{tmlWord(x.name)}</strong></span>
                   <span className="room-bottom"><span className={`room-prev${x.p && onlineNow(x.p) ? ' is-online' : ''}`} data-raw="">{x.p
-                    ? [x.e && (x.e.job_title || x.e.company) ? [x.e.job_title, x.e.company].filter(Boolean).join(' · ') : (x.p.username ? `@${x.p.username}` : ''), statusOf(x.p) || lastSeenText(x.p)].filter(Boolean).join(' · ')
+                    ? drawOurs([x.e && (x.e.job_title || x.e.company) ? [x.e.job_title, x.e.company].filter(Boolean).join(' · ') : (x.p.username ? `@${x.p.username}` : ''), statusOf(x.p) || lastSeenText(x.p)].filter(Boolean).join(' · '))
                     : [x.e.job_title, x.e.company].filter(Boolean).join(' · ') || x.e.phones?.[0]?.value || x.e.emails?.[0]?.value || ''}</span></span>
                 </span>
                 {cHold?.key === x.key && (() => {

@@ -278,6 +278,20 @@ async function road(label, { w, h, phone }) {
     await page.waitForTimeout(1200)
     if (!(await page.getByText('Message Text Size').count())) throw new Error('Appearance did not open')
   })
+  await step('Status: the face opens the emoji, the words beside it the keyboard', async () => {
+    if (phone) { await page.locator('.set-head [data-back]').first().click(); await page.waitForTimeout(600) }
+    await page.locator('.st-open').first().click()
+    await page.locator('.sn-em').click()
+    await page.locator('.gfx .gfx-seg button', { hasText: 'RoarMoji' }).click()
+    await page.locator('.gfx .emo-r button').nth(2).click()
+    await page.locator('.sn-em .rme').waitFor({ timeout: 3000 })
+    await page.locator('.gfx').waitFor({ state: 'detached', timeout: 3000 })
+    await page.locator('.sn-tx input').click()
+    if (!(await page.evaluate(() => document.activeElement.matches('.sn-tx input')))) throw new Error('the words do not take the keyboard')
+    await page.locator('.modal-head .round').first().click()
+    await page.locator('.sn').waitFor({ state: 'detached', timeout: 3000 })
+    if (phone) { await page.locator('.set-menu .set-nav', { hasText: 'Appearance' }).first().click(); await page.waitForTimeout(700) }
+  })
   // the doors of the menu open their pages, and the ones that stand inside a page lead back to it (27 Dec 2026)
   await step('The doors of Settings', async () => {
     const back = async () => { await page.locator('.set-page .set-head [data-back]').first().click(); await page.waitForTimeout(600) }

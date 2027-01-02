@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { Avatar, Lens, Modal } from './ui.jsx'
+import { Suspense, lazy, useRef, useState } from 'react'
+import { Avatar, Lens, Modal, OnTop } from './ui.jsx'
+import { featOn } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 import { haptic, supabase } from './lib.js'
 
 /* Status (Alex, 20 Nov, from Discord's "Change online status"): how I show to others.
@@ -7,7 +9,10 @@ import { haptic, supabase } from './lib.js'
    no banner on every device), Invisible (I look offline: no dot, no last seen). A custom status: an emoji and a few words,
    cleared after a while or never. Kept in roar_profiles (supabase/status.sql); others read it through roar_people.
    The window (Alex, 26 Dec 2026, version 1 of three samples): my own picture as others see it, the custom status as a
-   thought above it, written right there, the four signs under it, Clear after and Save. */
+   thought above it, written right there, the four signs under it, Clear after and Save.
+   The face opens the window emoji are picked from (gifPick.jsx, Emoji and RoarMoji, no GIFs), the words beside it the
+   keyboard (Alex, 2 Jan 2027). On a phone it lies where the keyboard does, over the foot of this window, which stays still. */
+const GifPick = lazy(() => import('./gifPick.jsx'))
 export const PRESENCE = [
   ['online', 'Online', 'Others see you as usual'],
   ['away', 'Away', 'A moon on your picture'],
@@ -33,6 +38,14 @@ export function StatusSheet({ me, setMe, onClose }) {
   const [clear, setClear] = useState('never')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [picking, setPicking] = useState(false)
+  const face = useRef(null)
+  const shutAt = useRef(0)
+  const shut = () => { shutAt.current = Date.now(); setPicking(false) }
+  // a press beside both closes the emoji alone, not the Status window with them
+  const leave = () => { if (picking) shut(); else if (window.event?.type !== 'mousedown' || Date.now() - shutAt.current > 400) onClose() }
+  const open = () => { if (picking) { shut(); return } if (window.innerWidth <= 760) document.activeElement?.blur?.(); setPicking(true) }
+  const pick = (e) => { setEmoji(e === emoji ? '' : e); shut() } // the same one again takes it away
   const save = async (patch, close) => {
     setBusy(true); setErr('')
     const { error } = await supabase.from('roar_profiles').update(patch).eq('id', me.id)
@@ -48,10 +61,11 @@ export function StatusSheet({ me, setMe, onClose }) {
   const wipe = () => { setEmoji(''); setText(''); if (was) save({ status_emoji: '', status_text: '', status_until: null }) }
   const put = () => save({ status_emoji: emoji.trim(), status_text: text.trim(), status_until: any ? untilOf(clear) : null }, true)
   return (
-    <Modal title="Status" onClose={onClose}>
+    <>
+    <Modal title="Status" onClose={leave}>
       <form className="sn" onSubmit={(e) => { e.preventDefault(); if ((any || was) && !busy) put() }}>
         <div className="sn-bub">
-          <input className="sn-em" value={emoji} maxLength={4} placeholder="🙂" aria-label="Emoji" onChange={(e) => setEmoji(e.target.value)} />
+          <button type="button" ref={face} className="sn-em" aria-label="Emoji" title="Emoji" aria-expanded={picking} data-raw="" onClick={open}>{emoji ? drawOurs(emoji) : '🙂'}</button>
           <span className="sn-tx">
             <i aria-hidden="true">{text ? <span key="t" data-raw="">{text}</span> : <span key="p">What are you up to?</span>}</i>
             <input value={text} maxLength={80} placeholder="What are you up to?" aria-label="Custom Status" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
@@ -75,5 +89,7 @@ export function StatusSheet({ me, setMe, onClose }) {
         {err && <p className="auth-err">{err}</p>}
       </form>
     </Modal>
+    {picking && <OnTop><div className="sn-kb"><Suspense fallback={null}><GifPick me={me} btn={face} under gifs={false} ours={featOn('moji')} onEmoji={pick} onClose={shut} onError={setErr} /></Suspense></div></OnTop>}
+    </>
   )
 }

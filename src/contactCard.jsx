@@ -9,6 +9,7 @@ import { inviteLink } from './invite.jsx'
 import { report } from './report.jsx'
 import { HubMemberBox } from './hub.jsx'
 import { featOn } from './appConf.js'
+import { drawOurs } from './ours.jsx'
 
 /* A contact's card (Alex, 21 Oct, like the iPhone's Contacts): a tap on someone in Contacts opens it. The big
    picture and the name, round Message · Call · Video, then what we know: the username, their bio, my note for them,
@@ -108,7 +109,7 @@ export function ContactCard({ me, person: p, fav, onFav, blocked, onBlocks, onMe
         {editing
           ? <input className="cc-name cc-name-in" value={nick} onChange={(e) => setNick(e.target.value)} placeholder={p.real_name || `@${p.username}`} maxLength={60} autoFocus aria-label="Name" />
           : <h2 className="cc-name">{name}</h2>}
-        <p className="cc-sub">{[statusOf(p), lastSeenText(p), batteryText(p)].filter(Boolean).join(' · ') || `@${p.username}`}</p>
+        <p className="cc-sub">{drawOurs([statusOf(p), lastSeenText(p), batteryText(p)].filter(Boolean).join(' · ')) || `@${p.username}`}</p>
         {p.nickname && <p className="cc-sub cc-real">{`Their name: ${p.real_name || `@${p.username}`}`}</p>}
 
         <div className="cc-acts">

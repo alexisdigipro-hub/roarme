@@ -132,6 +132,7 @@ export const EL = {
   "Trending": "Beliebt",
   "No recent searches": "Keine letzten Suchen",
   "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.": "Die Suche öffnet eine eigene Seite: die letzten Suchen mit Leeren, und über der Tastatur Chats, Medien, Dateien und Links. Das X leert das Feld und schließt die Suche, wenn es leer ist.",
+  "In Settings > Status the face opens Emoji and RoarMoji to choose from, and the words beside it open the keyboard. Your status shows the RoarMoji you chose.": "Unter Einstellungen > Status öffnet das Gesicht Emoji und RoarMoji zur Auswahl, und der Text daneben öffnet die Tastatur. Dein Status zeigt das gewählte RoarMoji.",
   "The search in Contacts lines up with the buttons above it, left and right, and its word sits in the middle of the bar.": "Die Suche in den Kontakten schließt links und rechts mit den Tasten darüber ab, und das Wort steht in der Mitte der Leiste.",
   "Recent": "Zuletzt",
   "Love": "Liebe",

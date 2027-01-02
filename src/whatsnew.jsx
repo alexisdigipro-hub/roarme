@@ -29,6 +29,7 @@ export const NEWS = [
         "The topics of a chat change places: on a phone hold one and pull it, on a computer just pull it. General stays first, and everyone in the chat sees the same order.",
         "A chat holds up to 3 topics beside General. The ones you already have stay.",
         "Search opens a page of its own: your recent ones with Clear, and Chats, Media, Files and Links over the keyboard. The X empties the box, and closes the search when it is empty.",
+        "In Settings > Status the face opens Emoji and RoarMoji to choose from, and the words beside it open the keyboard. Your status shows the RoarMoji you chose.",
         "The search in Contacts lines up with the buttons above it, left and right, and its word sits in the middle of the bar.",
       ] },
       { title: 'RoarMe Pro', pro: true, items: [

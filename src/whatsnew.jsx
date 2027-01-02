@@ -27,6 +27,11 @@ export const NEWS = [
         "A project looks like a folder in the list: its picture stands in a folder of quiet gold, in PROjects and in All, and Archived Projects is the same folder, shut.",
       ] },
       { title: 'RoarMail', lab: true, items: [
+        "New Message, Mail and Settings are the bar at the foot of the RoarMail app, each with its word, and New Message has the sign it has on the computer.",
+        "Settings of the RoarMail app stand in groups: Accounts, Mail and App. Contacts is in there too.",
+        "A mail you have not finished can stay in Drafts, and a tap on any draft opens it to go on writing, on the phone as on the computer.",
+        "The Templates you wrote on the computer are in New Message, beside the paper clip.",
+        "A mail that looks dangerous says why over its words, and a newsletter has Unsubscribe.",
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',
       ] },
       { title: 'On iPhone', items: [

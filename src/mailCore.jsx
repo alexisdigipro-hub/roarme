@@ -61,7 +61,7 @@ export const mailBackNow = () => { const h = backs[backs.length - 1]; if (h) h()
 // a tap on Mail in the bar at the foot always opens the mail's home (Alex, 26 Nov: "when I tap Mail, always to the
 // mail's start"); a pull to refresh still comes back to the same step
 // what the mail does when it opens: at its start, or straight on a mail
-export const nextStep = { home: false, open: null, contacts: false, compose: false }
+export const nextStep = { home: false, open: null, contacts: false, compose: null } // compose: { to } opens New Message
 export const mailHomeNext = () => { nextStep.home = true; window.dispatchEvent(new CustomEvent('roarme-mail-cmd', { detail: { what: 'home' } })) }
 // a mail tapped in Unread opens in the ROARMAIL folder, at its own Inbox
 export const openMailFromUnread = (m) => { nextStep.open = m; window.dispatchEvent(new CustomEvent('roarme-mail-open', { detail: m })) }

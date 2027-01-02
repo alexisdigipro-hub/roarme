@@ -1,5 +1,5 @@
 import { AppIcons, canIcon, useAppIcon } from './appIcon.jsx'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { sure } from './sure.jsx'
 import { dropPics, errText, foldHas, nameOf, statusOf, supabase } from './lib.js'
 import { Avatar, FOOT_I, I, Lens, Modal, Slide, NAME_COLORS, Wordmark, colorOf, revealFrom, svg } from './ui.jsx'
@@ -39,6 +39,7 @@ const LegalDoc = part(() => import('./legal.jsx').then((m) => ({ default: m.Lega
 const WhatsNewPage = part(() => import('./whatsnew.jsx').then((m) => ({ default: m.WhatsNewPage })))
 const MailPage = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPage })))
 const MeProPage = part(() => import('./meProPage.jsx').then((m) => ({ default: m.MeProPage })))
+const MailContactsPage = part(() => import('./mail.jsx').then((m) => ({ default: m.MailContactsPage })))
 const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.MailPromo })))
 
 /* Settings as in Telegram (Alex, 16 Oct): a list on the left, the chosen page on the right.
@@ -50,7 +51,7 @@ const MailPromo = part(() => import('./mail.jsx').then((m) => ({ default: m.Mail
 export const PAGES = [
   ['general', 'General', '#8e8e93', svg(FULL.gear, 16), 'The app, what is turned on, the language and the shortcuts.', 1],
   ['calls', 'Calls', '#34c759', svg(FULL.handset, 16), '', 1],
-  ['account', 'Account', '#0a84ff', svg(FULL.account, 16), '', 4],
+  ['account', MAIL_APP ? 'Roar Account' : 'Account', '#0a84ff', svg(FULL.account, 16), '', 4],
   ['wallpaper', 'Wallpaper', '#40c8e0', svg(FULL.image, 16), '', 1],
   ['chats', 'Chats', '#5e5ce6', svg(FULL.chat, 16), 'Typing and reading, folders, auto-reply, data and storage.', 2],
   ['appearance', 'Appearance', '#40c8e0', svg(FULL.brush, 16), 'Theme, colours, text and wallpaper.', 1],
@@ -63,11 +64,23 @@ export const PAGES = [
   ['privacy', 'Privacy and Security', '#0a84ff', svg(FULL.shieldTick, 16), 'Who sees what, your devices, and how your account stays safe.', 4],
   ['contacts', 'Contacts', '#34c759', svg(FULL.person, 16), 'Your iPhone\'s contacts kept in your Roar Account, and RoarMe\'s saved to your iPhone.', 4],
   ['sessions', 'Devices', '#ff9f0a', svg(FULL.laptop, 16), 'Every device signed in to your account.', 4],
+  // RoarMail's own pages (mailOnly.js)
+  ...(MAIL_APP ? [
+    ['maccounts', 'Mail Accounts', '#3aa7e8', svg(FULL.inbox, 16), '', 1],
+    ['mcontacts', 'Contacts', '#34c759', svg(FULL.people, 16), '', 1],
+    ['mreading', 'Reading', '#3aa7e8', svg(FULL.mailOpen, 16), '', 2],
+    ['mwriting', 'Writing', '#3aa7e8', svg(FULL.pencil, 16), '', 2],
+    ['mjunk', 'Junk and Blocked', '#8e8e93', svg(FULL.ban, 16), '', 2],
+  ] : []),
 ]
+// what each of them shows of the mail's settings (mail.jsx MailPage), some under a page both apps have
+const MAIL_PARTS = MAIL_APP ? { maccounts: ['accounts'], mreading: ['reading', 'actions'], mwriting: ['writing'], mjunk: ['junk'], notify: ['notes', 'newmail'], privacy: ['privacy'], general: ['phone'] } : {}
 // the menu, in the order of the iPhone's own Settings, with what belongs together behind one door (Alex, 27 Dec 2026: "the
 // iPhone has many menus, gather them a little", version 3 of https://claude.ai/artifact/LpGzfhSJzk54CHKUFvKMNr)
 // the RoarMail app keeps the doors that have to do with mail (mailOnly.js)
-const MENU = MAIL_APP ? [['account'], ['mail', 'appearance', 'notify'], ['privacy', 'general']] : [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
+const MENU = MAIL_APP ? [['maccounts', 'mcontacts', 'account'], ['mreading', 'mwriting', 'notify', 'mjunk'], ['appearance', 'privacy', 'general']] : [['status', 'account', 'pro'], ['general', 'appearance', 'notify'], ['privacy', 'chats', 'calls', 'data'], ['projects', 'mail', 'tasks'], ['roarme'], ['inbox', 'admin']]
+// RoarMail's three groups by name, as on the computer (Alex, 2 Jan 2027: "tidy the settings, group them")
+const MENU_HEAD = MAIL_APP ? ['Accounts', 'Mail', 'App'] : []
 // the doors that stand inside another page, at its top
 const KIDS = MAIL_APP ? { account: ['sessions'], general: ['language'], appearance: ['wallpaper'] } : { account: ['sessions'], general: ['language', 'news'], appearance: ['wallpaper'], privacy: ['contacts'], chats: ['folders', 'autoreply'], data: ['media'] }
 // the page a page is reached from, for Back, for the way it slides and for the door lit in the menu
@@ -78,6 +91,12 @@ const topOf = (id) => (parentOf(id) ? topOf(parentOf(id)) : id)
 const TUCKED = ['transfer']
 export const pageTitle = (id) => (id === 'folder:new' ? 'New Folder' : id?.startsWith('folder:') ? 'Edit Folder' : id === 'profile' ? 'My Profile' : id === 'keys' ? 'Keyboard Shortcuts' : id?.startsWith('admin') ? adminTitle(id) : id === 'features' ? 'Calls' : id === 'news' ? "What's New" : id === 'pro' ? 'RoarMe Pro' : id === 'hub' || id === 'projects' ? 'PROjects' : id === 'mail' ? 'RoarMail' : id === 'tasks' ? 'Tasks' : PAGES.find(([k]) => k === id)?.[1] || 'Settings')
 
+// the mail's own settings, for RoarMail's search
+const MAIL_ROWS = [
+  ['maccounts', 'Add Account', 'gmail icloud outlook yahoo imap mail'], ['mreading', 'Mark as Read', 'seen unread'], ['mreading', 'Load Images', 'pictures'], ['mreading', 'Preview Lines', 'list'], ['mreading', 'In a Conversation', 'thread order'], ['mreading', 'Full Slide', 'swipe archive trash'],
+  ['mreading', 'Ask Before Deleting', 'delete confirm'], ['mwriting', 'Add My Signature', 'signature'], ['mwriting', 'Undo Send', 'cancel'], ['mwriting', 'Send New Mail From', 'default account'], ['mwriting', 'Quote the Mail in Replies', 'reply'],
+  ['mjunk', 'Blocked Senders', 'block spam'], ['privacy', 'Privacy Mode', 'trackers images'], ['privacy', 'Block Trackers', 'pixel'], ['privacy', 'Clean Links', 'utm'], ['notify', 'Check Every', 'refresh minutes'], ['general', 'Kept Mail', 'storage offline'],
+]
 /* Search in Settings (Alex, 8 Dec 2026: "a search in Settings"): every setting by name, with the page it lives on and a
    few words people may type for it. A tap opens the page and lights the row. A new setting gets a line here. */
 const FIND = [
@@ -116,11 +135,12 @@ const FIND = [
   ['general', 'Keyboard Shortcuts', 'keys shortcuts'], ['general', 'Open When the Computer Starts', 'startup'],
   ['general', 'Keep Running When Closed', 'background'], ['general', 'Reset All Settings', 'reset default'],
   ['projects', 'PROjects', 'projects production hub'], ['news', "What's New", 'updates news version'],
+  ...(MAIL_APP ? MAIL_ROWS : []),
 ]
 // in the RoarMail app the search knows only what stands there
-const MAIL_PAGES = ['account', 'mail', 'appearance', 'notify', 'privacy', 'general', 'sessions', 'language', 'wallpaper']
-const MAIL_FIND = ['Font', 'Spacing', 'App Text Size', 'Day and Night', 'Colour', 'Menu Labels', 'One-Hand Mode', 'Wallpaper', 'Notifications With the App Closed', 'Unread Count on the App Icon', 'Passcode Lock', 'Two-Step Verification', 'Change Password', 'Delete My Account', 'Legal', 'Active devices', 'Language', 'Power Saving Mode', 'Reset Appearance']
-const inMenu = (id, label) => !MAIL_APP || (MAIL_PAGES.includes(id) && (!label || MAIL_FIND.includes(label)))
+const MAIL_PAGES = ['maccounts', 'mcontacts', 'mreading', 'mwriting', 'mjunk', 'account', 'appearance', 'notify', 'privacy', 'general', 'sessions', 'language', 'wallpaper']
+const MAIL_FIND = ['Font', 'Spacing', 'App Text Size', 'Day and Night', 'Colour', 'One-Hand Mode', 'Wallpaper', 'Notifications With the App Closed', 'Unread Count on the App Icon', 'Passcode Lock', 'Two-Step Verification', 'Change Password', 'Delete My Account', 'Legal', 'Active devices', 'Language', 'Power Saving Mode', 'Reset Appearance']
+const inMenu = (id, label) => !MAIL_APP || (MAIL_PAGES.includes(id) && (!label || MAIL_FIND.includes(label) || MAIL_ROWS.some((x) => x[1] === label)))
 const pageIco = (id) => PAGES.find(([k]) => k === id)
 // lights the row a search led to, once its page is drawn
 const lightRow = (label) => {
@@ -291,8 +311,8 @@ export function SettingsMenu({ findAt, me, setMe, page, onPage, onRoarMe, onInbo
       <SetSearch q={sq} onPick={pick} />
       {!sq.trim() && <>
       {statusOpen && <StatusSheet me={me} setMe={setMe} onClose={() => setStatusOpen(false)} />}
-      <AccountsBox me={me} />
-      {MENU.map((ids, g) => <DoorBox key={g} ids={ids} door={door} />)}
+      {!MAIL_APP && <AccountsBox me={me} />}
+      {MENU.map((ids, g) => <Fragment key={g}>{MENU_HEAD[g] && <h4 className="set-ghead">{MENU_HEAD[g]}</h4>}<DoorBox ids={ids} door={door} /></Fragment>)}
       <div className="set-box">
         <button type="button" className="set-row set-pick set-nav danger" onClick={async () => { if ((await sure(accounts().length > 1 ? 'Sign out of this account? Your other accounts stay.' : 'Sign out of RoarMe on this device?'))) signOutHere() }}><span className="nav-ico" style={{ '--c': '#ff453a' }}>{svg(FULL.leave, 16)}</span><span className="set-text">Sign Out</span></button>
       </div>
@@ -311,13 +331,14 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
   const lastPage = useRef(page)
   const goingBack = useMemo(() => parentOf(lastPage.current) === page, [page]) // kept while the page stays, so the slide is not started again
   useEffect(() => { lastPage.current = page }, [page])
+  const mailPart = MAIL_PARTS[page] && <Suspense fallback={null}><MailPage only={MAIL_PARTS[page]} /></Suspense>
   return (
     <div className={`set-page${chosen ? ' chosen' : ''}`}>
       <header className="room-head set-head">
         {/* back goes one step up: a page reached from inside another returns to that one, not to the menu (Alex, 12 Nov) */}
         {parentOf(page)
           ? <button type="button" className="round" onClick={() => onPage(parentOf(page))} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>
-          : <button type="button" className="round back" onClick={() => (page === 'mail' && mailCanBack() ? mailBackNow() : onBack())} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>}
+          : <button type="button" className="round back" onClick={() => ((page === 'mail' || page === 'maccounts') && mailCanBack() ? mailBackNow() : onBack())} aria-label="Back" data-back="">{svg(<path strokeWidth="2.4" d="M15 5l-7 7 7 7" />)}</button>}
         <strong>{page === 'projects' || page === 'hub' ? <span className="tab-gold"><b>PRO</b><i>JECTS</i></span> : page === 'mail' ? <MailWord /> : page === 'tasks' ? <TasksWord /> : title}</strong>
         {/* the folder is kept as it is typed; the tick takes you out (Alex, 21 Oct) */}
         {page.startsWith('folder:') && <button type="button" className="round set-done" onClick={() => (onFolderDone ? onFolderDone() : onPage('folders'))} aria-label="Done" title="Done">{svg(<path d="M5 12.5l4.5 4.5L19 7.5" />)}</button>}
@@ -326,9 +347,9 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
         <Hero id={page} />
         {KIDS[page] && <DoorBox ids={KIDS[page]} door={door} />}
         {page === 'profile' && profile}
-        {page === 'general' && <><General p={p} onPage={onPage} /><Legal /><ResetAll p={p} toast={toast} /></>}
+        {page === 'general' && <><General p={p} onPage={onPage} />{mailPart}<Legal /><ResetAll p={p} toast={toast} /></>}
         {(page === 'calls' || page === 'features') && <CallsPage p={p} />}
-        {page === 'account' && <Account me={me} toast={toast} />}
+        {page === 'account' && <>{MAIL_APP && <AccountsBox me={me} />}<Account me={me} toast={toast} /></>}
         {page === 'wallpaper' && <WallpaperPage p={p} toast={toast} />}
         {page === 'chats' && <Chats p={p} />}
         {page === 'keys' && <Keys p={p} />}
@@ -340,10 +361,12 @@ export function SettingsPage({ page, chosen, onPage, onBack, onFolderDone, profi
           </Box>
         )}
         {page === 'mail' && (inThemeLab(me) || MAIL_APP) && <Suspense fallback={null}>{MAIL_APP || mailHere() ? <MailPage /> : <MailPromo />}</Suspense>}
+        {page === 'mcontacts' && <Suspense fallback={null}><MailContactsPage me={me} /></Suspense>}
         {page === 'pro' && proShown(me) && <Suspense fallback={null}><MeProPage me={me} toast={toast} /></Suspense>}
-        {page === 'notify' && <><Notify p={p} toast={toast} />{!MAIL_APP && <Sounds p={p} />}</>}
+        {page === 'notify' && <><Notify p={p} toast={toast} />{!MAIL_APP && <Sounds p={p} />}{mailPart}</>}
         {page === 'autoreply' && <AutoReply toast={toast} />}
-        {page === 'privacy' && <>{!MAIL_APP && <Privacy me={me} setMe={setMe} toast={toast} />}<Passcode toast={toast} /></>}
+        {page === 'privacy' && <>{!MAIL_APP && <Privacy me={me} setMe={setMe} toast={toast} />}<Passcode toast={toast} />{mailPart}</>}
+        {['maccounts', 'mreading', 'mwriting', 'mjunk'].includes(page) && mailPart}
         {page === 'data' && <Data p={p} toast={toast} />}
         {page === 'sessions' && <Sessions me={me} setMe={setMe} toast={toast} />}
         {page === 'contacts' && <ContactsSync me={me} toast={toast} />}
@@ -1248,7 +1271,7 @@ function Appearance({ p, toast, me, setMe }) {
               <span className="set-text">Contacts</span>
               <Lens className="seg" dep={p.contactShape === 'plain' || !p.contactShape ? 'plain' : 'pill'}>{[['plain', 'Plain'], ['pill', 'Capsule']].map(([k, l]) => <button key={k} type="button" className={((p.contactShape || 'plain') === 'plain' ? 'plain' : 'pill') === k ? 'on' : ''} onClick={() => setPrefs({ contactShape: k })}>{l}</button>)}</Lens>
             </div>}
-            <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>
+            {!MAIL_APP && <Switch on={p.footWords !== false} set={(v) => setPrefs({ footWords: v })} hint="The words under the icons of the menu">Menu Labels</Switch>}
             {narrow && (
               <div className="set-row set-col ohm-set">
                 <span className="set-text">One-Hand Mode<small>Brings the buttons at the top down, by your thumb</small></span>

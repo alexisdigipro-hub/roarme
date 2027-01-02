@@ -1,3 +1,4 @@
+import { MAIL_APP } from './mailOnly.js'
 import { useEffect, useRef, useState } from 'react'
 import { MSG_NEW, RINGS, SPEC, synth } from './sounds.js'
 import { startLook } from './startLook.js'
@@ -446,7 +447,7 @@ export function applyLook(p0) {
   if (frost) r.dataset.frost = '1'; else delete r.dataset.frost
   if (!frost && p.accent === 'h-bw') r.dataset.bw = '1'; else delete r.dataset.bw
   delete r.dataset.frostShape
-  if (p0.footWords === false) r.dataset.nowords = '1'; else delete r.dataset.nowords
+  if (p0.footWords === false && !MAIL_APP) r.dataset.nowords = '1'; else delete r.dataset.nowords
   if (p0.oneHand === 'right' || p0.oneHand === 'left') r.dataset.ohm = p0.oneHand; else delete r.dataset.ohm
   const hex = (/^#[0-9a-f]{6}$/i.test(p.accentHex || '') && p.accentHex) || ACCENTS.find(([k]) => k === p.accent)?.[2]
   if (hex) { r.style.setProperty('--accent', hex); r.style.setProperty('--accent-2', hex); r.style.setProperty('--accent-ink', inkOn(hex)) } else { ['--accent', '--accent-2', '--accent-ink'].forEach((v) => r.style.removeProperty(v)) }

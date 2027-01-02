@@ -30,8 +30,13 @@ export const FOOT_I = {
   tasks: full(<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM6.900 12.400l3.900 3.900 6.700-6.700-1.700-1.700-5 5-2.200-2.200z" />),
   // Mail, RoarMail's home in the bar: an envelope, its fold cut out
   mail: full(<path d="M4.500 4.500h15a2.500 2.500 0 0 1 2.200 1.300L12 12.700 2.300 5.800a2.500 2.500 0 0 1 2.200-1.300zM2 7.800l10 7.100 10-7.100V17a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17z" />),
-  // New Mail, the middle of the bar inside ROARMAIL (Alex, 25 Nov): a pencil, filled
-  newmail: solid('M16.8 2.6a2.3 2.3 0 0 1 3.2 0l1.4 1.4a2.3 2.3 0 0 1 0 3.2L9.2 19.4 3 21l1.6-6.2zM15.4 6.2l2.4 2.4 1.6-1.6-2.4-2.4z'),
+  // New Message in RoarMail's bar: the sheet with a pen over its corner, RoarMail's own sign of it on the computer
+  // (Alex, 2 Jan 2027, on the bare pencil: "a disgrace"), full as the rest, a clear line round the pen
+  newmail: full(<>
+    <mask id="fi-new" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28"><rect x="-2" y="-2" width="28" height="28" fill="#fff" /><path d="M18.700 1.900a2.500 2.500 0 0 1 3.500 3.500l-8.600 8.600-4.700 1.200 1.200-4.700z" fill="#000" stroke="#000" strokeWidth="3" strokeLinejoin="round" /></mask>
+    <path mask="url(#fi-new)" d="M6.500 4h10A4.500 4.500 0 0 1 21 8.500v9a4.500 4.500 0 0 1-4.500 4.500h-10A4.500 4.500 0 0 1 2 17.500v-9A4.500 4.500 0 0 1 6.500 4z" />
+    <path d="M18.700 1.900a2.500 2.500 0 0 1 3.500 3.500l-8.600 8.600-4.700 1.200 1.200-4.700z" />
+  </>),
   // Pro (Alex, 22 Nov): a briefcase, its handle and the band across it cut out
   pro: solid('M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5H20a2 2 0 0 1 2 2V18a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18V8.5a2 2 0 0 1 2-2h3.5V5A1.5 1.5 0 0 1 9 3.5zM9.5 5.5v1h5v-1zM2 12.2v1.6h8.5V15h3v-1.2H22v-1.6z'),
   // a toothed gear with three spokes (Alex, 12 Nov)

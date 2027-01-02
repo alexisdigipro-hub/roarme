@@ -52,6 +52,7 @@ for the thing in hand (a word, a class, a file) before changing that thing.** Wh
   takes is read from there, never written again elsewhere. words.jsx: voice to text and translation (worker cloudflare/roarme-ai.js), off until Alex says: wordsOpen(), Admin > Controls, Off or Me until the Privacy Policy and the Terms say it.
   Open to everyone since 26 Dec 2026; the sale's own switch is ME_OPEN in roartransfer-pay. store() copies (iPhone, Mac App Store) show nothing of it.
 - RoarMail for iPhone (27 Dec 2026): the same mail built alone, `npm run build:mail` into dist-mail. mailOnly.js MAIL_APP, mailApp.jsx (its frame), scripts/mail-app.mjs (its words and files), mail-ios/ (shell, icon), mail-ios.yml (check; testflight only when he asks), roarmail_push_subs. A change to the mail is a change to both: run `node scripts/smoke-mail.mjs` too (SMOKE_LIKE=dist SMOKE_SHOTS=<dir> compares them).
+  Its bar is New Message, Mail, Settings, always with words; Contacts is a page of its Settings, which stand in groups (MAIL_PARTS). mailShield.js is roarmail's src/main/shield.ts: change it there first.
 - Styles: styles.css, themes-halo.css, themes-glass.css, in that order; later blocks overrule earlier ones. Roar is the only theme
   (Frost is off, its file not imported). A new block uses a class prefix that grep finds nowhere, and variables whose names are free.
 - Keep writing `:is(.a, .b)` in the sources: scripts/css-buckets.mjs writes it out at build time, so it stays quick to match.

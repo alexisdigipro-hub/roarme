@@ -129,7 +129,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
   // the chat list and the people kept on the device show at once; the cloud's copy follows (cache.js, Alex, 19 Nov)
   const [rooms, setRooms] = useState(() => lsGet(`rooms-${me.id}`) || [])
   // the gold folder shows only while there is a project to show (Alex, 5 Dec 2026: none when the admin turned PROjects off)
-  const proFold = proOn && rooms.some((r) => r.project || proKit.map[r.room_id])
+  const proFold = proOn && rooms.some((r) => r.project || proKit.list[r.room_id])
   const [people, setPeople] = useState(() => { const p = lsGet(`people-${me.id}`) || {}; Object.values(p).forEach((x) => x?.id && setNameColor(x.id, x.name_color)); return p }) // id -> profile
   useEffect(() => { if (Object.keys(people).length) lsSet(`people-${me.id}`, people, 1500) }, [people, me.id])
   const [blocks, setBlocks] = useState(() => new Set()) // the people I blocked
@@ -1015,7 +1015,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     if (error) { toast(errText(error)); return }
     loadBlocks(); setActiveId(''); toast(`${titleOf(r)} blocked`)
   }
-  const unreadAll = visible.filter((r) => !r.archived && !r.muted && !(proOn && isDelivered(proKit.map[r.room_id]))).reduce((a, r) => a + (r.unread || 0), 0)
+  const unreadAll = visible.filter((r) => !r.archived && !r.muted && !(proOn && isDelivered(proKit.list[r.room_id]))).reduce((a, r) => a + (r.unread || 0), 0)
   useEffect(() => {
     document.title = unreadAll ? `(${unreadAll}) RoarMe` : 'RoarMe'
     window.roarDesktop?.setBadge(prefs.badge === false ? 0 : unreadAll) // the count on the app's icon (Mac/Windows app)
@@ -1166,7 +1166,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     // a chat marked as unread by hand belongs here too (Alex, 21 Oct), even when its last message is one's own
     if (f === 'unread') return r.unread > 0 || marked.includes(r.room_id) || (prefs.folderExtra?.unread || []).includes(r.room_id)
     if (f === 'groups') return r.kind === 'group' || (prefs.folderExtra?.groups || []).includes(r.room_id)
-    if (f === 'projects') return r.kind === 'group' && (!!r.project || !!proKit.map[r.room_id])
+    if (f === 'projects') return r.kind === 'group' && (!!r.project || !!proKit.list[r.room_id])
     if (f === 'mail') return false
     const mine = myFolders.find((x) => x.id === f)
     if (mine) {
@@ -1195,8 +1195,9 @@ export default function Chat({ me, setMe, calls: callKit }) {
   // with each chat in one folder, Unread is the one folder whose chats All shows too (Alex, 21 Nov: "Unread will be the
   // only folder that shows inside All"); a chat read again goes back to its own folder and leaves All
   const inFolder = (r, f) => {
+    if (proOn && proKit.unsure(r)) return false // its stage is on its way: not shown in one place and then moved to another
     // a delivered project lives only in PROjects > Archived Projects (Alex, 26 Nov: "nowhere else"); search still finds it
-    if (proOn && f !== 'projects' && isDelivered(proKit.map[r.room_id])) return false
+    if (proOn && f !== 'projects' && isDelivered(proKit.list[r.room_id])) return false
     if (!prefs.folderAlone) return fits(r, f)
     const home = homeOf(r)
     return home === f || (f === 'all' && home === 'unread')
@@ -1211,7 +1212,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
     const t = fold(q.trim())
     const list = visible.filter((r) => (t ? fold(titleOf(r)).includes(t) || fold(otherOf(r)?.username).includes(t.replace(/^@/, '')) : inFolder(r, folder)))
     return pinnedFirst(list)
-  }, [visible, folder, q, titleOf, myFolders, pins, proKit.map, proOn, prefs.folderExtra, marked, prefs.folderAlone, prefs.folderOrder, hiddenF.join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visible, folder, q, titleOf, myFolders, pins, proKit.list, proKit.unsure, proOn, prefs.folderExtra, marked, prefs.folderAlone, prefs.folderOrder, hiddenF.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   // the keyboard's arrows on a computer (Alex, 26 Nov): ← → change folder, ↑ ↓ open the chat above or below in the
   // list; plain arrows only while no field has the cursor, Option / Alt + arrow from anywhere, the writing box too
   const arrowsNow = useRef({})
@@ -1994,11 +1995,11 @@ export default function Chat({ me, setMe, calls: callKit }) {
       <button key={r.room_id} type="button" data-rid={r.room_id} className={`room${r.room_id === activeId && !picking ? ' on' : ''}${isPicked ? ' picked' : ''}${roomMenu?.r.room_id === r.room_id ? ' menu-on' : ''}`} onClick={() => { if (pressed.current) { pressed.current = false; return } if (Date.now() - rowSkip.current < 450) return; if (Date.now() - closedAt.current < 500) return; if (picking) setPicked((l) => (isPicked ? l.filter((x) => x !== r.room_id) : [...l, r.room_id])); else setActiveId(r.room_id) }} onContextMenu={(e) => !picking && openRoomMenu(e, r)}
         onTouchStart={(e) => { if (picking) { pressed.current = false; return } pressStart(e, r) }} onTouchMove={pressMove} onTouchEnd={pressEnd} onTouchCancel={pressEnd}>
         {picking && <span className={`tick${isPicked ? ' on' : ''}`} />}
-        {r.kind === 'group' && proOn && proKit.map[r.room_id] ? <ProjectFolder src={r.avatar_url} name={titleOf(r)} size={prefs.listPreview ? 54 : 48} />
+        {r.kind === 'group' && proOn && proKit.list[r.room_id] ? <ProjectFolder src={r.avatar_url} name={titleOf(r)} size={prefs.listPreview ? 54 : 48} />
           : <Avatar src={r.kind === 'group' ? r.avatar_url : other?.avatar_url} name={titleOf(r)} group={r.kind === 'group'} saved={isSavedRoom(r, me.id)} online={dotOf(other)} size={prefs.listPreview ? 54 : 48} />}
         <span className="room-main">
           <span className="room-top"><strong>{goldName(r.kind === 'direct' && paws.includes(otherOf(r)?.id), titleOf(r))}{r.kind === 'direct' && officialIds.includes(otherOf(r)?.id) && OFFICIAL}</strong>{prefs.listPreview && r.last_message_at && <small data-raw="">{listTime(r.last_message_at)}</small>}</span>
-          <span className="room-bottom"><span className="room-prev">{proOn && proKit.map[r.room_id] && <ProChip p={proKit.map[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
+          <span className="room-bottom"><span className="room-prev">{proOn && proKit.list[r.room_id] && <ProChip p={proKit.list[r.room_id]} />}{preview(r)}</span>{r.muted && <span className="room-muted" title="Muted">{I.bell}</span>}{r.mentions > 0 && <span className="badge at" title="You were mentioned">@</span>}{r.unread > 0 ? <span key={r.unread} className={`badge${r.muted ? ' quiet' : ''}${prefs.peekBadge ? ' peekable' : ''}`} onClick={prefs.peekBadge ? (e) => { e.stopPropagation(); setPeek(r) } : undefined} title={prefs.peekBadge ? 'Preview' : undefined}>{r.unread}</span> : marked.includes(r.room_id) ? <span className={`badge dot${r.muted ? ' quiet' : ''}`} /> : pins.includes(r.room_id) ? <span className="room-pin" title="Pinned">{I.pin}</span> : null}{r.last_user === me.id && !r.last_deleted && !(r.unread > 0) && !marked.includes(r.room_id) && !isSavedRoom(r, me.id) && <i className={`ticks list-ticks${r.seen ? ' seen' : ''}`} title={r.seen ? 'Seen' : 'Sent'}>{r.seen ? I.ticks : I.tick1}</i>}</span>
           {prefs.folderTags && tagsOf(r).length > 0 && <span className="room-tags">{tagsOf(r).map((t) => <span key={t}>{t}</span>)}</span>}
         </span>
       </button>
@@ -2150,7 +2151,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
                       <button type="button" className="pill-btn fe-add" onClick={() => editFolder(folder, [], true)}>{I.plus}<span>Add Chats</span></button>
                     </div>
                   </div>
-                : <p className="muted rooms-none">{q.trim() ? 'Nothing found.' : folder === 'archived' ? 'Nothing here in Archived.' : 'Nothing here.'}</p>)}
+                : <p className="muted rooms-none">{q.trim() ? 'Nothing found.' : proOn && visible.some(proKit.unsure) ? 'Loading…' : folder === 'archived' ? 'Nothing here in Archived.' : 'Nothing here.'}</p>)}
               {folder === 'all' && !q.trim() && requests.length > 0 && (
                 <>
                   <button type="button" className={`proj-arch req-row${reqOpen ? ' open' : ''}`} onClick={() => setReqOpen((v) => !v)} aria-expanded={reqOpen}>
@@ -2159,10 +2160,10 @@ export default function Chat({ me, setMe, calls: callKit }) {
                   {reqOpen && <div className="req-list">{requests.map((r) => roomRow(r))}</div>}
                 </>
               )}
-              {(folder === 'projects' && !q.trim() ? shown.filter((r) => !isDelivered(proKit.map[r.room_id])) : shown).map((r) => roomRow(r))}
+              {(folder === 'projects' && !q.trim() ? shown.filter((r) => !isDelivered(proKit.list[r.room_id])) : shown).map((r) => roomRow(r))}
               {folder === 'projects' && !q.trim() && (() => {
                 // delivered projects fold away at the foot of PROjects (Alex, 22 Nov, "B"); kept open or shut on the device
-                const done = shown.filter((r) => isDelivered(proKit.map[r.room_id]))
+                const done = shown.filter((r) => isDelivered(proKit.list[r.room_id]))
                 if (!done.length) return null
                 return (
                   <>
@@ -2482,7 +2483,7 @@ export default function Chat({ me, setMe, calls: callKit }) {
             {/* the long press shows the messages above the menu; a right click asks for them (Alex, 22 Nov) */}
             {roomMenu.mouse && !roomMenu.peek && <button type="button" onClick={(e) => { e.stopPropagation(); setRoomMenu((m) => ({ ...m, peek: true, sub: '' })) }}>{I.chats}<span>Preview Messages</span></button>}
             <button type="button" onClick={() => roomAct('pin')}>{I.pin}<span>{pins.includes(roomMenu.r.room_id) ? 'Unpin' : 'Pin'}</span></button>
-            {proOn && roomMenu.r.kind === 'group' && !proKit.map[roomMenu.r.room_id] && <button type="button" onClick={() => { const r = roomMenu.r; setRoomMenu(null); proKit.save(r.room_id, { status: 'prep', fields: [{ k: 'Artist / Client', v: '' }, { k: 'Title', v: '' }, { k: 'Category', v: '' }], ...wsAllPatch() }).then(() => { toast('Moved to PROjects'); setActiveId(r.room_id); hubLink(r.room_id) }, (e) => toast(errText(e))) }}>{FOOT_I.pro}<span>Make It a Project</span></button>}
+            {proOn && roomMenu.r.kind === 'group' && !proKit.list[roomMenu.r.room_id] && <button type="button" onClick={() => { const r = roomMenu.r; setRoomMenu(null); proKit.save(r.room_id, { status: 'prep', fields: [{ k: 'Artist / Client', v: '' }, { k: 'Title', v: '' }, { k: 'Category', v: '' }], ...wsAllPatch() }).then(() => { toast('Moved to PROjects'); setActiveId(r.room_id); hubLink(r.room_id) }, (e) => toast(errText(e))) }}>{FOOT_I.pro}<span>Make It a Project</span></button>}
             {roomMenu.r.muted
               ? <button type="button" onClick={() => roomAct('mute')}>{I.bell}<span>Unmute</span></button>
               : (

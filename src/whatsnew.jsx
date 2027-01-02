@@ -25,6 +25,7 @@ export const NEWS = [
         "A file in a chat takes half the height it did: the name on one line with its ending always in sight, and the time beside the size.",
         "Archived Projects stands in line with the chats over it, left and right, and so do the projects that open under it.",
         "A project looks like a folder in the list: its picture stands in a folder of quiet gold, in PROjects and in All, and Archived Projects is the same folder, shut.",
+        "Delivered projects are in Archived Projects from the first moment, with a slow connection or none: they no longer show in the list and then move.",
       ] },
       { title: 'RoarMail', lab: true, items: [
         'Add Account is in Settings > ROARMAIL now, under your accounts. On the mail\'s own page it shows only while there is no account.',
